@@ -7,16 +7,17 @@ const READING_LINE = 0.35;
 const SCROLL_IDLE_MS = 150;
 
 /** Home Assistant can scroll the view outside the card's shadow root. */
-function scrollingView(root: HTMLElement) {
+function scrollingViews(root: HTMLElement) {
+  const views: HTMLElement[] = [];
   let node = root;
-  while (node !== document.body && node !== document.documentElement) {
+  while (true) {
     const tree = node.getRootNode();
-    const parent = node.parentElement ?? (tree instanceof ShadowRoot ? tree.host : null);
-    if (!(parent instanceof HTMLElement)) break;
-    if (/^(auto|scroll)$/.test(getComputedStyle(parent).overflowY)) return parent;
+    const parent = node.assignedSlot ?? node.parentElement ?? (tree instanceof ShadowRoot ? tree.host : null);
+    if (!(parent instanceof HTMLElement) || parent === document.body || parent === document.documentElement) break;
+    if (/^(auto|scroll)$/.test(getComputedStyle(parent).overflowY)) views.push(parent);
     node = parent;
   }
-  return null;
+  return views;
 }
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,19 +33,21 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
  */
 export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>, key?: unknown) {
   const [active, setActive] = useState<string | null>(null);
-  const destination = useRef<HTMLElement | null>(null);
+  const destination = useRef<{ target: HTMLElement; landed: boolean } | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const view = scrollingView(root);
-    const source = view ?? document;
+    // An overflow container may only start scrolling once its cards arrive or its size changes.
+    const views = scrollingViews(root);
+    const sources = [...views, document];
     let frame = 0;
     let idle = 0;
     const measure = () => {
       frame = 0;
       const sections = [...root.querySelectorAll<HTMLElement>("[data-section-id]")];
       if (!sections.length) { setActive(null); return; }
+      const view = views.find((v) => v.scrollHeight > v.clientHeight);
       const top = view?.getBoundingClientRect().top ?? 0;
       const height = view?.clientHeight ?? innerHeight;
       const line = top + height * READING_LINE;
@@ -52,13 +55,17 @@ export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>
       const atEnd = box.bottom <= top + height + 2;
       // A short section can share the reading line with the next one. Honour the chosen section
       // while it is aligned at the top, or while the end of the page prevents further scrolling.
-      const target = destination.current;
-      if (target && root.contains(target)) {
+      const jump = destination.current;
+      if (jump && root.contains(jump.target)) {
+        const { target } = jump;
         const y = target.getBoundingClientRect().top - top;
         const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-        if (Math.abs(y - margin) <= 2 || (atEnd && y >= 0 && y < height)) return;
-        destination.current = null;
+        if (Math.abs(y - margin) <= 2 || (atEnd && y >= 0 && y < height)) {
+          jump.landed = true;
+          return;
+        }
       }
+      destination.current = null;
       let current = sections[0];
       if (box.top < top) {
         if (atEnd) current = sections[sections.length - 1];
@@ -69,16 +76,16 @@ export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>
       setActive(current.dataset.sectionId ?? null);
     };
     const schedule = () => {
-      if (destination.current) {
+      if (destination.current && !destination.current.landed) {
         clearTimeout(idle);
         idle = window.setTimeout(measure, SCROLL_IDLE_MS);
       } else if (!frame) frame = requestAnimationFrame(measure);
     };
-    source.addEventListener("scroll", schedule, { passive: true });
+    for (const source of sources) source.addEventListener("scroll", schedule, { passive: true });
     addEventListener("resize", schedule);
     measure();
     return () => {
-      source.removeEventListener("scroll", schedule);
+      for (const source of sources) source.removeEventListener("scroll", schedule);
       removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
       clearTimeout(idle);
@@ -91,7 +98,7 @@ export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>
     const target = rootRef.current?.querySelector<HTMLElement>(`[data-section-id="${id}"]`);
     if (!target) return;
     setActive(id);
-    destination.current = target;
+    destination.current = { target, landed: false };
     target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
   }, [rootRef]);
 

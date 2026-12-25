@@ -5,7 +5,7 @@ import { useScrollSpy } from "./useScrollSpy";
 
 /** Section tops, as the next measure reads them; the viewport is 800 px tall, so the reading line is at 280. */
 let tops: Record<string, number> = {};
-let rootBox = { top: 0, bottom: 2000 };
+let rootBox: { top: number; bottom: number };
 
 function Page({ onJump }: { onJump?: (jump: (id: string) => void) => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -25,6 +25,7 @@ const scroll = () => act(() => {
 });
 
 beforeEach(() => {
+  rootBox = { top: 0, bottom: 2000 };
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "setTimeout", "clearTimeout"] });
   Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
   Element.prototype.scrollIntoView = vi.fn();
@@ -50,7 +51,6 @@ describe("useScrollSpy", () => {
     rootBox = { top: -400, bottom: 1600 };
     scroll();
     expect(getByTestId("active").textContent).toBe("b");
-    rootBox = { top: 0, bottom: 2000 };
   });
 
   it("marks the first section while the page is at its top, however short it is", () => {
@@ -64,7 +64,6 @@ describe("useScrollSpy", () => {
     rootBox = { top: -1200, bottom: 790 };
     const { getByTestId } = render(<Page />);
     expect(getByTestId("active").textContent).toBe("c");
-    rootBox = { top: 0, bottom: 2000 };
   });
 
   it("measures a scrolling frame and ignores scrolls inside the page", () => {
@@ -72,18 +71,30 @@ describe("useScrollSpy", () => {
     const frame = document.createElement("div");
     frame.style.overflowY = "auto";
     Object.defineProperty(frame, "clientHeight", { value: 500 });
+    Object.defineProperty(frame, "scrollHeight", { value: 1100 });
     document.body.append(frame);
-    const { getByTestId } = render(<Page />, { container: frame });
-    rootBox = { top: -600, bottom: 500 };
-    tops = { a: -500, b: -100, c: 320 };
-    scroll();
-    expect(getByTestId("active").textContent).toBe("a");
-    act(() => {
-      frame.dispatchEvent(new Event("scroll"));
+    // The card sits in a shadow root and the inner wrapper never overflows.
+    const host = document.createElement("div");
+    frame.append(host);
+    const wrapper = document.createElement("div");
+    wrapper.style.overflowY = "auto";
+    host.attachShadow({ mode: "open" }).append(wrapper);
+    const { getByTestId } = render(<Page />, { container: wrapper, baseElement: wrapper });
+    const scrollElement = (element: HTMLElement) => act(() => {
+      element.dispatchEvent(new Event("scroll"));
       vi.advanceTimersByTime(20);
     });
+    rootBox = { top: -480, bottom: 620 };
+    tops = { a: -380, b: 20, c: 440 };
+    scrollElement(getByTestId("active"));
+    expect(getByTestId("active").textContent).toBe("a");
+    scrollElement(frame);
+    expect(getByTestId("active").textContent).toBe("b");
+    rootBox = { top: -600, bottom: 500 };
+    tops = { a: -500, b: -100, c: 320 };
+    scrollElement(frame);
     expect(getByTestId("active").textContent).toBe("c");
-    rootBox = { top: 0, bottom: 2000 };
+    frame.remove();
   });
 
   it("keeps a short jump target until the reader moves away", () => {
@@ -99,10 +110,8 @@ describe("useScrollSpy", () => {
     act(() => { vi.advanceTimersByTime(200); });
     expect(getByTestId("active").textContent).toBe("b");
     tops = { a: -500, b: -100, c: 50 };
-    scroll();
-    act(() => { vi.advanceTimersByTime(200); });
+    scroll(); // A new gesture updates on the next frame, without waiting for another idle period.
     expect(getByTestId("active").textContent).toBe("c");
-    rootBox = { top: 0, bottom: 2000 };
   });
 
   it("jumps to a section, marks it at once, and holds it while the scroll settles", () => {
@@ -121,6 +130,5 @@ describe("useScrollSpy", () => {
     rootBox = { top: -200, bottom: 1800 };
     act(() => { vi.advanceTimersByTime(200); });
     expect(getByTestId("active").textContent).toBe("b");
-    rootBox = { top: 0, bottom: 2000 };
   });
 });
