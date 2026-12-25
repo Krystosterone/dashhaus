@@ -9,7 +9,7 @@
 }
 /* Free, with nothing to the horizon, in the second ink, as a closed door is. */
 .ca[data-state="off"] .ca-f { color: var(--ink-2); }
-.ca-t { overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; line-height: 1; }
+.ca-t { font-family: var(--font-figure); overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; line-height: 1; }
 /* The compact row's one cue; the card and the sheet say it as the caption and its value. */
 .ca-cue { display: none; }
 

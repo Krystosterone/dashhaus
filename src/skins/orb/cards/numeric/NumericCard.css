@@ -9,7 +9,7 @@
   overflow: hidden; text-overflow: ellipsis;
   margin-left: 4px; color: var(--ink-2); font-size: 15px; font-weight: 600; letter-spacing: 0;
 }
-.nm-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.nm-t { font-family: var(--font-figure); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 
 @container hd (min-width: 260px) {
   .nm:not(.hd--compact):not(.hd--sheet) .hd-slot { padding-inline-start: var(--read-indent); }

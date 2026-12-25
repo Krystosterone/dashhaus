@@ -307,6 +307,19 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-metric { min-width: 0; }
 .hd-metric-n, .hd-metric-v, .hd-step-v { font-family: var(--font-figure); }
 .hd-metric:only-child { grid-column: 1 / -1; }
+/* Keep the divider inside the column gap so the second reading wraps as a unit. */
+@container hd (min-width: 300px) {
+  .hd:not(.hd--compact) .hd-bar--pair { --pair-gap: 22px; }
+  .hd:not(.hd--compact) .hd-bar--pair > .hd-metric + .hd-metric--sub {
+    position: relative; gap: 4px; color: var(--ink);
+  }
+  .hd:not(.hd--compact) .hd-bar--pair > .hd-metric + .hd-metric--sub::before {
+    content: ""; position: absolute; inset-block: 1px; inset-inline-start: calc(-0.5 * var(--pair-gap));
+    width: 1px; background: var(--line);
+  }
+  .hd-bar--pair .hd-metric--sub .hd-label { font-size: max(12px, var(--type-caption)); color: var(--ink-2); }
+  .hd-bar--pair .hd-metric-t { font-family: var(--font-figure); font-size: 16px; }
+}
 /* A secondary metric (humidity, since when): its caption over its figure, left in its track, in the second ink. */
 .hd-metric--sub { display: grid; align-content: center; gap: 2px; color: var(--ink-2); }
 /* A secondary metric's time under its caption: since when a reading has said its word (a door's, a camera's). */
@@ -450,11 +463,11 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-tl-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; font-weight: 600; }
 .hd-tl-v { font-size: 13.5px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; }
 .hd-tl-bars { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); align-items: end; height: 46px; }
-.hd-tl-bars i { justify-self: center; width: 4px; border-radius: 2px; height: calc(8px + 38px * var(--h, 0)); background: var(--ink); opacity: 0.8; }
-.hd-tl-bars i[data-s="off"] { height: 4px; background: var(--tick); opacity: 1; }
-.hd-tl-bars i[data-s="future"] { height: 4px; background: var(--line); opacity: 1; }
+.hd-tl-bars i { justify-self: center; width: clamp(4px, 1.6cqi, 8px); border-radius: 4px; height: calc(8px + 38px * var(--h, 0)); background: var(--ink-2); }
+.hd-tl-bars i[data-s="off"] { width: 4px; height: 4px; background: var(--tick); opacity: 1; }
+.hd-tl-bars i[data-s="future"] { width: 4px; height: 4px; background: var(--line); opacity: 1; }
 .hd-tl-bars i[data-s="fc"] { background: var(--tick); opacity: 1; }
-.hd-tl-bars i[data-s="now"] { width: 6px; border-radius: 3px; background: var(--accent-strong); opacity: 1; }
+.hd-tl-bars i[data-s="now"] { width: clamp(5px, 2cqi, 9px); border-radius: 5px; background: var(--accent-strong); opacity: 1; }
 .hd-tl-bars i[data-s="now-off"] { width: 6px; height: 6px; border-radius: 3px; background: var(--ink-3); opacity: 1; }
 .hd-tl-bars i[data-s="unav"] { height: 18px; background: transparent; outline: 1.2px dashed var(--ink-3); outline-offset: -1.2px; opacity: 1; }
 .hd-tl-axis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 11.5px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }

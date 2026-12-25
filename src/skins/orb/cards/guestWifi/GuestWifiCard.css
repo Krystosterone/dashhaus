@@ -6,7 +6,14 @@
 .gw-bar .hd-metric { display: grid; gap: 5px; }
 .gw-code { font-size: clamp(20px, 10.5cqi, 30px); font-weight: var(--type-readout-weight); letter-spacing: 0.01em; line-height: 1; }
 .hd--compact .gw-code { font-size: 14px; font-weight: 600; letter-spacing: 0.02em; }
-.hd--sheet .gw-code { font-size: 32px; font-weight: 300; -webkit-user-select: text; user-select: text; }
+.hd--sheet .gw-code { font-size: 32px; font-weight: 600; -webkit-user-select: text; user-select: text; }
+/* Keep grouped digits on the same axis as the network name, with room for the longest group. */
+@container hd (min-width: 300px) {
+  .gw:not(.hd--compact) .gw-code:not([data-long]) { font-family: var(--font-figure); font-variant-numeric: tabular-nums; }
+  .gw:not(.hd--compact, .hd--sheet) .gw-bar { padding-inline-start: var(--read-indent); }
+  .gw-bar .hd-label { color: var(--ink-2); font-size: max(12px, var(--type-caption)); }
+  .gw-bar .hd-metric { gap: 2px; }
+}
 /* Free text (a password): smaller, and cut on the card, where the sheet shows it whole, wrapping where it must. */
 .gw-code[data-long] { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(16px, 6cqi, 22px); letter-spacing: 0; }
 .hd--compact .gw-code[data-long] { font-size: 13.5px; }
