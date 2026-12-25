@@ -50,19 +50,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const PHONE_SECTIONS = [["quick", "Quick"], ["status", "Status"], ["outside", "Outside"], ["nursery", "Nursery"], ["rooms", "Rooms"]] as const;
+const PHONE_SECTIONS = [["quick", "Quick actions"], ["status", "Status"], ["nursery", "Nursery"], ["air", "Air"]] as const;
 
-/** Phone: the things pressed most first (the living room's light, the front door and its fan), then the house at a
-    glance in compact rows, the weather, the nursery, then each room's air. Compact rows and bundles keep the shared
-    60px rhythm; no card is featured, so nothing outranks the first screen's controls. The nav docked at the bottom
-    jumps to each section and marks the one being read. */
+/** The phone starts with frequent controls and a compact house check. The nursery follows, then the weather
+    beside the rooms' readings. Each destination has a place in the bottom nav. */
 function PhoneDashboard() {
   const page = useRef<HTMLDivElement>(null);
   const [reading, jump] = useScrollSpy(page);
   const nav = <NavBar items={PHONE_SECTIONS.map(([id, label]) => ({ key: id, label, kind: "section", current: reading === id, onSelect: () => jump(id) }))} />;
   return (
     <Device label="Phone" width={390} height={844}>
-      <DashboardPage title="Home" now={NOW} pageRef={page} nav={nav}>
+      <DashboardPage title="Home" now={NOW} pageRef={page} nav={nav} style={{ gap: 22 }}>
         <Section id="quick" title="Quick actions" columns={2}>
           <Cell span={2}><Light light="dimmable" /></Cell>
           <Lock seed="locked" />
@@ -72,9 +70,7 @@ function PhoneDashboard() {
           <Alarm alarm="ring" readOnly footprint="compact" />
           <Climate unit="heating" footprint="compact" />
           <Cover cover="garage" footprint="compact" />
-        </Section>
-        <Section id="outside" title="Outside">
-          <Weather weather="partly" />
+          <Cover cover="gate" footprint="compact" />
           <Light light="onOff" footprint="compact" />
         </Section>
         <Section id="nursery" title="Nursery">
@@ -82,7 +78,8 @@ function PhoneDashboard() {
           <Bundle bundle="nursery" />
           <Humidifier seed="on" name="Humidifier" area="Nursery" footprint="compact" />
         </Section>
-        <Section id="rooms" title="Rooms" columns={2}>
+        <Section id="air" title="Air" columns={2}>
+          <Cell span={2}><Weather weather="partly" /></Cell>
           <Sensor sensor="living" />
           <Sensor sensor="bedroom" />
           <Sensor sensor="bathroom" />
@@ -125,33 +122,27 @@ function NurseryDashboard() {
 
 export const Nursery: Story = { name: "Phone, nursery", render: () => <NurseryDashboard /> };
 
-const TABLET_SECTIONS = [["quick", "Quick actions"], ["status", "Home status"], ["nursery", "Nursery"]] as const;
-
-/**
- * The tablet's page: the hero light beside the nursery's sound machine, then the house's status beside the nursery,
- * each section one screen of cards at the top of the page. It ends where the screen does; the nav docked at the bottom
- * names each section.
- */
+/** Two aligned columns fit the whole dashboard on screen, so there is no section nav. */
 function TabletDashboard() {
-  const page = useRef<HTMLDivElement>(null);
-  const [reading, jump] = useScrollSpy(page);
-  const nav = <NavBar items={TABLET_SECTIONS.map(([id, label]) => ({ key: id, label, kind: "section", current: reading === id, onSelect: () => jump(id) }))} />;
   return (
     <Device label="Tablet, landscape" width={1180} height={820}>
-      <DashboardPage title="Home" now={NOW} showTime pageRef={page} nav={nav} style={{ minHeight: "100%" }}>
-        <Section id="quick" title="Quick actions" columns={2}>
+      <DashboardPage title="Home" now={NOW} showTime style={{ paddingTop: 24, gap: 22 }}>
+        <Section title="Quick actions" columns={2} gap={20}>
           <Light light="dimmable" footprint="featured" />
           <Bundle bundle="nursery" />
         </Section>
         <Columns columns={2}>
-          <Section id="status" title="Home status">
+          <Section title="Home status">
             <Lock seed="locked" footprint="compact" />
             <Alarm alarm="ring" readOnly footprint="compact" />
-            <Fan seed="ceiling" footprint="compact" />
+            <Cover cover="garage" footprint="compact" />
+            <Cover cover="gate" footprint="compact" />
+            <Climate unit="heating" footprint="compact" />
           </Section>
-          <Section id="nursery" title="Nursery">
+          <Section title="Sleep">
             <Owlet seed="deep" />
             <Bundle bundle="sleep" />
+            <Sensor sensor="nursery" />
           </Section>
         </Columns>
       </DashboardPage>
@@ -159,8 +150,6 @@ function TabletDashboard() {
   );
 }
 
-/** Tablet, landscape: the hero light beside the nursery's sound machine, the house's status beside the nursery, and the
-    nav docked at the bottom; the whole 1180 × 820 surface fits without scrolling. */
 export const Tablet: Story = { render: () => <TabletDashboard /> };
 
 /** Wall panel, landscape: one column per place, ordered actions, status, then glance. */
@@ -168,8 +157,8 @@ export const WallPanel: Story = {
   name: "Wall panel",
   render: () => (
     <Device label="Wall panel" width={1280} height={800}>
-      <DashboardPage title="Home" now={NOW} showTime viewing="far" style={{ paddingBottom: 0 }}>
-        <Columns columns={4} gap={16}>
+      <DashboardPage title="Home" now={NOW} showTime viewing="far" style={{ paddingTop: 24, gap: 26 }}>
+        <Columns columns={3} gap={16}>
           <Section title="Living room">
             <Light light="dimmable" footprint="featured" />
             <Climate unit="heating" footprint="compact" />
@@ -177,28 +166,22 @@ export const WallPanel: Story = {
             <Cover cover="curtains" footprint="compact" />
             <Sensor sensor="living" name="Air" />
           </Section>
-          <Section title="Bedroom">
-            <Light light="dimmableNoWarmth" />
-            <Bundle bundle="sleep" />
-            <Climate unit="cooling" footprint="compact" />
-            <Fan seed="on" footprint="compact" />
-            <Humidifier seed="on" name="Humidifier" area="Bedroom" footprint="compact" />
-            <Sensor sensor="bedroom" name="Air" />
-          </Section>
           <Section title="Nursery">
             <Bundle bundle="nursery" />
-            <Owlet seed="deep" />
+            <Bundle bundle="sleep" />
             <Climate unit="nurseryDyson" footprint="compact" />
-            <Humidifier seed="on" name="Humidifier" area="Nursery" />
+            <Humidifier seed="on" name="Humidifier" area="Nursery" footprint="compact" />
+            <Owlet seed="deep" />
           </Section>
-          <Section title="Outside">
-            <Weather weather="rain" />
-            <Sensor sensor="outdoor" name="Air" />
-            <Lock seed="locked" footprint="compact" />
+          <Section title="House">
             <Alarm alarm="ring" readOnly footprint="compact" />
+            <Lock seed="locked" footprint="compact" />
             <Cover cover="garage" footprint="compact" />
             <Cover cover="gate" footprint="compact" />
             <Light light="onOff" footprint="compact" />
+            <Light light="garden" footprint="compact" />
+            <Toggle mode="away" footprint="compact" />
+            <Weather weather="rain" />
           </Section>
         </Columns>
       </DashboardPage>

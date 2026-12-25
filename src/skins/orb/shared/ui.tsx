@@ -50,7 +50,7 @@ export const BundleLid = createContext<{ title: string; area?: string } | null>(
  */
 export const AreaHeading = createContext<string | null>(null);
 
-const sameArea = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const sameArea = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * What a card derives from its variant and footprint. `code` is the card's class prefix ("lw").

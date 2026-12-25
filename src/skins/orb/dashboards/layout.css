@@ -3,7 +3,7 @@
 .dash *, .dash *::before, .dash *::after { box-sizing: border-box; }
 .dash-cols { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--dash-cols-gap, 20px); align-items: start; }
 .dash-sec { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.dash-sec-h { margin: 0; padding-inline: 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 17px; font-weight: 700; line-height: 1.2; }
+.dash-sec-h { margin: 0; padding-inline: 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: var(--type-section); font-weight: 700; line-height: 1.2; }
 .dash-sec-h small { font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
 .dash-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--dash-grid-gap, 8px); align-items: start; }
 .dash-cell { min-width: 0; grid-column: span var(--span, 1); }

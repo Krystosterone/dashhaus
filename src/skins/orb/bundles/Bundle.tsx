@@ -1,6 +1,6 @@
 import { Children, cloneElement, isValidElement, useContext, useId } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { BundleLid, CardHeadingLevelContext, SheetExtra } from "../shared/ui";
+import { AreaHeading, BundleLid, CardHeadingLevelContext, sameArea, SheetExtra } from "../shared/ui";
 import type { Vars, CardFootprint } from "../shared/ui";
 import "./Bundle.css";
 
@@ -65,6 +65,7 @@ export function LeadBundle({ lead, label, sheetTitle = "Also in this bundle", ch
  */
 export function TitledBundle({ title, area, children }: { title: string; area?: string; children: ReactNode }) {
   const id = useId();
+  const room = useContext(AreaHeading);
   const Heading = useContext(CardHeadingLevelContext) === 3 ? "h3" : "h2";
   const rows = tiles(children).map((tile) => cloneElement(tile, { footprint: "compact" }));
   return (
@@ -73,7 +74,7 @@ export function TitledBundle({ title, area, children }: { title: string; area?: 
         <div className="hb hb--titled" role="group" aria-labelledby={id}>
           <div className="hb-lid">
             <Heading className="hb-lid-name" id={id}>{title}</Heading>
-            {area && <p className="hb-lid-area">{area}</p>}
+            {area && (room == null || !sameArea(room, area)) && <p className="hb-lid-area">{area}</p>}
           </div>
           {rows.map((r, i) => <div className="hb-part hb-row" key={r.key ?? i}>{r}</div>)}
         </div>

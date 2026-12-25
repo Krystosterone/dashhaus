@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { AreaHeading } from "../shared/ui";
 import { TitledBundle, joinedUnits } from "./Bundle";
 import { ToggleTile } from "../cards/toggle/ToggleTile";
 import { LightTile } from "../cards/light/LightTile";
@@ -33,6 +34,13 @@ describe("TitledBundle", () => {
     render(<Machine soundArea="Hallway" />);
     // The volume after the room is in the markup; compact rows hide it in CSS.
     expect(statusOf("White noise")).toMatch(/^Hallway( · |$)/);
+  });
+
+  it("omits the room named by the section but keeps it in each part's sheet", () => {
+    render(<AreaHeading.Provider value="Baby room"><Machine /></AreaHeading.Provider>);
+    expect(screen.queryByText("Baby Room")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Night light details" }));
+    expect(screen.getByRole("dialog", { name: "Night light details", hidden: true }).querySelector(".hd-area")?.textContent).toMatch(/^Sound machine · Baby Room/);
   });
 
   it("forces every part compact: a 60px lid and three rows make the featured height", () => {
