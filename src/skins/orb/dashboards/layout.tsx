@@ -1,10 +1,25 @@
-import type { CSSProperties, ReactNode, Ref } from "react";
+import type { CSSProperties, FocusEvent, ReactNode, Ref } from "react";
 import { HourCycleProvider } from "@dashhaus/core/hooks";
 import { AreaHeading, CardHeadingLevelContext } from "../shared/ui";
 import type { Vars } from "../shared/ui";
 import { Header } from "./Header";
 import type { HeaderProps } from "./Header";
 import "./layout.css";
+
+// Tab can reach a control behind the sticky dock without moving the viewport at all.
+// A failure can wrap above the nav or dock on its own. Use the height it actually occupies.
+function revealControl({ currentTarget, target }: FocusEvent<HTMLDivElement>) {
+  if (!target.matches(":focus-visible") || target.closest("dialog")) return;
+  const dock = currentTarget.querySelector<HTMLElement>(":scope > .dash-dock, :scope > .ha-action-dock");
+  if (!dock || dock.contains(target)) return;
+  // A slider focuses a hidden range input. Reveal the visible track with its focus ring.
+  const control = target.closest<HTMLElement>(".hd-track") ?? target;
+  if (control.getBoundingClientRect().bottom + 8 <= dock.getBoundingClientRect().top) return;
+  const inset = parseFloat(getComputedStyle(dock).bottom) || 0;
+  control.style.setProperty("--dash-clearance", (dock.offsetHeight + inset + 8) + "px");
+  control.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+  control.style.removeProperty("--dash-clearance");
+}
 
 export interface DashboardPageProps extends HeaderProps {
   children: ReactNode;
@@ -25,7 +40,7 @@ export interface DashboardPageProps extends HeaderProps {
 export function DashboardPage({ children, style, viewing, nav, pageRef, ...header }: DashboardPageProps) {
   return (
     <HourCycleProvider hourCycle={header.hourCycle} locale={header.locale}>
-      <div ref={pageRef} className="dash" style={style} data-viewing={viewing === "far" ? "far" : undefined} data-nav={nav ? "" : undefined}>
+      <div ref={pageRef} className="dash" onFocus={revealControl} style={style} data-viewing={viewing === "far" ? "far" : undefined} data-nav={nav ? "" : undefined}>
         <Header {...header} />
         {children}
         {nav && <div className="dash-dock">{nav}</div>}

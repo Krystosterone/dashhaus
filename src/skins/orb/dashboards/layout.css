@@ -73,8 +73,8 @@
   content: ""; position: absolute; inset: -14px 0 100%; pointer-events: none;
   background: linear-gradient(to top, var(--bg-b), transparent);
 }
-.dash[data-nav] > :not(.dash-dock) :focus-visible {
-  scroll-margin-block: calc(var(--dash-scroll-offset, 0px) + 8px) calc(74px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+.dash > :not(.dash-dock, .ha-action-dock) :is(:focus-visible, .hd-track:focus-within) {
+  scroll-margin-block: calc(var(--dash-scroll-offset, 0px) + 8px) var(--dash-clearance, 8px);
 }
 /* A rejected command rides above the bar instead of docking on its own. */
 .dash-dock > .ha-action-dock { position: static; margin-inline: 16px; }
