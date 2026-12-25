@@ -157,7 +157,7 @@ export function WeatherCard({ entity: e, history, hourly, daily, variant, footpr
     <CardFrame
       card={card}
       name={e.name}
-      attrs={{ "data-state": unav ? "unavailable" : "ok", "data-sky": cond ? SKY[cond] : undefined, "data-night": night || undefined, ...colors }}
+      attrs={{ "data-state": unav ? "unavailable" : "ok", "data-sky": cond ? SKY[cond] : undefined, "data-night": night ? "" : undefined, ...colors }}
       level={level}
       glyph={<ConditionIcon condition={cond ?? "unavailable"} night={night} />}
       unavailable={unav}
