@@ -21,11 +21,11 @@ function Page({ onJump }: { onJump?: (jump: (id: string) => void) => void }) {
 
 const scroll = () => act(() => {
   document.dispatchEvent(new Event("scroll"));
-  vi.runOnlyPendingTimers();
+  vi.advanceTimersByTime(20);
 });
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "setTimeout", "clearTimeout"] });
   Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
   Element.prototype.scrollIntoView = vi.fn();
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -67,6 +67,44 @@ describe("useScrollSpy", () => {
     rootBox = { top: 0, bottom: 2000 };
   });
 
+  it("measures a scrolling frame and ignores scrolls inside the page", () => {
+    tops = { a: 100, b: 300, c: 500 };
+    const frame = document.createElement("div");
+    frame.style.overflowY = "auto";
+    Object.defineProperty(frame, "clientHeight", { value: 500 });
+    document.body.append(frame);
+    const { getByTestId } = render(<Page />, { container: frame });
+    rootBox = { top: -600, bottom: 500 };
+    tops = { a: -500, b: -100, c: 320 };
+    scroll();
+    expect(getByTestId("active").textContent).toBe("a");
+    act(() => {
+      frame.dispatchEvent(new Event("scroll"));
+      vi.advanceTimersByTime(20);
+    });
+    expect(getByTestId("active").textContent).toBe("c");
+    rootBox = { top: 0, bottom: 2000 };
+  });
+
+  it("keeps a short jump target until the reader moves away", () => {
+    tops = { a: 100, b: 500, c: 650 };
+    let jump: (id: string) => void = () => {};
+    const { getByTestId } = render(<Page onJump={(j) => { jump = j; }} />);
+    act(() => jump("b"));
+    tops = { a: -400, b: 0, c: 150 };
+    rootBox = { top: -500, bottom: 1500 };
+    scroll();
+    act(() => { vi.advanceTimersByTime(900); });
+    scroll();
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(getByTestId("active").textContent).toBe("b");
+    tops = { a: -500, b: -100, c: 50 };
+    scroll();
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(getByTestId("active").textContent).toBe("c");
+    rootBox = { top: 0, bottom: 2000 };
+  });
+
   it("jumps to a section, marks it at once, and holds it while the scroll settles", () => {
     tops = { a: 100, b: 500, c: 900 };
     let jump: (id: string) => void = () => {};
@@ -79,5 +117,10 @@ describe("useScrollSpy", () => {
     tops = { a: -100, b: 250, c: 650 }; // mid-scroll, passing b
     scroll();
     expect(getByTestId("active").textContent).toBe("c");
+    // An interrupted jump must settle without waiting for another scroll event.
+    rootBox = { top: -200, bottom: 1800 };
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(getByTestId("active").textContent).toBe("b");
+    rootBox = { top: 0, bottom: 2000 };
   });
 });
