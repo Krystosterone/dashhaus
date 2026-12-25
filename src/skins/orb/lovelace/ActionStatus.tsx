@@ -33,14 +33,18 @@ export function ActionStatus() {
               previous.current = target.matches(":focus-visible") ? relatedTarget : null;
             }
           }}
-          onBlur={({ target, currentTarget, relatedTarget }) => {
-            if (relatedTarget instanceof Node && currentTarget.contains(relatedTarget)) return;
-            // A pending retry disables its own button. Keep the keyboard return point until it completes.
-            if (!target.matches(":disabled")) previous.current = null;
+          onBlur={({ currentTarget, relatedTarget }) => {
+            if (!(relatedTarget instanceof Node && currentTarget.contains(relatedTarget))) previous.current = null;
           }}
         >
           {canRetry && (
-            <button type="button" className="hd-btn ha-action-b" disabled={retrying} onClick={status.retry}>{retrying ? "Retrying…" : "Retry"}</button>
+            // Keep keyboard focus here if Home Assistant rejects the retry too.
+            <button
+              type="button" className="hd-btn ha-action-b"
+              aria-disabled={retrying || undefined} onClick={retrying ? undefined : status.retry}
+            >
+              {retrying ? "Retrying…" : "Retry"}
+            </button>
           )}
           <button type="button" className="hd-btn ha-action-b" onClick={status.dismiss}>Dismiss</button>
         </span>

@@ -230,9 +230,9 @@
    (a pill, a fine step) or the span inside it (a stepper's end, a cover's open and close), so one rule covers both.
    The guarded sheet keeps its own disabled look: its keypad and its action dim in place, so a key keeps the surface
    that makes it a key while the code is empty or a press is under way. */
-.hd-btn:disabled,
+.hd-btn:is(:disabled, [aria-disabled="true"]),
 .hd-btn:disabled > span { background: transparent; box-shadow: none; color: var(--ink-3); cursor: default; }
-.hd-btn:disabled:active,
+.hd-btn:is(:disabled, [aria-disabled="true"]):active,
 .hd-btn:disabled:active > span { scale: 1; }
 /* Turn on: a climate-like unit that is off. The status line says Off; the centred action says what a tap
    does, on a quieter raised surface so one large neutral pill doesn't outweigh the card. */

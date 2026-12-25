@@ -46,6 +46,24 @@ describe("ActionStatus", () => {
     expect(callService).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps Retry focusable through another rejection and ignores repeat presses", async () => {
+    const { retry, callService, control, dismiss } = await failedAction();
+    let reject!: () => void;
+    callService.mockImplementationOnce(() => new Promise((_, fail) => { reject = () => fail(new Error("rejected")); }));
+    retry.focus();
+    fireEvent.click(retry);
+    expect(retry.hasAttribute("disabled")).toBe(false);
+    expect(retry.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(retry);
+    expect(callService).toHaveBeenCalledTimes(2);
+    await act(async () => { reject(); });
+    expect(document.activeElement).toBe(retry);
+    expect(retry.hasAttribute("aria-disabled")).toBe(false);
+    dismiss.focus();
+    fireEvent.click(dismiss);
+    expect(document.activeElement).toBe(control);
+  });
+
   it("keeps the original return point while tabbing between the buttons", async () => {
     const { control, retry, dismiss } = await failedAction();
     retry.focus();
