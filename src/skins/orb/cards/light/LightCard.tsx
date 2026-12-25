@@ -47,8 +47,8 @@ export function LightCard({ entity: e, history, variant, footprint, showControl,
   // reports no brightness while a light is off or unknown, and the bar needs none then: sliding it turns the light on.
   // Only a lit light with no reading yet keeps the pill, since the bar would show a level it never reported.
   const dims = e.supportsBrightness && !unav && (hasBrightness || !on);
-  // Adapters hand over normalized percent; keep an absent reading out of controls and readouts.
-  const pct = e.brightness == null ? 100 : Math.min(100, Math.max(1, Math.round(e.brightness)));
+  // Start keyboard steps at the minimum when the light reports no level. A left arrow must not switch it on.
+  const pct = e.brightness == null ? 1 : Math.min(100, Math.max(1, Math.round(e.brightness)));
   const glow = on ? (hasBrightness ? pct / 100 : 0.85) : 0;
   const intensity = hasBrightness ? pct / 100 : 0.85;
   // Lit is energy: the orb glows and the bar fills with the accent. Warmth and colour are told in words, not by colouring the orb.

@@ -47,6 +47,23 @@ describe("HaLightTile", () => {
     await waitFor(() => expect(screen.getByRole("slider", { name: "Living room brightness" }).getAttribute("aria-valuetext")).toBe("77 percent"));
   });
 
+  it.each(["off", "unknown"])("starts keyboard steps at minimum brightness while %s without a reading", async (state) => {
+    const light = raw["light.living_room"];
+    const fake = renderConnected(<HaLightTile entityId="light.living_room" />, {
+      "light.living_room": { ...light, state, attributes: { ...light.attributes, brightness: null } },
+    });
+    const bar = await screen.findByRole("slider", { name: "Living room brightness" });
+    fireEvent.keyDown(bar, { key: "ArrowLeft" });
+    fireEvent.keyUp(bar, { key: "ArrowLeft" });
+    expect(fake.callService).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(bar, { key: "ArrowRight" });
+    fireEvent.keyUp(bar, { key: "ArrowRight" });
+    await waitFor(() => expect(fake.callService).toHaveBeenCalledWith("light", "turn_on", {
+      entity_id: "light.living_room", brightness_pct: 2,
+    }));
+  });
+
   it("drives a light Home Assistant reports as unknown, and says Unknown rather than Off or Unavailable", async () => {
     const unknown: HassEntities = { "light.living_room": { ...raw["light.living_room"], state: "unknown", attributes: { ...raw["light.living_room"].attributes, brightness: null } } };
     const fake = renderConnected(<HaLightTile entityId="light.living_room" />, unknown);

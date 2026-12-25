@@ -464,7 +464,12 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   position: absolute; left: 100%; top: 50%; translate: -50% -50%; width: 18px; height: 18px;
   border-radius: 50%; background: var(--accent); border: 3px solid var(--btn); box-shadow: 0 0 0 1px var(--ink-2), var(--btn-shadow);
 }
-.hd-level[data-lit="false"] :is(.hd-level-at, .hd-level-fill) { visibility: hidden; }
+/* An empty groove can still accept a level. Keep its handle visible without the active fill. */
+.hd-level[data-lit="false"] .hd-level-fill,
+.hd-level[data-lit="false"][data-disabled] .hd-level-at { visibility: hidden; }
+.hd-level[data-lit="false"] .hd-level-at > span {
+  background: var(--btn); border: 2px solid var(--ink-2); box-shadow: none;
+}
 .hd-level:has(.hd-track-hit:active):not([data-disabled]) .hd-level-at > span { scale: 1.12; }
 .hd-level[data-lit="false"] .hd-level-value { color: var(--ink-2); }
 .hd-level[data-anim] .hd-level-fill { transition: clip-path var(--press) var(--ease-out); }
