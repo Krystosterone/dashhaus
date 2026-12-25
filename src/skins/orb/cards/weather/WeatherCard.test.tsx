@@ -24,6 +24,17 @@ const weather: WeatherEntity = {
 const history = { temperature: [1.9, 2.4, 3.1], currentHour: 2 };
 
 describe("WeatherCard", () => {
+  it("changes the current sky with daylight and clears it when the station goes offline", () => {
+    const { container, rerender } = render(<WeatherCard entity={weather} />);
+    const card = container.querySelector("article")!;
+    expect(card.getAttribute("data-sky")).toBe("partly");
+    expect(card.hasAttribute("data-night")).toBe(false);
+    rerender(<WeatherCard entity={{ ...weather, isDay: false }} />);
+    expect(card.hasAttribute("data-night")).toBe(true);
+    rerender(<WeatherCard entity={{ ...weather, state: "unavailable" }} />);
+    expect(card.hasAttribute("data-sky")).toBe(false);
+  });
+
   it("is a reading: no glow, even on a clear day", () => {
     const { container } = render(<WeatherCard entity={{ ...weather, state: "sunny" }} />);
     const card = container.querySelector("article");

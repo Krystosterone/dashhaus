@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useHourCycle } from "@dashhaus/core/hooks";
 import { hourLabel } from "@dashhaus/core/entities/clock";
 import type { WeatherEntity, WeatherHistory, HourlyForecast, DailyForecast, Condition } from "@dashhaus/core/entities/weather/types";
-import { CONDITION_LABEL, precipitation, isWet, clock, compass } from "@dashhaus/core/entities/weather/conditions";
+import { SKY, CONDITION_LABEL, precipitation, isWet, clock, compass } from "@dashhaus/core/entities/weather/conditions";
 import { aqiBand, conditionLabel, deg0, isNight, rangeText, todayRange, uvBand, weatherWarnings, weatherWarningsSaid } from "@dashhaus/core/entities/weather/readings";
 import { weatherSeverity } from "@dashhaus/core/entities/weather/severity";
 import { lastSeenFact, unavailableSince, updatedFact } from "@dashhaus/core/entities/facts";
@@ -79,7 +79,7 @@ function NextHours({ hours, empty }: { hours: HourlyForecast[]; empty: string })
 }
 
 /**
- * A read-only reading in the sheet, shaped like a chip. Its figure keeps its own ink: the status line's marker already
+ * A read-only figure in the sheet. Its figure keeps its own ink: the status line's marker already
  * names every warning, so a figure is never a second warn channel (spec/orb.md → the warn colour).
  */
 function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
@@ -157,7 +157,7 @@ export function WeatherCard({ entity: e, history, hourly, daily, variant, footpr
     <CardFrame
       card={card}
       name={e.name}
-      attrs={{ "data-state": unav ? "unavailable" : "ok", ...colors }}
+      attrs={{ "data-state": unav ? "unavailable" : "ok", "data-sky": cond ? SKY[cond] : undefined, "data-night": night || undefined, ...colors }}
       level={level}
       glyph={<ConditionIcon condition={cond ?? "unavailable"} night={night} />}
       unavailable={unav}

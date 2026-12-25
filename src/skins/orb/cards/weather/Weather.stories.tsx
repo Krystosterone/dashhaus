@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Outdoor conditions now. A reading: neutral, no glow, the condition icon as its badge at every size. " +
+          "Outdoor conditions now. Larger cards show the current sky beside the temperature. " +
           "The status line puts warnings (poor air, strong gusts, very high UV) and rain or snow first, then the condition and today's low–high. " +
           "The reading is the temperature with feels-like beside it. Featured adds the next hours; the sheet has every reading, the next hours and the next days.",
       },

@@ -176,7 +176,7 @@ Use `loadForecasts={false}` when the host supplies `hourly` and `daily` arrays t
 - **Entity.** `entity` mirrors a `weather.*` entity. Two values usually come from elsewhere and are optional:
   - `aqi`, from an air-quality sensor.
   - `isDay`, from `sun.sun`; it picks night icons. Unknown daylight keeps the day icons.
-- **A reading.** Neutral and without glow, like the sensor: glow stays with things that use energy. The condition icon is the badge at every size, bare (no disc); there is no illustration.
+- **A reading.** The bare condition icon moves beside the temperature on standard and featured cards from 310 px. The sky sets the corner tint. Unavailable cards clear the sky. The icon has no disc or energy glow.
 - **Title.** The place name (the entity's name, "Home").
 - **Status line, most urgent first.**
   - Warnings, **advisory** (`weatherSeverity`), with the shared warning cue and warning colour on the status line only: poor air (US AQI over 100), strong gusts (50 km/h or more, Beaufort 7; "Strong gusts", the speed said aloud and in the sheet's Wind), UV from very high (8) up, each 13 characters at most. The sheet's figures keep their own ink. On a card the most urgent leads with a count of the others ("Hazardous air +2"), or under 260 px the count alone ("3 warnings"), so an ellipsis never hides that more exist; the sheet names every warning, and the spoken label always does.
@@ -187,7 +187,7 @@ Use `loadForecasts={false}` when the host supplies `hourly` and `daily` arrays t
   - Compact: icon, place, status line, and the reading on the right. Under 320 px the value line leads with any warning, else the temperature, feels-like and the rain or condition.
   - Standard: icon, place and status line, then the reading.
   - Featured: the standard card, with the next hours below: time (`14`, or `2PM` on a 12-hour dashboard), icon, temperature, and rain chance from 20%. It shows as many of the next 12 hours as its width fits.
-  - The sheet: every reading as a chip-shaped tile (feels-like and dew point, humidity, wind, air quality, UV, pressure), the next hours, and the next five days. The large temperature and the Feels like tile replace the card's reading.
+  - The sheet: readings in open columns (feels-like and dew point, humidity, wind, air quality, UV, pressure), the next hours, and the next five days. The large temperature and the Feels like tile replace the card's reading.
 - **Units.** Comfort bands are in Celsius; Fahrenheit readings are converted first. This applies to the sensor card too.
 
 ### Field weather module

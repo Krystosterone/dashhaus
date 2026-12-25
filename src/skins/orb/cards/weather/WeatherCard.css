@@ -1,6 +1,34 @@
 /* Weather card. Shell, header, badge and sheet come from src/shared/card.css.
    A reading: neutral and without glow. The condition icon is the badge at every size. */
 
+/* Keep the forecast symbols small. The current condition takes the space beside the temperature. */
+.wx { --sky: var(--tone-air); --sun: var(--tone-warm); }
+.wx[data-night] { --sky: var(--tone-sleep); --sun: var(--moon); }
+.wx[data-sky="clear"]:not([data-night]) { --sky: var(--tone-warm); }
+.wx .wx-stars { stroke: none; fill: var(--tone-sleep); }
+.wx svg[data-sky="clear"] { color: var(--tone-warm); }
+.wx svg[data-sky="clear"][data-night] { color: var(--moon); }
+.wx :is(.wx-hr-i, .wx-day-i) :is([data-sky="rain"], [data-sky="snow"]) { color: var(--tone-air); }
+.wx :is(.wx-hr-i, .wx-day-i) .wx-cloud { stroke: var(--ink-2); }
+@container hd (min-width: 310px) {
+  .wx[data-sky]:not(.hd--compact, .hd--sheet) {
+    --read-icon: clamp(72px, 22cqi, 92px);
+    background-image: radial-gradient(ellipse at 95% 0%, color-mix(in oklab, var(--sky) 16%, transparent), transparent 65%);
+    & .hd-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title"; padding-inline-end: var(--read-icon); }
+    & .hd-orb {
+      grid-area: auto; position: absolute; right: -5px; top: 48px; translate: 0 -50%;
+      height: var(--read-icon); color: var(--tone-air); pointer-events: none;
+    }
+    & .hd-orb-i { height: auto; }
+    & .hd-orb svg { height: auto; stroke-width: 0.85; }
+    & .hd-orb [data-sky="partly"] { color: var(--sun); }
+    & .hd-orb .wx-cloud { fill: color-mix(in oklab, var(--tone-air) 24%, var(--card-solid)); stroke: var(--tone-air); }
+    & .hd-orb :is([data-sky="clear"], [data-sky="partly"]) :first-child { fill: var(--sun); stroke: var(--sun); }
+    & .wx-rd { padding-inline-end: var(--read-icon); }
+    & .wx-rd-t { font-size: clamp(36px, 10.8cqi, 42px); }
+  }
+}
+
 /* ---------- The reading: now, then feels-like on its baseline. The readout and its bar are shared (card.css) ---------- */
 /* Feels-like keeps its place; only a reading too wide for its card wraps it out of sight. */
 .wx-rd {
@@ -28,24 +56,24 @@
   margin: 0; padding: 0; list-style: none;
 }
 .wx-hr { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; font-variant-numeric: tabular-nums; }
-.wx-hr-t { font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
+.wx-hr-t { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
 .wx-hr-i svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--ink); }
-.wx-hr-v { font-size: 15px; font-weight: 600; color: var(--ink); }
-.wx-hr-p { min-height: 1.3em; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.wx-hr-v { font: 600 15px var(--font-figure); color: var(--ink); }
+.wx-hr-p { min-height: 1.3em; font-size: 11.5px; font-weight: 600; color: var(--tone-air); }
 .wx-hrs-none { font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
 
-/* ---------- Sheet: readings as chip-shaped tiles, and the next days. Every tile reads from its top, so its lines meet its neighbours' ---------- */
+/* Sheet: align the readings and the five days in open columns. */
 .wx-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .wx-stat {
-  display: grid; align-content: start; gap: 1px; min-width: 0; min-height: 68px; padding: 10px 12px;
-  border-radius: 18px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--line);
+  display: grid; align-content: start; gap: 4px; min-width: 0; padding-block: 8px;
+  border-top: 1px solid var(--line);
 }
-.wx-stat-v { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wx-stat-v { font: 600 18px var(--font-figure); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wx-stat-v small { font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .wx-stat-s { font-size: 12px; font-weight: 500; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .wx-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.wx-day { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px; border-radius: 18px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); font-size: 12.5px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 0; }
+.wx-day { display: grid; justify-items: center; align-content: start; gap: 4px; padding-block: 10px; border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 0; }
 .wx-day-n { font-weight: 600; color: var(--ink); }
 .wx-day-i svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--ink); }
 .wx-day-t b { color: var(--ink); font-weight: 700; }
