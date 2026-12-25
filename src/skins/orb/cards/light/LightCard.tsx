@@ -51,7 +51,7 @@ export function LightCard({ entity: e, history, variant, footprint, showControl,
   const pct = e.brightness == null ? 100 : Math.min(100, Math.max(1, Math.round(e.brightness)));
   const glow = on ? (hasBrightness ? pct / 100 : 0.85) : 0;
   const intensity = hasBrightness ? pct / 100 : 0.85;
-  // Lit is energy: the orb and the bar fill with the accent. Warmth and colour are told in words, not by colouring the orb.
+  // Lit is energy: the orb glows and the bar fills with the accent. Warmth and colour are told in words, not by colouring the orb.
   const colors = paint("energy", glow);
 
   // Unknown (reachable but not reported yet) switches and dims, so it is drawn as a light that isn't lit, in its own word.
@@ -86,7 +86,7 @@ export function LightCard({ entity: e, history, variant, footprint, showControl,
       readout={{ value: readout, duplicate: true, word: !(on && hasBrightness) }}
       onClose={onClose}
       control={dims ? <BrightnessBar id={`${uid}-dim`} label={`${e.name} brightness`} value={pct} on={on} known={hasBrightness} offText={word} onChange={onBrightnessChange} />
-        : <TogglePill label={`${e.name}: ${word}`} on={on} onToggle={onToggle}>{word}</TogglePill>}
+        : <TogglePill binary={!eitherWay(e)} label={`${e.name}: ${word}`} on={on} onToggle={onToggle}>{word}</TogglePill>}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: lightAbilities(e) }}
     >
       {!unav && (

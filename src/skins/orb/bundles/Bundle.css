@@ -4,10 +4,8 @@
 .hb-c { container: hb / inline-size; min-width: 0; }
 .hb {
   position: relative; display: grid; isolation: isolate; overflow: hidden;
-  border-radius: 24px;
+  border-radius: var(--radius-card);
   background: var(--card);
-  backdrop-filter: blur(22px) saturate(1.15);
-  -webkit-backdrop-filter: blur(22px) saturate(1.15);
   box-shadow: inset 0 0 0 1px var(--card-edge), var(--shadow);
 }
 .hb-part { position: relative; min-width: 0; }
@@ -19,7 +17,7 @@
 .hb-part::before { content: none; position: absolute; z-index: 1; background: var(--line); pointer-events: none; }
 
 /* ---------- Joined: equal compact members ---------- */
-.hb--joined { grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); row-gap: 8px; border-radius: 24px; }
+.hb--joined { grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); row-gap: 8px; border-radius: var(--radius-card); }
 .hb--joined > .hb-part + .hb-part::before { content: ""; left: 0; top: 14px; bottom: 14px; width: 1px; }
 /* Stack once a member would get less than about 170px: 2 under 340, 3 under 510, 4 under 450.
    Four-member bundles use two columns from 450 through 599px. */
@@ -50,7 +48,7 @@
 .hd-c--more { background: var(--card-solid); border-radius: clamp(22px, 7cqi, 30px); box-shadow: inset 0 0 0 1px var(--card-edge), var(--shadow); }
 .hd-c--more > .hd--sheet { background: none; box-shadow: none; padding-bottom: 14px; }
 .hd-more { --pad: clamp(14px, 4.8cqi, 22px); display: grid; gap: 8px; padding: 4px var(--pad) var(--pad); }
-.hd-more > .hb-part > .hd-c > .hd { border-radius: 999px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); }
+.hd-more > .hb-part > .hd-c > .hd { border-radius: var(--radius-card); background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); }
 @media (max-width: 600px) {
   .hd-sheet .hd-c--more { border-radius: 28px 28px 0 0; box-shadow: inset 0 1px 0 var(--card-edge), 0 -12px 40px -20px oklch(0.2 0.02 80 / 0.4); }
   .hd-sheet .hd-c--more > .hd--sheet { box-shadow: none; padding-bottom: 14px; }

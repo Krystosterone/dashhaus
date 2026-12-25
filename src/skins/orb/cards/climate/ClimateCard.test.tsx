@@ -8,6 +8,14 @@ const heating: ClimateEntity = CLIMATE_SEEDS.heating.entity;
 const status = (entity: ClimateEntity) => render(<ClimateCard entity={entity} onToggle={vi.fn()} onTargetChange={vi.fn()} />).container.querySelector(".hd-area")?.textContent;
 
 describe("ClimateCard", () => {
+  it("does not announce an unavailable heater as off", () => {
+    const entity = CLIMATE_SEEDS.nurseryOffline.entity;
+    render(<ClimateCard entity={entity} footprint="compact" onToggle={vi.fn()} onTargetChange={vi.fn()} />);
+    const button = screen.getByRole("button", { name: entity.name + ", unavailable" });
+    expect(button.hasAttribute("aria-pressed")).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+  });
+
   it("says the room's temperature now and what the unit is doing on its status line", () => {
     expect(status(heating)).toBe("20.4° now · Heating");
   });

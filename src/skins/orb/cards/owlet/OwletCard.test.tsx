@@ -82,6 +82,14 @@ describe("OwletCard", () => {
     expect(container.querySelector(".hd-area")?.textContent).toBe("Battery low · Deep sleepDeep");
   });
 
+  it("keeps both readings under the alarm on a featured card", () => {
+    render(<OwletCard entity={{ ...sock, oxygen: 86, alerts: ["low_oxygen"] }} footprint="featured" />);
+    const alarm = screen.getByRole("alert", { name: /Low oxygen/i });
+    expect(alarm.querySelector(".ow-headline")?.textContent).toBe("Low oxygen");
+    expect(alarm.querySelector(".ow-headline svg")).toBeNull();
+    expect([...alarm.querySelectorAll(".ow-value")].map((v) => v.textContent)).toEqual(["121bpm", "86% O₂"]);
+  });
+
   it("names every vitals alert, the most urgent first, with the matching figure", () => {
     const { container } = render(<OwletCard entity={{ ...sock, heartRate: 71, alerts: ["low_heart_rate", "critical_oxygen"] }} footprint="compact" showControl={false} />);
     // spec/cards.md → a warning's words fit a row (13 characters, `ALERT_WORD`); the details' list says each in full.
@@ -104,7 +112,7 @@ describe("OwletCard", () => {
   it("says Charging, not Unavailable, while the sock is on its charger", () => {
     const { container } = render(<OwletCard entity={{ ...sock, state: "unavailable", heartRate: undefined, oxygen: undefined, charging: true, lastSeen: "07:12" }} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Charging");
-    // Home Assistant reports it unavailable: the slot keeps its dashed outline, and says why.
+    // Home Assistant reports it unavailable: the slot says why.
     expect(container.querySelector(".hd-unav")?.textContent).toBe("ChargingLast seen 07:12");
     expect(screen.queryByText("Unavailable")).toBeNull();
   });

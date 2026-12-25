@@ -3,9 +3,11 @@
 
 /* Without a volume the readout says On or Off in words, a little smaller than a number: the shared hd-num--word. */
 
-/* The volume on the status line. Compact rows keep the room alone; the sheet shows it on its groove, and a
+/* The volume on the status line. The sheet shows it on its groove, and a
    featured card in its large readout, until the readout yields to the orb under 260 px. */
-.hd--compact .sn-vol, .hd--sheet .sn-vol, .hd--featured .sn-vol { display: none; }
+.hd--sheet .sn-vol, .hd--featured .sn-vol { display: none; }
 @container hd (max-width: 259px) {
   .hd--featured:not(.hd--sheet) .sn-vol { display: inline; }
 }
+
+.hd.sn { --tone: var(--tone-sound); }

@@ -329,7 +329,7 @@ misspelt key (with the key it probably meant), a card where a row belongs, `alig
 row, `span`, `gap`, `sections` and `modules` (not keys; the message says what to write), `width: full` with a `column`,
 an empty `cards`, a page with neither `cards` nor `rows`, a misplaced or incomplete bundle, a footprint mix the skin
 doesn't take, another skin's keys (field says why `theme`, `accent`, `show_control` and bundles are orb's), and a
-card's `color`, which Orb no longer takes (a card has no colour of its own: `accent` sets the dashboard's one colour). A
+card's `color`, which Orb no longer takes (Orb chooses active tones by function and `accent` sets the colour for levels and selections). A
 problem that depends on another (a `column` checked against a row whose `columns` is wrong) is not reported twice. What depends only on the screen's width (a row that collapses on a phone) is never an error.
 
 Home Assistant parses the YAML before the card sees it, so the card gets a value, not text: a YAML syntax error, a

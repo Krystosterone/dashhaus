@@ -10,5 +10,5 @@
  */
 export const ORB_THEME_ATTRIBUTE = "data-orb-theme";
 
-/** Orb's typeface, Urbanist. The card links it from Home Assistant's page; .storybook/preview.tsx, for Orb's stories. */
-export const ORB_FONT_HREF = "https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap";
+/** Orb uses Urbanist for words and Archivo for figures. The card links it from Home Assistant's page; .storybook/preview.tsx, for Orb's stories. */
+export const ORB_FONT_HREF = "https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Urbanist:wght@400;500;600;700&display=swap";

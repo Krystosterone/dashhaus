@@ -77,3 +77,5 @@
 
 /* Range: the zone the unit is working in fills with the accent; the rest is groove. */
 .cw[data-action="heating"] .cw-rb-zone--heat, .cw[data-action="cooling"] .cw-rb-zone--cool { background: var(--accent); }
+
+.hd.cw[data-action="cooling"] { --tone: var(--tone-air); }

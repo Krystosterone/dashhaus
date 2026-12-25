@@ -18,8 +18,8 @@ const meta = {
           "An Owlet Smart Sock: the baby's sleep state, heart rate and oxygen saturation. A reading: a bare sock icon, " +
           "the figures as a readout, no glow. Tap the readings or the name for today's sleep, heart rate and oxygen. " +
           "While readings arrive, the heart beside the heart rate beats; once none has changed for 3 minutes it stands still, " +
-          "the figures dim and the status line warns since when. The base station's alerts show too: a vitals alert (oxygen, heart rate) fills the slot in warn " +
-          "like a triggered alarm; a sock or base problem leads the status line with the warn marker. While the sock charges it says Charging. " +
+          "the figures dim and the status line warns since when. The base station's alerts show too: a vitals alert takes the headline on featured cards " +
+          "and in the sheet. Smaller cards show an alarm pill. A sock or base problem leads the status line. While the sock charges it says Charging. " +
           "The base station is switched on and off in the sheet only, never on the card; while it is off the status line says so. " +
           "Same sizes and heights as the other cards.",
       },

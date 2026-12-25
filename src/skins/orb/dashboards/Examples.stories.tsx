@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { DashboardPage, Section, Columns, CardGrid, Cell } from "./layout";
 import { NavBar } from "./NavBar";
@@ -14,6 +14,11 @@ import { DemoOwletTile as Owlet } from "../cards/owlet/demo/DemoOwletTile";
 import { DemoLockTile as Lock } from "../cards/lock/demo/DemoLockTile";
 import { DemoFanTile as Fan } from "../cards/fan/demo/DemoFanTile";
 import { DemoHumidifierTile as Humidifier } from "../cards/humidifier/demo/DemoHumidifierTile";
+import { DemoToggleTile as Toggle } from "../cards/toggle/demo/DemoToggleTile";
+import { DemoSoundTile as Sound } from "../cards/sound/demo/DemoSoundTile";
+import { CameraSheet } from "../cards/camera/CameraCard";
+import { CameraIcon } from "../cards/camera/icons";
+import { CAMERA_SEEDS } from "@dashhaus/core/seeds/camera";
 import { DemoBundle as Bundle } from "../bundles/demo/DemoBundle";
 
 /*
@@ -89,6 +94,36 @@ function PhoneDashboard() {
 }
 
 export const Phone: Story = { render: () => <PhoneDashboard /> };
+
+/** A single room. The monitor comes first, then two groups of compact rows. */
+function NurseryDashboard() {
+  const [open, setOpen] = useState(false);
+  const camera = CAMERA_SEEDS.recording.entity;
+  return (
+    <Device label="Nursery" width={390} height={844}>
+      <DashboardPage
+        title="Nursery" subtitle="" now={NOW} style={{ gap: 10 }}
+        shortcut={{ label: "Nursery camera", icon: <CameraIcon state={camera.state} />, onOpen: () => setOpen(true) }}
+      >
+        <Owlet seed="deep" name="Owlet sock" footprint="featured" />
+        <Section title="Bedtime" area="Nursery" gap={2}>
+          <Toggle mode="sleeping" footprint="compact" />
+          <Toggle mode="dnd" footprint="compact" />
+          <Sound seed="on" footprint="compact" />
+          <Light light="nightSwitch" footprint="compact" />
+        </Section>
+        <Section title="Room climate" gap={2}>
+          <Sensor sensor="nursery" footprint="compact" />
+          <Climate unit="secondFloor" footprint="compact" />
+          <Climate unit="nurseryOffline" footprint="compact" />
+        </Section>
+      </DashboardPage>
+      <CameraSheet entity={camera} open={open} onClose={() => setOpen(false)} />
+    </Device>
+  );
+}
+
+export const Nursery: Story = { name: "Phone, nursery", render: () => <NurseryDashboard /> };
 
 const TABLET_SECTIONS = [["quick", "Quick actions"], ["status", "Home status"], ["nursery", "Nursery"]] as const;
 

@@ -40,7 +40,7 @@ export interface AlarmCardProps extends ActionCardProps<AlarmAction> {
 
 /**
  * A security alarm (one alarm_control_panel). The slot is the mode switch: Off, Home, Away, Night.
- * Armed is the accent, on the badge and the switch's thumb. Anything that needs the code opens the
+ * Armed tints the badge and fills the thumb with the accent. Anything that needs the code opens the
  * keypad in the sheet; the badge only shows status, so a stray tap never arms or disarms.
  * Exit and entry delays count down in the slot; a triggered alarm is the one warn-filled pill.
  */

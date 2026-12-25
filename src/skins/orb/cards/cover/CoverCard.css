@@ -41,3 +41,5 @@
   .cv-oc-b > span, .cv-oc-stop { scale: none !important; }
 }
 
+
+.hd.cv { --tone: var(--tone-sleep); }

@@ -11,6 +11,19 @@ export function OwletIcon({ off }: { off?: boolean }) {
   );
 }
 
+/** A crescent only accompanies a reported sleep state. */
+export function SleepIcon() {
+  return (
+    <svg className="ow-moon" viewBox="0 0 110 88" aria-hidden="true">
+      <path fill="currentColor" d="M52 12a30 30 0 1 0 35 34A28 28 0 0 1 52 12Z" />
+      <g fill="var(--tone-sleep)">
+        <path d="M17 28q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5M86 12q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7" />
+        <circle cx="25" cy="12" r="1.4" /><circle cx="97" cy="62" r="1.5" /><circle cx="78" cy="77" r="1" />
+      </g>
+    </svg>
+  );
+}
+
 /** The outlined heart beside the heart-rate label. It beats while readings are arriving. */
 export function HeartIcon() {
   return (

@@ -40,7 +40,7 @@ export function ToggleCard({ entity: e, history, variant, footprint, showControl
   const { uid, sheet, area } = card;
   const unav = e.state === "unavailable";
   const on = e.state === "on";
-  // A mode is a state, not energy: on is the accent, with no bloom and no glow.
+  // A mode is a state, not energy: on tints the orb, with no bloom and no glow.
   const colors = paint("state", 0);
 
   const ends = on ? (e.until ? `Until ${e.until}` : sinceFact(e.lastChanged) ?? "On") : null;
@@ -61,7 +61,7 @@ export function ToggleCard({ entity: e, history, variant, footprint, showControl
     <CardFrame
       card={card}
       name={e.name}
-      attrs={{ "data-state": e.state, ...colors }}
+      attrs={{ "data-state": e.state, "data-icon": e.icon, ...colors }}
       orb={{ label: e.name, pressed: on, intensity: 0.7, onToggle, children: <ToggleIconSvg icon={e.icon} /> }}
       unavailable={unav}
       lastSeen={e.lastSeen}
@@ -71,7 +71,7 @@ export function ToggleCard({ entity: e, history, variant, footprint, showControl
       bareValue={valText}
       readout={{ value: unav ? null : word, duplicate: true, word: true }}
       onClose={onClose}
-      control={<TogglePill label={`${e.name}: ${word} · ${on ? ends : "Turn on"}`} on={on} onToggle={onToggle} extra={on ? ends : "Turn on"}>{word}</TogglePill>}
+      control={<TogglePill binary={!eitherWay(e)} label={`${e.name}: ${word} · ${on ? ends : "Turn on"}`} on={on} onToggle={onToggle} extra={on ? ends : "Turn on"}>{word}</TogglePill>}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: toggleKind(e) }}
     >
       {!unav && (

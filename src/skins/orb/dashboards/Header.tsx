@@ -9,6 +9,8 @@ export interface HeaderProps {
   title: string;
   /** Replaces the date under the title, e.g. "Comfortable · 21.4°". */
   subtitle?: ReactNode;
+  /** Optional shortcut to details, for example a room camera. */
+  shortcut?: { label: string; icon: ReactNode; onOpen: () => void };
   /** Show the clock on the right. */
   showTime?: boolean;
   /** 12 or 24 hour clock, the page's (`DashboardPage` says every card's times on it). Defaults to the dashboard's, else the locale's. */
@@ -27,7 +29,7 @@ export interface HeaderProps {
  * width (phone to wall panel). The clock ticks on the minute with no animation, in tabular figures,
  * so nothing shifts as the time changes.
  */
-export function Header({ title, subtitle, showTime, hourCycle, locale, timeZone, now: fixed }: HeaderProps) {
+export function Header({ title, subtitle, shortcut, showTime, hourCycle, locale, timeZone, now: fixed }: HeaderProps) {
   const now = useNow(fixed);
   // The page's clock, the one its cards say their times on.
   const cycle = useHourCycle({ hourCycle, locale });
@@ -46,6 +48,11 @@ export function Header({ title, subtitle, showTime, hourCycle, locale, timeZone,
             <time dateTime={now.toISOString()}>{main}</time>
             {period && <small>{period}</small>}
           </p>
+        )}
+        {shortcut && (
+          <button className="hh-shortcut" type="button" aria-label={shortcut.label} aria-haspopup="dialog" onClick={shortcut.onOpen}>
+            {shortcut.icon}
+          </button>
         )}
       </header>
     </div>

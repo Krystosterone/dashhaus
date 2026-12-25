@@ -12,3 +12,5 @@
 
 /* A preset's name keeps to two lines on its chip, so a long one doesn't stretch its row. */
 .fn .hd-chip > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+.hd.fn { --tone: var(--tone-air); }

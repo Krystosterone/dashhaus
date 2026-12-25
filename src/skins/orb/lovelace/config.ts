@@ -287,7 +287,7 @@ const KINDS = (Object.keys(KIND_SPECS) as Kind[]).reduce((table, kind) => {
 
 /** Keys a card once took and no longer does, each with what to write instead, said in place of "did you mean". */
 const RETIRED_KEYS: Record<string, string> = {
-  color: "\"color\" is gone: a card has no colour of its own, and the dashboard's \"accent\" sets the one colour every card is on in",
+  color: "\"color\" is gone: Orb colours active controls by function. The dashboard's \"accent\" sets the colour for levels and selections",
 };
 
 const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {

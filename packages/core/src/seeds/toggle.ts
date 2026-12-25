@@ -36,6 +36,10 @@ export const TOGGLE_SEEDS = {
       description: "Sets back the heating, turns off lights and arms the cameras.", lastChanged: "Sun 20:10" },
     past: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
+  sleeping: {
+    entity: { entityId: "input_boolean.sleep_mode", name: "Sleep mode", state: "on", icon: "moon", lastChanged: "10:58" },
+    past: [1, 1, 1, 1, 1, 1, 1, 0.1, 0, 0, 0.03],
+  },
   novaSleep: {
     entity: { entityId: "input_boolean.nova_sleep_mode", name: "Nova Sleep", area: "Nursery", state: "off", icon: "moon",
       description: "Dims the upstairs hallway, mutes speakers near Nursery and holds the doorbell chime.", lastChanged: "07:05" },

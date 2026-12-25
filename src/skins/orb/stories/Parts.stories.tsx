@@ -156,14 +156,14 @@ function AllParts() {
 
   return (
     <div style={{ maxWidth: 760, fontFamily: "var(--font)", color: "var(--ink)" }}>
-      <Part name="Orb" rule="The round main toggle, raised: tap it to switch, press and hold for details. On is the accent; energy adds a bloom that scales with how much is flowing. Unavailable is dashed.">
+      <Part name="Orb" rule="The round main toggle, raised: tap it to switch, press and hold for details. Active controls share a tint by function. Energy adds a glow that follows the level. Unavailable is dashed.">
         <State label="Off"><Orb label="Lamp off" pressed={false} onToggle={() => {}}><IconBulb /></Orb></State>
         <State label="On, tap it"><Orb label="Lamp" pressed={lamp} onToggle={() => setLamp(!lamp)}><IconBulb /></Orb></State>
         <State label="On, dim"><Orb label="Lamp at 10%" pressed intensity={0.1} onToggle={() => {}}><IconBulb /></Orb></State>
         <State label="Small"><Orb label="Small lamp" pressed small onToggle={() => {}}><IconBulb /></Orb></State>
         <State label="Unavailable"><Orb label="Lamp unavailable" pressed={false} unavailable onToggle={() => {}}><IconBulb /></Orb></State>
       </Part>
-      <Part name="Orb, a state" cardRole="state" rule="On without energy (a mode, an armed alarm): the same accent, no bloom.">
+      <Part name="Orb, a state" cardRole="state" rule="An active mode or armed alarm uses a tint without a glow.">
         <State label="On"><Orb label="Do not disturb" pressed onToggle={() => {}}><IconBulb /></Orb></State>
       </Part>
 
@@ -185,9 +185,12 @@ function AllParts() {
         <State label="Warning, urgent: the marker solid" width={220}><CardTitle id="parts-title-urgent" name="Side door"><p className="hd-area"><AlertStatus label="Warning: Side door: Jammed, it may not be locked" level="urgent">Jammed</AlertStatus></p></CardTitle></State>
       </Part>
 
-      <Part name="Toggle pill" rule="A full-width button: raised when off, the accent when on. A unit whose status already says Off gets the quieter Turn on. One with nothing to do now (a step at its bound) lies flat, disabled. Its words end in an ellipsis, never cut at its edge; what a press does is whole, the state giving way before it, and under 260 px the pill says the press alone, its card's status line saying the state it dropped (Said).">
+      <Part name="Toggle pill" rule="A full-width button, tinted when on. Compact binary controls show a switch. A unit whose status already says Off gets the quieter Turn on. One with nothing to do now (a step at its bound) lies flat, disabled. Its words end in an ellipsis, never cut at its edge; what a press does is whole, the state giving way before it, and under 260 px the pill says the press alone, its card's status line saying the state it dropped (Said).">
         <State label="Off" width={220}><TogglePill label="Fan off" on={false} onToggle={() => {}}>Off</TogglePill></State>
         <State label="On, tap it" width={220}><TogglePill label="Fan" on={pill} onToggle={() => setPill(!pill)}>{pill ? "On" : "Off"}</TogglePill></State>
+        <State label="Compact switch" width={100}>
+          <div className="hd--compact"><TogglePill binary label="Sound" on={pill} onToggle={() => setPill(!pill)}>{pill ? "On" : "Off"}</TogglePill></div>
+        </State>
         <State label="Turn on" width={220}><TogglePill label="Turn on heat" on={false} turnOn onToggle={() => {}}>Turn on</TogglePill></State>
         <State label="Disabled: nothing to do now, lies flat" width={220}><TogglePill label="Living room TV: volume up" disabled onToggle={() => {}}>Up</TogglePill></State>
         <State label="Its state and what a press does" width={300}><TogglePill label="Kitchen speaker: Playing · Pause" on onToggle={() => {}} action="Pause">Playing</TogglePill></State>
@@ -272,7 +275,7 @@ function AllParts() {
         <State label="Unavailable" width={280}><Picture picture={held("ready", PICTURE_DOORSTEP)} label="Front door camera" unavailable onOpen={() => {}} /></State>
       </Part>
 
-      <Part name="Unavailable" rule="What stands in a card's slot when its entity is unavailable: a dashed outline and muted text. Nothing else is dashed.">
+      <Part name="Unavailable" rule="Muted words replace the control. The orb has a dashed outline.">
         <State label="In a card" width={280}><UnavailableSlot lastSeen="10:42" /></State>
       </Part>
 

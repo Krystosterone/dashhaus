@@ -40,6 +40,10 @@ export const LIGHT_SEEDS = {
     entity: { entityId: "light.shelf_strip", name: "Shelf strip", area: "Living room", state: "unavailable", supportsBrightness: true, lastSeen: "10:42" },
     past: [0, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.3, "unavailable"],
   },
+  nightSwitch: {
+    entity: { entityId: "light.nursery_lamp", name: "Night light", area: "Nursery", state: "off", supportsBrightness: false, lastChanged: "10:58" },
+    past: [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1],
+  },
   nightLight: {
     entity: { entityId: "light.nova_night_light", name: "Night light", area: "Nursery", state: "on", supportsBrightness: true, brightness: 3, supportsColor: true, hs: [31.086, 94.488], lastChanged: "10:58" },
     past: [0, 0, 0.03, 0.03, 0, 0, 0.03, 0.03, 0, 0, 0.03],

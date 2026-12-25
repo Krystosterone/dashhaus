@@ -29,3 +29,13 @@
 /* The sheet's header owns the temperature; its readout keeps a clearly captioned humidity value. */
 .hd--sheet .sw-t { display: none; }
 .hd--sheet .sw-h .sw-value { font-size: 20px; }
+
+/* Give both readings a caption when the name still has room. */
+@container hd (min-width: 350px) {
+  .sw.hd--compact:not([data-control="off"]) .hd-slot:has(.sw-bar) { width: 162px; }
+  .sw.hd--compact .sw-bar { column-gap: 16px; padding-inline-end: 6px; }
+  .sw.hd--compact :is(.sw-t, .sw-h) { display: grid; row-gap: 3px; }
+  .sw.hd--compact .sw-h { border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }
+  .sw.hd--compact .hd-label { display: block; font-size: 11.5px; color: var(--ink-2); }
+  .sw.hd--compact .sw-value { font-size: 19px; font-weight: 600; color: var(--ink); }
+}

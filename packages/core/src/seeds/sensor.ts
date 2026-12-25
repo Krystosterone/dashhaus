@@ -28,6 +28,11 @@ export const SENSOR_SEEDS = {
     [20.1, 19.9, 19.7, 19.6, 19.5, 19.6, 20.2, 20.9, 21.3, 21.0, 21.0],
     [46, 46, 47, 47, 47, 46, 45, 44, 44, 44, 44],
   ),
+  nursery: seed(
+    { entityId: "sensor.nursery", name: "Nursery", area: "Nursery", state: "ok", temperature: 22.3, humidity: 42, unit: "°C", lastUpdated: "11:52" },
+    [21.2, 21.2, 20.9, 21.0, 21.4, 21.8, 22, 22.2, 22.3, 22.2, 22.3],
+    [46, 46, 47, 47, 47, 46, 45, 44, 43, 42, 42],
+  ),
   bedroom: seed(
     { entityId: "sensor.bedroom", name: "Bedroom", area: "Bedroom", state: "ok", temperature: 20.1, humidity: 52, unit: "°C", battery: 64, lastUpdated: "11:50" },
     [19.2, 19.0, 18.9, 18.8, 18.8, 18.9, 19.4, 19.9, 20.0, 20.1, 20.2],

@@ -46,8 +46,7 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
   // A unit that can't be switched from where it is (a heat-only thermostat has no off) draws its mode icon bare, and
   // its mode in words, where a press would send what Home Assistant refuses.
   const switchable = canSwitch(e);
-  // On is the accent orb. Running is energy: the orb blooms and the card glows. Which way it works
-  // (heat or cool) is the mode icon and the action words, not a colour.
+  // On tints the orb. Running is energy: the orb blooms and the card glows. The mode icon and action words distinguish heat from cool.
   const colors = paint(active ? "energy" : "state", active ? 0.9 : 0);
 
   const cur = e.currentTemperature;
@@ -58,7 +57,7 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
   // "No reading yet" in its place, and nothing where the thermostat never reports one (spec/cards.md).
   const missing = cur == null ? roomTemperatureBlank(e) : undefined;
   const room = cur != null ? (compact ? `${fmtCurrent(cur)}°` : nowText(`${fmtCurrent(cur)}°`)) : missing === NOT_REPORTED ? null : missing;
-  const status = unav ? area ?? "Unavailable" : [room, ACTION_LABEL[action]].filter(Boolean).join(" · ");
+  const status = unav ? area ?? (compact ? lastSeenFact(e.lastSeen) : "Unavailable") : [room, ACTION_LABEL[action]].filter(Boolean).join(" · ");
   // The compact cue: the mode and its setpoint, in figures, so no word is said twice.
   const modePrefix = compact && on ? `${modeLabel(mode)} · ` : "";
   const setText = unav ? "Unavailable" : !on ? "Off" : range ? `${modePrefix}${e.targetLow === e.targetHigh ? `${fmtTarget(e.targetLow!)}°` : `${fmtTarget(e.targetLow!)}–${fmtTarget(e.targetHigh!)}°`}` : single ? `${modePrefix}${fmtTarget(e.targetTemperature!)}°` : modeLabel(mode);
@@ -95,7 +94,7 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
       name={e.name}
       attrs={{ "data-state": unav ? "unavailable" : on ? (active ? "active" : "idle") : "off", "data-action": action, ...colors }}
       orb={switchable || unav ? {
-        label: `${e.name}, ${on ? modeLabel(mode) : "off"}`, pressed: on, intensity: active ? 1 : 0.4, onToggle,
+        label: unav ? `${e.name}, unavailable` : `${e.name}, ${on ? modeLabel(mode) : "off"}`, pressed: on, intensity: active ? 1 : 0.4, onToggle,
         children: icon,
       } : undefined}
       glyph={switchable || unav ? undefined : icon}

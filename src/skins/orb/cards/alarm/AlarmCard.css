@@ -1,8 +1,8 @@
 /* Security alarm. Shell, header, badge, today strip and sheet come from src/shared/card.css. */
 
-/* Badge: the accent when armed (on); a triggered alarm alone gets the exceptional warn fill. */
-.al[data-armed] .hd-orb--static { color: var(--on-accent); }
-.al[data-armed] .hd-orb--static .hd-orb-i { background: var(--accent); }
+/* Badge: a tint when armed (on); a triggered alarm alone gets the exceptional warn fill. */
+.al[data-armed] .hd-orb--static { color: var(--tone); }
+.al[data-armed] .hd-orb--static .hd-orb-i { background: var(--tint); }
 .al[data-state="triggered"] .hd-orb--static .hd-orb-i { background: var(--warn); color: var(--on-warn); box-shadow: none; }
 /* The readout says the mode in words, the shared hd-num--word: only the sheet shows it, the switch saying it on the card. */
 
@@ -175,3 +175,5 @@
   .al-thumb { transition: background-color 200ms var(--ease-out); }
   .al-seg, .al-cd-b { scale: none !important; }
 }
+
+.hd.al { --tone: var(--tone-connected); }

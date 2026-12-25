@@ -173,7 +173,9 @@ function Row({ row, id }: { row: RowLayoutConfig; id?: string }) {
   return (
     <section id={id} data-section-id={id} className="dash-sec" aria-label={row.title}>
       <h2 className="dash-sec-h">{row.title}{row.note && <small>{row.note}</small>}</h2>
-      <CardHeadingLevelContext.Provider value={3}>{grid}</CardHeadingLevelContext.Provider>
+      <AreaHeading.Provider value={row.title}>
+        <CardHeadingLevelContext.Provider value={3}>{grid}</CardHeadingLevelContext.Provider>
+      </AreaHeading.Provider>
     </section>
   );
 }

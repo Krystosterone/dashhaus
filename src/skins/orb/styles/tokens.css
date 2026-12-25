@@ -1,23 +1,28 @@
 /* Design tokens. Light values on :root, dark values for system dark mode and for an explicit
    data-orb-theme="dark" on <html> (or the Lovelace card's host). data-orb-theme="light" forces light. The attribute
    is Orb's own (spec/skins.md → A theme attribute of its own).
-   Palette: neutrals everywhere; ONE accent hue, solid, means on (lit, running, armed, a mode, chosen);
-   a dashed outline means unavailable; warn as text; inverse (--inv-*) for the one urgent action, never a
-   state. Surfaces say what a control does: --btn is raised (tap it), --groove is recessed (slide or set
-   along it). A card's own colour is opt-in and only ever goes in its orb. */
+   Function colours identify devices. The dashboard accent marks levels, selections and navigation.
+   An active control pairs its tint with a position, words or an icon. */
 :root {
-  /* The accent. Swap these two numbers (chroma, hue) to re-colour active state;
+  /* The accent. Swap these two numbers (chroma, hue) to re-colour levels and selections;
      lightness comes from the theme. Default: Crextio yellow. */
   --brand-c: 0.145;
   --brand-h: 92;
 
-  --bg-a: oklch(0.915 0.004 250);
-  --bg-b: oklch(0.948 0.01 95);
-  --bg-c: oklch(0.925 0.018 95);
-  --card: oklch(1 0 0 / 0.56);
+  --bg-a: oklch(0.964 0.008 85);
+  --bg-b: oklch(0.955 0.008 85);
+  --bg-c: oklch(0.947 0.01 85);
+  --card: oklch(0.997 0.005 95);
   --card-solid: oklch(0.982 0.006 95);
   --card-edge: oklch(1 0 0 / 0.85);
   --ink: oklch(0.22 0.006 80);
+  --moon: #805bbf;
+  --tone-sleep: #7045b6;
+  --tone-sound: #a63488;
+  --tone-warm: #995300;
+  --tone-air: #1864a6;
+  --tone-connected: #097456;
+  --tone-pulse: #be3352;
   --ink-2: oklch(0.44 0.006 80);
   --ink-3: oklch(0.52 0.006 80);
   --line: oklch(0.22 0.006 80 / 0.1);
@@ -31,14 +36,16 @@
   --on-warn: oklch(0.99 0.005 60);
   --accent-l: 0.89;
   --accent-strong-l: 0.76;
-  --glow-a: 0.22;
-  --shadow: 0 1px 2px oklch(0.3 0.02 80 / 0.05), 0 18px 40px -24px oklch(0.3 0.03 80 / 0.25);
+  --glow-a: 0.12;
+  --shadow: 0 3px 10px oklch(0.3 0.02 80 / 0.06);
   /* UI language: a button is raised (tap it), a groove is recessed (slide or set along it). */
   --btn: oklch(0.995 0.003 95);
   --btn-shadow: inset 0 0 0 1px oklch(0.22 0.006 80 / 0.1), 0 1px 2px oklch(0.3 0.02 80 / 0.12), 0 3px 8px -3px oklch(0.3 0.02 80 / 0.16);
   --groove: oklch(0.22 0.006 80 / 0.065);
   --groove-shadow: inset 0 1px 2px oklch(0.22 0.006 80 / 0.1), inset 0 0 0 1px oklch(0.22 0.006 80 / 0.05);
 
+  --radius-card: 18px;
+  --font-figure: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font: "Urbanist", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Motion. Strong custom curves: built-in CSS easings are too weak. Never ease-in on UI.
@@ -52,10 +59,10 @@
 
   /* Type roles a dashboard tunes for viewing distance. Near: a phone or tablet in the hand. */
   --type-status: 13.5px;
-  --type-status-compact: 12.5px;
+  --type-status-compact: 13px;
   --type-status-leading: 1.3;
   --type-caption: 10.5px;
-  --type-readout-weight: 300;
+  --type-readout-weight: 600;
   --type-cue: 14px;
 }
 
@@ -67,19 +74,26 @@
   --type-status-compact: 14px;
   --type-status-leading: 1.2;
   --type-caption: 12px;
-  --type-readout-weight: 400;
+  --type-readout-weight: 700;
   --type-cue: 16px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-orb-theme="light"]) {
-    --bg-a: oklch(0.155 0.004 250);
-    --bg-b: oklch(0.175 0.008 90);
-    --bg-c: oklch(0.235 0.012 85);
-    --card: oklch(0.27 0.006 85 / 0.5);
-    --card-solid: oklch(0.225 0.006 85);
-    --card-edge: oklch(1 0 0 / 0.08);
+    --bg-a: oklch(0.178 0.003 350);
+    --bg-b: oklch(0.182 0.003 350);
+    --bg-c: oklch(0.193 0.004 350);
+    --card: oklch(0.244 0.004 350);
+    --card-solid: oklch(0.244 0.004 350);
+    --card-edge: oklch(1 0 0 / 0.025);
     --ink: oklch(0.96 0.004 95);
+    --moon: #ffdc94;
+    --tone-sleep: #bfa5ff;
+    --tone-sound: #e99ce3;
+    --tone-warm: #ffc46f;
+    --tone-air: #80c4ff;
+    --tone-connected: #80dcad;
+    --tone-pulse: #ff818b;
     --ink-2: oklch(0.77 0.006 90);
     --ink-3: oklch(0.67 0.006 90);
     --line: oklch(1 0 0 / 0.1);
@@ -93,8 +107,8 @@
     --on-warn: oklch(0.2 0.03 50);
     --accent-l: 0.87;
     --accent-strong-l: 0.84;
-    --glow-a: 0.14;
-    --shadow: 0 18px 44px -24px oklch(0 0 0 / 0.7);
+    --glow-a: 0.09;
+    --shadow: 0 3px 8px oklch(0 0 0 / 0.1);
     --btn: oklch(0.36 0.006 85);
     --btn-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), inset 0 0 0 1px oklch(1 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.45), 0 3px 8px -3px oklch(0 0 0 / 0.5);
     --groove: oklch(0 0 0 / 0.18);
@@ -103,13 +117,20 @@
   }
 }
 :root[data-orb-theme="dark"] {
-  --bg-a: oklch(0.155 0.004 250);
-  --bg-b: oklch(0.175 0.008 90);
-  --bg-c: oklch(0.235 0.012 85);
-  --card: oklch(0.27 0.006 85 / 0.5);
-  --card-solid: oklch(0.225 0.006 85);
-  --card-edge: oklch(1 0 0 / 0.08);
+  --bg-a: oklch(0.178 0.003 350);
+  --bg-b: oklch(0.182 0.003 350);
+  --bg-c: oklch(0.193 0.004 350);
+  --card: oklch(0.244 0.004 350);
+  --card-solid: oklch(0.244 0.004 350);
+  --card-edge: oklch(1 0 0 / 0.025);
   --ink: oklch(0.96 0.004 95);
+  --moon: #ffdc94;
+  --tone-sleep: #bfa5ff;
+  --tone-sound: #e99ce3;
+  --tone-warm: #ffc46f;
+  --tone-air: #80c4ff;
+  --tone-connected: #80dcad;
+  --tone-pulse: #ff818b;
   --ink-2: oklch(0.77 0.006 90);
   --ink-3: oklch(0.67 0.006 90);
   --line: oklch(1 0 0 / 0.1);
@@ -123,8 +144,8 @@
   --on-warn: oklch(0.2 0.03 50);
   --accent-l: 0.87;
   --accent-strong-l: 0.84;
-  --glow-a: 0.14;
-  --shadow: 0 18px 44px -24px oklch(0 0 0 / 0.7);
+  --glow-a: 0.09;
+  --shadow: 0 3px 8px oklch(0 0 0 / 0.1);
   --btn: oklch(0.36 0.006 85);
   --btn-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), inset 0 0 0 1px oklch(1 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.45), 0 3px 8px -3px oklch(0 0 0 / 0.5);
   --groove: oklch(0 0 0 / 0.18);

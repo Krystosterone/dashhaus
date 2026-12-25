@@ -19,8 +19,8 @@ import "./card.css";
 export type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 /* ---------- Colour ----------
-   One accent hue (tokens.css --brand-c/--brand-h, set for a whole dashboard by its `accent`) means on: solid for
-   energy, soft for on-but-not-energy. Neutrals for the rest. A card has no colour of its own. */
+   The model determines active state. A shared tone tints active controls by function.
+   The dashboard accent marks levels and selections. */
 
 /** `CardProps` are the props every card takes, whatever its entity: the frame's. */
 export type { CardFootprint, CardProps, SheetProps, TileProps };
@@ -45,7 +45,7 @@ export interface ActionCardProps<A> extends CardProps {
 export const BundleLid = createContext<{ title: string; area?: string } | null>(null);
 
 /**
- * The area a column's heading names (a wall's column, spec/orb.md → Dashboards): a card in that area doesn't repeat
+ * The area a section or column names (spec/orb.md → Dashboards): a card in that area doesn't repeat
  * it, as a titled bundle's members don't repeat their lid's room. Its sheet, seen without the heading, still says it.
  */
 export const AreaHeading = createContext<string | null>(null);
@@ -112,7 +112,7 @@ export interface OrbProps {
   children: ReactNode;
 }
 export function Orb({ label, pressed, unavailable, intensity = 1, small, onToggle, onLongPress, children }: OrbProps) {
-  const press = usePress({ onPress: onToggle, onHold: onLongPress, pressed, unavailable });
+  const press = usePress({ onPress: onToggle, onHold: onLongPress, pressed: unavailable ? undefined : pressed, unavailable });
   return (
     <button className={`hd-orb${small ? " hd-orb--sm" : ""}`} aria-label={label} style={{ "--b": intensity } as Vars} {...press}>
       <span className="hd-orb-i">{children}</span>
@@ -213,7 +213,7 @@ export function AlarmPill({ alert, more, value, action }: { alert: ReactNode; mo
   );
 }
 
-/** Full-width toggle button: raised when off, the accent when on. */
+/** A tinted toggle when on. Compact binary controls show the switch position. */
 /** `turnOn`: the off-state control of a unit whose status line already says Off (climate, humidifier). */
 /** Without `on` it acts once (Refresh, New code): raised, and not announced as a toggle. */
 /** `disabled`: nothing to do now (a step at its bound): it lies flat, as a disabled button does. */
@@ -222,11 +222,11 @@ export function AlarmPill({ alert, more, value, action }: { alert: ReactNode; mo
  * pressing it does, so it is whole: the state gives way before it, and under 260 px the pill says the action alone, the
  * card's status line saying the state it dropped (`Said`; spec/orb.md → A pill says what a press does).
  */
-export function TogglePill({ label, on, onToggle, children, extra, action, turnOn, disabled }: { label: string; on?: boolean; onToggle: () => void; children: ReactNode; extra?: ReactNode; action?: ReactNode; turnOn?: boolean; disabled?: boolean }) {
+export function TogglePill({ label, on, onToggle, children, extra, action, turnOn, disabled, binary }: { binary?: boolean; label: string; on?: boolean; onToggle: () => void; children: ReactNode; extra?: ReactNode; action?: ReactNode; turnOn?: boolean; disabled?: boolean }) {
   const press = usePress({ onPress: onToggle, pressed: on, disabled });
   const second = action ?? extra;
   return (
-    <button className={turnOn ? "hd-btn hd-pill hd-pill--turn-on" : "hd-btn hd-pill"} aria-label={label} {...press}>
+    <button data-switch={binary && on != null && !action && !turnOn ? "" : undefined} className={turnOn ? "hd-btn hd-pill hd-pill--turn-on" : "hd-btn hd-pill"} aria-label={label} {...press}>
       <span className="hd-pill-w">{children}</span>
       {second && <span className="hd-pill-x" data-action={action ? "" : undefined}>{second}</span>}
     </button>
@@ -256,7 +256,7 @@ export function Facts({ start, end, warn }: { start?: ReactNode; end?: ReactNode
 }
 
 /**
- * The slot of an entity Home Assistant reports unavailable: a dashed outline, its word and when it was last seen.
+ * The slot of an entity Home Assistant reports unavailable: its word and when it was last seen.
  * `word` says why where the card knows ("Charging"); default "Unavailable".
  */
 export function UnavailableSlot({ lastSeen, word = "Unavailable" }: { lastSeen?: string; word?: string }) {

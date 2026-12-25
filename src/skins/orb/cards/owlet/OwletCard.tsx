@@ -1,7 +1,7 @@
 import type { OwletEntity, OwletHistory } from "@dashhaus/core/entities/owlet/types";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { rangeSummary, todaySummary } from "@dashhaus/core/entities/today";
-import { HeartIcon, OwletIcon } from "./icons";
+import { HeartIcon, OwletIcon, SleepIcon } from "./icons";
 import { ALERT_SAID, ALERT_WORD, CHARGING, SLEEP_FIGURE, SLEEP_FIGURE_UNKNOWN, SLEEP_UNKNOWN, SLEEP_WORD, VITAL_ALERTS, fmtBpm, fmtOxygen, normalize, rankAlerts, staleSaid, staleText } from "@dashhaus/core/entities/owlet/readings";
 import { URGENT_PROBLEMS, owletSeverity } from "@dashhaus/core/entities/owlet/severity";
 import { AlarmPill, AlertStatus, CardFrame, Readout, SheetBlock, Today, TodayStrip, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
@@ -10,7 +10,7 @@ import "./OwletCard.css";
 
 export interface OwletCardProps extends CardProps {
   entity: OwletEntity;
-  /** Today's sleep on the featured footprint; heart rate and oxygen too in the sheet. */
+  /** Today's sleep, heart rate and oxygen in the sheet. */
   history?: OwletHistory;
   /** Card only: the name and the readings open the details sheet. */
   onOpenDetails?: () => void;
@@ -24,22 +24,20 @@ export interface OwletCardProps extends CardProps {
  * The sleep state leads the readout as a figure of its own, before the two vitals; a compact row, or a card whose
  * slot the alarm fills, says it on the status line instead, so it shows in every state the sock reads in.
  * While readings arrive, the heart beside the heart rate beats; once they stop, it stands still, the figures
- * dim, and the status line warns since when. The base station's alerts show too: a vitals alert fills the slot
+ * dim, and the status line warns since when. The base station's alerts show too: a vitals alert leads the readout
  * in warn, a problem with the sock or base leads the status line. The base station is switched in the sheet only:
  * a stray tap on a dashboard must never silence a baby monitor.
  */
 export function OwletCard({ entity: e, history, variant, footprint, showControl, onOpenDetails, onClose, onBaseToggle }: OwletCardProps) {
   const card = useCard("ow", { variant, footprint, showControl, area: e.area });
-  const { nameId, sheet, compact, area } = card;
+  const { nameId, sheet, compact, featured, area } = card;
   const sleep = e.state === "unavailable" ? undefined : e.state;
   const hr = e.heartRate, o2 = e.oxygen;
   // Off the network or charging: nothing to show. A sleep state or a reading alone still shows.
   const offline = sleep == null && hr == null && o2 == null;
   const colors = paint("reading", 0);
 
-  // A vitals alert is the alarm going off: the slot fills with warn, like a triggered security alarm, whatever
-  // else the card would show. A device problem, or readings that stopped, leads the status line with the warn
-  // marker. Never a glow, and always in words.
+  // A vitals alarm takes the headline or the pill. Device problems lead the status line.
   const { vitals, problems } = rankAlerts(e.alerts);
   const stale = !offline && e.live === false;
   // Core ranks it (a vitals alert is the alarm, a stop in the monitoring urgent, a low battery advisory); the card
@@ -69,10 +67,10 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
     : stale ? <AlertStatus label={problemLabel!}>{staleWords}</AlertStatus>
     : baseOff ? "Base station off"
     : null;
-  // An alarm fills the slot with its alert and figure, in compact rows too; the status line keeps its plain words.
+  // During an alarm the status line keeps the sleep state.
   const status = offline ? (problem ? lead : e.charging ? CHARGING : "Unavailable")
     // After a warning a narrow compact row has room for the figure alone ("Stopped 11:49 · Deep"), not its phrase.
-    : sleepInStatus ? (lead && sleep ? <>{lead} · <span className="ow-sl-l">{sleepWord}</span><span className="ow-sl-s">{SLEEP_FIGURE[sleep]}</span></> : <>{lead}{lead && " · "}{sleepWord}</>)
+    : sleepInStatus ? (lead && sleep ? <>{lead}<span className="ow-sep"> · </span><span className="ow-sl-l">{sleepWord}</span><span className="ow-sl-s">{SLEEP_FIGURE[sleep]}</span></> : <>{lead}{lead && " · "}{sleepWord}</>)
     : lead ?? area;
   // Under 320px a compact row keeps only this line, so it carries the alert, the sleep state and the readings.
   // Before a first reading the figures' place waits ("Waiting…"), as the readout does (spec/cards.md).
@@ -81,27 +79,38 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   const sub = vitalText ?? subText;
   const subLabel = vitalText ? `Alert: ${e.name}: ${vitalSaid}` : problemLabel;
 
+  // Keep the two readings in place under the headline, including during an alarm.
+  const focus = (featured || sheet) && (!offline || !!vital);
   const bar = (
     <span className="hd-bar ow-bar">
-      <span className="hd-metric ow-metric ow-metric--sleep">
-        <span className="hd-label ow-label">Sleep</span>
-        {sleep ? <span className="ow-value hd-metric-v ow-sleep">{SLEEP_FIGURE[sleep]}</span> : <span className="ow-sleep-none">{SLEEP_FIGURE_UNKNOWN}</span>}
-      </span>
+      {focus ? (
+        <span className="ow-headline">
+          <b>{vital ? ALERT_WORD[vital] : sleepWord}</b>
+          {vital && vitals.length > 1 && <span>{vitals.slice(1).map((a) => ALERT_WORD[a]).join(" · ")}</span>}
+          {!sheet && !vital && !stale && e.lastUpdated && <span>Updated {e.lastUpdated}</span>}
+          {!vital && !level && !baseOff && (sleep === "deep_sleep" || sleep === "light_sleep") && <SleepIcon />}
+        </span>
+      ) : (
+        <span className="hd-metric ow-metric ow-metric--sleep">
+          <span className="hd-label ow-label">Sleep</span>
+          {sleep ? <span className="ow-value hd-metric-v ow-sleep">{SLEEP_FIGURE[sleep]}</span> : <span className="ow-sleep-none">{SLEEP_FIGURE_UNKNOWN}</span>}
+        </span>
+      )}
       <span className="ow-vitals">
-      {hr != null && (
-        <span className="hd-metric ow-metric ow-metric--heart">
-          <span className="ow-heart" data-live={e.live || undefined}><HeartIcon /></span>
-          <span className="hd-label ow-label"><span className="hd-label-long">Heart rate</span><span className="hd-label-short">Heart</span></span>
-          <span className="ow-value hd-metric-v">{fmtBpm(hr)}<small>bpm</small></span>
-        </span>
-      )}
-      {o2 != null && (
-        <span className="hd-metric ow-metric ow-metric--oxygen">
-          <span className="hd-label ow-label">Oxygen</span>
-          <span className="ow-value hd-metric-v">{fmtOxygen(o2)}<small>%<span className="ow-compact-unit"> O₂</span></small></span>
-        </span>
-      )}
-      {hr == null && o2 == null && <span className="hd-none">Waiting…</span>}
+        {hr != null && (
+          <span className="hd-metric ow-metric ow-metric--heart" data-alarm={vitals.some((a) => a.endsWith("heart_rate")) || undefined}>
+            <span className="ow-heart" data-live={e.live || undefined}><HeartIcon /></span>
+            <span className="hd-label ow-label"><span className="hd-label-long">Heart rate</span><span className="hd-label-short">Heart</span></span>
+            <span className="ow-value hd-metric-v">{fmtBpm(hr)}<small>bpm</small></span>
+          </span>
+        )}
+        {o2 != null && (
+          <span className="hd-metric ow-metric ow-metric--oxygen" data-alarm={vitals.some((a) => a.endsWith("oxygen")) || undefined}>
+            <span className="hd-label ow-label">Oxygen</span>
+            <span className="ow-value hd-metric-v">{fmtOxygen(o2)}<small>%<span className="ow-compact-unit"> O₂</span></small></span>
+          </span>
+        )}
+        {hr == null && o2 == null && <span className="hd-none">Waiting…</span>}
       </span>
     </span>
   );
@@ -116,22 +125,26 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
     <CardFrame
       card={card}
       name={e.name}
-      attrs={{ "data-state": offline ? "unavailable" : sleep ?? "unknown", "data-stale": stale ? "true" : undefined, ...colors }}
+      attrs={{ "data-state": offline ? "unavailable" : sleep ?? "unknown", "data-focus-reading": focus ? "" : undefined, "data-stale": stale ? "true" : undefined, ...colors }}
       level={level}
       glyph={<OwletIcon off={offline} />}
       unavailable={offline}
       lastSeen={e.lastSeen}
-      // Home Assistant reports a charging sock unavailable: the dashed slot stays, and says why.
+      // Home Assistant reports a charging sock unavailable. Keep its reason visible.
       unavailableWord={e.charging ? CHARGING : undefined}
       onOpen={onOpenDetails}
-      status={status}
+      status={focus && !lead && !vital && e.live ? <span className="ow-live">Live</span> : status}
       value={sub}
       alert={subLabel}
       // An urgent problem, or readings that stopped, takes a compact row's readout in its own words.
       warning={problem && URGENT_PROBLEMS.has(problem) ? ALERT_WORD[problem] : staleWords}
       bareValue={offline ? subText : readings || "Waiting…"}
       onClose={onClose}
-      urgent={vital ? (
+      urgent={vital && focus ? (
+        <div className="ow-alarm" role="alert" aria-label={vitalSaid ?? undefined}>
+          <Readout label={`${e.name}: ${vitalSaid}. ${spoken}`} onOpen={sheet ? undefined : onOpenDetails}>{bar}</Readout>
+        </div>
+      ) : vital ? (
         <AlarmPill alert={ALERT_WORD[vital]} more={vitals.length > 1 ? vitals.slice(1).map((a) => ALERT_WORD[a]).join(" · ") : undefined} value={vitalFigure} />
       ) : undefined}
       control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
@@ -155,7 +168,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
         </section>
       )}
 
-      {history && <Today title={sheet ? "Sleep today" : "Today"} samples={history.sleep} currentHour={history.currentHour} summary={todaySummary("asleep", history.asleepMinutes)} />}
+      {history && (sheet || (offline && !vital)) && <Today title={sheet ? "Sleep today" : "Today"} samples={history.sleep} currentHour={history.currentHour} summary={todaySummary("asleep", history.asleepMinutes)} />}
 
       <SheetBlock>
         {hrSeries && <TodayStrip title="Heart rate today" samples={hrSeries.samples} currentHour={history!.currentHour} summary={lowHigh(hrSeries, " bpm")} />}

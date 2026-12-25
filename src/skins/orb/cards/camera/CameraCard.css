@@ -29,7 +29,7 @@
   .cm[data-still]:not(.hd--compact):not(.hd--featured):not(.hd--sheet) .cm-since { display: none; }
 
   /* Featured: the still across the card under the header, 16:9 at a phone's card width; the state in words moves to
-     the header's readout. Unavailable keeps the dashed slot with when it was last seen, over the dashed well. */
+     the header's readout. Unavailable keeps the last contact time, over the dashed well. */
   .cm.hd--featured[data-still]:not(.hd--sheet):not([data-state="unavailable"]) .hd-head { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "orb title num"; }
   .cm.hd--featured[data-still]:not(.hd--sheet):not([data-state="unavailable"]) .hd-num { display: block; max-width: 40cqi; overflow: hidden; text-overflow: ellipsis; font-size: 24px; letter-spacing: -0.02em; }
   .cm.hd--featured[data-still]:not(.hd--sheet):not([data-state="unavailable"]) .hd-slot { display: none; }

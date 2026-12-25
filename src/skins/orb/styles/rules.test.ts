@@ -54,7 +54,7 @@ describe("colour: tokens only", () => {
 });
 
 describe("UI language: one meaning per signal", () => {
-  it("no hatching and no soft accent: off is the plain surface, on is the solid accent", () => {
+  it("keeps hatching and the retired accent tokens out of controls", () => {
     const bad: string[] = [];
     for (const f of cssFiles) {
       const body = css(f);

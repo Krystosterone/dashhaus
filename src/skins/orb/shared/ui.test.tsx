@@ -1,7 +1,7 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useRangeSlider, useSlider } from "@dashhaus/core/primitives";
-import { CardFrame, CardTitle, Picture, SheetClose, TodayStrip, UnavailableSlot, Track, detailsSheet, detailsTile, fmt1, fmtDuration, paint, useCard } from "./ui";
+import { CardFrame, CardTitle, Picture, SheetClose, TodayStrip, TogglePill, UnavailableSlot, Track, detailsSheet, detailsTile, fmt1, fmtDuration, paint, useCard } from "./ui";
 import type { CardProps } from "./ui";
 import { PICTURE_WORDS } from "@dashhaus/core/entities/picture";
 import { lastSeenFact } from "@dashhaus/core/entities/facts";
@@ -19,13 +19,28 @@ describe("paint", () => {
     expect(p["data-glow"]).toBe("");
     expect(p.style["--hd-glow"]).toBe(0.123);
   });
-  it("paints no colour of the card's own: every orb is the accent", () => {
+  it("leaves colour to the skin's shared tokens", () => {
     const p = paint("state", 0);
     expect(Object.keys(p).sort()).toEqual(["data-glow", "data-role", "style"]);
     expect(Object.keys(p.style)).toEqual(["--hd-glow"]);
   });
   it("carries the role through", () => {
     expect(paint("reading", 0)["data-role"]).toBe("reading");
+  });
+});
+
+describe("TogglePill", () => {
+  it("shows a switch only for a binary control with a known state and no separate action", () => {
+    const props = { label: "Light", onToggle: vi.fn(), binary: true };
+    const { rerender } = render(<TogglePill {...props} on={false}>Off</TogglePill>);
+    const button = screen.getByRole("button", { name: "Light", pressed: false });
+    expect(button.hasAttribute("data-switch")).toBe(true);
+    button.click();
+    expect(props.onToggle).toHaveBeenCalledOnce();
+    rerender(<TogglePill {...props}>Unknown</TogglePill>);
+    expect(button.hasAttribute("data-switch")).toBe(false);
+    rerender(<TogglePill {...props} on action="Confirm">On</TogglePill>);
+    expect(button.hasAttribute("data-switch")).toBe(false);
   });
 });
 

@@ -7,16 +7,31 @@
 }
 .hh-t { min-width: 0; }
 .hh-title {
-  margin: 0; font-size: clamp(30px, 4.2cqi, 48px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.05;
+  margin: 0; font-size: clamp(30px, 4.2cqi, 48px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.hh-sub:empty { display: none; }
 .hh-sub {
   margin: 6px 0 0; font-size: clamp(14px, 1.3cqi, 16px); font-weight: 500; color: var(--ink-2); line-height: 1.3;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* The clock's baseline sits on the date line; digits are tabular so the minute never nudges the layout. */
 .hh-time {
-  flex: none; margin: 0; font-size: clamp(32px, 5.4cqi, 68px); font-weight: 300; letter-spacing: -0.04em; line-height: 0.82;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
+  flex: none; margin: 0; font-size: clamp(32px, 5.4cqi, 68px); font-weight: 600; letter-spacing: -0.04em; line-height: 0.82;
+  font-family: var(--font-figure); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .hh-time small { margin-left: 0.2em; font-size: max(13px, 0.27em); font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
+
+.hh:has(.hh-shortcut) { align-items: center; }
+.hh-shortcut {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  background: var(--btn); color: var(--ink); box-shadow: var(--btn-shadow); border: none; border-radius: 50%;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: scale var(--press) var(--ease-out);
+}
+.hh-shortcut svg { width: 24px; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hh-shortcut:active { scale: 0.94; }
+.hh-shortcut:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .hh-shortcut { transition: none; }
+}

@@ -85,6 +85,14 @@ export const CLIMATE_SEEDS = {
     past: [0.6, 0.6, 0.5, 0.5, 0.6, 0.6, 0.4, 0, 0, 0, 0.3],
     activity: "heating",
   },
+  nurseryOffline: {
+    entity: {
+      entityId: "climate.nursery_heater", name: "Nursery heater", state: "unavailable",
+      hvacModes: ["off", "heat"], minTemp: 5, maxTemp: 30, step: 1, unit: "°C", lastSeen: "08:20",
+    },
+    past: [0.3, 0.3, 0.4, 0.3, 0.3, 0.4, 0.2, 0.1, 0, "unavailable", "unavailable"],
+    activity: "heating",
+  },
   unavailable: {
     entity: {
       entityId: "climate.garage", name: "Garage heater", area: "Garage", state: "unavailable",

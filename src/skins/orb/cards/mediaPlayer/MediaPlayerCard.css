@@ -100,3 +100,5 @@
   .hd--featured:not(.hd--sheet) .mp-now[data-art] { grid-template-columns: minmax(0, 1fr); }
   .hd--featured:not(.hd--sheet) .mp-now .hd-pic { display: none; }
 }
+
+.hd.mp { --tone: var(--tone-sound); }

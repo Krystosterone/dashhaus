@@ -30,7 +30,7 @@ export function HumidifierCard({ entity: e, history, variant, footprint, showCon
   const { uid, sheet, compact, area } = card;
   const unav = e.state === "unavailable";
   const on = e.state === "on";
-  // A state: on is the accent, with no glow. Humidifying is not light or heat, so it never claims the
+  // A state: on tints the orb, with no glow. Humidifying is not light or heat, so it never claims the
   // energy bloom (attention-budget skill); the action words say whether it is working.
   const colors = paint("state", 0);
 

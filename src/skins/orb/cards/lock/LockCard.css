@@ -45,3 +45,5 @@
   .lk.hd--compact .hd-pill-x { display: inline; }
   .lk.hd--compact .hd-pill { justify-content: space-between; }
 }
+
+.hd.lk { --tone: var(--tone-connected); }

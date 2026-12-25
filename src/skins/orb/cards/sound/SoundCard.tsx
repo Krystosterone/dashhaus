@@ -29,7 +29,7 @@ export function SoundCard({ entity: e, history, variant, footprint, showControl,
   const { uid, sheet, area } = card;
   const unav = e.state === "unavailable";
   const on = e.state === "on";
-  // A state: on is the accent, with no glow. "energy" (bloom and glow) is for light, heat or daylight; see the attention-budget skill.
+  // A state: on tints the orb, with no glow. "energy" (bloom and glow) is for light, heat or daylight; see the attention-budget skill.
   const colors = paint("state", 0);
   // The control carries the state word; the status line never repeats it.
   const word = soundWord(e);
@@ -55,7 +55,7 @@ export function SoundCard({ entity: e, history, variant, footprint, showControl,
       // The large readout is the volume, which no card control prints; without one it repeats the pill's word.
       readout={e.volume != null && !unav ? { value: <>{e.volume}<span>%</span></> } : { value: unav ? null : word, duplicate: true, word: true }}
       onClose={onClose}
-      control={<TogglePill label={`${e.name}: ${word}${cue ? ` · ${cue}` : ""}`} on={on} onToggle={onToggle} extra={cue}>{word}</TogglePill>}
+      control={<TogglePill binary label={`${e.name}: ${word}${cue ? ` · ${cue}` : ""}`} on={on} onToggle={onToggle} extra={cue}>{word}</TogglePill>}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: unav ? "" : soundAbilities(e) }}
     >
       {!unav && e.volume != null && onVolumeChange && (

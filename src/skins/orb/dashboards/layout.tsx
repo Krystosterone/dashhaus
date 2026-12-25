@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { HourCycleProvider } from "@dashhaus/core/hooks";
-import { CardHeadingLevelContext } from "../shared/ui";
+import { AreaHeading, CardHeadingLevelContext } from "../shared/ui";
 import type { Vars } from "../shared/ui";
 import { Header } from "./Header";
 import type { HeaderProps } from "./Header";
@@ -58,12 +58,14 @@ export function CardGrid({ columns = 1, gap, children }: { columns?: number; gap
 }
 
 /** A titled grid of cards. Each card sizes itself from its cell's width. `id` lets a nav find and jump to it. */
-export function Section({ id, title, note, columns = 1, gap, children }: { id?: string; title: string; note?: string; columns?: number; gap?: number; children: ReactNode }) {
+export function Section({ id, title, area, note, columns = 1, gap, children }: { id?: string; title: string; area?: string; note?: string; columns?: number; gap?: number; children: ReactNode }) {
   return (
     <section id={id} data-section-id={id} className="dash-sec" aria-label={title}>
       <h2 className="dash-sec-h">{title}{note && <small>{note}</small>}</h2>
       <CardHeadingLevelContext.Provider value={3}>
-        <CardGrid columns={columns} gap={gap}>{children}</CardGrid>
+        <AreaHeading.Provider value={area ?? title}>
+          <CardGrid columns={columns} gap={gap}>{children}</CardGrid>
+        </AreaHeading.Provider>
       </CardHeadingLevelContext.Provider>
     </section>
   );

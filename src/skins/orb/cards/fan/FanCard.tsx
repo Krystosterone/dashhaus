@@ -45,7 +45,7 @@ export function FanCard({ entity: e, history, variant, footprint, showControl, o
   // A fan that doesn't declare the way a press would switch it (no TURN_OFF, no TURN_ON) draws its icon bare, and its
   // state in words where the pill would be.
   const switchable = unav || canSwitchFan(e);
-  // A state: on is the accent, with no glow. Moving air is not light, heat or daylight, so a fan never claims the
+  // A state: on tints the orb, with no glow. Moving air is not light, heat or daylight, so a fan never claims the
   // energy bloom (attention-budget skill); the groove's fill and its words say how fast it runs.
   const colors = paint("state", 0);
 
@@ -85,7 +85,7 @@ export function FanCard({ entity: e, history, variant, footprint, showControl, o
       control={groove
         ? <SpeedBar id={`${uid}-speed`} label={`${e.name} speed`} percent={on && e.percentage != null ? e.percentage : percentOf(1, count)} count={count} on={on} onChange={onPercentageChange!} />
         : !switchable ? <p className="hd-st">{word}</p>
-        : <TogglePill label={`${e.name}: ${word}${cue ? ` · ${cue}` : ""}`} on={on} onToggle={onToggle} extra={cue}>{word}</TogglePill>}
+        : <TogglePill binary={!eitherWay(e) && !speed} label={`${e.name}: ${word}${cue ? ` · ${cue}` : ""}`} on={on} onToggle={onToggle} extra={cue}>{word}</TogglePill>}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: fanAbilities(e) }}
     >
       {extras && (

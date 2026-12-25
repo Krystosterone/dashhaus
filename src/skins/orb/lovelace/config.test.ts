@@ -183,10 +183,10 @@ describe("parseDashboardConfig", () => {
     ]);
   });
 
-  it("refuses a card's own colour, saying the accent sets the one colour", () => {
+  it("explains what the dashboard accent controls when refusing a card colour", () => {
     expect(problems({ cards: [{ entity: "light.a", color: "lavender" }, { bundle: "joined", cards: ["input_boolean.a", { entity: "input_boolean.b", color: "rose" }] }] })).toEqual([
-      'cards[0] (light.a): "color" is gone: a card has no colour of its own, and the dashboard\'s "accent" sets the one colour every card is on in',
-      'cards[1].cards[1] (input_boolean.b): "color" is gone: a card has no colour of its own, and the dashboard\'s "accent" sets the one colour every card is on in',
+      'cards[0] (light.a): "color" is gone: Orb colours active controls by function. The dashboard\'s "accent" sets the colour for levels and selections',
+      'cards[1].cards[1] (input_boolean.b): "color" is gone: Orb colours active controls by function. The dashboard\'s "accent" sets the colour for levels and selections',
     ]);
   });
 

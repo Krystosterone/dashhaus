@@ -17,3 +17,5 @@
   .vc.hd--compact .hd-pill-x { display: inline; }
   .vc.hd--compact .hd-pill { justify-content: space-between; }
 }
+
+.hd.vc { --tone: var(--tone-air); }

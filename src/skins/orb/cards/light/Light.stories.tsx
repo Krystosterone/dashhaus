@@ -40,7 +40,7 @@ type Story = StoryObj<typeof meta>;
 export const Dimmable: Story = {};
 /** Off, as Home Assistant reports it, with no brightness: the bar keeps its slot and says Off, and sliding it turns the light on. */
 export const Off: Story = { args: { light: "dimmableOff" } };
-/** A colour lamp: the nursery night light, amber at 3%. The status line names the colour; the orb stays the accent. */
+/** A colour lamp: the nursery night light, amber at 3%. The status line names the colour; the orb keeps its warm tint. */
 export const Colour: Story = { args: { light: "nightLight" } };
 export const DimmableWithoutWarmth: Story = { name: "Dimmable, no warmth", args: { light: "dimmableNoWarmth" } };
 export const OnOffOnly: Story = { name: "On / off only", args: { light: "onOff" } };

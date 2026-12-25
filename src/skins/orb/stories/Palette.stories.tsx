@@ -42,11 +42,18 @@ export const Roles: Story = {
       <Role title="Readout: look at it" rule="No container. Sensor readings, today's temperatures, a view-only alarm. Nothing that can't be pressed looks pressable.">
         <div style={{ ...pill, justifyItems: "start", fontSize: 20, fontWeight: 700 }}>21.4°</div>
       </Role>
-      <Role title="Solid accent: on" rule="Every on, whatever the role: lit, running, a mode, armed, open, a chosen chip. Energy adds the orb's bloom and the card's glow. One token, and no card has a colour of its own: the dashboard's accent changes every orb at once.">
-        <div style={{ ...pill, background: "oklch(var(--accent-l) var(--brand-c) var(--brand-h))", color: "var(--on-accent)" }}>On</div>
+      <Role title="Accent: levels and choices" rule="The dashboard accent marks the selected mode, the level and the current hour.">
+        <div style={{ ...pill, background: "oklch(var(--accent-l) var(--brand-c) var(--brand-h))", color: "var(--on-accent)" }}>Selected</div>
       </Role>
-      <Role title="Dashed: unavailable" rule="A dashed outline and muted text, on the orb and the control alike. Nothing else is dashed.">
-        <div style={{ ...pill, justifyItems: "start", paddingLeft: 16, outline: "1.5px dashed var(--ink-3)", outlineOffset: -1.5, color: "var(--ink-3)" }}>Unavailable</div>
+      <Role title="Active controls" rule="An active orb and its compact switch use the same colour. Air uses blue and sound uses pink.">
+        <div style={{ display: "flex", gap: 8 }}>
+          {["warm", "air", "sound", "sleep", "connected"].map((tone) => (
+            <span key={tone} style={{ background: "var(--tone-" + tone + ")", borderRadius: "50%", width: 28, height: 28 }} />
+          ))}
+        </div>
+      </Role>
+      <Role title="Dashed: unavailable" rule="The orb has a dashed outline. Muted text explains why the control is unavailable.">
+        <div style={{ ...pill, width: 48, outline: "1.5px dashed var(--ink-3)", outlineOffset: -1.5, color: "var(--ink-3)" }}>—</div>
       </Role>
       <Role title="Inverse: the urgent action" rule="Stop, Disarm, Cancel, Enter. A button to press, never a state.">
         <div style={{ ...pill, width: 96, background: "var(--inv-bg)", color: "var(--inv-fg)" }}>Stop</div>
