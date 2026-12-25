@@ -85,7 +85,8 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
   // Core ranks it (a garage door, door or gate left open is advisory); the card draws the level it is given.
   const level = coverSeverity(e);
   const warned = level != null;
-  const identity = area ?? CLASS_LABEL[e.deviceClass];
+  // A room heading already identifies this cover. Avoid substituting "Curtain" under "Curtains".
+  const identity = area ?? (e.area ? undefined : CLASS_LABEL[e.deviceClass]);
   const warning = warned ? leftOpenText(e.lastChanged) : undefined;
   const alertLabel = warned ? `Warning: ${e.name}: ${warning}` : undefined;
 
@@ -133,6 +134,8 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
   }
 
   // The compact value appears under the name, or in place of a hidden control.
+  // Stop replaces the direction between the arrows. Keep it under the name in the compact row.
+  const status = card.compact && showControl !== false && stopping && !settable ? word : areaText;
   const subText = unav ? "Unavailable" : warning ?? text;
   return (
     <CardFrame
@@ -144,7 +147,7 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails && (() => onOpenDetails())}
-      status={alertLabel ? <AlertStatus label={alertLabel}>{warning}</AlertStatus> : areaText}
+      status={alertLabel ? <AlertStatus label={alertLabel}>{warning}</AlertStatus> : status}
       value={subText}
       alert={alertLabel}
       readout={{ value: unav ? null : figure ? <>{pos}<span>%</span></> : word, duplicate: true, word: !figure }}

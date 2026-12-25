@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AreaHeading } from "../../shared/ui";
 import { CoverCard } from "./CoverCard";
 import type { CoverCardProps } from "./CoverCard";
 import { SETTLE_MS } from "@dashhaus/core/hooks";
@@ -39,6 +40,21 @@ const button = (name: string) => screen.getByRole("button", { name }) as HTMLBut
 afterEach(() => { vi.useRealTimers(); });
 
 describe("CoverCard", () => {
+  it("keeps the direction visible beside Stop in a compact row", () => {
+    const { container } = draw(COVER_SEEDS.gate.entity, { footprint: "compact" });
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Closing");
+    expect(button("Stop")).toBeTruthy();
+  });
+
+  it("does not replace the section's room with a redundant class name", () => {
+    const { container } = render(
+      <AreaHeading.Provider value="Living room">
+        <CoverCard entity={COVER_SEEDS.curtains.entity} footprint="compact" onOpenCover={vi.fn()} onCloseCover={vi.fn()} onStopCover={vi.fn()} />
+      </AreaHeading.Provider>,
+    );
+    expect(container.querySelector(".hd-area")?.textContent ?? "").toBe("");
+  });
+
   it("draws both curtain edges and one blind edge, each with one accessible slider", () => {
     const curtains = draw(COVER_SEEDS.curtains.entity);
     expect(curtains.container.querySelectorAll(".cv-grip")).toHaveLength(2);

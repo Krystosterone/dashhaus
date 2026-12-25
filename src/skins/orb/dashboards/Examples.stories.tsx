@@ -50,7 +50,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const PHONE_SECTIONS = [["quick", "Quick actions"], ["status", "Status"], ["nursery", "Nursery"], ["air", "Air"]] as const;
+const PHONE_SECTIONS = [["quick", "Quick actions"], ["status", "Home status"], ["nursery", "Nursery"], ["air", "Air"]] as const;
 
 /** The phone starts with frequent controls and a compact house check. The nursery follows, then the weather
     beside the rooms' readings. Each destination has a place in the bottom nav. */
@@ -139,10 +139,10 @@ function TabletDashboard() {
             <Cover cover="gate" footprint="compact" />
             <Climate unit="heating" footprint="compact" />
           </Section>
-          <Section title="Sleep">
+          <Section title="Nursery">
             <Owlet seed="deep" />
             <Bundle bundle="sleep" />
-            <Sensor sensor="nursery" />
+            <Sensor sensor="nursery" name="Room climate" />
           </Section>
         </Columns>
       </DashboardPage>
