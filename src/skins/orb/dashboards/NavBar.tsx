@@ -37,9 +37,12 @@ export function NavBar({ label = "Dashboard", items }: { label?: string; items: 
 
   useLayoutEffect(() => {
     const ul = list.current;
-    const pill = ul?.querySelector<HTMLElement>("[aria-current]");
-    if (!ul || !pill) return;
-    const reveal = () => centerPill(ul, pill);
+    if (!ul) return;
+    // A resize, font load or section change must not scroll a keyboard user away from the next choice.
+    const reveal = () => {
+      const pill = ul.querySelector<HTMLElement>("button:focus-visible") ?? ul.querySelector<HTMLElement>("[aria-current]");
+      if (pill) centerPill(ul, pill);
+    };
     reveal();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(reveal);
