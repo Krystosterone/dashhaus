@@ -12,10 +12,4 @@
 /* Nothing it can do now (returning with no pause): its state as a readout, the shared hd-st. The sheet's dock and
    locate are the shared hd-acts, raised pills that act once, side by side. */
 
-/* A wide compact row has room for the pill's verb as well: Cleaning · Pause. */
-@container hd (min-width: 400px) {
-  .vc.hd--compact .hd-pill-x { display: inline; }
-  .vc.hd--compact .hd-pill { justify-content: space-between; }
-}
-
 .hd.vc { --tone: var(--tone-air); }

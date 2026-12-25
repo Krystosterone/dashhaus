@@ -90,11 +90,6 @@
 
 /* Sheet: skip back and on, and turning it off, raised pills that act once, side by side (the shared hd-acts). */
 
-/* A wide compact row has room for the pill's verb as well: Playing · Pause. */
-@container hd (min-width: 400px) {
-  .mp.hd--compact .hd-pill-x { display: inline; }
-  .mp.hd--compact .hd-pill { justify-content: space-between; }
-}
 /* A narrow featured card keeps the title and how far in; the artwork, which only helps recognise it, yields. */
 @container hd (max-width: 259px) {
   .hd--featured:not(.hd--sheet) .mp-now[data-art] { grid-template-columns: minmax(0, 1fr); }

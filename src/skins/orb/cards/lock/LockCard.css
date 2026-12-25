@@ -40,10 +40,4 @@
   .lk-door { scale: none !important; }
 }
 
-/* A wide compact row has room for the pill's verb as well: a tap on Unlocked locks at once, so it says Lock. */
-@container hd (min-width: 400px) {
-  .lk.hd--compact .hd-pill-x { display: inline; }
-  .lk.hd--compact .hd-pill { justify-content: space-between; }
-}
-
 .hd.lk { --tone: var(--tone-connected); }

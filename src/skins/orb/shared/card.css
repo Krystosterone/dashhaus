@@ -613,6 +613,17 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd--compact .hd-pill[data-switch] .hd-pill-w { display: none; }
 .hd--compact .hd-pill[data-switch]:active { scale: 0.92; }
 .hd--compact .hd-unav-t, .hd--compact .hd-pill-x, .hd--compact .hd-num, .hd--compact .hd-tl { display: none; }
+/* In a wide row the state sits beside the raised verb. The whole row control stays one 44px button. */
+@container hd (min-width: 400px) {
+  .hd--compact .hd-pill:has(> [data-action]) {
+    justify-content: flex-end; gap: 10px; padding: 0 var(--inset) 0 0;
+    border-radius: 8px; background: none; box-shadow: none; overflow: visible;
+  }
+  .hd--compact .hd-pill-x[data-action] {
+    display: grid; place-items: center; min-width: 72px; height: calc(var(--slot-h) - 2 * var(--inset));
+    padding-inline: 12px; border-radius: 99px; background: var(--btn); box-shadow: var(--btn-shadow); font-weight: 600;
+  }
+}
 /* With the control hidden, the value replaces it and the name's details button covers the row. */
 .hd-val {
   margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right;
