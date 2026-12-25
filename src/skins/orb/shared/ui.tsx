@@ -932,7 +932,7 @@ export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = 
     ?? (warnCue && bare ? <p className="hd-val">{warnCue}</p>
       : warnCue ? <Readout label={alert!} onOpen={open}>{warnCue}</Readout>
       : bare ? <p className="hd-val">{bareValue}</p>
-      : unavailable ? <UnavailableSlot lastSeen={lastSeen} word={unavailableWord} />
+      : unavailable ? <UnavailableSlot lastSeen={sheet && facts?.start ? undefined : lastSeen} word={unavailableWord} />
       : control);
   return (
     <FrameContext.Provider value={{ sheet, unavailable, lastSeen, level }}>
@@ -983,6 +983,8 @@ export function FeaturedEmpty({ children }: { children: ReactNode }) {
 
 /** The card's Today strip in its frame: while the entity is unavailable, its summary says since when. */
 export function Today({ summary, ...strip }: Parameters<typeof TodayStrip>[0]) {
-  const { unavailable, lastSeen } = useContext(FrameContext);
-  return <TodayStrip {...strip} summary={unavailable ? unavailableSince(lastSeen) : summary} />;
+  const { sheet, unavailable, lastSeen } = useContext(FrameContext);
+  // Details already give the last contact time in the footer.
+  const offline = sheet ? "" : unavailableSince(lastSeen);
+  return <TodayStrip {...strip} summary={unavailable ? offline : summary} />;
 }

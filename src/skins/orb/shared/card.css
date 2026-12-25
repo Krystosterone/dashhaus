@@ -128,9 +128,10 @@
 .hd-chev { flex: none; width: 0.8em; height: 0.8em; color: var(--ink-3); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: color 150ms var(--ease-out), translate 160ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .hd-open:hover .hd-chev { color: var(--ink); translate: 2px 0; } }
 
-/* In very narrow cards, preserve the primary identity before the redundant details chevron. */
+/* The name still opens details on the narrowest card. */
 @container hd (max-width: 185px) {
-  .hd-chev { display: none; }
+  .hd-open { gap: 0; }
+  .hd-chev { width: 0.625em; height: 0.625em; }
 }
 /* In a narrow card, a line keeps what leads it before what repeats or follows it: a compact value line its mode or
    setpoint before the current reading, a status line its warning before the area. */

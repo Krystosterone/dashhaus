@@ -5,7 +5,7 @@ import type { WeatherEntity, WeatherHistory, HourlyForecast, DailyForecast, Cond
 import { SKY, CONDITION_LABEL, precipitation, isWet, clock, compass } from "@dashhaus/core/entities/weather/conditions";
 import { aqiBand, conditionLabel, deg0, isNight, rangeText, todayRange, uvBand, weatherWarnings, weatherWarningsSaid } from "@dashhaus/core/entities/weather/readings";
 import { weatherSeverity } from "@dashhaus/core/entities/weather/severity";
-import { lastSeenFact, unavailableSince, updatedFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { ConditionIcon } from "./conditions";
 import { AlertStatus, CardFrame, Readout, SheetBlock, fmt1, paint, useCard, detailsSheet } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
@@ -145,7 +145,7 @@ export function WeatherCard({ entity: e, history, hourly, daily, variant, footpr
   else slot = <Reading now={t} feels={feels} label={readLabel} onOpen={sheet ? undefined : onOpenDetails} />;
 
   const nextHours = (hourly ?? []).filter((h) => h.hour > hour && h.hour <= hour + HOURS_AHEAD);
-  const hoursEmpty = unav ? unavailableSince(e.lastSeen) : "No forecast yet";
+  const hoursEmpty = unav ? "No forecast" : "No forecast yet";
 
   const now = t != null ? `${fmt1(t)}°` : null;
   const feelsText = feels != null ? `Feels ${deg0(feels)}` : null;
@@ -164,7 +164,7 @@ export function WeatherCard({ entity: e, history, hourly, daily, variant, footpr
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
       openHint="weather details"
-      status={status}
+      status={unav ? null : status}
       value={subText}
       alert={alertLabel}
       bareValue={valText}
@@ -190,7 +190,7 @@ export function WeatherCard({ entity: e, history, hourly, daily, variant, footpr
         </SheetBlock>
       )}
 
-      {(featured || sheet) && <NextHours hours={unav ? [] : nextHours} empty={hoursEmpty} />}
+      {(sheet ? !unav : featured) && <NextHours hours={unav ? [] : nextHours} empty={hoursEmpty} />}
 
       {daily && daily.length > 0 && !unav && (
         <SheetBlock>

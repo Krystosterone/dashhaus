@@ -79,12 +79,12 @@ describe("FanCard", () => {
 
   it("says Unavailable and ignores the orb while unavailable", () => {
     const onToggle = vi.fn();
-    render(<FanCard entity={{ ...tower, state: "unavailable", lastSeen: "08:20" }} variant="sheet" onToggle={onToggle} onPresetChange={noop} />);
+    render(<FanCard entity={{ ...tower, state: "unavailable", lastSeen: "08:20" }} history={{ samples: ["unavailable"], currentHour: 0, onMinutes: 0 }} variant="sheet" onToggle={onToggle} onPresetChange={noop} />);
     fireEvent.click(screen.getByRole("button", { name: "Tower fan" }));
     expect(onToggle).not.toHaveBeenCalled();
     expect(screen.queryByRole("slider")).toBeNull();
     expect(screen.queryByRole("group", { name: "Preset" })).toBeNull();
-    expect(screen.getAllByText("Last seen 08:20").length).toBeGreaterThan(0);
+    expect(screen.getByText(/08:20/).textContent).toBe("Last seen 08:20");
   });
 
   it("keeps one state cue in the compact row", () => {

@@ -31,8 +31,10 @@ describe("WeatherCard", () => {
     expect(card.hasAttribute("data-night")).toBe(false);
     rerender(<WeatherCard entity={{ ...weather, isDay: false }} />);
     expect(card.hasAttribute("data-night")).toBe(true);
-    rerender(<WeatherCard entity={{ ...weather, state: "unavailable" }} />);
+    rerender(<WeatherCard entity={{ ...weather, state: "unavailable" }} footprint="featured" />);
     expect(card.hasAttribute("data-sky")).toBe(false);
+    expect(screen.getByText(/Unavailable/)).toBeTruthy();
+    expect(screen.getByText("No forecast")).toBeTruthy();
   });
 
   it("is a reading: no glow, even on a clear day", () => {
