@@ -14,7 +14,7 @@ const meta = {
       description: {
         component:
           "A mode you switch on and off: Do Not Disturb, Quiet, Guest, Away. One input_boolean or switch. Tap the orb or the pill to switch it; " +
-          "the active pill takes a tint. Compact rows use a switch and show the end time under the name. Press and hold the orb, or tap the name, " +
+          "a switch shows its position. Compact rows show the end time under the name. Press and hold the orb, or tap the name, " +
           "to turn it on for a while (30 min, 1 hour, until morning, until off). Same sizes and heights as the other cards.",
       },
     },

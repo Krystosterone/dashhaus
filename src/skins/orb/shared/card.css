@@ -200,6 +200,27 @@
 .hd-pill:active { scale: 0.98; }
 .hd-pill[aria-pressed="true"] { background: var(--tint); color: var(--ink); }
 .hd-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* A known on/off state has a moving thumb. Keep the button's full hit area and accessible name. */
+.hd-pill[data-switch] { padding: 0; border-radius: 8px; background: none; box-shadow: none; }
+.hd:not(.hd--compact) .hd-pill[data-switch] { gap: 8px; justify-content: start; }
+.hd:not(.hd--compact) .hd-pill[data-switch] .hd-pill-w { flex: none; font-size: 17px; }
+.hd-pill[data-switch] .hd-pill-x { color: var(--ink-2); font-size: 13px; }
+.hd-switch {
+  display: grid; align-items: center; flex: none; width: 40px; height: 24px; padding: 3px;
+  border-radius: 16px; background: var(--fill); box-shadow: var(--groove-shadow);
+}
+.hd:not(.hd--compact) .hd-switch { margin-inline-start: auto; width: 46px; height: 28px; }
+.hd-switch::after {
+  content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--ink-2);
+  transition: transform var(--press) var(--ease-out);
+}
+.hd:not(.hd--compact) .hd-switch::after { width: 22px; height: 22px; }
+.hd-pill[aria-pressed="true"] .hd-switch { background: color-mix(in oklab, var(--tone) 24%, var(--card-solid)); }
+.hd-pill[aria-pressed="true"] .hd-switch::after { background: var(--tone); transform: translateX(16px); }
+.hd:not(.hd--compact) .hd-pill[aria-pressed="true"] .hd-switch::after { transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) {
+  .hd-switch::after { transition: none; }
+}
 /* A disabled button with nothing to do now (a step at its bound, a retry already sent) lies flat: no fill or raise,
    muted words, no press. The buttons that take it say so with hd-btn, whether their raised face is the button itself
    (a pill, a fine step) or the span inside it (a stepper's end, a cover's open and close), so one rule covers both.
@@ -220,6 +241,11 @@
    Under 260 px it is the pill's only word, and the status line says the state (`hd-said`; spec/orb.md → A pill says
    what a press does). */
 .hd-pill-x[data-action] { flex: none; }
+@container hd (min-width: 260px) {
+  .hd:not(.hd--compact) .hd-pill-x[data-action] {
+    padding-inline-start: 14px; border-inline-start: 1px solid var(--line); font-weight: 700;
+  }
+}
 .hd-said { display: none; }
 @container hd (max-width: 259px) {
   .hd-pill:has(> .hd-pill-x[data-action]) > .hd-pill-w { display: none; }
@@ -551,23 +577,9 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd--compact .hd-slot { grid-area: slot; width: clamp(112px, 40cqi, 232px); }
 .hd--compact .hd-pill, .hd--compact .hd-unav { font-size: 13px; }
 .hd--compact .hd-pill { justify-content: center; }
-/* Only a known binary setting becomes a switch. Actions, unknown states and guarded presses keep their words. */
 .hd--compact .hd-slot:has(> .hd-pill[data-switch]) { width: 54px; }
-.hd--compact .hd-pill[data-switch] { position: relative; padding: 0; background: none; box-shadow: none; }
 .hd--compact .hd-pill[data-switch] .hd-pill-w { display: none; }
-.hd--compact .hd-pill[data-switch]::before {
-  content: ""; width: 40px; height: 24px; border-radius: 16px; background: var(--fill);
-}
-.hd--compact .hd-pill[data-switch]::after {
-  content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--ink-2); transform: translateX(-8px); transition: transform var(--press) var(--ease-out);
-}
-.hd--compact .hd-pill[data-switch][aria-pressed="true"]::before { background: color-mix(in oklab, var(--tone) 30%, var(--card-solid)); }
-.hd--compact .hd-pill[data-switch][aria-pressed="true"]::after { background: var(--tone); transform: translateX(8px); }
 .hd--compact .hd-pill[data-switch]:active { scale: 0.92; }
-@media (prefers-reduced-motion: reduce) {
-  .hd--compact .hd-pill[data-switch]::after { transition: none; }
-}
 .hd--compact .hd-unav-t, .hd--compact .hd-pill-x, .hd--compact .hd-num, .hd--compact .hd-tl { display: none; }
 /* With the control hidden, the value replaces it and the name's details button covers the row. */
 .hd-val {

@@ -35,10 +35,12 @@ describe("TogglePill", () => {
     const { rerender } = render(<TogglePill {...props} on={false}>Off</TogglePill>);
     const button = screen.getByRole("button", { name: "Light", pressed: false });
     expect(button.hasAttribute("data-switch")).toBe(true);
+    expect(button.querySelector(".hd-switch")?.getAttribute("aria-hidden")).toBe("true");
     button.click();
     expect(props.onToggle).toHaveBeenCalledOnce();
     rerender(<TogglePill {...props}>Unknown</TogglePill>);
     expect(button.hasAttribute("data-switch")).toBe(false);
+    expect(button.querySelector(".hd-switch")).toBeNull();
     rerender(<TogglePill {...props} on action="Confirm">On</TogglePill>);
     expect(button.hasAttribute("data-switch")).toBe(false);
   });

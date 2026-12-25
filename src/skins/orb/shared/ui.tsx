@@ -213,7 +213,7 @@ export function AlarmPill({ alert, more, value, action }: { alert: ReactNode; mo
   );
 }
 
-/** A tinted toggle when on. Compact binary controls show the switch position. */
+/** A known binary state has a switch. A separate action keeps its words. */
 /** `turnOn`: the off-state control of a unit whose status line already says Off (climate, humidifier). */
 /** Without `on` it acts once (Refresh, New code): raised, and not announced as a toggle. */
 /** `disabled`: nothing to do now (a step at its bound): it lies flat, as a disabled button does. */
@@ -225,10 +225,12 @@ export function AlarmPill({ alert, more, value, action }: { alert: ReactNode; mo
 export function TogglePill({ label, on, onToggle, children, extra, action, turnOn, disabled, binary }: { binary?: boolean; label: string; on?: boolean; onToggle: () => void; children: ReactNode; extra?: ReactNode; action?: ReactNode; turnOn?: boolean; disabled?: boolean }) {
   const press = usePress({ onPress: onToggle, pressed: on, disabled });
   const second = action ?? extra;
+  const showSwitch = binary && on != null && action == null && !turnOn;
   return (
-    <button data-switch={binary && on != null && !action && !turnOn ? "" : undefined} className={turnOn ? "hd-btn hd-pill hd-pill--turn-on" : "hd-btn hd-pill"} aria-label={label} {...press}>
+    <button data-switch={showSwitch ? "" : undefined} className={turnOn ? "hd-btn hd-pill hd-pill--turn-on" : "hd-btn hd-pill"} aria-label={label} {...press}>
       <span className="hd-pill-w">{children}</span>
       {second && <span className="hd-pill-x" data-action={action ? "" : undefined}>{second}</span>}
+      {showSwitch && <span className="hd-switch" aria-hidden="true" />}
     </button>
   );
 }

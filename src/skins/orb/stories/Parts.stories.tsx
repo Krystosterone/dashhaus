@@ -185,9 +185,10 @@ function AllParts() {
         <State label="Warning, urgent: the marker solid" width={220}><CardTitle id="parts-title-urgent" name="Side door"><p className="hd-area"><AlertStatus label="Warning: Side door: Jammed, it may not be locked" level="urgent">Jammed</AlertStatus></p></CardTitle></State>
       </Part>
 
-      <Part name="Toggle pill" rule="A full-width button, tinted when on. Compact binary controls show a switch. A unit whose status already says Off gets the quieter Turn on. One with nothing to do now (a step at its bound) lies flat, disabled. Its words end in an ellipsis, never cut at its edge; what a press does is whole, the state giving way before it, and under 260 px the pill says the press alone, its card's status line saying the state it dropped (Said).">
+      <Part name="Toggle pill" rule="A full-width button, tinted when on. Binary controls show a switch. Compact rows keep only the switch. A unit whose status already says Off gets the quieter Turn on. One with nothing to do now (a step at its bound) lies flat, disabled. Its words end in an ellipsis, never cut at its edge; what a press does is whole, the state giving way before it, and under 260 px the pill says the press alone, its card's status line saying the state it dropped (Said).">
         <State label="Off" width={220}><TogglePill label="Fan off" on={false} onToggle={() => {}}>Off</TogglePill></State>
         <State label="On, tap it" width={220}><TogglePill label="Fan" on={pill} onToggle={() => setPill(!pill)}>{pill ? "On" : "Off"}</TogglePill></State>
+        <State label="Switch with time" width={280}><TogglePill binary label="Sleep mode" on={pill} onToggle={() => setPill(!pill)} extra="Since 21:45">{pill ? "On" : "Off"}</TogglePill></State>
         <State label="Compact switch" width={100}>
           <div className="hd--compact"><TogglePill binary label="Sound" on={pill} onToggle={() => setPill(!pill)}>{pill ? "On" : "Off"}</TogglePill></div>
         </State>

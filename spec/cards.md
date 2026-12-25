@@ -289,7 +289,7 @@ A mode you switch on and off, such as Do Not Disturb, Quiet, Guest or Away. It s
 <ToggleTile entity={dnd} history={today} onToggle={toggle} onTurnOnFor={(v) => turnOnFor(v)} />
 ```
 
-- **Switching:** the orb and the pill both toggle. The active controls share a tint. A compact binary pill becomes a switch (a mode is on, not energy: no bloom, no glow). It says when the mode ends ("Until 12:54") or how long it has been on ("Since Fri 18:30").
+- **Switching:** the orb and the pill both toggle. The active controls share a tint. The switch sits beside the state word. Compact rows keep just the switch (a mode is on, not energy: no bloom, no glow). It says when the mode ends ("Until 12:54") or how long it has been on ("Since Fri 18:30").
 - **Icon per mode:** `bell-off`, `moon`, `volume-off`, `guest`, `away`, `power`, `waves`. The icon selects the shared tone for the active orb and switch.
 - **Status line:** shows where the mode applies; in compact cards the end time takes its place. It never says On or Off; that's the pill's word.
 - **Compact:** the toggle uses the same 60 px orb/title/control anatomy as every other card. Use a CSS grid or `JoinedBundle` for mode grids; there is no toggle-only mini variant.
@@ -378,7 +378,7 @@ A sound machine's sound: one `switch.*` that plays it, and the `number.*` that s
 <HaSoundTile entityId="switch.nursery_music" name="White noise" />
 ```
 
-- **Switching:** the orb and the pill both toggle the sound. The active controls share a tint. A compact binary pill becomes a switch (a state: no bloom, no glow; the attention-budget skill keeps energy for light and heat).
+- **Switching:** the orb and the pill both toggle the sound. The active controls share a tint. The switch sits beside the state word. Compact rows keep just the switch (a state: no bloom, no glow; the attention-budget skill keeps energy for light and heat).
 - **Status line:** the area and the volume ("Nursery · Volume 62%") on standard and featured cards; compact rows keep the room alone, except under a titled bundle's lid that already names it, where they say the volume. It never says On or Off; that's the pill's word.
 - **Volume, in the sheet only:** press and hold the orb, or tap the name, for a volume groove the accent fills while the sound plays. It rarely changes, and a stray tap on a groove beside a sleeping baby would jump it, so no card carries it. Setting it never switches the sound: while the sound is off the groove stays empty and reads "Off · 62%", and a screen reader hears "62 percent, sound off", in both skins (What every card shows → A level that is a loudness). A sound without a volume entity has no groove.
 - **The readout** on featured cards and in the sheet is the volume; a sound without one repeats the pill's On or Off there.
