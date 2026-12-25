@@ -65,9 +65,16 @@
    a host that gives it the screen's height (the Lovelace card) the dock rests at the bottom of a short page. */
 .dash[data-nav] { display: flex; flex-direction: column; }
 .dash-dock {
-  position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 4; margin-top: auto;
-  display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+  position: sticky; bottom: 0; z-index: 4; margin: auto -16px -12px;
+  padding: 2px 0 calc(8px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  display: flex; flex-direction: column; gap: 8px; background: var(--bg-b);
 }
-.dash-dock > * { pointer-events: auto; }
-/* A rejected command's row (lovelace/ActionStatus) rides the dock above the bar instead of docking on its own. */
-.dash-dock > .ha-action-dock { position: static; align-self: stretch; }
+.dash-dock::before {
+  content: ""; position: absolute; inset: -14px 0 100%; pointer-events: none;
+  background: linear-gradient(to top, var(--bg-b), transparent);
+}
+.dash[data-nav] > :not(.dash-dock) :focus-visible {
+  scroll-margin-block: calc(var(--dash-scroll-offset, 0px) + 8px) calc(74px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+/* A rejected command rides above the bar instead of docking on its own. */
+.dash-dock > .ha-action-dock { position: static; margin-inline: 16px; }

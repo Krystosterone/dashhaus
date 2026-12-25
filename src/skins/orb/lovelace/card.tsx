@@ -15,7 +15,7 @@ export { ORB_STRATEGY } from "./strategy";
 const HOST_CSS = `
 :host { display: block; height: 100%; }
 .ha-surface { min-height: 100%; }
-.dash[data-nav] { min-height: calc(100dvh - var(--header-height, 56px)); }
+.dash[data-nav] { min-height: calc(100dvh - var(--dash-scroll-offset)); }
 .dash { --dash-scroll-offset: calc(var(--header-height, 56px) + var(--safe-area-inset-top, 0px)); }
 .hd-config-error { margin: 16px; padding: 16px; border-radius: 16px; background: var(--card-solid); color: var(--ink); font: 500 14px/1.5 var(--font); white-space: pre-wrap; }
 `;

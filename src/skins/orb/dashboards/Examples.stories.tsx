@@ -50,7 +50,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const PHONE_SECTIONS = [["quick", "Quick actions"], ["status", "Home status"], ["outside", "Outside"], ["nursery", "Nursery"], ["rooms", "Rooms"]] as const;
+const PHONE_SECTIONS = [["quick", "Quick"], ["status", "Status"], ["outside", "Outside"], ["nursery", "Nursery"], ["rooms", "Rooms"]] as const;
 
 /** Phone: the things pressed most first (the living room's light, the front door and its fan), then the house at a
     glance in compact rows, the weather, the nursery, then each room's air. Compact rows and bundles keep the shared

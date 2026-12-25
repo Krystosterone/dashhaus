@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import "./NavBar.css";
 
 export interface NavBarItem {
@@ -17,6 +17,15 @@ const IconLeave = () => (
   <svg className="dash-nav-x" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5" /></svg>
 );
 
+// Scroll only the strip. scrollIntoView would also interrupt a section jump on the page.
+function centerPill(list: HTMLUListElement, pill: HTMLElement) {
+  if (list.scrollWidth <= list.clientWidth) return;
+  const bar = list.getBoundingClientRect();
+  const target = pill.getBoundingClientRect();
+  const delta = (target.left + target.right - bar.left - bar.right) / 2;
+  if (Math.abs(delta) >= 1) list.scrollBy({ left: delta });
+}
+
 /**
  * The page's bottom nav: one raised pill per destination, the current one in the solid accent (the UI language's
  * "chosen"), and a small arrow on a pill that leaves the dashboard. More pills than fit scroll sideways inside the
@@ -26,14 +35,18 @@ export function NavBar({ label = "Dashboard", items }: { label?: string; items: 
   const list = useRef<HTMLUListElement>(null);
   const current = items.find((i) => i.current)?.key;
 
-  // Scroll the bar itself, never the page: a page that is mid-jump keeps its own smooth scroll.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ul = list.current;
     const pill = ul?.querySelector<HTMLElement>("[aria-current]");
     if (!ul || !pill) return;
-    const left = pill.offsetLeft - ul.offsetLeft;
-    if (left < ul.scrollLeft || left + pill.offsetWidth > ul.scrollLeft + ul.clientWidth) ul.scrollTo({ left: left - 12 });
-  }, [current]);
+    const reveal = () => centerPill(ul, pill);
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(ul);
+    for (const item of ul.children) observer.observe(item);
+    return () => observer.disconnect();
+  }, [current, items.length]);
 
   return (
     <nav className="dash-nav" aria-label={label}>
@@ -43,10 +56,14 @@ export function NavBar({ label = "Dashboard", items }: { label?: string; items: 
             <button
               type="button"
               className="dash-nav-i"
+              title={item.label}
               aria-current={item.current ? (item.kind === "section" ? "location" : "page") : undefined}
+              onFocus={({ currentTarget }) => {
+                if (list.current && currentTarget.matches(":focus-visible")) centerPill(list.current, currentTarget);
+              }}
               onClick={item.onSelect}
             >
-              {item.label}
+              <span className="dash-nav-l">{item.label}</span>
               {item.leaves && <><IconLeave /><span className="dash-nav-sr">, another dashboard</span></>}
             </button>
           </li>

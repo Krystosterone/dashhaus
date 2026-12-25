@@ -11,7 +11,7 @@ function Bar({ destinations, start = 0, width = 390 }: { destinations: Destinati
   const [current, setCurrent] = useState(destinations[start]?.key);
   const [left, setLeft] = useState<string | null>(null);
   return (
-    <div style={{ width, maxWidth: "100%", margin: "32px auto", padding: "0 16px", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+    <div style={{ width, maxWidth: "100%", margin: "32px auto", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
       <NavBar
         items={destinations.map((d) => ({
           ...d,
