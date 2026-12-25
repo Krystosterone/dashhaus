@@ -23,7 +23,7 @@ The attention, row identity and Home Assistant integration rules here have opera
   - **A groove that runs on by itself** (a track's position, in a player's sheet) fills its played part with an ink tint, the alarm countdown's, never the accent: a position is a fact, not an "on", and the accent marks selected levels. Its clock sits on it, the time played at its start and the length at its end; while a finger or a key is on it the time played is where it will play from, in the full ink, held still, and it is set once, when let go.
 - **One palette.** A neutral surface holds the controls. Colour helps distinguish their functions.
   - **Neutrals** for everything by default. Off is the plain surface: a raised button, or a groove with nothing in it.
-  - **The accent** (`--brand-c` and `--brand-h`) marks levels, selected choices, navigation and the current hour. The Lovelace card sets it once with `accent`.
+  - **The accent** (`--brand-c` and `--brand-h`) marks levels, selected choices, navigation and the current hour. The Lovelace card sets it once with `accent`. Thin marks use `--accent-strong` so the filled length of a level or cover stands out against the empty groove.
     - **On is the model’s active set** (cards.md → One active signal). A pressed orb and its toggle share a tint. They keep it while a player buffers between tracks.
     - Energy (`data-role="energy"`: lit, heating or cooling running, daylight let in by a cover) adds the orb's bloom and, on standard and larger cards, the glow. It never changes the fill, so on always looks the same.
     - A binary toggle shows its state with words and the position of its thumb. Compact rows keep the thumb alone. Keep the words for an unknown or assumed state and for an action that asks first.

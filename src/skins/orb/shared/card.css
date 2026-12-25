@@ -483,7 +483,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   border-radius: 99px; background: var(--line); box-shadow: var(--groove-shadow);
 }
 .hd-level-fill {
-  position: absolute; inset: 0; background: var(--accent); border-radius: inherit;
+  position: absolute; inset: 0; background: var(--accent-strong); border-radius: inherit;
   clip-path: inset(0 calc(100% * (1 - var(--v))) 0 0 round 99px);
 }
 .hd-level-at { position: absolute; inset: 0 100% 0 auto; width: 100%; transform: translateX(calc(100% * var(--v))); pointer-events: none; }

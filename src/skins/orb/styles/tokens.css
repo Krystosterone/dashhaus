@@ -35,7 +35,7 @@
   --warn: oklch(0.5 0.16 40);
   --on-warn: oklch(0.99 0.005 60);
   --accent-l: 0.89;
-  --accent-strong-l: 0.76;
+  --accent-strong-l: 0.59;
   --glow-a: 0.12;
   --shadow: 0 3px 10px oklch(0.3 0.02 80 / 0.06);
   /* UI language: a button is raised (tap it), a groove is recessed (slide or set along it). */

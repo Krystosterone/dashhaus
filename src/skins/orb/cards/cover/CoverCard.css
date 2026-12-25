@@ -7,6 +7,7 @@
   position: absolute; inset: auto 0 6px; height: 12px; border-radius: 99px;
 }
 .cv-bar::before { content: ""; background: var(--line); box-shadow: var(--groove-shadow); }
+.cv-bar .hd-track-fill { background: var(--accent-strong); }
 .cv-bar .hd-track-fill .hd-track-lab { display: none; }
 .cv-bar[data-kind="curtain"] {
   --stub: 14px;
