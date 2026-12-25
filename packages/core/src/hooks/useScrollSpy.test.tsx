@@ -127,6 +127,18 @@ describe("useScrollSpy", () => {
     expect(getByTestId("active").textContent).toBe("c");
   });
 
+  it("matches section IDs literally, including quotes and brackets", () => {
+    tops = { a: 100, b: 500, c: 900 };
+    let jump: (id: string) => void = () => {};
+    const { getByTestId, container } = render(<Page onJump={(j) => { jump = j; }} />);
+    const section = container.querySelector<HTMLElement>("[data-section-id=b]")!;
+    const id = 'Room "B" [étage]';
+    section.dataset.sectionId = id;
+    act(() => jump(id));
+    expect(getByTestId("active").textContent).toBe(id);
+    expect(section.scrollIntoView).toHaveBeenCalledOnce();
+  });
+
   it("jumps to a section, marks it at once, and holds it while the scroll settles", () => {
     tops = { a: 100, b: 500, c: 900 };
     let jump: (id: string) => void = () => {};

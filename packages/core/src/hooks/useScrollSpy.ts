@@ -20,6 +20,7 @@ function scrollingViews(root: HTMLElement) {
   return views;
 }
 
+const sectionsIn = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>("[data-section-id]")];
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -46,7 +47,7 @@ export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>
     let idle = 0;
     const measure = () => {
       frame = 0;
-      const sections = [...root.querySelectorAll<HTMLElement>("[data-section-id]")];
+      const sections = sectionsIn(root);
       if (!sections.length) { setActive(null); return; }
       const view = views.find((v) => v.scrollHeight > v.clientHeight);
       const top = view?.getBoundingClientRect().top ?? 0;
@@ -100,7 +101,9 @@ export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>
 
   /** Scroll a section to the top (smoothly, unless motion is reduced) and mark it at once. */
   const jump = useCallback((id: string) => {
-    const target = rootRef.current?.querySelector<HTMLElement>(`[data-section-id="${id}"]`);
+    const root = rootRef.current;
+    if (!root) return;
+    const target = sectionsIn(root).find((section) => section.dataset.sectionId === id);
     if (!target) return;
     setActive(id);
     destination.current = { target, landed: false };
