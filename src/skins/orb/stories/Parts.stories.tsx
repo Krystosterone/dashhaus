@@ -246,7 +246,7 @@ function AllParts() {
         <State label="Light: warmth, lamp off" width={280}><WarmthRuler id="parts-warmth-off" kelvin={2700} min={2200} max={6500} disabled onChange={() => {}} /></State>
       </Part>
 
-      <Part name="Level bar" rule="One level in a groove (LevelBar): a fan's speed, a sound's volume. The accent fills it while on, with a lit end cap, and its words flip where the fill passes. One that asks first draws where it is slid and asks once a tap or a drag lets go (onCommit), then takes no press while its question stands (disabled), so a second tap can't ask again.">
+      <Part name="Level bar" rule="One level in a groove (LevelBar): a fan's speed, a sound's volume. The accent reaches the handle when on. The value sits beside the groove or above it on narrow cards. One that asks first draws where it is slid and asks once a tap or a drag lets go (onCommit), then takes no press while its question stands (disabled), so a second tap can't ask again.">
         <State label="On, slide it" width={280}><LevelBar id="parts-level" label="Fan speed" value={speed} min={1} max={100} on text={(v) => `${v}%`} valueText={(v) => `${v} percent`} onChange={setSpeed} /></State>
         <State label={gateAsked == null ? "Asks first, once let go: slide it" : `Asks first: Move to ${gateAsked}%?`} width={280}>
           <LevelBar id="parts-level-asks" label="Front gate position…" value={gate} min={0} max={100} on text={(v) => `${v}%`} valueText={(v) => `${v} percent`} onChange={setGate} onCommit={setGateAsked} />

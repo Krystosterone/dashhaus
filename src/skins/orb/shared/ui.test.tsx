@@ -1,7 +1,7 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useRangeSlider, useSlider } from "@dashhaus/core/primitives";
-import { CardFrame, CardTitle, Picture, SheetClose, TodayStrip, TogglePill, UnavailableSlot, Track, detailsSheet, detailsTile, fmt1, fmtDuration, paint, useCard } from "./ui";
+import { CardFrame, CardTitle, Picture, SheetClose, LevelBar, TodayStrip, TogglePill, UnavailableSlot, Track, detailsSheet, detailsTile, fmt1, fmtDuration, paint, useCard } from "./ui";
 import type { CardProps } from "./ui";
 import { PICTURE_WORDS } from "@dashhaus/core/entities/picture";
 import { lastSeenFact } from "@dashhaus/core/entities/facts";
@@ -152,6 +152,22 @@ describe("TodayStrip", () => {
   it("names them with their period on a 12-hour dashboard", () => {
     const { container } = render(<HourCycleProvider hourCycle="h12"><TodayStrip samples={[]} currentHour={9} summary="On 2h" /></HourCycleProvider>);
     expect(axis(container)).toEqual(["12AM", "6AM", "12PM", "6PM"]);
+  });
+});
+
+describe("LevelBar", () => {
+  it("keeps a single value and the slider when the sound stops", () => {
+    const props = {
+      id: "volume", heading: "Volume", value: 62, min: 0, max: 100, onChange: vi.fn(),
+      text: (v: number) => v + "%", offText: (v: number) => "Muted · " + v + "%", valueText: (v: number) => v + " percent",
+    };
+    const { rerender } = render(<LevelBar {...props} on />);
+    const slider = screen.getByRole("slider", { name: "Volume" });
+    expect(screen.getByText("62%")).toBeTruthy();
+    rerender(<LevelBar {...props} on={false} />);
+    expect(screen.getByText("Muted · 62%")).toBeTruthy();
+    expect(slider.closest(".hd-level")?.getAttribute("data-lit")).toBe("false");
+    expect(screen.getByRole("slider", { name: "Volume" })).toBe(slider);
   });
 });
 

@@ -2,6 +2,12 @@
 
 /* ---------- Position bar: the window, on a track (Track in shared/ui.tsx). The groove is the fabric, the
    fill is the daylight let through. A shade's daylight is the track's own fill; curtains clip it from both ends. ---------- */
+.cv-bar { background: none; box-shadow: none; }
+.cv-bar::before, .cv-bar .hd-track-fill {
+  position: absolute; inset: auto 0 6px; height: 12px; border-radius: 99px;
+}
+.cv-bar::before { content: ""; background: var(--line); box-shadow: var(--groove-shadow); }
+.cv-bar .hd-track-fill .hd-track-lab { display: none; }
 .cv-bar[data-kind="curtain"] {
   --stub: 14px;
   --fw: calc(var(--stub) + (50% - var(--stub)) * (1 - var(--v)));
@@ -9,17 +15,15 @@
 .cv-bar[data-kind="curtain"] .hd-track-fill { clip-path: inset(0 var(--fw) 0 var(--fw) round 99px); }
 /* A moving cover glides linearly (Home Assistant reports position about once a second) */
 .cv-bar.hd-track[data-moving] .hd-track-fill { transition: clip-path 1000ms linear; }
-.cv-bar .hd-track-lab { font-size: 13px; }
+.cv-bar .hd-track-lab { justify-content: center; bottom: 22px; font-size: 14px; color: var(--ink); }
 .hd--compact .cv-bar .hd-track-lab { font-size: 12.5px; }
 .hd--sheet .cv-bar .hd-track-lab { font-size: 14px; }
-/* Curtains: the label sits in the daylight between the two panels, so they read as a symmetrical pair */
-.cv-bar[data-kind="curtain"] .hd-track-lab { justify-content: center; }
 
 /* ---------- Open / close control: for covers without a position ----------
    A groove holding two buttons, the state between them. Open isn't a fill: the orb says it,
    and a door left open carries the warn cue. */
 .cv-oc-b { display: grid; place-items: center; width: var(--slot-h); height: var(--slot-h); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-.cv-oc-b > span { display: grid; place-items: center; width: var(--btn); height: var(--btn); border-radius: 50%; background: var(--btn); color: var(--ink); box-shadow: var(--btn-shadow); transition: scale var(--press) var(--ease-out), background-color 150ms var(--ease-out); }
+.cv-oc-b > span { display: grid; place-items: center; width: var(--step-size); height: var(--step-size); border-radius: 50%; background: var(--btn); color: var(--ink); box-shadow: var(--btn-shadow); transition: scale var(--press) var(--ease-out), background-color 150ms var(--ease-out); }
 .cv-oc-b svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cv-oc-b:not(:disabled):active > span { scale: 0.9; }
 .cv-oc-b:focus-visible { outline: none; }

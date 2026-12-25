@@ -367,9 +367,9 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-step-b:focus-visible > span { outline: 2px solid var(--ink); outline-offset: 1px; }
 @media (hover: hover) and (pointer: fine) { .hd-step-b:not(:disabled):hover > span { background: color-mix(in oklab, var(--btn) 94%, var(--ink)); } }
 
-.hd-step-v { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hd-step-v { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hd-step-v small { font-size: 0.8em; font-weight: 600; margin-left: -4px; }
-.hd-step-k { display: none; font-size: 12.5px; font-weight: 600; opacity: 0.72; }
+.hd-step-k { display: none; font-family: var(--font); font-size: 12.5px; font-weight: 600; opacity: 0.72; }
 /* A small icon before a control's value, where a compact row keeps its mode: the stepper's `cue`, a range's label. */
 .hd-cue { display: inline-grid; flex: 0 0 13px; place-items: center; align-self: center; }
 .hd-cue svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -377,7 +377,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   .hd-step-k { display: inline; }
 }
 .hd--compact .hd-step { background: none; box-shadow: none; }
-.hd--compact .hd-step-k { display: none; }
+.hd--compact .hd-step-k { display: none; font-family: var(--font); }
 .hd--compact .hd-step-v { gap: 4px; font-size: 13.5px; }
 .hd--sheet .hd-step-v { font-size: 18px; }
 .hd--sheet .hd-step-k { display: inline; }
@@ -405,9 +405,45 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-track[data-disabled] .hd-track-hit { cursor: default; }
 /* The range inputs stay for keyboard and screen readers, out of the pointer's way. */
 .hd-track-in { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-/* Level bar: one level in a groove (LevelBar in ui.tsx), the fill keeping a 30px lit end cap at its lowest. */
-.hd-level { --cap: 30px; }
-.hd--compact .hd-level .hd-track-lab { font-size: 13px; }
+/* Keep the touch surface as tall as a button. The value sits beside the groove at roomier widths.
+   The track box and the slider use the same inset so the handle follows the pointer exactly. */
+.hd-level { background: none; box-shadow: none; }
+.hd-level-value {
+  display: block; position: absolute; inset: 0 0 auto; font: 600 14px/20px var(--font);
+  color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap;
+}
+.hd-level-rail {
+  position: absolute; inset-inline: var(--level-inset); bottom: 9px; height: 7px;
+  border-radius: 99px; background: var(--line); box-shadow: var(--groove-shadow);
+}
+.hd-level-fill {
+  position: absolute; inset: 0; background: var(--accent); border-radius: inherit;
+  clip-path: inset(0 calc(100% * (1 - var(--v))) 0 0 round 99px);
+}
+.hd-level-at { position: absolute; inset: 0 100% 0 auto; width: 100%; transform: translateX(calc(100% * var(--v))); pointer-events: none; }
+.hd-level-at > span {
+  position: absolute; left: 100%; top: 50%; translate: -50% -50%; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--accent); border: 3px solid var(--btn); box-shadow: 0 0 0 1px var(--ink-2), var(--btn-shadow);
+}
+.hd-level[data-lit="false"] :is(.hd-level-at, .hd-level-fill) { visibility: hidden; }
+.hd-level:has(.hd-track-hit:active):not([data-disabled]) .hd-level-at > span { scale: 1.12; }
+.hd-level[data-lit="false"] .hd-level-value { color: var(--ink-2); }
+.hd-level[data-anim] .hd-level-fill { transition: clip-path var(--press) var(--ease-out); }
+.hd-level[data-anim] .hd-level-at { transition: transform var(--press) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .hd-level[data-anim] :is(.hd-level-fill, .hd-level-at) { transition: none; }
+  .hd-level:has(.hd-track-hit:active):not([data-disabled]) .hd-level-at > span { scale: none; }
+}
+@container hd (min-width: 260px) {
+  .hd:not(.hd--compact) .hd-level { margin-inline-start: 80px; }
+  .hd:not(.hd--compact) .hd-level-value {
+    inset: 0 auto 0 -80px; display: flex; align-items: center; font-size: 16px; font-weight: 700;
+  }
+  .hd:not(.hd--compact) .hd-level-rail { top: calc(50% - 4px); bottom: auto; height: 8px; }
+  /* Volume labels can include the reason for silence. */
+  .hd--sheet .hd-blk .hd-level { margin-inline-start: 118px; }
+  .hd--sheet .hd-blk .hd-level-value { left: -118px; font-size: 14px; }
+}
 
 /* Today: 24 hourly sticks. Height = intensity that hour; the current hour is the accent. */
 .hd-tl { display: none; gap: 8px; }

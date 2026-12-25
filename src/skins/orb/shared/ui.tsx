@@ -449,8 +449,8 @@ export function SliderTrack({ id, label, slider: options, text, heading, precisi
 
 /* ---------- Level bar: one level in a groove ---------- */
 
-/** Width of a level groove's lit end cap, in px. Matches --cap on `.hd-level` in card.css. */
-const LEVEL_CAP = 30;
+/** The slider measures from the centre of the handle at each end. */
+const LEVEL_INSET = 12;
 
 export interface LevelBarProps {
   /** The hidden range input's id. */
@@ -485,21 +485,30 @@ export interface LevelBarProps {
 
 /**
  * A level in a groove: a light's brightness, a sound's volume, a fan's speed. The accent fills the groove up to the
- * level while the entity is on, keeping a lit end cap at the bottom; the words on it invert where the fill passes,
- * and say Off while it is off. A card brings its words, its ends and what setting it does.
+ * handle while the entity is on. Keep the value clear of the handle at every position.
  */
 export function LevelBar({ id, label, heading, value, min, max, on, wakes, text, offText = () => "Off", valueText, onChange, onCommit, disabled }: LevelBarProps) {
   return (
     <SliderTrack
       id={id}
       label={label}
-      slider={{ value: Math.round(value), min, max, inset: LEVEL_CAP / 2, reportUnchanged: wakes && !on, onChange, onCommit, disabled, valueText }}
+      slider={{ value: Math.round(value), min, max, inset: LEVEL_INSET, reportUnchanged: wakes && !on, onChange, onCommit, disabled, valueText }}
       disabled={disabled}
       heading={heading ? () => <label htmlFor={id}>{heading}</label> : undefined}
       className="hd-level"
-      text={(v) => (on ? text(v) : offText(v))}
+      style={{ "--level-inset": `${LEVEL_INSET}px` }}
       lit={on}
-    />
+    >
+      {(v) => (
+        <>
+          <span className="hd-level-value" aria-hidden="true">{on ? text(v) : offText(v)}</span>
+          <span className="hd-level-rail" aria-hidden="true">
+            <span className="hd-level-fill" />
+            <span className="hd-level-at"><span /></span>
+          </span>
+        </>
+      )}
+    </SliderTrack>
   );
 }
 
