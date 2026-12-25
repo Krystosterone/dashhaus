@@ -41,11 +41,13 @@ The featured Owlet card shows the sleep state above heart rate and oxygen. Durin
 Tap a card's name, or press and hold its button, to open more in a sheet. Cards that belong together, like a
 nursery's sound machine, night light and white noise, [can join into one](/dashhaus/start/yaml/#bundles-orb).
 
-It follows Home Assistant's light or dark mode, and reads the same on a phone in your hand and a wall panel across the
-room: a card never changes height when its state changes, so nothing jumps when a light turns on. The tablet below is
-live, on a demo house.
+Orb follows Home Assistant's light or dark mode. Cards keep their height when a device changes state.
+On a phone, swipe the bottom row of buttons sideways to see more destinations.
+On a wall panel, `viewing: far` makes room headings larger and readings bolder.
 
-<LiveStory id="orb-dashboards-examples--tablet" title="Orb on a tablet in landscape: quick actions, home status and the nursery" device="Tablet" width={1180} height={820} light="theme:light" dark="theme:dark" />
+Try the tablet below. Its controls and readings fit on one screen.
+
+<LiveStory id="orb-dashboards-examples--tablet" title="Orb tablet with quick actions, home status and the nursery" device="Tablet" width={1180} height={820} light="theme:light" dark="theme:dark" />
 
 <Kinds skin="orb">
   An entity without a card isn't drawn. [Warnings and alarms](/dashhaus/start/warnings/) shows how Orb tells you
