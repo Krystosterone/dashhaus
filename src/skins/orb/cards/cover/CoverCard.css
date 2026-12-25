@@ -37,9 +37,9 @@
     inset: 0 100% 0 -92px; padding: 0; justify-content: start; font-size: 14px;
   }
   .hd:not(.hd--compact) .cv-bar[data-moving] > .hd-track-lab { font-size: 12.5px; }
-  .hd:not(.hd--compact) .cv-grip { bottom: 22px; }
+  .hd:not(.hd--compact) .cv-grip { bottom: 50%; }
   .hd:not(.hd--compact) .cv-bar::before,
-  .hd:not(.hd--compact) .cv-bar .hd-track-fill { bottom: 18px; height: 8px; }
+  .hd:not(.hd--compact) .cv-bar .hd-track-fill { bottom: calc(50% - 4px); height: 8px; }
 }
 
 /* ---------- Open / close control: for covers without a position ----------
@@ -53,7 +53,7 @@
 .cv-oc-b:focus-visible > span { outline: 2px solid var(--ink); outline-offset: 1px; }
 .cv-oc-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 14px; font-weight: 600; }
 .cv-oc-stop {
-  justify-self: center; display: inline-flex; align-items: center; gap: 7px; height: calc(var(--slot-h) - 2 * var(--inset)); padding: 0 var(--pad-in);
+  position: relative; justify-self: center; display: inline-flex; align-items: center; gap: 7px; height: calc(var(--slot-h) - 2 * var(--inset)); padding: 0 var(--pad-in);
   border: 0; border-radius: 99px; background: var(--inv-bg); color: var(--inv-fg); font: 600 13.5px var(--font); cursor: pointer;
   transition: scale var(--press) var(--ease-out);
 }

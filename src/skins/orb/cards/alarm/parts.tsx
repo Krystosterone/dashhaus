@@ -23,7 +23,7 @@ export function ModeSwitch({ name, modes, current, onPick }: { name: string; mod
 function Segment({ mode, current, onPick }: { mode: AlarmMode | "off"; current: boolean; onPick: () => void }) {
   const press = usePress({ onPress: onPick, pressed: current });
   return (
-    <button className="al-seg" aria-label={mode === "off" ? "Off: Disarm" : `Arm ${MODE_LABEL[mode].toLowerCase()}`} title={MODE_LABEL[mode]} {...press}>
+    <button className="al-seg hd-inset-hit" aria-label={mode === "off" ? "Off: Disarm" : `Arm ${MODE_LABEL[mode].toLowerCase()}`} title={MODE_LABEL[mode]} {...press}>
       <ModeIcon mode={mode} />
       <span className="al-seg-l">{MODE_LABEL[mode]}</span>
     </button>
@@ -42,7 +42,7 @@ export function Countdown({ kind, label, left, total, action, onAction }: { kind
       {timed ? <span className="al-cd-fill" aria-hidden="true" /> : <span className="al-cd-wait" aria-hidden="true" />}
       <span className="al-cd-l">{label}</span>
       {timed && <span className="al-cd-t">{mmss(left)}</span>}
-      {action && onAction && <button type="button" className="al-cd-b" onClick={onAction}>{action}</button>}
+      {action && onAction && <button type="button" className="al-cd-b hd-inset-hit" onClick={onAction}>{action}</button>}
     </div>
   );
 }

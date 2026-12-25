@@ -53,9 +53,6 @@
 .hd--sheet .al-sw[data-crowd] .al-seg-l { max-width: 100%; }
 .hd--sheet .al-seg-l { display: inline; }
 .hd--compact .al-seg svg { width: 15px; height: 15px; }
-/* The groove's inset belongs to the target: on standard and featured cards a segment, and the delay's
-   button, reach the slot's full 44px height while their visible pills keep the inset. */
-.al:not(.hd--compact) :is(.al-seg, .al-cd-b)::after { content: ""; position: absolute; inset: calc(-1 * var(--inset)) 0; }
 /* Compact mode controls keep real 44px targets. Five or more choices move to the sheet instead of
    shrinking below a reliable touch size; any mode switch also yields below 360px. */
 .hd--compact .al-sw { padding: 0; }
@@ -156,6 +153,7 @@
 .hd--compact .al-cd-l { display: none; }
 .hd--compact .al-cd { justify-content: space-between; padding-left: var(--pad-in); }
 .hd--compact .al-cd-b { height: var(--slot-h); font-size: 12.5px; }
+.hd--compact .al-cd-b:focus-visible { outline-color: var(--inv-fg); outline-offset: -4px; }
 
 /* ---------- Triggered: the shared AlarmPill (hd-alarm in shared/card.css), the one place warn fills ---------- */
 /* Its Disarm: the countdown's button, on the card surface so it reads on the warn fill. */

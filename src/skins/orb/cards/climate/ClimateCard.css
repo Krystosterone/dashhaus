@@ -65,7 +65,7 @@
 .cw-fine-l span { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .cw-fine-l b { font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.cw-fine-b { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--btn); box-shadow: var(--btn-shadow); color: var(--ink); cursor: pointer; }
+.cw-fine-b { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--btn); box-shadow: var(--btn-shadow); color: var(--ink); cursor: pointer; }
 .cw-fine-b:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .cw-fine-b { transition: scale var(--press) var(--ease-out); }

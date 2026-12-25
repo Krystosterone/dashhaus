@@ -190,6 +190,8 @@
 
 /* Control slot: one fixed height for every state. The pill is a toggle button: raised when off, tinted when on. */
 .hd-slot { display: grid; min-width: 0; }
+/* Inset buttons keep the full height of their groove as a touch target. Compact buttons already fill it. */
+.hd:not(.hd--compact) .hd-inset-hit::after { content: ""; position: absolute; inset: calc(-1 * var(--inset)) 0; }
 .hd-pill, .hd-unav { height: var(--slot-h); border-radius: 99px; }
 .hd-pill {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -247,7 +249,8 @@
   .hd:not(.hd--compact) .hd-pill:has(> [data-action]) {
     padding: 0; border-radius: 8px; background: none; box-shadow: none; overflow: visible;
   }
-  .hd:not(.hd--compact) .hd-pill:has(> [data-action]) .hd-pill-w { font-size: 17px; }
+  .hd:not(.hd--compact) .hd-pill:has(> [data-action]) .hd-pill-w,
+  .hd:not(.hd--compact) .hd-st { padding: 0; font-size: 17px; }
   .hd:not(.hd--compact) .hd-pill-x[data-action] {
     display: grid; place-items: center; min-width: 96px; height: var(--slot-h); padding-inline: 18px; font-weight: 600;
     border-radius: 99px; background: var(--btn); box-shadow: var(--btn-shadow); font-size: 13.5px;
@@ -421,7 +424,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-cue svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @container hd (min-width: 260px) {
   .hd:not(.hd--compact) .hd-step:has(.hd-step-v) {
-    grid-template-columns: minmax(0, 1fr) 50px 50px; background: none; box-shadow: none;
+    grid-template-columns: minmax(0, 1fr) repeat(2, calc(var(--slot-h) + 6px)); background: none; box-shadow: none;
   }
   .hd:not(.hd--compact) .hd-step:has(.hd-step-v)::before {
     content: ""; grid-area: 1 / 2 / 2 / 4; height: var(--slot-h); border-radius: inherit;
@@ -794,7 +797,7 @@ button.hd-pic:active .hd-pic-i { scale: 0.98; }
 .hd-dial-face svg[data-dragging] .hd-dial-turn, .hd-dial-face svg[data-dragging] .hd-dial-tick { transition: none; }
 .hd-dial-stem { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 .hd-dial-knob { fill: var(--card-solid); stroke: var(--ink); stroke-width: 3; }
-.hd-dial-input:focus-visible + svg .hd-dial-knob { stroke: var(--accent); stroke-width: 4; }
+.hd-dial-input:focus-visible + svg .hd-dial-knob { stroke: var(--ink); stroke-width: 4; fill: var(--accent); }
 .hd-dial-face svg[aria-disabled] .hd-dial-stem, .hd-dial-face svg[aria-disabled] .hd-dial-knob { stroke: var(--ink-3); }
 @media (prefers-reduced-motion: reduce) {
   .hd-dial-turn, .hd-dial-tick { transition: none; }
