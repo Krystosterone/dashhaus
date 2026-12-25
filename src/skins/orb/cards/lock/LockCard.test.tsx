@@ -23,8 +23,11 @@ describe("LockCard", () => {
   it("locks on a tap of the orb or the pill", () => {
     const onLock = vi.fn();
     render(<LockCard entity={unlocked} onLock={onLock} onUnlock={() => {}} />);
+    const action = screen.getByRole("button", { name: /^Front door: Unlocked · Lock/ });
+    expect(action.querySelector("[data-action]")?.textContent).toBe("Lock");
+    expect(document.querySelector(".hd-said")?.textContent).toContain("Unlocked");
     fireEvent.click(screen.getByRole("button", { name: "Lock Front door" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Front door: Unlocked · Lock/ }));
+    fireEvent.click(action);
     expect(onLock).toHaveBeenCalledTimes(2);
   });
 

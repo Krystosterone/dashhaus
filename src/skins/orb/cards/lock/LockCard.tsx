@@ -6,7 +6,7 @@ import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { useGuardedAction } from "@dashhaus/core/primitives";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { DoorIcon, LockIcon } from "./icons";
-import { AlertStatus, CardFrame, Confirm, Keypad, SheetBlock, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { AlertStatus, CardFrame, Confirm, Keypad, Said, SheetBlock, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
 import type { ActionCardProps, SheetProps } from "../../shared/ui";
 import "./LockCard.css";
 
@@ -84,7 +84,7 @@ export function LockCard({ entity: e, variant, footprint, showControl, onLock, o
   let slot;
   if (ro || moving) slot = <p className="hd-st lk-st" data-moving={moving || undefined}>{word}{ro && e.changedBy && !moving ? <span className="lk-st-x"> by {e.changedBy}</span> : null}</p>;
   else slot = (
-    <TogglePill label={locked ? `${e.name}: Locked · Unlock…` : jammed ? `${e.name}: Jammed · Lock again` : `${e.name}: ${word} · Lock`} on={locked} onToggle={tap} extra={cue}>
+    <TogglePill label={locked ? `${e.name}: Locked · Unlock…` : jammed ? `${e.name}: Jammed · Lock again` : `${e.name}: ${word} · Lock`} on={locked} onToggle={tap} action={cue}>
       {jammed ? "Lock again" : word}
     </TogglePill>
   );
@@ -105,7 +105,9 @@ export function LockCard({ entity: e, variant, footprint, showControl, onLock, o
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails && (() => onOpenDetails())}
-      status={status}
+      status={!ro && !moving && !unav && cue
+        ? alertLabel ? <>{status}<Said word={word} behind /></> : <><Said word={word} rest={!!status} />{status}</>
+        : status}
       value={alertLabel ? warning : word}
       alert={alertLabel}
       bareValue={jammed ? warning : word}

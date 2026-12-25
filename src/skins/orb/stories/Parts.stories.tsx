@@ -208,7 +208,7 @@ function AllParts() {
         <State label="Light: colour chips, as in its sheet" width={480}><ColorChips id="parts-colour" value={colour} onChange={setColour} /></State>
       </Part>
 
-      <Part name="Stepper" rule="A groove with a raised minus and plus at its ends, the value between. At an end its button lies flat. Its kicker shows from 260 px.">
+      <Part name="Stepper" rule="From 260 px the target sits beside the two buttons. In narrow and compact cards it sits between them. A button lies flat at its limit.">
         <State label="From 260 px" width={280}><Stepper label="Heat to" kicker="Heat to" value={setpoint} unit="°" format={(v) => v.toFixed(1)} min={18} max={23} step={0.5} onChange={setSetpoint} /></State>
         <State label="Narrow" width={200}><Stepper label="Heat to, narrow" kicker="Heat to" value={setpoint} unit="°" format={(v) => v.toFixed(1)} min={18} max={23} step={0.5} onChange={setSetpoint} /></State>
         <State label="At the top" width={200}><Stepper label="Heat to, at max" value={23} unit="°" format={(v) => v.toFixed(1)} min={18} max={23} step={0.5} onChange={() => {}} /></State>

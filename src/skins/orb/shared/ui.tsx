@@ -330,7 +330,7 @@ export const IconMinus = () => <svg className="hd-step-i" viewBox="0 0 14 14" ar
 export const IconPlus = () => <svg className="hd-step-i" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7 3v8" /></svg>;
 
 /**
- * Setpoint stepper: a groove with a minus and a plus button at its ends, the value between them.
+ * Setpoint stepper: the target beside the minus and plus buttons, or between them in tight spaces.
  * `kicker` says what the value does ("Heat to"); it shows from 260 px and in the sheet. `cue` is a small
  * icon before the value, for compact rows that keep their mode there.
  */
