@@ -467,7 +467,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
    The track box and the slider use the same inset so the handle follows the pointer exactly. */
 .hd-level { background: none; box-shadow: none; }
 /* Keep the native range thumb inside the hit area even at the bottom of a card. */
-.hd-level .hd-track-in { bottom: 50%; }
+.hd-track--slim .hd-track-in { bottom: 50%; }
 /* Align the standard card's visible handle with its bottom padding. Move the whole hit area with it. */
 .hd:not(.hd--compact, .hd--featured, .hd--sheet) .hd-level { top: 4px; }
 .hd-level-value {
@@ -502,7 +502,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   .hd-level:has(.hd-track-hit:active):not([data-disabled]) .hd-level-at > span { scale: none; }
 }
 @container hd (min-width: 260px) {
-  .hd:not(.hd--compact, .hd--featured, .hd--sheet) .hd-level { top: 12px; }
+  .hd:not(.hd--compact, .hd--featured, .hd--sheet) .hd-track--slim { top: 12px; }
   .hd:not(.hd--compact) .hd-level { margin-inline-start: 80px; }
   .hd:not(.hd--compact) .hd-level-value {
     inset: 0 auto 0 -80px; display: flex; align-items: center; font-size: 16px; font-weight: 700;

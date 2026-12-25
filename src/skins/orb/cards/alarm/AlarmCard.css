@@ -33,10 +33,13 @@
 .al-seg-l { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container hd (min-width: 260px) {
   .al:not(.hd--compact) .al-seg-l { display: inline; }
-  /* Five modes at M: words only, so "Vacation" fits */
-  .al:not(.hd--compact) .al-sw[data-many] .al-seg svg { display: none; }
+  /* When the words fit, the badge is the only icon the switch needs. */
+  .al:not(.hd--compact) .al-seg svg { display: none; }
+  .al:not(.hd--compact) .al-seg { padding-inline: 2px; }
 }
-@container hd (min-width: 440px) { .al:not(.hd--compact) .al-sw[data-many] .al-seg svg { display: block; } }
+@container hd (260px <= width < 340px) {
+  .al:not(.hd--compact) .al-sw[data-many] .al-seg { font-size: clamp(11px, 4cqi, 13.5px); padding-inline: 0; }
+}
 /* Six segments: the icon with a small label under it, so "Vacation" (44px at 11px) fits a sixth of the
    width. Every label first fits at 328px; from 340px there is room to spare. Narrower, the six choices
    move to the sheet rather than lose their words. */
@@ -107,11 +110,10 @@
 .hd--compact .al-st svg { width: 15px; height: 15px; }
 .hd--compact :is(.al-st-l, .al-st-x) { display: none; }
 .hd--compact .al-st-s { display: inline; overflow: hidden; text-overflow: ellipsis; }
-/* Five choices first fit, labelled, at 260px; six at 340px. Until then, preserve the same current-state
-   cue and move mode selection into the sheet instead of shrinking its targets or dropping its labels. */
+/* Without space for labelled targets, use the state button to reach the full switch in details. */
 @container hd (max-width: 259px) {
-  .al:not(.hd--compact) .hd-slot:has(.al-st--open) .al-sw[data-many] { display: none; }
-  .al:not(.hd--compact) .hd-slot:has(.al-sw[data-many]) .al-st--open { display: flex; }
+  .al:not(.hd--compact) .hd-slot:has(.al-st--open) .al-sw { display: none; }
+  .al:not(.hd--compact) .hd-slot:has(.al-sw) .al-st--open { display: flex; }
 }
 @container hd (max-width: 339px) {
   .al:not(.hd--compact) .hd-slot:has(.al-st--open) .al-sw[data-crowd] { display: none; }

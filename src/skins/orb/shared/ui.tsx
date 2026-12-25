@@ -497,7 +497,7 @@ export function LevelBar({ id, label, heading, value, min, max, on, wakes, text,
       slider={{ value: Math.round(value), min, max, inset: LEVEL_INSET, reportUnchanged: wakes && !on, onChange, onCommit, disabled, valueText }}
       disabled={disabled}
       heading={heading ? () => <label htmlFor={id}>{heading}</label> : undefined}
-      className="hd-level"
+      className="hd-level hd-track--slim"
       style={{ "--level-inset": `${LEVEL_INSET}px` }}
       lit={on}
     >

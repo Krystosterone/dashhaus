@@ -39,6 +39,17 @@ const button = (name: string) => screen.getByRole("button", { name }) as HTMLBut
 afterEach(() => { vi.useRealTimers(); });
 
 describe("CoverCard", () => {
+  it("draws both curtain edges and one blind edge, each with one accessible slider", () => {
+    const curtains = draw(COVER_SEEDS.curtains.entity);
+    expect(curtains.container.querySelectorAll(".cv-grip")).toHaveLength(2);
+    expect(screen.getAllByRole("slider")).toHaveLength(1);
+    curtains.unmount();
+
+    const blind = draw(COVER_SEEDS.blind.entity);
+    expect(blind.container.querySelectorAll(".cv-grip")).toHaveLength(1);
+    expect(screen.getAllByRole("slider")).toHaveLength(1);
+  });
+
   it("moves a curtain or a blind on one tap: the orb, the groove's ends and the bar", () => {
     const curtains = draw(COVER_SEEDS.curtains.entity);
     fireEvent.click(button("Curtains"));

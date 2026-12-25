@@ -13,11 +13,34 @@
   --fw: calc(var(--stub) + (50% - var(--stub)) * (1 - var(--v)));
 }
 .cv-bar[data-kind="curtain"] .hd-track-fill { clip-path: inset(0 var(--fw) 0 var(--fw) round 99px); }
+/* A shade has one moving edge. Both edges of a curtain open from the centre. */
+.cv-grip {
+  position: absolute; inset: auto 0 12px; pointer-events: none;
+  transform: translateX(calc(100% * (var(--v) - 1)));
+}
+.cv-grip::after {
+  content: ""; position: absolute; right: -8px; top: -8px; width: 16px; height: 16px;
+  border-radius: 50%; border: 3px solid var(--btn); background: var(--accent); box-shadow: 0 0 0 1px var(--ink-2);
+}
+.cv-bar[data-kind="curtain"] .cv-grip { transform: translateX(calc(-1 * var(--fw))); }
+.cv-bar[data-kind="curtain"] .cv-grip--left { transform: translateX(calc(var(--fw) - 100%)); }
+.cv-bar[data-anim] .cv-grip { transition: transform var(--press) var(--ease-out); }
+.cv-bar[data-moving] .cv-grip { transition: transform 1000ms linear; }
 /* A moving cover glides linearly (Home Assistant reports position about once a second) */
 .cv-bar.hd-track[data-moving] .hd-track-fill { transition: clip-path 1000ms linear; }
 .cv-bar .hd-track-lab { justify-content: center; bottom: 22px; font-size: 14px; color: var(--ink); }
 .hd--compact .cv-bar .hd-track-lab { font-size: 12.5px; }
-.hd--sheet .cv-bar .hd-track-lab { font-size: 14px; }
+/* The opening itself remains the slider. Keep its pointer coordinates on the visible track. */
+@container hd (min-width: 260px) {
+  .hd:not(.hd--compact) .cv-bar { margin-inline: 92px 12px; }
+  .hd:not(.hd--compact) .cv-bar > .hd-track-lab {
+    inset: 0 100% 0 -92px; padding: 0; justify-content: start; font-size: 14px;
+  }
+  .hd:not(.hd--compact) .cv-bar[data-moving] > .hd-track-lab { font-size: 12.5px; }
+  .hd:not(.hd--compact) .cv-grip { bottom: 22px; }
+  .hd:not(.hd--compact) .cv-bar::before,
+  .hd:not(.hd--compact) .cv-bar .hd-track-fill { bottom: 18px; height: 8px; }
+}
 
 /* ---------- Open / close control: for covers without a position ----------
    A groove holding two buttons, the state between them. Open isn't a fill: the orb says it,
@@ -41,7 +64,8 @@
 .hd--compact .cv-oc-stop { height: var(--slot-h); font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cv-bar.hd-track[data-moving] .hd-track-fill { transition: none; }
+  .cv-bar.hd-track .cv-grip,
+  .cv-bar.hd-track:is([data-moving], [data-anim]) .hd-track-fill { transition: none; }
   .cv-oc-b > span, .cv-oc-stop { scale: none !important; }
 }
 

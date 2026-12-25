@@ -34,13 +34,18 @@ export function PositionBar({ id, label, kind, position, moving, disabled, text,
         onChange,
         onCommit,
       }}
-      className="cv-bar"
+      className="cv-bar hd-track--slim"
       disabled={disabled}
       text={() => text}
       precision={3}
       data-kind={kind}
       data-moving={moving || undefined}
-    />
+    >
+      {() => !disabled && <>
+        {kind === "curtain" && <span className="cv-grip cv-grip--left" aria-hidden="true" />}
+        <span className="cv-grip" aria-hidden="true" />
+      </>}
+    </SliderTrack>
   );
 }
 
