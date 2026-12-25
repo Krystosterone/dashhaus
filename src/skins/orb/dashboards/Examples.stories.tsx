@@ -102,7 +102,7 @@ function NurseryDashboard() {
         title="Nursery" subtitle="" now={NOW} style={{ gap: 10 }}
         shortcut={{ label: "Nursery camera", icon: <CameraIcon state={camera.state} />, onOpen: () => setOpen(true) }}
       >
-        <Owlet seed="deep" name="Owlet sock" footprint="featured" />
+        <Owlet seed="deep" footprint="featured" />
         <Section title="Bedtime" area="Nursery" gap={2}>
           <Toggle mode="sleeping" footprint="compact" />
           <Toggle mode="dnd" footprint="compact" />

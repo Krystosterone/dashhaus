@@ -60,8 +60,13 @@
 .cv-oc-stop i { width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
 .cv-oc-stop:active { scale: 0.96; }
 .cv-oc-stop:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Reserve Stop's space in both states so neither arrow moves or shares a hit area with Stop. */
+.hd--compact .hd-slot:has(.cv-oc-b) { min-width: 154px; }
 .hd--compact .cv-oc-v { font-size: 12.5px; }
-.hd--compact .cv-oc-stop { height: var(--slot-h); font-size: 12px; }
+.hd--compact .cv-oc-stop { height: var(--slot-h); padding-inline: 7px; gap: 5px; font-size: 12px; }
+@container hd (max-width: 199px) {
+  .cv-oc-stop { padding-inline: 5px; gap: 4px; font-size: 12px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .cv-bar.hd-track .cv-grip,

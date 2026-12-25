@@ -133,7 +133,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
       // Home Assistant reports a charging sock unavailable. Keep its reason visible.
       unavailableWord={e.charging ? CHARGING : undefined}
       onOpen={onOpenDetails}
-      status={focus && !lead && !vital && e.live ? <span className="ow-live">Live</span> : status}
+      status={(focus || !status) && !offline && !lead && !vital && e.live ? <span className="ow-live">Live</span> : status}
       value={sub}
       alert={subLabel}
       // An urgent problem, or readings that stopped, takes a compact row's readout in its own words.

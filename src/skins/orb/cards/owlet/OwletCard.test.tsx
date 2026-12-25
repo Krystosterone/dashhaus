@@ -15,6 +15,14 @@ describe("OwletCard", () => {
     expect(container.querySelector(".hd-orb--static")).not.toBeNull();
   });
 
+  it("uses a vacant room line for live readings and keeps warnings first", () => {
+    const live = { ...sock, area: undefined, live: true };
+    const { container, rerender } = render(<OwletCard entity={live} />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Live");
+    rerender(<OwletCard entity={{ ...live, alerts: ["low_battery"] }} />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Battery low");
+  });
+
   it("leads the readout with the sleep state, then reads both figures aloud", () => {
     const { container } = render(<OwletCard entity={sock} />);
     expect(screen.getByRole("img", { name: "deep sleep, heart rate 121 beats per minute, oxygen 98 percent" })).toBeTruthy();
