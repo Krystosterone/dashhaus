@@ -27,11 +27,16 @@ export function ActionStatus() {
         </span>
         <span
           className="ha-action-buttons"
-          onFocus={({ currentTarget, relatedTarget }) => {
-            if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) previous.current = relatedTarget;
+          onPointerDown={() => { previous.current = null; }}
+          onFocus={({ target, currentTarget, relatedTarget }) => {
+            if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) {
+              previous.current = target.matches(":focus-visible") ? relatedTarget : null;
+            }
           }}
-          onBlur={({ currentTarget, relatedTarget }) => {
-            if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) previous.current = null;
+          onBlur={({ target, currentTarget, relatedTarget }) => {
+            if (relatedTarget instanceof Node && currentTarget.contains(relatedTarget)) return;
+            // A pending retry disables its own button. Keep the keyboard return point until it completes.
+            if (!target.matches(":disabled")) previous.current = null;
           }}
         >
           {canRetry && (

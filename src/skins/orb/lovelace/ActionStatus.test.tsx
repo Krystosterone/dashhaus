@@ -13,41 +13,63 @@ const entities: HassEntities = {
   },
 };
 
+async function failedAction() {
+  let fail = true;
+  const callService = vi.fn(async () => {
+    if (fail) throw new Error("rejected");
+    return { ok: true };
+  });
+  const store = createHaStore({
+    subscribeEntities(listener) { queueMicrotask(() => listener(entities)); return () => undefined; },
+    callService,
+  });
+  render(<HaProvider store={store}><button>Light</button><button>Fan</button><ActionStatus /></HaProvider>);
+  await waitFor(() => expect(store.getSnapshot().status).toBe("connected"));
+  const toggle = () => store.callService("light", "toggle", { entity_id: "light.kitchen" });
+  await act(async () => { await toggle().catch(() => undefined); });
+  const button = (name: string) => screen.getByRole("button", { name });
+  const control = button("Light");
+  control.focus();
+  return { control, retry: button("Retry"), dismiss: button("Dismiss"), other: button("Fan"), toggle, callService, succeed: () => { fail = false; } };
+}
+
 describe("ActionStatus", () => {
-  it("names a rejected action and retries it from one dashboard-level surface", async () => {
-    let fail = true;
-    const callService = vi.fn(async () => {
-      if (fail) throw new Error("rejected");
-      return { ok: true };
-    });
-    const store = createHaStore({
-      subscribeEntities(listener) { queueMicrotask(() => listener(entities)); return () => undefined; },
-      callService,
-    });
-    render(<HaProvider store={store}><button>Light</button><ActionStatus /></HaProvider>);
-    await waitFor(() => expect(store.getSnapshot().status).toBe("connected"));
-
-    await act(async () => {
-      await store.callService("light", "toggle", { entity_id: "light.kitchen" }).catch(() => undefined);
-    });
-
+  it("names the rejected action and returns keyboard focus after a successful retry", async () => {
+    const { control, retry, succeed, callService } = await failedAction();
     expect(screen.getByRole("alert").textContent).toContain("Kitchen light didn’t respond");
     expect(screen.getByRole("alert").querySelector("button")).toBeNull();
-    const control = screen.getByRole("button", { name: "Light" });
-    control.focus();
-    screen.getByRole("button", { name: "Retry" }).focus();
-    screen.getByRole("button", { name: "Dismiss" }).focus();
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    expect(document.activeElement).toBe(control);
-    await act(async () => {
-      await store.callService("light", "toggle", { entity_id: "light.kitchen" }).catch(() => undefined);
-    });
-    screen.getByRole("button", { name: "Retry" }).focus();
-    fail = false;
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-
+    retry.focus();
+    succeed();
+    fireEvent.click(retry);
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(document.activeElement).toBe(control);
-    expect(callService).toHaveBeenCalledTimes(3);
+    expect(callService).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the original return point while tabbing between the buttons", async () => {
+    const { control, retry, dismiss } = await failedAction();
+    retry.focus();
+    dismiss.focus();
+    fireEvent.click(dismiss);
+    expect(document.activeElement).toBe(control);
+  });
+
+  it("does not scroll back to an old control when the user switches to a pointer", async () => {
+    const { control, dismiss } = await failedAction();
+    dismiss.focus();
+    fireEvent.pointerDown(dismiss);
+    fireEvent.click(dismiss);
+    expect(document.activeElement).not.toBe(control);
+  });
+
+  it("does not take focus from a later action after the user leaves the error", async () => {
+    const { retry, other, toggle, succeed } = await failedAction();
+    retry.focus();
+    retry.blur();
+    other.focus();
+    succeed();
+    await act(async () => { await toggle(); });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.activeElement).toBe(other);
   });
 });
