@@ -114,6 +114,19 @@ describe("useScrollSpy", () => {
     expect(getByTestId("active").textContent).toBe("c");
   });
 
+  it("follows the next frame after a jump that did not move the page", () => {
+    tops = { a: -400, b: 0, c: 150 };
+    rootBox = { top: -500, bottom: 1500 };
+    let jump: (id: string) => void = () => {};
+    const { getByTestId } = render(<Page onJump={(j) => { jump = j; }} />);
+    act(() => jump("b"));
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(getByTestId("active").textContent).toBe("b");
+    tops = { a: -500, b: -100, c: 50 };
+    scroll();
+    expect(getByTestId("active").textContent).toBe("c");
+  });
+
   it("jumps to a section, marks it at once, and holds it while the scroll settles", () => {
     tops = { a: 100, b: 500, c: 900 };
     let jump: (id: string) => void = () => {};

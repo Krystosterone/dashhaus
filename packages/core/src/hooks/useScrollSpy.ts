@@ -33,6 +33,7 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
  */
 export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>, key?: unknown) {
   const [active, setActive] = useState<string | null>(null);
+  const checkJump = useRef<(() => void) | null>(null);
   const destination = useRef<{ target: HTMLElement; landed: boolean } | null>(null);
 
   useEffect(() => {
@@ -77,14 +78,18 @@ export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>
     };
     const schedule = () => {
       if (destination.current && !destination.current.landed) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
         clearTimeout(idle);
         idle = window.setTimeout(measure, SCROLL_IDLE_MS);
       } else if (!frame) frame = requestAnimationFrame(measure);
     };
+    checkJump.current = schedule;
     for (const source of sources) source.addEventListener("scroll", schedule, { passive: true });
     addEventListener("resize", schedule);
     measure();
     return () => {
+      checkJump.current = null;
       for (const source of sources) source.removeEventListener("scroll", schedule);
       removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
@@ -100,6 +105,8 @@ export function useScrollSpy<T extends HTMLElement>(rootRef: RefObject<T | null>
     setActive(id);
     destination.current = { target, landed: false };
     target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+    // A second tap on the same section can land without emitting a scroll event.
+    checkJump.current?.();
   }, [rootRef]);
 
   return [active, jump] as const;
