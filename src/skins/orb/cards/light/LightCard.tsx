@@ -80,7 +80,7 @@ export function LightCard({ entity: e, history, variant, footprint, showControl,
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
-      status={area ? <>{area}{warmth && <span className="lw-k"> · {warmth}</span>}</> : !sheet && detail}
+      status={area ? <>{area}{warmth && <span className="lw-k hd-sub-optional"> · {warmth}</span>}</> : !sheet && detail}
       statusTitle={area}
       value={subText}
       readout={{ value: readout, duplicate: true, word: !(on && hasBrightness) }}
