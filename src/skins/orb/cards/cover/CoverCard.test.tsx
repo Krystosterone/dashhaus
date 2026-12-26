@@ -16,10 +16,10 @@ const longDoor = COVER_WORST_CASE.find(({ entity }) => entity.entityId === "cove
 const stuckGate = COVER_WORST_CASE.find(({ entity }) => entity.entityId === "cover.gate")!.entity;
 const frontGate = COVER_SEEDS.frontGate.entity;
 
-/** A pointer on a bar's hit layer, 100 px wide, so x is the position it picks. */
+/** A 100 px rail between two 12 px handle insets. A blind's x is its position. */
 const onBar = (container: HTMLElement) => {
   const bar = container.querySelector<HTMLElement>(".cv-bar")!;
-  Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: 0, width: 100 }) });
+  Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: -12, width: 124 }) });
   Object.defineProperty(Element.prototype, "setPointerCapture", { value: vi.fn(), configurable: true });
   const hit = bar.querySelector(".hd-track-hit")!;
   const ptr = (type: string, x: number) => {
@@ -66,13 +66,21 @@ describe("CoverCard", () => {
 
   it("draws both curtain edges and one blind edge, each with one accessible slider", () => {
     const curtains = draw(COVER_SEEDS.curtains.entity);
-    expect(curtains.container.querySelectorAll(".cv-grip")).toHaveLength(2);
+    expect(curtains.container.querySelectorAll(".hd-level-at")).toHaveLength(2);
     expect(screen.getAllByRole("slider")).toHaveLength(1);
     curtains.unmount();
 
     const blind = draw(COVER_SEEDS.blind.entity);
-    expect(blind.container.querySelectorAll(".cv-grip")).toHaveLength(1);
+    expect(blind.container.querySelectorAll(".hd-level-at")).toHaveLength(1);
     expect(screen.getAllByRole("slider")).toHaveLength(1);
+  });
+
+  it.each([[0, 100], [25, 50], [50, 0], [75, 50], [100, 100]])("opens the curtain from the centre at x=%i to %i%%", (x, position) => {
+    const curtains = draw(COVER_SEEDS.curtains.entity);
+    const bar = onBar(curtains.container);
+    bar.at("pointerdown", x);
+    bar.at("pointerup", x);
+    expect(curtains.onSetPosition).toHaveBeenCalledWith(position);
   });
 
   it("moves a curtain or a blind on one tap: the orb, the groove's ends and the bar", () => {

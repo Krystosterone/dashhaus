@@ -3,12 +3,11 @@ import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { LOCK_WAITING, lockAskAction, lockAskDetail, lockCodeFor, lockQuestion } from "@dashhaus/core/entities/lock/words";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useSlider } from "@dashhaus/core/primitives";
 import { usePicture } from "@dashhaus/core/hooks";
 import type { PictureStatus } from "@dashhaus/core/hooks";
 import { ARTWORK_SUNDAY, ARTWORK_TALL, PICTURE_DOORSTEP, PICTURE_NURSERY, PICTURE_WIDE } from "@dashhaus/core/seeds/pictures";
 import {
-  AlarmPill, AlertStatus, CardFrame, CardTitle, ChoiceChips, CircleButton, Confirm, Dial, Facts, IconClose, Keypad, LevelBar, Orb, Picture, Readout, Said, Stepper, Today, TodayStrip, TogglePill, Track, UnavailableSlot, paint, useCard,
+  AlarmPill, AlertStatus, CardFrame, CardTitle, ChoiceChips, CircleButton, Confirm, Dial, Facts, IconClose, Keypad, LevelBar, Orb, Picture, Readout, Said, Stepper, Today, TodayStrip, TogglePill, SliderTrack, UnavailableSlot, paint, useCard,
 } from "../shared/ui";
 import type { CardFootprint, CardFrameProps, HourSample } from "../shared/ui";
 import { BrightnessBar, ColorChips, IconBulb, WarmthRuler } from "../cards/light/parts";
@@ -75,14 +74,13 @@ const DAY: HourSample[] = [0, 0, 0, 0, 0, 0, 0.3, 0.8, 0.6, 0, 0, 0, 0.4, 0.5, "
 /** The track with its own fill, as a card that only needs a level would draw it. */
 function PlainTrack({ id, initial, lit = true }: { id: string; initial: number; lit?: boolean }) {
   const [v, setV] = useState(initial);
-  const slider = useSlider<HTMLDivElement>({ value: v, min: 0, max: 100, inset: 0, valueText: (x) => `${x} percent`, onChange: setV });
   return (
-    <Track
-      slider={slider}
-      inputs={[{ id, "aria-label": `Level, ${lit ? "on" : "off"}`, ...slider.inputProps }]}
-      text={lit ? `${slider.value}%` : "Off"}
+    <SliderTrack
+      id={id}
+      label={`Level, ${lit ? "on" : "off"}`}
+      slider={{ value: v, min: 0, max: 100, inset: 0, valueText: (x) => `${x} percent`, onChange: setV }}
+      text={(value) => lit ? `${value}%` : "Off"}
       lit={lit}
-      style={{ "--v": slider.fraction(slider.value).toFixed(4) }}
     />
   );
 }
@@ -235,7 +233,7 @@ function AllParts() {
         <State label="Off" width={280}><PlainTrack id="parts-track-off" initial={40} lit={false} /></State>
       </Part>
 
-      <Part name="Track, each card's fill" rule="The same track, with the fill each card brings: light keeps a lit end cap, curtains part from the middle, the heat/cool range fills the zone the unit works in and its handles ride it, and the warmth ruler is a scale with no groove.">
+      <Part name="Track, each card's fill" rule="Brightness, volume and shade position share one handle. Curtains open from the middle. The heat/cool range fills the zone between its handles. The warmth ruler has no groove.">
         <State label="Light: brightness" width={280}><BrightnessBar id="parts-light" label="Brightness" value={level} on onChange={setLevel} /></State>
         <State label="Sound: volume" width={280}><VolumeBar id="parts-sound" value={volume} on onChange={setVolume} /></State>
         <State label="Cover: curtains" width={280}><PositionBar id="parts-curtain" label="Curtains position" kind="curtain" position={curtain} moving={false} text={`${curtain}% open`} onChange={setCurtain} /></State>

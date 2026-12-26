@@ -1,9 +1,6 @@
-import { AnnounceChange, SliderTrack } from "../../shared/ui";
+import { AnnounceChange, LevelTrack } from "../../shared/ui";
 import { snapEnds } from "@dashhaus/core/entities/cover/position";
 import { positionText } from "@dashhaus/core/entities/cover/words";
-
-/** Width of a fully drawn-back curtain panel, in px. Matches --stub in CoverCard.css. */
-const STUB = 14;
 
 /**
  * The window, on one bar: the groove is the fabric, the accent is the daylight let through.
@@ -18,34 +15,24 @@ export function PositionBar({ id, label, kind, position, moving, disabled, text,
   onCommit?: (v: number) => void;
 }) {
   return (
-    <SliderTrack
+    <LevelTrack
       id={id}
       label={label}
       slider={{
         value: Math.round(position),
         min: 0,
         max: 100,
-        inset: 0,
-        // Curtains open from the middle: the distance from it, out to a drawn-back panel, is how far open.
-        along: kind === "curtain" ? (x, r) => Math.min(1, Math.abs(x - (r.left + r.width / 2)) / Math.max(1, r.width / 2 - STUB)) : undefined,
         snap: (raw) => snapEnds(Math.round(raw)),
         valueText: positionText,
         disabled,
         onChange,
         onCommit,
       }}
-      className="cv-bar hd-track--slim"
-      disabled={disabled}
+      className="cv-bar"
+      origin={kind === "curtain" ? "center" : "start"}
       text={() => text}
-      precision={3}
-      data-kind={kind}
       data-moving={moving || undefined}
-    >
-      {() => !disabled && <>
-        {kind === "curtain" && <span className="cv-grip cv-grip--left" aria-hidden="true" />}
-        <span className="cv-grip" aria-hidden="true" />
-      </>}
-    </SliderTrack>
+    />
   );
 }
 

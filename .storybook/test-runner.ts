@@ -113,6 +113,20 @@ const config: TestRunnerConfig = {
       }),
     );
     if (spills.length) throw new Error(`Orb readout overflow\n  ${spills.join("\n  ")}`);
+    // Every handle fits inside its touch target, even fully open. Wall captions and figures share one fixed row.
+    const misplaced = await page.locator("#storybook-root .hd-level-at > span, #storybook-root .ow:not([data-focus-reading], .hd--compact) .ow-metric").evaluateAll((items) =>
+      items.flatMap((item) => {
+        const rect = item.getBoundingClientRect();
+        if (!rect.width) return [];
+        const row = item.closest(".hd-level, .ow-bar")!;
+        const box = row.getBoundingClientRect();
+        const overflow = Math.max(box.top - rect.top, rect.bottom - box.bottom, box.left - rect.left, rect.right - box.right);
+        if (overflow <= 0.5) return [];
+        const name = row.closest(".hd")?.querySelector(".hd-name")?.textContent?.trim();
+        return [`${name}: ${item.textContent || "handle"} extends ${overflow.toFixed(1)}px outside its row`];
+      }),
+    );
+    if (misplaced.length) throw new Error(`Orb control or reading overflow\n  ${misplaced.join("\n  ")}`);
     // An Orb pill's words end in an ellipsis where they give way, never cut at its edge, and what a press does is whole
     // (spec/orb.md → A pill says what a press does).
     const pills = await page.locator("#storybook-root .hd-pill").evaluateAll((all) =>

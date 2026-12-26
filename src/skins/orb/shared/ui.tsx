@@ -505,21 +505,46 @@ export interface LevelBarProps {
  */
 export function LevelBar({ id, label, heading, value, min, max, on, wakes, text, offText = () => "Off", valueText, onChange, onCommit, disabled }: LevelBarProps) {
   return (
-    <SliderTrack
+    <LevelTrack
       id={id}
       label={label}
-      slider={{ value: Math.round(value), min, max, inset: LEVEL_INSET, reportUnchanged: wakes && !on, onChange, onCommit, disabled, valueText }}
-      disabled={disabled}
+      slider={{ value: Math.round(value), min, max, reportUnchanged: wakes && !on, onChange, onCommit, disabled, valueText }}
       heading={heading ? () => <label htmlFor={id}>{heading}</label> : undefined}
-      className="hd-level hd-track--slim"
-      style={{ "--level-inset": `${LEVEL_INSET}px` }}
       lit={on}
+      text={on ? text : offText}
+      origin="start"
+    />
+  );
+}
+
+type LevelTrackProps = Pick<SliderTrackProps, "id" | "label" | "heading" | "lit" | "className"> & {
+  slider: Omit<SliderOptions<HTMLDivElement>, "inset" | "along">;
+  text: (value: number) => ReactNode;
+  origin: "start" | "center";
+};
+
+/** A slim track measures between handle centres. A centred fill mirrors the same value on both halves. */
+export function LevelTrack({ slider, text, origin, className = "", ...track }: LevelTrackProps) {
+  const split = origin === "center";
+  return (
+    <SliderTrack
+      {...track}
+      slider={{
+        ...slider,
+        inset: LEVEL_INSET,
+        along: split ? (x, r, inset) => Math.min(1, Math.abs(x - (r.left + r.width / 2)) / Math.max(1, r.width / 2 - inset)) : undefined,
+      }}
+      disabled={slider.disabled}
+      className={`hd-level hd-track--slim ${className}`.trim()}
+      style={{ "--level-inset": `${LEVEL_INSET}px` }}
+      data-origin={origin}
     >
       {(v) => (
         <>
-          <span className="hd-level-value" aria-hidden="true">{on ? text(v) : offText(v)}</span>
+          <span className="hd-level-value" aria-hidden="true">{text(v)}</span>
           <span className="hd-level-rail" aria-hidden="true">
             <span className="hd-level-fill" />
+            {split && <span className="hd-level-at hd-level-at--left"><span /></span>}
             <span className="hd-level-at"><span /></span>
           </span>
         </>

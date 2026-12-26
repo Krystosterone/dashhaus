@@ -4,7 +4,11 @@
 /* The sleep state leads, then the two vitals: three balanced metric columns with one label/value grammar, the
    sleep state's word set as a figure. At useful widths they share the title's text axis, while the smallest
    standard width keeps the whole slot. Units stay subordinate. */
-.ow { --ow-fig: clamp(26px, 6.8cqi, 30px); }
+/* Reserve the caption and gap before sizing the figure. Wall captions grow to 18px. */
+.ow {
+  --ow-gap: 2px;
+  --ow-fig: min(clamp(26px, 6.8cqi, 30px), var(--slot-h) - var(--type-caption) - var(--ow-gap));
+}
 .ow-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; }
 .ow-vitals { display: contents; }
 /* One vital alone keeps its own column: it is not the bar's only figure, so it never takes the whole bar's width. */
@@ -12,7 +16,7 @@
 .ow-bar .hd-none { grid-column: 2 / -1; }
 .ow-metric {
   display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "cue label" "value value";
-  align-content: center; column-gap: 4px; row-gap: 2px;
+  align-content: center; column-gap: 4px; row-gap: var(--ow-gap);
 }
 .ow-metric--oxygen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "value"; }
 .ow-label { grid-area: label; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

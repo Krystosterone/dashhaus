@@ -91,7 +91,7 @@ describe("HaCoverTile", () => {
     const fake = renderConnected(<HaCoverTile entityId="cover.living_room" />, raw);
     await waitFor(() => expect(screen.getByRole("heading", { name: "Living room blinds" })).toBeTruthy());
     const bar = document.querySelector<HTMLElement>(".cv-bar")!;
-    Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: 0, width: 100 }) });
+    Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: -12, width: 124 }) });
     Object.defineProperty(Element.prototype, "setPointerCapture", { value: vi.fn(), configurable: true });
     const at = (type: string, x: number) => {
       const event = new MouseEvent(type, { bubbles: true, clientX: x, button: 0 });
@@ -146,7 +146,7 @@ describe("HaCoverTile", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Front gate" })).toBeTruthy());
     vi.useFakeTimers();
     const bar = document.querySelector<HTMLElement>(".cv-bar")!;
-    Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: 0, width: 100 }) });
+    Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: -12, width: 124 }) });
     Object.defineProperty(Element.prototype, "setPointerCapture", { value: vi.fn(), configurable: true });
     const at = (type: string, x: number) => {
       const event = new MouseEvent(type, { bubbles: true, clientX: x, button: 0 });
