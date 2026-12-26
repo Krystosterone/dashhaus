@@ -11,8 +11,8 @@
  * way the skin's page sets one up (the strategy again, with `layout: wall` and `viewing: far`), and run the packed bin
  * with `--skip-build` over a real websocket into `@dashhaus/fake-home-assistant`, which also serves `/local/`, so the
  * served-file check runs for real. Then draw all six dashboards in Chromium, expanded as the frontend expands a
- * strategy, Field's wall one column per area under its legends, and deploy again to check nothing was recreated. No clone and no build: the file uploaded is the one the
- * skin's package ships.
+ * strategy, check each wall's column headings, and deploy again to check nothing was recreated. No clone and no build:
+ * the file uploaded is the one the skin's package ships.
  */
 /* global window -- the evaluate callbacks run in the page. */
 import assert from "node:assert/strict";
@@ -176,11 +176,13 @@ try {
           if (path === wall) {
             assert.deepEqual(shown.text, [], `/${path} must not refuse its config`);
             headings = shown.headings.map((name) => name.trim());
-            assert.deepEqual(headings, AREAS, `/${path} must head one column per area, in Home Assistant's order (${AREAS.join(", ")}): ${headings.join(", ")}`);
+            // The fake house's weather has no area. Orb labels its column at the end of the first three-column row.
+            const expected = entry.skin === "orb" ? AREAS.toSpliced(2, 0, "House") : AREAS;
+            assert.deepEqual(headings, expected, `/${path} must show the wall headings in order (${expected.join(", ")}): ${headings.join(", ")}`);
           }
           if (screenshotDir) console.log(`  screenshot: ${await screenshotDashboard(`${HA_URL}/${path}`, join(screenshotDir, `user-${path}.png`))}`);
         }
-        const walled = headings.length ? `a column per area (${headings.join(", ")})` : "its wall";
+        const walled = headings.length ? `wall headings (${headings.join(", ")})` : "its wall";
         return `/home-${entry.skin} expands its strategy to ${entry.name}'s automatic page; /${own} draws your rows; /${wall} ${walled}`;
       });
     }
