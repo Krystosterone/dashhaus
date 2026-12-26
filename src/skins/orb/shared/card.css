@@ -194,8 +194,9 @@
 
 /* Control slot: one fixed height for every state. The pill is a toggle button: raised when off, tinted when on. */
 .hd-slot { display: grid; min-width: 0; }
-/* Inset buttons keep the full height of their groove as a touch target. Compact buttons already fill it. */
-.hd:not(.hd--compact) .hd-inset-hit::after { content: ""; position: absolute; inset: calc(-1 * var(--inset)) 0; }
+/* Inset buttons keep the full height of their groove as a touch target. Only buttons that
+   stay inset on compact rows need the extra hit area at every size. */
+.hd:not(.hd--compact) .hd-inset-hit::after, .hd-inset-hit--always::after { content: ""; position: absolute; inset: calc(-1 * var(--inset)) 0; }
 .hd-pill, .hd-unav { height: var(--slot-h); border-radius: 99px; }
 .hd-pill {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;

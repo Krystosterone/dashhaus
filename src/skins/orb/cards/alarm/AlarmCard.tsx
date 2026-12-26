@@ -40,7 +40,7 @@ export interface AlarmCardProps extends ActionCardProps<AlarmAction> {
 
 /**
  * A security alarm (one alarm_control_panel). The slot is the mode switch: Off, Home, Away, Night.
- * Armed tints the badge and fills the thumb with the accent. Anything that needs the code opens the
+ * Armed colours the shield and fills the thumb with the accent. Anything that needs the code opens the
  * keypad in the sheet; the badge only shows status, so a stray tap never arms or disarms.
  * Exit and entry delays count down in the slot; a triggered alarm is the one warn-filled pill.
  */
@@ -88,6 +88,7 @@ export function AlarmCard({ entity: e, history, variant, footprint, showControl,
     : unav ? area ?? "Unavailable"
     : e.state === "arming" ? `Arming${to} · leave now`
     : e.state === "disarming" ? "Disarming…"
+    : ro ? sinceFact(e.lastChanged) ?? area ?? "View only"
     : armedMode ? `${MODE_LABEL[armedMode]}${e.lastChanged ? ` since ${e.lastChanged}` : ""}`
     : area ?? "Disarmed";
   const word = unav ? "Unavailable" : e.state === "triggered" ? "Alarm" : e.state === "pending" ? (ro ? "Entry delay" : "Disarm now") : e.state === "arming" ? "Arming" : e.state === "disarming" ? "Disarming" : armedMode ? MODE_LABEL[armedMode] : "Disarmed";
@@ -130,7 +131,7 @@ export function AlarmCard({ entity: e, history, variant, footprint, showControl,
           alert="Alarm"
           more={e.triggeredBy}
           value={ro ? sinceFact(e.lastChanged) : undefined}
-          action={ro ? undefined : <button type="button" className="al-cd-b al-alarm-b" onClick={() => act({ kind: "disarm" })}>Disarm</button>}
+          action={ro ? undefined : <button type="button" className="al-cd-b hd-inset-hit--always" onClick={() => act({ kind: "disarm" })}>Disarm</button>}
         />
       ) : undefined}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged, e.changedBy), end: ro ? "View only" : !e.codeFormat ? "No code" : codeToArm ? "Code to arm and disarm" : "Code to disarm" }}

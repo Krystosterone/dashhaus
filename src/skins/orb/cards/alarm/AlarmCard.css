@@ -1,8 +1,7 @@
 /* Security alarm. Shell, header, badge, today strip and sheet come from src/shared/card.css. */
 
-/* Badge: a tint when armed (on); a triggered alarm alone gets the exceptional warn fill. */
+/* A bare shield reports state. Only a triggered alarm fills it. */
 .al[data-armed] .hd-orb--static { color: var(--tone); }
-.al[data-armed] .hd-orb--static .hd-orb-i { background: var(--tint); }
 .al[data-state="triggered"] .hd-orb--static .hd-orb-i { background: var(--warn); color: var(--on-warn); box-shadow: none; }
 /* The readout says the mode in words, the shared hd-num--word: only the sheet shows it, the switch saying it on the card. */
 
@@ -125,14 +124,14 @@
 /* Time running out fills the pill, linearly: constant motion, so linear */
 .al-cd-fill { position: absolute; inset: 0; background: color-mix(in oklab, var(--ink) 9%, transparent); transform-origin: left; transform: scaleX(var(--f)); transition: transform 1s linear; }
 .al-cd-l { position: relative; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
-.al-cd-t { position: relative; flex: none; font-size: 15px; font-weight: 700; }
+.al-cd-t { position: relative; flex: none; font-size: 14px; font-weight: 700; line-height: 1; text-box: trim-both cap alphabetic; }
 .al-cd-b {
   position: relative; flex: none; height: calc(var(--slot-h) - 2 * var(--inset)); padding: 0 var(--pad-in); border: 0; border-radius: 99px;
   background: var(--inv-bg); color: var(--inv-fg); font: 600 13.5px var(--font); cursor: pointer;
   transition: scale var(--press) var(--ease-out);
 }
 .al-cd-b:active { scale: 0.95; }
-.al-cd-b:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.al-cd-b:focus-visible { outline: 2px solid var(--inv-fg); outline-offset: -4px; }
 /* Entry delay: urgent, so the warn marker leads the status line and the countdown keeps the arming countdown's own
    ink and fill, never a second warn channel (spec/orb.md → the warn colour). */
 /* No timer (the delay's length isn't known): a soft band sweeps instead of the fill.
@@ -152,12 +151,15 @@
 @container hd (max-width: 259px) { .al-cd-l { display: none; } .al-cd { justify-content: space-between; padding-left: var(--pad-in); } }
 .hd--compact .al-cd-l { display: none; }
 .hd--compact .al-cd { justify-content: space-between; padding-left: var(--pad-in); }
-.hd--compact .al-cd-b { height: var(--slot-h); font-size: 12.5px; }
-.hd--compact .al-cd-b:focus-visible { outline-color: var(--inv-fg); outline-offset: -4px; }
-
-/* ---------- Triggered: the shared AlarmPill (hd-alarm in shared/card.css), the one place warn fills ---------- */
-/* Its Disarm: the countdown's button, on the card surface so it reads on the warn fill. */
-.al-alarm-b { background: var(--card-solid); color: var(--ink); }
+.hd--compact .al-cd-b { font-size: 12.5px; }
+/* Keep the inverse action in the same place when the countdown ends. The keyline separates
+   the button from the warning fill in both themes. */
+.hd-alarm .al-cd-b { box-shadow: inset 0 0 0 1px var(--on-warn); }
+.hd--compact.al .hd-alarm[data-action] { padding-left: var(--pad-in); }
+@container hd (max-width: 199px) {
+  .al :is(.al-cd:has(.al-cd-b), .hd-alarm[data-action]) { gap: 6px; padding-left: 10px; }
+  .al-cd-b { padding-inline: 10px; font-size: 12.5px; }
+}
 /* View only: a countdown with nothing to press keeps its right padding; where the label hides, the time centres */
 .al-cd[data-timed]:not(:has(.al-cd-b)) { padding-right: 16px; }
 .hd--compact .al-cd[data-timed]:not(:has(.al-cd-b)) { justify-content: center; padding: 0 var(--pad-in); }

@@ -119,6 +119,20 @@ describe("ConfigDashboard layout", () => {
     expect([...grid.children].map((cell) => cell.querySelector("h3")?.textContent)).toEqual(["Desk", "Pendant"]);
   });
 
+  it("names devices that repeat the column heading and preserves chosen names", async () => {
+    draw({ rows: [{ columns: 2, flow: "dense", cards: [
+      { entity: "switch.a", column: 1, area: "Bedroom", footprint: "compact" },
+      { entity: "light.a", column: 1, area: "Bedroom", footprint: "compact" },
+      { entity: "light.b", column: 2, area: "Kitchen", name: "Kitchen", footprint: "compact" },
+      { entity: "light.c", column: 2, area: "Kitchen", footprint: "compact" },
+    ] }] }, {
+      "switch.a": { entity_id: "switch.a", state: "on", attributes: { friendly_name: "Bedroom" } },
+      "light.a": light("light.a", "bedroom"), "light.b": light("light.b", "Kitchen"), "light.c": light("light.c", "Pendant"),
+    });
+    await screen.findByRole("heading", { name: "Switch" });
+    expect([...document.querySelectorAll(".dash-col h3")].map((h) => h.textContent)).toEqual(["Switch", "Light", "Kitchen", "Pendant"]);
+  });
+
   it("keeps a hand-written mixed column unnamed", async () => {
     draw({ rows: [{ columns: 3, flow: "dense", cards: [
       { entity: "light.a", column: 1, area: "Office", footprint: "compact" },

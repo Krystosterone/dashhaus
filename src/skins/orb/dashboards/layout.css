@@ -7,15 +7,18 @@
 .dash-sec-h small { font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
 .dash-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--dash-grid-gap, 8px); align-items: start; }
 .dash-cell { min-width: 0; grid-column: span var(--span, 1); }
-/* One surface for a titled stack of compact cards. A sheet in a tile is outside the stack.
-   Leave the actual grid tracks alone (including the 8px reserved by Lovelace placement). */
-.dash-sec > :is(.dash-grid--1, .dash-row[data-tracks="1"]):has(.hd--compact):not(:has(.hb, .hd:not(.hd--compact, .hd--sheet))) {
-  background: var(--card); border-radius: var(--radius-card); box-shadow: var(--shadow);
-  & .hd--compact { background: none; box-shadow: none; border-radius: 0; }
-  & > * + * { position: relative; }
-  & > * + *::before {
-    content: ""; position: absolute; inset-inline: 14px; top: calc(var(--dash-grid-gap, 8px) / -2);
-    height: 1px; background: var(--line); pointer-events: none;
+/* Join adjacent compact tiles in a single column. A tile can be the grid cell or sit inside
+   one wrapper. Stop at bundles and taller cards. Paint the gap without moving the touch targets. */
+.dash-sec > :is(.dash-grid--1, .dash-row[data-tracks="1"]) > :has(> .hd--compact, > .hd-c > .hd--compact) {
+  &:has(+ * > .hd--compact, + * > .hd-c > .hd--compact) .hd--compact {
+    border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none;
+  }
+  & + :has(> .hd--compact, > .hd-c > .hd--compact) {
+    position: relative;
+    & .hd--compact { border-top-left-radius: 0; border-top-right-radius: 0; box-shadow: none; }
+    &::before, &::after { content: ""; position: absolute; pointer-events: none; }
+    &::before { inset-inline: 0; bottom: 100%; height: var(--dash-grid-gap, 8px); background: var(--card); }
+    &::after { inset-inline: 14px; top: calc(var(--dash-grid-gap, 8px) / -2); height: 1px; background: var(--line); }
   }
 }
 /* The attention budget (spec/orb.md → Composing for a glance), in a one column grid, a one-track Lovelace row and a

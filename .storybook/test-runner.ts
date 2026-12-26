@@ -113,6 +113,34 @@ const config: TestRunnerConfig = {
       }),
     );
     if (spills.length) throw new Error(`Orb readout overflow\n  ${spills.join("\n  ")}`);
+    // Mixed columns keep a continuous surface between compact tiles, including on the automatic wall.
+    if (context.id.startsWith("orb-dashboards-")) {
+      const seams = await page.locator(".dash-sec > :is(.dash-grid--1, .dash-row[data-tracks='1'])").evaluateAll((columns) =>
+        columns.flatMap((column) => {
+          const cards = [...column.children].map((cell) => cell.querySelector(":scope > .hd-c > .hd--compact"));
+          return cards.flatMap((card, i) => {
+            if (!card) return [];
+            const style = getComputedStyle(card);
+            const top = parseFloat(style.borderTopLeftRadius) === 0;
+            const bottom = parseFloat(style.borderBottomLeftRadius) === 0;
+            return top === !!cards[i - 1] && bottom === !!cards[i + 1] ? [] : [card.querySelector(".hd-name")?.textContent];
+          });
+        }),
+      );
+      if (seams.length) throw new Error(`Orb compact group boundaries: ${seams.join(", ")}`);
+    }
+    if (context.id.startsWith("orb-cards-alarm--")) {
+      const actions = await page.locator(".al-cd-b").evaluateAll((buttons) => buttons.flatMap((button) => {
+        const box = button.getBoundingClientRect();
+        if (!box.width) return [];
+        const slot = button.parentElement!.getBoundingClientRect();
+        const hit = getComputedStyle(button, "::after");
+        const inset = [box.top - slot.top, slot.bottom - box.bottom, slot.right - box.right];
+        const target = box.height - parseFloat(hit.top) - parseFloat(hit.bottom);
+        return inset.every((n) => Math.abs(n - 4) < 0.5) && target >= 44 ? [] : [button.textContent];
+      }));
+      if (actions.length) throw new Error(`Alarm action inset or touch height: ${actions.join(", ")}`);
+    }
     // Every handle fits inside its touch target, even fully open. Wall captions and figures share one fixed row.
     const misplaced = await page.locator("#storybook-root .hd-level-at > span, #storybook-root .ow:not([data-focus-reading], .hd--compact) .ow-metric").evaluateAll((items) =>
       items.flatMap((item) => {

@@ -42,7 +42,7 @@ export function Countdown({ kind, label, left, total, action, onAction }: { kind
       {timed ? <span className="al-cd-fill" aria-hidden="true" /> : <span className="al-cd-wait" aria-hidden="true" />}
       <span className="al-cd-l">{label}</span>
       {timed && <span className="al-cd-t">{mmss(left)}</span>}
-      {action && onAction && <button type="button" className="al-cd-b hd-inset-hit" onClick={onAction}>{action}</button>}
+      {action && onAction && <button type="button" className="al-cd-b hd-inset-hit--always" onClick={onAction}>{action}</button>}
     </div>
   );
 }

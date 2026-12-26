@@ -7,7 +7,8 @@
 /* Reserve the caption and gap before sizing the figure. Wall captions grow to 18px. */
 .ow {
   --ow-gap: 2px;
-  --ow-fig: min(clamp(26px, 6.8cqi, 30px), var(--slot-h) - var(--type-caption) - var(--ow-gap));
+  --ow-caption: max(12px, var(--type-caption));
+  --ow-fig: min(clamp(26px, 6.8cqi, 30px), var(--slot-h) - var(--ow-caption) - var(--ow-gap));
 }
 .ow-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; }
 .ow-vitals { display: contents; }
@@ -19,7 +20,7 @@
   align-content: center; column-gap: 4px; row-gap: var(--ow-gap);
 }
 .ow-metric--oxygen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "value"; }
-.ow-label { grid-area: label; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ow-label { grid-area: label; font-size: var(--ow-caption); color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ow-value {
   grid-area: value; min-width: 0; font-size: var(--ow-fig); font-weight: var(--type-readout-weight);
   letter-spacing: -0.03em; line-height: 1; color: var(--ink);
@@ -112,7 +113,7 @@
 .ow[data-focus-reading] {
   --ow-fig: clamp(28px, 8cqi, 36px);
   --ow-wash: var(--tone-sleep);
-  background-image: radial-gradient(ellipse at 88% 0%, color-mix(in oklab, var(--ow-wash) 18%, transparent), transparent 68%);
+  background-image: radial-gradient(ellipse at 88% 0%, color-mix(in oklab, var(--ow-wash) 10%, transparent), transparent 68%);
 }
 .ow[data-focus-reading]:is([data-level="urgent"], [data-level="alarm"]) { --ow-wash: var(--warn); }
 .ow[data-focus-reading].hd--featured { grid-template-rows: 44px minmax(0, 1fr); }
@@ -131,21 +132,14 @@
 .ow[data-focus-reading] .ow-vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 16px; }
 .ow[data-focus-reading] .ow-metric { row-gap: 5px; }
 .ow[data-focus-reading] .ow-metric + .ow-metric { border-inline-start: 1px solid var(--line); padding-inline-start: 18px; }
-.ow[data-focus-reading] .ow-label { color: var(--ink-2); font-size: var(--type-status); }
+.ow[data-focus-reading] .ow-label { font-size: var(--type-status); }
 .ow[data-focus-reading] .ow-heart { width: 15px; }
-.ow[data-focus-reading] .ow-heart-i { fill: currentColor; }
-.ow[data-focus-reading] .ow-metric--oxygen .ow-label::before {
-  content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px;
-  border: 1.5px solid var(--tone-air); vertical-align: -1px;
-}
 .ow[data-focus-reading] .hd-none { grid-column: 1 / -1; }
 .ow.hd--sheet { --tone: var(--tone-sleep); }
 .ow[data-stale] .ow-headline { color: var(--ink-3); }
 .ow-alarm .ow-headline :is(b, span), .ow .ow-alarm [data-alarm] :is(.ow-value, .ow-label, small) { color: var(--warn); }
 .ow-alarm .ow-headline b { font-size: clamp(20px, 8cqi, 38px); }
 @container hd (min-width: 290px) {
-  .ow[data-focus-reading] .hd-title:has(.ow-live) { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
-  .ow[data-focus-reading] .hd-area:has(.ow-live) { flex: none; margin: 0 !important; }
   .ow[data-focus-reading].hd--featured .hd-slot { align-content: start; padding-top: 4px; }
   .ow[data-focus-reading] .ow-bar { row-gap: 20px; }
   .ow[data-focus-reading] .ow-vitals { padding-top: 20px; }

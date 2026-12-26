@@ -99,7 +99,7 @@ function NurseryDashboard() {
   return (
     <Device label="Nursery" width={390} height={844}>
       <DashboardPage
-        title="Nursery" subtitle="" now={NOW} style={{ gap: 10 }}
+        title="Nursery" subtitle="" now={NOW} style={{ gap: 8 }}
         shortcut={{ label: "Nursery camera", icon: <CameraIcon state={camera.state} />, onOpen: () => setOpen(true) }}
       >
         <Owlet seed="deep" footprint="featured" />

@@ -21,6 +21,13 @@ describe("AlarmCard", () => {
     expect(onDisarm).toHaveBeenCalledWith("1234");
   });
 
+  it("keeps the mode in the view-only readout and the time under the name", () => {
+    const { container } = render(<AlarmCard entity={ALARM_SEEDS.ring.entity} footprint="compact" />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Since 22:41");
+    expect(container.querySelector(".al-st-s")?.textContent).toBe("Home");
+    expect(container.querySelector(".hd-sub")?.textContent).toBe("Home");
+  });
+
   it("offers nothing to arm or disarm when view only", () => {
     render(<AlarmCard entity={ALARM_SEEDS.triggered.entity} readOnly onArm={() => {}} onDisarm={() => {}} />);
     expect(screen.queryByRole("button", { name: "Disarm" })).toBeNull();

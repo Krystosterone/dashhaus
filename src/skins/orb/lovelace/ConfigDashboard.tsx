@@ -9,7 +9,7 @@ import { WALL_COLUMNS } from "./auto";
 import { columnAreas, wallFootprint } from "@dashhaus/core/lovelace/layout";
 import type { TrackPolicy } from "@dashhaus/core/lovelace/layout";
 import { JoinedBundle, LeadBundle, TitledBundle, joinedUnits } from "../bundles/Bundle";
-import { AreaHeading, CardHeadingLevelContext } from "../shared/ui";
+import { AreaHeading, CardHeadingLevelContext, sameArea } from "../shared/ui";
 import type { CardFootprint } from "../shared/ui";
 import { HaLockTile } from "../ha/HaLockTile";
 import { HaFanTile } from "../ha/HaFanTile";
@@ -34,7 +34,7 @@ import { HaOwletTile } from "../ha/HaOwletTile";
 import { HaHumidifierTile } from "../ha/HaHumidifierTile";
 import { HaSoundTile } from "../ha/HaSoundTile";
 import { renderCard } from "@dashhaus/core/lovelace/schema";
-import { useHaRegistry } from "@dashhaus/core";
+import { useHaRegistry, useHaSelector } from "@dashhaus/core";
 import type { CardRenderers } from "@dashhaus/core/lovelace/schema";
 import type { CardConfig, DashboardConfig, ItemConfig, Kind, RowLayoutConfig } from "./config";
 import { ActionStatus } from "./ActionStatus";
@@ -100,6 +100,18 @@ function tile(card: CardConfig, key?: string): ReactElement<{ footprint?: CardFo
   return renderCard(TILES, card, key);
 }
 
+/** A room heading already gives the location. Keep explicit YAML names and distinct device names. */
+const ROOM_LABELS: Partial<Record<Kind, string>> = {
+  light: "Light", toggle: "Switch", climate: "Thermostat", fan: "Fan", humidifier: "Humidifier",
+  cover: "Cover", lock: "Lock", mediaPlayer: "Media player", vacuum: "Vacuum", sound: "Sound machine",
+};
+
+function RoomTile({ card, area }: { card: CardConfig; area: string }) {
+  const name = useHaSelector(({ entities }) => entities[card.entity]?.attributes.friendly_name);
+  const label = ROOM_LABELS[card.kind];
+  return tile(label && typeof name === "string" && sameArea(name, area) ? { ...card, name: label } : card);
+}
+
 /** A card or a bundle as its connected tiles. */
 function item(entry: ItemConfig): ReactElement {
   if (entry.kind === "joined") return <JoinedBundle label={entry.label}>{entry.members.map((m, i) => tile(m, `${i}:${m.entity}`))}</JoinedBundle>;
@@ -150,7 +162,11 @@ function Row({ row, id, first }: { row: RowLayoutConfig; id?: string; first: boo
             role={label ? "group" : undefined} aria-label={label}>
             {entries.map(({ entry, i }) => {
               const { row, height } = layout.cells[i];
-              return <div key={key(entry, i)} className="dash-place" style={{ gridRow: label ? `span ${height}` : `${row} / span ${height}` }}>{item(entry.item)}</div>;
+              const card = entry.item;
+              const content = area && "entity" in card && !card.name && ROOM_LABELS[card.kind]
+                ? <RoomTile card={card} area={area} />
+                : item(card);
+              return <div key={key(entry, i)} className="dash-place" style={{ gridRow: label ? `span ${height}` : `${row} / span ${height}` }}>{content}</div>;
             })}
           </div>
         );
