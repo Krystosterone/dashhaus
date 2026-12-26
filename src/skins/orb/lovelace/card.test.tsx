@@ -96,6 +96,7 @@ describe("dashhaus-orb card", () => {
       "light.kitchen": light("light.kitchen", "Ceiling"),
       "light.hall": light("light.hall", "Ceiling"),
       "light.attic": light("light.attic", "Lamp"),
+      "sun.sun": { entity_id: "sun.sun", state: "above_horizon", attributes: { friendly_name: "Sun" } },
       "alarm_control_panel.house": { entity_id: "alarm_control_panel.house", state: "disarmed", attributes: { friendly_name: "House alarm" } },
     };
     const registry: Record<string, unknown> = {
@@ -123,10 +124,14 @@ describe("dashhaus-orb card", () => {
       // In Home Assistant's order, not by name: Kitchen and Hall, then the house's alarm ending the first row; the
       // attic wraps into the next.
       const columns = [...shadow.querySelectorAll(".dash-row--areas .dash-col")];
-      expect(columns.map((column) => column.getAttribute("aria-label"))).toEqual(["Kitchen", "Hall", null, "Attic"]);
+      expect(columns.map((column) => column.getAttribute("aria-label"))).toEqual(["Kitchen", "Hall", "House", "Attic"]);
       // Each column's stack is one track, so the attention budget damps down it as in a one-column Section.
       expect(columns.map((column) => column.querySelector(".dash-row")?.getAttribute("data-tracks"))).toEqual(["1", "1", "1", "1"]);
-      expect([...shadow.querySelectorAll(".dash-col > h2")].map((h) => h.textContent)).toEqual(["Kitchen", "Hall", "Attic"]);
+      expect([...shadow.querySelectorAll(".dash-col > h2")].map((h) => h.textContent)).toEqual(["Kitchen", "Hall", "House", "Attic"]);
+      const groups = [...columns[2].querySelectorAll(":scope > .dash-row")];
+      expect(groups.map((group) => group.getAttribute("aria-label"))).toEqual(["Controls", "Readings"]);
+      expect(groups[0].querySelector(".hd--compact")).toBeTruthy();
+      expect(groups[1].querySelector(".hd:not(.hd--compact)")).toBeTruthy();
       // Two lights named alike, told apart by the heading over each, not by an area line of their own.
       expect([...shadow.querySelectorAll(".dash-col .hd-area")].map((line) => line.textContent)).not.toContain("Hall");
       expect(shadow.querySelector(".dash-dock")).toBeNull();

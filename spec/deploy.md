@@ -464,7 +464,10 @@ stacks a column and draws it in its own idiom.
 - **A column names its area.** Where an untitled row anchors every card to a column, a column whose cards all share
   one area (their `area`, or Home Assistant's) is headed with it: Orb draws a section heading over the column, Field
   its legend and rule. The cards under it leave their area off, as a titled bundle's members do, and keep it in their
-  details. A column of no one area keeps the heading's height, unprinted, so the columns' tops line up, and a long
+  details. Orb recognizes the automatic wall even in saved rows. In the first dense row of three wall columns,
+  two room columns followed by cards with no area give the last column its **House** heading. The cards must have
+  their wall footprints. Compact controls share one surface above the readings. This heading assigns no area.
+  Otherwise a column of no one area keeps the heading's height, unprinted, so the columns' tops line up, and a long
   name ends in an ellipsis. Orb drops the headings when the row's anchors release, so the cards show their areas
   again; Field's stacks keep theirs as they wrap, since a stack is still one area. A row written by hand gets them
   the same way. Both renderers read the column's area with `columnAreas` (`@dashhaus/core/lovelace/layout`), the area

@@ -282,7 +282,7 @@ function AllParts() {
 
       <Part name="Alarm pill" cardRole="reading" rule="An alarm that has gone off (a baby's oxygen, smoke): the one place warn fills, in the slot over the control, in every footprint. Its alert on the left, its figure or since when on the right; the fill deepens under the words, and holds still under reduced motion.">
         <State label="Smoke" width={280}><AlarmPill alert="Smoke alarm" value="Since 11:52" /></State>
-        <State label="Two vitals, a figure" width={340}><AlarmPill alert="Low oxygen" more="High pulse" value="84% O₂" /></State>
+        <State label="Two vitals, a figure" width={340}><AlarmPill alert="Low oxygen" spoken="Nova. Low oxygen, 84 percent. High heart rate." more="High pulse" value="84% O₂" /></State>
         <State label="With the one thing to do" width={340}><AlarmPill alert="Alarm" more="Hall motion" action={<button type="button" className="al-cd-b al-alarm-b">Disarm</button>} /></State>
       </Part>
 

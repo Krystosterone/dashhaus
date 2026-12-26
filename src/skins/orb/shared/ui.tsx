@@ -203,12 +203,13 @@ export function timed(line: ReactNode): ReactNode {
  * keeps the alert and the action). Pass it to `CardFrame`'s `urgent`, which shows it over the card's control or value
  * in every footprint. Announced once, as an alert.
  */
-export function AlarmPill({ alert, more, value, action }: { alert: ReactNode; more?: ReactNode; value?: ReactNode; action?: ReactNode }) {
+export function AlarmPill({ alert, more, value, action, spoken }: { alert: ReactNode; spoken?: string; more?: ReactNode; value?: ReactNode; action?: ReactNode }) {
   return (
     <div className="hd-alarm" role="alert" data-action={action ? "" : undefined}>
-      <span className="hd-alarm-l"><b>{alert}</b>{more && <span className="hd-alarm-c"> · {more}</span>}</span>
-      {value && <span className="hd-alarm-v">{value}</span>}
-      {action}
+      {spoken && <span className="hd-sr">{spoken}</span>}
+      <span className="hd-alarm-l" aria-hidden={spoken ? true : undefined}><b>{alert}</b>{more && <span className="hd-alarm-c"> · {more}</span>}</span>
+      {value && <span className="hd-alarm-v" aria-hidden={spoken ? true : undefined}> {value}</span>}
+      {action && <>{" "}{action}</>}
     </div>
   );
 }
@@ -325,6 +326,18 @@ export function Picture({ picture, label, ratio, fit = "cover", unavailable = fa
     : <div ref={picture.ref} {...box} role="img" aria-label={label}>{inner}</div>;
 }
 
+/** Keep the region empty on mount. Announce subsequent changes as one named value. */
+export function AnnounceChange({ label, value }: { label: string; value: string }) {
+  const region = useRef<HTMLSpanElement>(null);
+  const previous = useRef(value);
+  useEffect(() => {
+    if (previous.current === value) return;
+    previous.current = value;
+    if (region.current) region.current.textContent = `${label}: ${value}`;
+  }, [label, value]);
+  return <span className="hd-sr" aria-live="polite" aria-atomic="true" ref={region} />;
+}
+
 /** The minus and the plus that step a value, in their shared size (`hd-step-i`). */
 export const IconMinus = () => <svg className="hd-step-i" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8" /></svg>;
 export const IconPlus = () => <svg className="hd-step-i" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7 3v8" /></svg>;
@@ -340,7 +353,8 @@ export function Stepper({ label, kicker, cue, value, unit, format = String, min,
   return (
     <div className="hd-step" role="group" aria-label={label}>
       <button type="button" className="hd-btn hd-step-b" aria-label={`Lower to ${format(down)}${unit}`} disabled={value <= min} onClick={() => onChange(down)}><span><IconMinus /></span></button>
-      <span className="hd-step-v" aria-live="polite">
+      <AnnounceChange label={label} value={`${format(value)}${unit}`} />
+      <span className="hd-step-v">
         {kicker && <span className="hd-step-k">{kicker}</span>}
         {cue && <span className="hd-cue">{cue}</span>}
         {format(value)}<small>{unit}</small>

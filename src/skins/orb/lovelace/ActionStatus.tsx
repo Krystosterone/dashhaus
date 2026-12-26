@@ -22,8 +22,9 @@ export function ActionStatus() {
           <svg viewBox="0 0 18 18"><path d="M9 2.25 16 15H2L9 2.25Z" /><path d="M9 6.5v4M9 13h.01" /></svg>
         </span>
         <span className="ha-action-copy" role="alert" aria-label="Home Assistant action failed">
-          <strong>{title}</strong>
-          <span>{detail}</span>
+          <span className="hd-sr">{`${title}. ${detail}`}</span>
+          <strong aria-hidden="true">{title}</strong>
+          <span aria-hidden="true">{detail}</span>
         </span>
         <span
           className="ha-action-buttons"
@@ -34,6 +35,8 @@ export function ActionStatus() {
             }
           }}
           onBlur={({ currentTarget, relatedTarget }) => {
+            // Switching windows blurs the button without moving focus within the page.
+            if (!relatedTarget && !currentTarget.ownerDocument.hasFocus()) return;
             if (!(relatedTarget instanceof Node && currentTarget.contains(relatedTarget))) previous.current = null;
           }}
         >

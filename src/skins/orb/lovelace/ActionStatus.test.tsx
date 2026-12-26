@@ -36,7 +36,7 @@ async function failedAction() {
 describe("ActionStatus", () => {
   it("names the rejected action and returns keyboard focus after a successful retry", async () => {
     const { control, retry, succeed, callService } = await failedAction();
-    expect(screen.getByRole("alert").textContent).toContain("Kitchen light didn’t respond");
+    expect(screen.getByRole("alert").querySelector(".hd-sr")?.textContent).toBe("Kitchen light didn’t respond. Toggle power failed. Retry or check Home Assistant.");
     expect(screen.getByRole("alert").querySelector("button")).toBeNull();
     retry.focus();
     succeed();
@@ -59,6 +59,9 @@ describe("ActionStatus", () => {
     await act(async () => { reject(); });
     expect(document.activeElement).toBe(retry);
     expect(retry.hasAttribute("aria-disabled")).toBe(false);
+    const alert = screen.getByRole("alert");
+    expect(alert.querySelector(".hd-sr")?.textContent).toBe("Kitchen light didn’t respond. Toggle power failed on retry 1. Check Home Assistant.");
+    expect(alert.querySelector(".ha-action-copy > span:last-child")?.textContent).toBe("Toggle power failed on retry 1. Check Home Assistant.");
     dismiss.focus();
     fireEvent.click(dismiss);
     expect(document.activeElement).toBe(control);
@@ -67,6 +70,22 @@ describe("ActionStatus", () => {
   it("keeps the original return point while tabbing between the buttons", async () => {
     const { control, retry, dismiss } = await failedAction();
     retry.focus();
+    dismiss.focus();
+    fireEvent.click(dismiss);
+    expect(document.activeElement).toBe(control);
+  });
+
+  it.each(["Retry", "Dismiss"])("keeps the return point when switching windows on %s", async (name) => {
+    const { control, retry, dismiss } = await failedAction();
+    const button = name === "Retry" ? retry : dismiss;
+    button.focus();
+    const focus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+    try {
+      fireEvent.focusOut(button, { relatedTarget: null });
+    } finally {
+      focus.mockRestore();
+    }
+    fireEvent.focusIn(button, { relatedTarget: null });
     dismiss.focus();
     fireEvent.click(dismiss);
     expect(document.activeElement).toBe(control);

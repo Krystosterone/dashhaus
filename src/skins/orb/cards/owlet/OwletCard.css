@@ -85,6 +85,25 @@
   @keyframes ow-fade { to { opacity: 0.4; } }
 }
 
+/* A silent bell at the trailing edge of the header. Give the warning its full line on small cards. */
+.ow .hd-title:has(.ow-base-off) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+.ow .hd-area:has(.ow-base-off) { display: contents; }
+.ow-base-off { grid-area: 1 / 2 / 3; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ow-base-off svg { width: 16px; height: 16px; }
+.ow-status { grid-column: 1; }
+.ow:not(.hd--sheet) .ow-status { overflow: hidden; text-overflow: ellipsis; }
+.hd--compact .ow-base-off { grid-row: 1; }
+.hd--compact .ow-base-off span { display: none; }
+.hd--compact .ow-status, .ow .hd-title:has(.ow-base-off) .hd-sub { grid-column: 1 / -1; }
+@container hd (max-width: 289px) {
+  .ow-base-off { grid-row: 1; }
+  .ow:not(.hd--sheet) .ow-base-off span { display: none; }
+  .ow-status { grid-column: 1 / -1; }
+}
+@container hd (max-width: 319px) {
+  .hd--compact .ow-status { display: none; }
+}
+
 /* Featured and Details share the same reading. The name and status stay above the headline. */
 .ow[data-focus-reading] {
   --ow-fig: clamp(28px, 8cqi, 36px);
@@ -147,6 +166,15 @@
   .ow[data-focus-reading] .ow-label { font-size: 12px; }
   .ow[data-focus-reading] .ow-metric--oxygen .ow-label { grid-column: 1 / 3; }
 }
+
+/* Leave the leading alarm its full word before adding a second figure. */
+@container hd (max-width: 359px) {
+  .ow-second { display: none; }
+}
+
+/* Keep the time separate from the warning, even when a second alarm takes a line. */
+.ow-alarm .ow-headline .ow-updated { white-space: normal; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ow-alarm .ow-headline:has(.ow-updated) { row-gap: 3px; }
 
 /* The sheet's list of what is sounding now */
 .ow-alerts { display: grid; gap: 8px; }

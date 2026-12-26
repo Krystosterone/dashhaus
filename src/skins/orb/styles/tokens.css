@@ -75,7 +75,8 @@
   --type-status: 15px;
   --type-status-compact: 14px;
   --type-status-leading: 1.2;
-  --type-caption: 12px;
+  /* Keep Heart rate beside its icon in a 320px column. Reach full size at 400px. */
+  --type-caption: clamp(12px, 7.5cqi - 12px, 18px);
   --type-readout-weight: 700;
   --type-cue: 16px;
 }

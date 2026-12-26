@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { OwletCard } from "./OwletCard";
 import type { OwletEntity } from "@dashhaus/core/entities/owlet/types";
 
@@ -82,7 +82,7 @@ describe("OwletCard", () => {
   it("fills the slot with the vitals alert and its figure, like a triggered alarm", () => {
     const { container } = render(<OwletCard entity={{ ...sock, oxygen: 86, alerts: ["low_battery", "low_oxygen"] }} />);
     const alarm = screen.getByRole("alert");
-    expect(alarm.textContent).toBe("Low oxygen86% O₂");
+    expect(alarm.querySelector(".hd-sr")?.textContent).toBe("Nova. Low oxygen, 86 percent");
     expect(container.querySelector("article")?.getAttribute("data-level")).toBe("alarm");
     expect(container.querySelector("article")?.getAttribute("data-glow")).toBeNull();
     // The device problem still leads the status line, and the sleep state the alarm displaced follows it.
@@ -101,13 +101,18 @@ describe("OwletCard", () => {
   it("names every vitals alert, the most urgent first, with the matching figure", () => {
     const { container } = render(<OwletCard entity={{ ...sock, heartRate: 71, alerts: ["low_heart_rate", "critical_oxygen"] }} footprint="compact" showControl={false} />);
     // spec/cards.md → a warning's words fit a row (13 characters, `ALERT_WORD`); the details' list says each in full.
-    expect(screen.getByRole("alert").textContent).toBe("Critical O₂ · Low pulse98% O₂");
+    expect(screen.getByRole("alert").querySelector(".hd-sr")?.textContent).toBe("Nova. Critical oxygen, 98 percent. Low heart rate, 71 beats per minute");
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Critical O₂ · 98% O₂ · Low pulse");
+  });
+
+  it("pairs two different alerts with both figures in a standard alarm pill", () => {
+    render(<OwletCard entity={{ ...sock, oxygen: 79, heartRate: 72, alerts: ["critical_oxygen", "low_heart_rate"] }} />);
+    expect(screen.getByRole("alert").querySelector(".hd-alarm-v")?.textContent?.trim()).toBe("79% O₂ · 72 bpm");
   });
 
   it("sounds the alarm even when the readings are gone, and in a compact row without its control", () => {
     render(<OwletCard entity={{ ...sock, state: "unavailable", heartRate: undefined, oxygen: undefined, alerts: ["low_heart_rate"] }} footprint="compact" showControl={false} />);
-    expect(screen.getByRole("alert").textContent).toBe("Low pulse");
+    expect(screen.getByRole("alert").querySelector(".hd-sr")?.textContent).toBe("Nova. Low heart rate");
   });
 
   it("leads the status line with a device problem in words, over a stale warning", () => {
@@ -136,7 +141,7 @@ describe("OwletCard", () => {
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Low oxygen · 86% O₂");
     // spec/orb.md → an alarm fills the slot with AlarmPill, its value on the right in compact rows too, and the status
     // line keeps its plain words under it.
-    expect(screen.getByRole("alert").textContent).toBe("Low oxygen86% O₂");
+    expect(screen.getByRole("alert").querySelector(".hd-alarm-v")?.textContent?.trim()).toBe("86% O₂");
     expect(container.querySelector(".hd-area")?.textContent).toBe("Deep sleep");
   });
 
@@ -145,7 +150,9 @@ describe("OwletCard", () => {
     expect(status(sock)).toBe("Deep sleep");
     expect(status({ ...sock, live: false, lastUpdated: "11:49" })).toBe("Stopped 11:49 · Deep sleepDeep");
     expect(status({ ...sock, alerts: ["low_battery"] })).toBe("Battery low · Deep sleepDeep");
-    expect(status({ ...sock, baseOn: false })).toBe("Base station off · Deep sleepDeep");
+    const off = render(<OwletCard entity={{ ...sock, baseOn: false }} footprint="compact" />).container;
+    expect(off.querySelector(".ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
+    expect(off.querySelector(".ow-status")?.textContent).toBe("Deep sleep");
     // On a 12-hour clock the word still leads, so a clipped line keeps it.
     expect(status({ ...sock, live: false, lastUpdated: "11:49\u00a0AM" })).toBe("Stopped 11:49\u00a0AM · Deep sleepDeep");
     expect(status({ ...sock, live: false, lastUpdated: "Fri 6:30\u00a0PM" })).toBe("Stopped 6:30\u00a0PM · Deep sleepDeep");
@@ -160,13 +167,56 @@ describe("OwletCard", () => {
     let toggled = 0;
     const onBaseToggle = () => { toggled++; };
     const { container, rerender } = render(<OwletCard entity={{ ...sock, baseOn: false }} onBaseToggle={onBaseToggle} />);
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Base station off");
+    expect(screen.getByRole("img", { name: "Base station off" })).toBeTruthy();
+    expect(container.querySelector(".ow-status")?.textContent).toBe("Nursery");
     expect(screen.queryByRole("button", { name: /Base station/ })).toBeNull();
     rerender(<OwletCard entity={{ ...sock, baseOn: false }} onBaseToggle={onBaseToggle} variant="sheet" />);
     screen.getByRole("button", { name: "Base station: Off · Turn on" }).click();
     rerender(<OwletCard entity={{ ...sock, baseOn: true }} onBaseToggle={onBaseToggle} variant="sheet" />);
     expect(screen.getByRole("button", { name: "Base station: On · Turn off" }).getAttribute("aria-pressed")).toBe("true");
     expect(toggled).toBe(1);
+  });
+
+  it("drops a pending question if the base changes elsewhere and never guards turning on", () => {
+    const toggle = vi.fn();
+    const draw = (baseOn: boolean, alerting = true) => (
+      <OwletCard entity={{ ...sock, baseOn, alerts: alerting ? ["low_battery"] : [] }} variant="sheet" onBaseToggle={toggle} />
+    );
+    const { rerender } = render(draw(true));
+    fireEvent.click(screen.getByRole("button", { name: /Turn off/ }));
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+    rerender(draw(false));
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+    expect(toggle).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Turn on/ }));
+    rerender(draw(true, false));
+    fireEvent.click(screen.getByRole("button", { name: /Turn off/ }));
+    expect(toggle).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["compact", "standard", "featured"] as const)("keeps the base state with a warning on %s cards", (footprint) => {
+    const { container } = render(<OwletCard footprint={footprint} entity={{ ...sock, baseOn: false, alerts: ["low_battery", "low_oxygen"] }} />);
+    expect(container.querySelector(".ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
+    expect(container.querySelector(".ow-status")?.textContent).toContain("Battery low");
+  });
+
+  it("gives the base its own space when the alarm moves sleep to the status line", () => {
+    const { container } = render(<OwletCard entity={{ ...sock, baseOn: false, alerts: ["low_oxygen"] }} />);
+    expect(container.querySelector(".ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
+    expect(container.querySelector(".ow-status")?.textContent).toBe("Deep sleep");
+  });
+
+  it("keeps the reading time above history and says each measurement only once", () => {
+    const entity: OwletEntity = { ...sock, alerts: ["critical_oxygen", "low_oxygen", "low_heart_rate"], live: true, lastUpdated: "11:54" };
+    const { container, rerender } = render(<OwletCard entity={entity} footprint="featured" onOpenDetails={vi.fn()} />);
+    const name = screen.getByRole("button", { name: /Critical oxygen/ }).getAttribute("aria-label")!;
+    expect(name.match(/98 percent/g)).toHaveLength(1);
+    expect(name.match(/121 beats per minute/g)).toHaveLength(1);
+    expect(name).toContain("Deep sleep");
+    expect(container.querySelector(".ow-updated")?.textContent).toBe("Live · updated 11:54");
+    rerender(<OwletCard entity={{ ...entity, live: false, alerts: ["low_oxygen"] }} variant="sheet" />);
+    expect(container.querySelector(".ow-updated")?.textContent).toBe("Stopped 11:54");
+    expect(screen.getByRole("img", { name: /Low oxygen, 98 percent.*heart rate 121 beats per minute.*no new reading since 11:54/i })).toBeTruthy();
   });
 
   it("hides the base station switch while its state is unknown", () => {

@@ -5,7 +5,8 @@ import { NavBar } from "../dashboards/NavBar";
 import { MAIN_PAGE, resolveNav, sectionAnchors, useRowLayout, useSensorCard } from "@dashhaus/core/lovelace";
 import type { PanelInfo } from "@dashhaus/core/lovelace";
 import { useDashboardNav } from "@dashhaus/core/lovelace";
-import { columnAreas } from "@dashhaus/core/lovelace/layout";
+import { WALL_COLUMNS } from "./auto";
+import { columnAreas, wallFootprint } from "@dashhaus/core/lovelace/layout";
 import type { TrackPolicy } from "@dashhaus/core/lovelace/layout";
 import { JoinedBundle, LeadBundle, TitledBundle, joinedUnits } from "../bundles/Bundle";
 import { AreaHeading, CardHeadingLevelContext } from "../shared/ui";
@@ -129,9 +130,9 @@ function unitsOf(entry: ItemConfig, width: number | undefined): number {
  * placement put it. Every footprint is a whole number of units, so cards of every footprint share the grid without
  * holes the YAML didn't ask for. The row measures itself, so a narrow one yields tracks like a phone.
  */
-function Row({ row, id }: { row: RowLayoutConfig; id?: string }) {
+function Row({ row, id, first }: { row: RowLayoutConfig; id?: string; first: boolean }) {
   const layout = useRowLayout(row, ORB_TRACKS, unitsOf);
-  const areas = useColumnAreas(row);
+  const { areas, house } = useColumnAreas(row, first);
   const key = (entry: RowLayoutConfig["cards"][number], i: number) => `${i}:${"entity" in entry.item ? entry.item.entity : entry.item.kind}`;
   // One element either way, so the row keeps measuring itself as its anchors hold and release.
   const grid = areas && layout.anchored ? (
@@ -139,18 +140,27 @@ function Row({ row, id }: { row: RowLayoutConfig; id?: string }) {
       {areas.map((area, c) => {
         const cells = row.cards.flatMap((entry, i) => (entry.column === c + 1 ? [{ entry, i }] : []));
         if (!cells.length) return null;
-        // One track, so the attention budget damps down the column as in a one-column Section (spec/orb.md).
-        const stack = (
-          <div className="dash-row" data-tracks="1" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
-            {cells.map(({ entry, i }) => (
-              <div key={key(entry, i)} className="dash-place" style={{ gridRow: `${layout.cells[i]?.row ?? 1} / span ${layout.cells[i]?.height ?? 1}` }}>{item(entry.item)}</div>
-            ))}
+        const isHouse = house && c + 1 === WALL_COLUMNS;
+        const heading = isHouse ? "House" : area;
+        // The wall puts compact controls first. Give them Orb's shared compact surface, then
+        // start the readings at the top of a second grid. Other columns keep their grid lines.
+        const split = isHouse ? cells.findIndex(({ i }) => layout.cells[i].height > 1) : -1;
+        const group = (entries: typeof cells, label?: string) => (
+          <div className="dash-row" data-tracks="1" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}
+            role={label ? "group" : undefined} aria-label={label}>
+            {entries.map(({ entry, i }) => {
+              const { row, height } = layout.cells[i];
+              return <div key={key(entry, i)} className="dash-place" style={{ gridRow: label ? `span ${height}` : `${row} / span ${height}` }}>{item(entry.item)}</div>;
+            })}
           </div>
         );
-        return area ? (
-          <section key={c} className="dash-sec dash-col" style={{ gridColumn: c + 1 }} aria-label={area}>
-            <h2 className="dash-sec-h" title={area}>{area}</h2>
-            <AreaHeading.Provider value={area}>
+        const stack = split > 0
+          ? <>{group(cells.slice(0, split), "Controls")}{group(cells.slice(split), "Readings")}</>
+          : group(cells);
+        return heading ? (
+          <section key={c} className="dash-sec dash-col" style={{ gridColumn: c + 1 }} aria-label={heading}>
+            <h2 className="dash-sec-h" title={heading}>{heading}</h2>
+            <AreaHeading.Provider value={area ?? null}>
               <CardHeadingLevelContext.Provider value={3}>{stack}</CardHeadingLevelContext.Provider>
             </AreaHeading.Provider>
           </section>
@@ -184,7 +194,7 @@ function Row({ row, id }: { row: RowLayoutConfig; id?: string }) {
  * The area each column of a row names (`columnAreas`, spec/deploy.md → The wall layout), each card's from its `area`
  * or Home Assistant's registries. A bundle names no area.
  */
-function useColumnAreas(row: RowLayoutConfig): (string | undefined)[] | undefined {
+function useColumnAreas(row: RowLayoutConfig, first: boolean) {
   const registry = useHaRegistry();
   return useMemo(() => {
     const areaOf = (entry: ItemConfig) => {
@@ -193,8 +203,16 @@ function useColumnAreas(row: RowLayoutConfig): (string | undefined)[] | undefine
       const id = registry?.membership.get(entry.entity);
       return id ? registry?.areas.find((area) => area.id === id)?.name : undefined;
     };
-    return columnAreas(row, areaOf);
-  }, [row, registry]);
+    const areas = columnAreas(row, areaOf);
+    // A deployed automatic wall is plain YAML. Recognize its last, entirely unassigned column
+    // without treating a mixed column, a bundle or a real area called House as a catch-all.
+    const house = first && row.flow === "dense" && areas?.length === WALL_COLUMNS
+      && areas.slice(0, -1).every(Boolean) && !areas.at(-1)
+      && row.cards.every(({ item, column }) => "entity" in item
+        && (item.footprint ?? "standard") === wallFootprint(item.kind)
+        && (column !== WALL_COLUMNS || !areaOf(item)));
+    return { areas, house };
+  }, [row, registry, first]);
 }
 
 /** A page's titled rows, in order, each with its id: two rows of one title still get one id each. */
@@ -249,7 +267,7 @@ export function ConfigDashboard({ config, panels, now, navigate }: ConfigDashboa
         now={now}
         nav={showNav ? <><ActionStatus /><NavBar items={nav.buttons} /></> : undefined}
       >
-        {shown.map((row, i) => <Row key={`${page?.id ?? MAIN_PAGE}:${i}`} row={row} id={ids.get(row)} />)}
+        {shown.map((row, i) => <Row key={`${page?.id ?? MAIN_PAGE}:${i}`} row={row} id={ids.get(row)} first={!page && i === 0} />)}
         {!showNav && <ActionStatus />}
       </DashboardPage>
     </Stills.Provider>

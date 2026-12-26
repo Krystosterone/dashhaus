@@ -40,6 +40,15 @@ const button = (name: string) => screen.getByRole("button", { name }) as HTMLBut
 afterEach(() => { vi.useRealTimers(); });
 
 describe("CoverCard", () => {
+  it("announces the named cover when it stops, without reading its state on load", () => {
+    const card = (state: "closing" | "closed") => <CoverCard entity={{ ...garage, state }} onStopCover={vi.fn()} onCloseCover={vi.fn()} onOpenCover={vi.fn()} />;
+    const { container, rerender } = render(card("closing"));
+    const region = container.querySelector('[aria-live="polite"]');
+    expect(region?.textContent).toBe("");
+    rerender(card("closed"));
+    expect(region?.textContent).toBe(`${garage.name}: Closed`);
+  });
+
   it("keeps the direction visible beside Stop in a compact row", () => {
     const { container } = draw(COVER_SEEDS.gate.entity, { footprint: "compact" });
     expect(container.querySelector(".hd-area")?.textContent).toBe("Closing");

@@ -1,12 +1,21 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useRangeSlider, useSlider } from "@dashhaus/core/primitives";
-import { CardFrame, CardTitle, Picture, SheetClose, LevelBar, TodayStrip, TogglePill, UnavailableSlot, Track, detailsSheet, detailsTile, fmt1, fmtDuration, paint, useCard } from "./ui";
+import { Stepper, CardFrame, CardTitle, Picture, SheetClose, LevelBar, TodayStrip, TogglePill, UnavailableSlot, Track, detailsSheet, detailsTile, fmt1, fmtDuration, paint, useCard } from "./ui";
 import type { CardProps } from "./ui";
 import { PICTURE_WORDS } from "@dashhaus/core/entities/picture";
 import { lastSeenFact } from "@dashhaus/core/entities/facts";
 import { HourCycleProvider } from "@dashhaus/core/hooks";
 import type { Severity } from "@dashhaus/core/entities/severity";
+
+it("announces a changed target with its label and unit, without announcing the initial setting", () => {
+  const draw = (value: number) => <Stepper label="Bedroom target temperature" value={value} unit="°" min={15} max={30} step={1} onChange={vi.fn()} />;
+  const { container, rerender } = render(draw(20));
+  const region = container.querySelector('[aria-live="polite"]');
+  expect(region?.textContent).toBe("");
+  rerender(draw(21));
+  expect(region?.textContent).toBe("Bedroom target temperature: 21°");
+});
 
 describe("paint", () => {
   it("shows no glow attribute at zero", () => {

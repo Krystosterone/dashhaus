@@ -1,4 +1,4 @@
-import { SliderTrack } from "../../shared/ui";
+import { AnnounceChange, SliderTrack } from "../../shared/ui";
 import { snapEnds } from "@dashhaus/core/entities/cover/position";
 import { positionText } from "@dashhaus/core/entities/cover/words";
 
@@ -65,9 +65,10 @@ export function OpenCloseControl({ name, open, moving, either = false, asks = fa
   return (
     <div className="hd-step" data-open={open || undefined} role="group" aria-label={name}>
       <button type="button" className="hd-btn cv-oc-b" aria-label={`Close ${name}${more}`} disabled={flat || (!open && !moving && !either)} onClick={onClose}><span><IconDown /></span></button>
+      <AnnounceChange label={name} value={text} />
       {moving && canStop
         ? <button type="button" className="cv-oc-stop hd-inset-hit" onClick={onStop}><i aria-hidden="true" />Stop</button>
-        : <span className="cv-oc-v" aria-live="polite">{text}</span>}
+        : <span className="cv-oc-v">{text}</span>}
       <button type="button" className="hd-btn cv-oc-b" aria-label={`Open ${name}${more}`} disabled={flat || (open && !moving && !either)} onClick={onOpen}><span><IconUp /></span></button>
     </div>
   );

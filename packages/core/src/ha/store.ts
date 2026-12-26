@@ -17,7 +17,7 @@ const ERR_CONNECTION_LOST = 3;
 /** Domains whose actions ask first, or take a code, on their card: never repeated by a one-tap Retry. */
 const ASKS_FIRST = new Set(["lock", "alarm_control_panel"]);
 
-type ErrorDetails = { domain?: string; service?: string; entityId?: string };
+type ErrorDetails = { domain?: string; service?: string; entityId?: string; retryCount?: number };
 
 /**
  * Create one shared raw-entity store for one Home Assistant transport.
@@ -237,7 +237,9 @@ export function createHaStore(transport: HaTransport, initialEntities?: HassEnti
       ? transport.callService(domain, serviceName, serviceData, options)
       : transport.callService(domain, serviceName, serviceData);
     let retry: (() => Promise<unknown>) | undefined;
-    const execute = () => request(`${domain}.${serviceName}`, details, call, action, retry);
+    // Only Retry reuses this closure. A fresh press starts its own count, even on the same device.
+    let retryCount = 0;
+    const execute = () => request(`${domain}.${serviceName}`, { ...details, retryCount: retryCount++ }, call, action, retry);
     // A code is never kept, and a lock's or an alarm's action asks first on its card: Retry would skip the question.
     if (action && !Object.prototype.hasOwnProperty.call(serviceData, "code") && !ASKS_FIRST.has(domain)) retry = execute;
     return execute();

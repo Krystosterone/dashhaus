@@ -11,6 +11,13 @@ export const SLEEP_FIGURE_UNKNOWN = "Unknown";
 /** On its charger, the reason it reports nothing: the status line's word, and the small print's. */
 export const CHARGING = "Charging";
 
+/** The base can stop sounding alerts while readings continue. */
+export const BASE_OFF_CONFIRM = {
+  question: "Turn off the base station?",
+  detail: "The base station will stop sounding alarms. The sock may still send readings.",
+  action: "Turn off",
+} as const;
+
 /** Readings that stopped arriving: the warning's word, 13 characters at most so a row keeps it whole. */
 export const STALE_WORD = "Stopped";
 

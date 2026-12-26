@@ -275,6 +275,7 @@
 .hd-unav-t { display: none; font-weight: 500; }
 /* A time in a line of words (`timed`): one piece, so a clip's ellipsis drops it whole rather than cutting it. */
 .hd-time { display: inline-block; white-space: pre; }
+.hd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* An alarm that has gone off (AlarmPill): the one place warn fills, in the slot, as a triggered security alarm's pill.
    The fill deepens under the text, so its words never drop under 4.5:1. */
 .hd-alarm {

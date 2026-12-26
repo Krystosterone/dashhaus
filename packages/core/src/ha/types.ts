@@ -81,6 +81,8 @@ export class HaActionError extends Error {
   readonly retryable: boolean;
   readonly domain?: string;
   readonly service?: string;
+  /** Number of explicit retries of this call. The original request has zero. */
+  readonly retryCount?: number;
   readonly entityId?: string;
   /** Sanitized provider translation key, surfaced only as a string scalar. */
   readonly translationKey?: string;
@@ -93,6 +95,7 @@ export class HaActionError extends Error {
     details: {
       domain?: string;
       service?: string;
+      retryCount?: number;
       entityId?: string;
       translationKey?: string;
       providerCode?: string;
@@ -106,6 +109,7 @@ export class HaActionError extends Error {
     this.retryable = meta.retryable;
     this.domain = details.domain;
     this.service = details.service;
+    this.retryCount = details.retryCount;
     this.entityId = details.entityId;
     this.translationKey = details.translationKey;
     this.providerCode = details.providerCode;

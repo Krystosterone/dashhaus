@@ -44,7 +44,7 @@ describe("BinarySensorCard", () => {
     const { container } = render(<BinarySensorCard entity={smoke} />);
     const pill = screen.getByRole("alert");
     expect(pill.className).toBe("hd-alarm");
-    expect(pill.textContent).toBe("Smoke alarmSince 11:52");
+    expect(pill.textContent).toBe("Smoke alarm Since 11:52");
     expect(container.querySelector(".hd-area")?.textContent).toBe("Upstairs");
     expect(container.querySelector(".hd-alert-cue")).toBeNull();
     expect(container.querySelector(".bs-bar")).toBeNull();
@@ -56,7 +56,7 @@ describe("BinarySensorCard", () => {
     const smoke: BinarySensorEntity = { ...door, name: "Hallway", area: "Upstairs", deviceClass: "smoke", lastChanged: "11:52" };
     for (const showControl of [true, false]) {
       const { container, unmount } = render(<BinarySensorCard entity={smoke} footprint="compact" showControl={showControl} />);
-      expect(container.querySelector(".hd-slot .hd-alarm")?.textContent).toBe("Smoke alarmSince 11:52");
+      expect(container.querySelector(".hd-slot .hd-alarm")?.textContent).toBe("Smoke alarm Since 11:52");
       expect(container.querySelector(".hd-val")).toBeNull();
       expect(container.querySelector(".hd-sub")?.textContent).toBe("Smoke alarm");
       unmount();

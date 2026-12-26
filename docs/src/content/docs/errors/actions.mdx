@@ -22,7 +22,7 @@ option hears of it.
 
 `retryable` means a repeat is safe on the current connection, not that it will work.
 
-<ApiMembers from="@dashhaus/core" name="HaActionError" only={["code", "category", "retryable", "domain", "service", "entityId", "translationKey", "providerCode"]} notes={{ code: "One of the five codes above. Choose your words by this.", category: "The code's family.", retryable: "Whether repeating the same call is safe on this connection.", domain: "The service's domain, when known.", service: "The service, when known.", entityId: "The entity the action was for, when known." }} />
+<ApiMembers from="@dashhaus/core" name="HaActionError" only={["code", "category", "retryable", "domain", "service", "retryCount", "entityId", "translationKey", "providerCode"]} notes={{ code: "One of the five codes above. Choose your words by this.", category: "The code's family.", retryable: "Whether repeating the same call is safe on this connection.", domain: "The service's domain, when known.", service: "The service, when known.", retryCount: "The number of retries of this call. The first attempt has zero.", entityId: "The entity the action was for, when known." }} />
 
 An error never carries Home Assistant's own message or payload, which could echo an alarm code. Use `code`, not
 `message`: the message's wording can change.

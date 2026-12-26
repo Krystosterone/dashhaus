@@ -119,6 +119,18 @@ describe("ConfigDashboard layout", () => {
     expect([...grid.children].map((cell) => cell.querySelector("h3")?.textContent)).toEqual(["Desk", "Pendant"]);
   });
 
+  it("keeps a hand-written mixed column unnamed", async () => {
+    draw({ rows: [{ columns: 3, flow: "dense", cards: [
+      { entity: "light.a", column: 1, area: "Office", footprint: "compact" },
+      { entity: "light.b", column: 2, area: "Kitchen", footprint: "compact" },
+      { entity: "light.c", column: 3, area: "Hall", footprint: "compact" },
+      { entity: "light.d", column: 3, footprint: "compact" },
+    ] }] });
+    await screen.findByRole("heading", { name: "Desk" });
+    expect([...document.querySelectorAll(".dash-col > h2")].map((h) => h.textContent)).toEqual(["Office", "Kitchen"]);
+    expect(screen.queryByRole("region", { name: "House" })).toBeNull();
+  });
+
   it("draws plain cards as one untitled grid, with no heading", async () => {
     draw({ cards: ["light.a", "light.b"] });
     await waitFor(() => expect(screen.getByRole("heading", { name: "Desk" })).toBeTruthy());

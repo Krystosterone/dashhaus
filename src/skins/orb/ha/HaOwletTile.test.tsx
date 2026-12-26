@@ -1,5 +1,6 @@
-import { screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { SETTLE_MS } from "@dashhaus/core/hooks";
 import { HaOwletTile } from "./HaOwletTile";
 import type { HassEntities, HassEntity } from "@dashhaus/core";
 import { renderConnected } from "@dashhaus/core/testing";
@@ -43,7 +44,35 @@ describe("HaOwletTile", () => {
   it("sounds the integration's alerts beside the sleep sensor", async () => {
     const on = { ...raw["binary_sensor.owlet_sock_ac0_low_oxygen_alert"], state: "on" };
     renderConnected(<HaOwletTile entityId={`${BASE}_sleep_state`} name="Nova" />, { ...raw, [on.entity_id]: on });
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Low oxygen97% O₂"));
+    await waitFor(() => expect(screen.getByRole("alert").querySelector(".hd-sr")?.textContent).toContain("Low oxygen, 97 percent"));
+  });
+
+  it("asks before turning off during an alert, guards double taps and lets the user cancel", async () => {
+    const base = "switch.owlet_sock_ac0_base_station_on";
+    const alert = "binary_sensor.owlet_sock_ac0_low_oxygen_alert";
+    const fake = renderConnected(<HaOwletTile entityId={`${BASE}_sleep_state`} defaultOpen loadHistory={false} />, {
+      ...raw,
+      [base]: sensor(base, "on", "Base station"),
+      [alert]: { ...raw[alert], state: "on" },
+    });
+    await screen.findByRole("button", { name: /Base station: On/ });
+    vi.useFakeTimers();
+    try {
+      const ask = () => fireEvent.click(screen.getByRole("button", { name: "Base station: On · Turn off…" }));
+      const confirm = () => fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+      ask();
+      expect(screen.getByText(/stop sounding alarms/)).toBeTruthy();
+      confirm();
+      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(fake.callService).not.toHaveBeenCalled();
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("Base station: On · Turn off…");
+      ask();
+      vi.advanceTimersByTime(SETTLE_MS);
+      await act(async () => { confirm(); });
+      expect(fake.calls).toEqual([{ domain: "switch", service: "turn_off", data: { entity_id: base } }]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("uses an explicit alert sensor, and stays silent while every alert is off", async () => {
@@ -53,7 +82,7 @@ describe("HaOwletTile", () => {
     view.unmount();
     renderConnected(<HaOwletTile entityId={`${BASE}_sleep_state`} name="Nova" alertEntityIds={{ high_heart_rate: "binary_sensor.nursery_panic" }} />, raw);
     // spec/cards.md → a warning's words fit a row: 13 characters at most.
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("High pulse133 bpm"));
+    await waitFor(() => expect(screen.getByRole("alert").querySelector(".hd-sr")?.textContent).toContain("High heart rate, 133 beats per minute"));
   });
 
   it("says Charging from the charging sensor", async () => {

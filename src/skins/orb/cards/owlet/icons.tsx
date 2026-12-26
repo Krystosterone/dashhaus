@@ -11,6 +11,15 @@ export function OwletIcon({ off }: { off?: boolean }) {
   );
 }
 
+/** The base station is off. The sock can still report readings. */
+export function SilentBellIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...P} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 3l18 18M6.4 6.4A6 6 0 0 0 6 9c0 4-1 6-2.5 8h13.4M9.5 3.55A6 6 0 0 1 18 9c0 2.25.32 3.92.86 5.28M10 20a2.25 2.25 0 0 0 4 0" />
+    </svg>
+  );
+}
+
 /** A crescent only accompanies a reported sleep state. */
 export function SleepIcon() {
   return (

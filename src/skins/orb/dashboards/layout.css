@@ -47,6 +47,8 @@
    sit further apart than cards do, so an area reads as one. */
 .dash-row--areas { grid-auto-rows: auto; column-gap: 16px; }
 .dash-col { min-width: 0; }
+/* Twice the card gap separates the House controls from the readings below. */
+.dash-col > .dash-row + .dash-row { margin-top: 8px; }
 /* One line, so the columns' tops line up: a long area name ends in an ellipsis, the whole of it in its title. */
 .dash-col > .dash-sec-h { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
