@@ -49,6 +49,14 @@ describe("CoverCard", () => {
     expect(region?.textContent).toBe(`${garage.name}: Closed`);
   });
 
+  it("shows the open warning once and keeps both direction buttons in Details", () => {
+    const { container } = render(<CoverCard entity={garage} variant="sheet" onStopCover={vi.fn()} onCloseCover={vi.fn()} onOpenCover={vi.fn()} />);
+    expect(container.querySelector(".hd-warn")?.textContent).toMatch(/^Open/);
+    expect(container.querySelector(".cv-oc-v")?.textContent).toBe(garage.area);
+    expect(container.querySelector(".hd-num")).toBeNull();
+    expect(container.querySelectorAll(".cv-oc-b")).toHaveLength(2);
+  });
+
   it("keeps the direction visible beside Stop in a compact row", () => {
     const { container } = draw(COVER_SEEDS.gate.entity, { footprint: "compact" });
     expect(container.querySelector(".hd-area")?.textContent).toBe("Closing");
@@ -233,6 +241,8 @@ describe("CoverCard", () => {
     expect(screen.getByText("It opens now, and anyone outside can come in.")).toBeTruthy();
     const slider = screen.getByRole("slider", { name: "Front gate position…" }) as HTMLInputElement;
     expect([slider.value, slider.disabled]).toEqual(["40", true]);
+    expect(container.textContent).toContain("Target 40%");
+    expect(screen.queryByRole("button", { name: "Open Front gate…" })).toBeNull();
     // The second tap of a double tap lands on a bar that takes no press, and on a yes not yet settled.
     bar.at("pointerdown", 70);
     bar.at("pointerup", 70);

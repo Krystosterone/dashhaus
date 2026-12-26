@@ -17,9 +17,9 @@ const meta = {
         component:
           "An Owlet Smart Sock: the baby's sleep state, heart rate and oxygen saturation. A reading: a bare sock icon, " +
           "the figures as a readout, no glow. Tap the readings or the name for today's sleep, heart rate and oxygen. " +
-          "While readings arrive, the heart beside the heart rate beats; once none has changed for 3 minutes it stands still, " +
-          "the figures dim and the status line warns since when. The base station's alerts show too: a vitals alert takes the headline on featured cards " +
-          "and in the sheet. Smaller cards show an alarm pill. A sock or base problem leads the status line. While the sock charges it says Charging. " +
+          "Sleep appears above heart rate and oxygen. Live means a reading changed recently. After three minutes without a change, " +
+          "the figures dim and the card shows when updates stopped. Tap an alarm to open Details. The headline names the vital alerts. " +
+          "Device warnings appear separately. While the sock charges the card says Charging. " +
           "Switch the base station in Details. During an alert, confirm before turning it off. The card shows when the base is off. " +
           "Same sizes and heights as the other cards.",
       },

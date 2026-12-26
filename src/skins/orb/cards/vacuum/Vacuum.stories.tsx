@@ -15,7 +15,7 @@ const meta = {
         component:
           "One robot vacuum (`vacuum.*`), its battery its own: a control. What it is doing in words (Cleaning, Docked, Returning, Paused, " +
           "or the integration's own), and one press for what it can do now: Pause while it moves, Start or Resume while it stands. Cleaning " +
-          "is the accent, and it never glows. An error leads the status line behind the warn marker with what went wrong; a low battery while it " +
+          "is the accent, and it never glows. An error leads the status line with a trailing marker with what went wrong; a low battery while it " +
           "stands away from the dock does too. Tap the name, or press and hold the orb, for the dock, locate, its fan speeds and today's cleaning. Same " +
           "sizes and heights as the other cards.",
       },
@@ -40,7 +40,7 @@ export const Docked: Story = { args: { seed: "docked" } };
 /** On its way back to the dock: a transition, said as one; a press pauses it where it is. */
 export const Returning: Story = { args: { seed: "returning" } };
 export const Paused: Story = { args: { seed: "paused" } };
-/** An error is urgent: the warn marker leads the status line with what went wrong; the pill starts it again. Never more glow (attention-budget skill). */
+/** An error is urgent: the warning leads the status line with what went wrong; the pill starts it again. Never more glow (attention-budget skill). */
 export const InError: Story = { name: "Error", args: { seed: "error" } };
 /** Idle away from its dock with a low battery: advisory, about the device. Docked or charging, it never warns. */
 export const LowBattery: Story = { name: "Low battery", args: { seed: "lowBattery" } };

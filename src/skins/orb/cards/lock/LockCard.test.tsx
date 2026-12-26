@@ -24,7 +24,9 @@ describe("LockCard", () => {
     const onLock = vi.fn();
     render(<LockCard entity={unlocked} onLock={onLock} onUnlock={() => {}} />);
     const action = screen.getByRole("button", { name: /^Front door: Unlocked · Lock/ });
-    expect(action.querySelector("[data-action]")?.textContent).toBe("Lock");
+    expect(action.textContent).toBe("Lock");
+    fireEvent.click(screen.getByText("Unlocked", { selector: ".hd-pill-w" }));
+    expect(onLock).not.toHaveBeenCalled();
     expect(document.querySelector(".hd-said")?.textContent).toContain("Unlocked");
     fireEvent.click(screen.getByRole("button", { name: "Lock Front door" }));
     fireEvent.click(action);
@@ -69,7 +71,11 @@ describe("LockCard", () => {
 
   it("offers Open door in the sheet only where the lock can, behind the same confirmation", () => {
     const { rerender } = render(<LockCard entity={locked} variant="sheet" onLock={() => {}} onUnlock={() => {}} onOpenDoor={() => {}} />);
+    expect(screen.getAllByText(/Locked/)).toHaveLength(1);
+    expect(screen.queryByText("No code")).toBeNull();
+    expect(screen.getByRole("button", { name: "Unlock…" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Open door/ }));
+    expect(screen.queryByRole("button", { name: /Unlock/ })).toBeNull();
     expect(screen.getByText(`Open ${locked.name}?`), "the question names the lock, as every other one does").toBeTruthy();
     rerender(<LockCard entity={{ ...locked, supportsOpen: false }} variant="sheet" onLock={() => {}} onUnlock={() => {}} onOpenDoor={() => {}} />);
     expect(screen.queryByText("Unlatch it")).toBeNull();

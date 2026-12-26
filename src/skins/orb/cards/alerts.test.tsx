@@ -15,7 +15,7 @@
  * And they hold how the level is drawn (spec/orb.md → One palette, Warn orange): urgent apart from advisory by shape,
  * never by ink. An urgent card's status-line marker is solid (`data-level="urgent"`), an advisory card draws none solid,
  * and in a compact row whose one cue is its value (no control, or a reading's figures) an urgent warning takes that
- * cue behind a solid marker, said once by the status line; a control's row keeps its control.
+ * cue with a trailing solid marker and its spoken label; a control's row keeps its control.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -106,10 +106,7 @@ const drawsLevels = readdirSync(dir, { withFileTypes: true }).filter((d) => d.is
     .filter((file) => /\.tsx?$/.test(file) && !/\.(test|stories)\.tsx?$/.test(file))
     .some((file) => /\blevel=\{/.test(readFileSync(join(dir, name, file), "utf8"))));
 
-/**
- * Every warn marker's label in the document, the sheet's among them. A marker hidden from screen readers repeats one
- * the same row already says (an urgent warning in a compact row's cue), so it has none.
- */
+/** Every labelled warning identifies the device, including warnings in Details. */
 const labels = () => [...document.querySelectorAll(".hd-alert-cue:not([aria-hidden])")].map((cue) => cue.getAttribute("aria-label") ?? "");
 
 afterEach(cleanup);
@@ -157,6 +154,9 @@ describe("Orb's card says core's level, and a card with one never glows", () => 
           if (!articles.length) wrong.push(`${seed.entity.name} (${open ? "sheet" : footprint}): no card drawn`);
           for (const article of articles) {
             const where = `${seed.entity.name} (${article.classList.contains("hd--sheet") ? "sheet" : footprint})`;
+            for (const marker of article.querySelectorAll(".hd-alert-cue")) {
+              if (!marker.previousElementSibling?.matches(".hd-warn")) wrong.push(where + ": the marker must follow the warning");
+            }
             const got = article.getAttribute("data-level");
             if (got) said.add(got);
             if (got !== expected) wrong.push(`${where}: data-level ${got} where core ranks ${expected}`);
@@ -196,7 +196,7 @@ describe("Orb draws urgent apart from advisory by shape, not by ink", () => {
             const valueRow = footprint === "compact" && !sheet && (showControl === false || article.dataset.role === "reading");
             const takes = expected === "urgent" && valueRow && article.dataset.state !== "unavailable";
             if (takes && cue?.getAttribute("data-level") !== "urgent") wrong.push(`${where}: an urgent warning doesn't take the row's cue`);
-            if (takes && cue?.getAttribute("aria-hidden") !== "true") wrong.push(`${where}: the row's cue says the warning a second time`);
+            if (takes && !cue?.getAttribute("aria-label")) wrong.push(`${where}: the warning needs a spoken label`);
             if (!takes && cue) wrong.push(`${where}: the slot draws a marker`);
           }
           cleanup();

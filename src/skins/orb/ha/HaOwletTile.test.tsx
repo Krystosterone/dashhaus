@@ -34,7 +34,7 @@ describe("HaOwletTile", () => {
 
   it("is live with fresh readings, and warns once they are older than the stale window", async () => {
     const { container, unmount } = renderConnected(<HaOwletTile entityId={`${BASE}_sleep_state`} name="Nova" />, raw);
-    await waitFor(() => expect(container.querySelector(".ow-heart[data-live]")).not.toBeNull());
+    await waitFor(() => expect(container.querySelector(".ow-live")).not.toBeNull());
     unmount();
     // A negative stale window: even a reading from this instant counts as old.
     const stale = renderConnected(<HaOwletTile entityId={`${BASE}_sleep_state`} name="Nova" staleAfterMinutes={-1} />, raw);

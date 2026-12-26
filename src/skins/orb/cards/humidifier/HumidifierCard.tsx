@@ -68,7 +68,7 @@ export function HumidifierCard({ entity: e, history, variant, footprint, showCon
       status={sheet && area && status !== area && !unav ? `${area} · ${status}` : status}
       value={subText}
       bareValue={setText}
-      readout={{ value: cur == null ? null : <>{fmtHumidity(cur)}<span>%</span></> }}
+      readout={{ duplicate: sheet, value: cur == null ? null : <>{fmtHumidity(cur)}<span>%</span></> }}
       onClose={onClose}
       control={slot}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: humidifierFacts(e, unav) }}

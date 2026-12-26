@@ -109,6 +109,7 @@
 .hd-area { margin-top: 3px !important; font-size: var(--type-status); font-weight: 500; color: var(--ink-2); line-height: var(--type-status-leading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hd-sub { display: none; }
 /* A missing area keeps its line, so cards with and without one stay the same height. */
+.hd-area[data-replaced]:has(.hd-warning) { display: none; }
 .hd-area:empty::before { content: "\00a0"; }
 .hd--compact .hd-area:empty { display: none; }
 
@@ -181,10 +182,12 @@
 .hd--featured[data-role="reading"]:not(.hd--sheet) .hd-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "orb title"; }
 .hd--featured[data-role="reading"]:not(.hd--sheet) .hd-num { display: none; }
 .hd-warn { color: var(--warn); font-weight: 600; }
-/* Centre the circle on the capitals. Its stroke starts 0.7 units inside the 14-unit viewBox. */
+/* Reserve the trailing symbol even when the text has to shorten. */
+.hd-warning { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; vertical-align: baseline; }
+.hd-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .hd-alert-cue {
-  display: inline-grid; place-items: center; width: var(--type-cue); height: var(--type-cue);
-  margin-inline: calc(-0.05 * var(--type-cue)) 5px; color: var(--warn); vertical-align: calc(0.5cap - var(--type-cue) / 2);
+  display: grid; flex: none; place-items: center; width: var(--type-cue); height: var(--type-cue);
+  color: var(--warn);
 }
 .hd-alert-cue svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* Urgent is drawn apart from advisory by shape, never by a second ink: its marker is solid, the mark knocked out of it
@@ -246,32 +249,27 @@
    name's rule, above), never cut at its edge. A cue after the state word (a toggle's Until, a sound's volume) gives
    way before it, and the state only once the cue has. */
 .hd-pill-x { display: none; flex-shrink: 1000; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-/* What a press does (TogglePill's `action`) is the pill's word, so it is whole: the state before it gives way first.
-   Under 260 px it is the pill's only word, and the status line says the state (`hd-said`; spec/orb.md → A pill says
-   what a press does). */
-.hd-pill-x[data-action] { flex: none; }
-@container hd (min-width: 260px) {
-  /* Keep one accessible button. Only its verb needs a raised face. */
-  .hd:not(.hd--compact) .hd-pill:has(> [data-action]) {
-    padding: 0; border-radius: 8px; background: none; box-shadow: none; overflow: visible;
-  }
-  .hd:not(.hd--compact) .hd-pill:has(> [data-action]) .hd-pill-w,
-  .hd:not(.hd--compact) .hd-st { padding: 0; font-size: 17px; }
-  .hd:not(.hd--compact) .hd-pill-x[data-action] {
-    display: grid; place-items: center; min-width: 96px; height: var(--slot-h); padding-inline: 18px; font-weight: 600;
-    border-radius: 99px; background: var(--btn); box-shadow: var(--btn-shadow); font-size: 13.5px;
-  }
+/* Only the verb responds to a press. Put the state under the name when the pair cannot fit. */
+.hd .hd-action {
+  padding: 0; cursor: default; background: none; box-shadow: none; overflow: visible; font-size: 17px;
 }
+.hd .hd-action:active { scale: none; }
+.hd .hd-action > button {
+  display: block; flex: none; min-width: 96px; height: var(--slot-h); padding: 0 18px; border: 0;
+  border-radius: 99px; background: var(--btn); box-shadow: var(--btn-shadow); font: 600 13.5px var(--font);
+  color: var(--ink); cursor: pointer; transition: scale var(--press) var(--ease-out);
+}
+.hd .hd-action > button:disabled { background: transparent; box-shadow: none; color: var(--ink-3); cursor: default; }
+.hd-action > button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hd-action > button:active:not(:disabled) { scale: 0.98; }
 .hd-said { display: none; }
+@container hd (min-width: 260px) {
+  .hd:not(.hd--compact) .hd-st { padding: 0; font-size: 17px; }
+}
 @container hd (max-width: 259px) {
-  .hd:not(.hd--compact, .hd--sheet) .hd-pill:has(> [data-action]) { justify-content: center; background: var(--btn); }
-  .hd-pill:has(> .hd-pill-x[data-action]) > .hd-pill-w { display: none; }
-  .hd-pill-x[data-action] { display: inline; font-weight: inherit; }
-  .hd-said { display: inline; }
-  /* A compact row keeps its state word, and the sheet says both: neither drops the state. */
-  :is(.hd--compact, .hd--sheet) .hd-pill:has(> .hd-pill-x[data-action]) > .hd-pill-w { display: inline; }
-  :is(.hd--compact, .hd--sheet) .hd-pill-x[data-action] { font-weight: 500; }
-  :is(.hd--compact, .hd--sheet) .hd-said { display: none; }
+  .hd:not(.hd--sheet) .hd-action .hd-pill-w { display: none; }
+  .hd:not(.hd--sheet) .hd-action > button { width: 100%; }
+  .hd:not(.hd--sheet, .hd--compact) .hd-said { display: inline; }
 }
 /* The dashed orb identifies an unavailable device. Keep its words quiet. */
 .hd-unav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--pad-in); font-size: 13.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
@@ -412,11 +410,12 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   --step-size: calc(var(--slot-h) - 2 * var(--inset));
   display: grid; grid-template-columns: var(--slot-h) minmax(0, 1fr) var(--slot-h); align-items: center;
   height: var(--slot-h); min-width: 0; border-radius: 99px;
-  background: var(--groove); color: var(--ink); box-shadow: var(--groove-shadow);
+  color: var(--ink);
 }
+.hd-step .hd-btn:disabled > span { box-shadow: inset 0 0 0 1px var(--line); }
 .hd-step-b { display: grid; place-items: center; width: var(--slot-h); height: var(--slot-h); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; touch-action: manipulation; }
 .hd-step-b > span { display: grid; place-items: center; width: var(--step-size); height: var(--step-size); border-radius: 50%; background: var(--btn); color: var(--ink); box-shadow: var(--btn-shadow); transition: background-color 150ms var(--ease-out), scale var(--press) var(--ease-out); }
-/* The minus and the plus that step a value (IconMinus, IconPlus): the stepper's ends, a climate range's fine steps. */
+/* Direction arrows, plus and minus use the same size and stroke. */
 .hd-step-i { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .hd-step-b:active > span { scale: 0.9; }
 .hd-step-b:focus-visible { outline: none; }
@@ -431,11 +430,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-cue svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @container hd (min-width: 260px) {
   .hd:not(.hd--compact) .hd-step:has(.hd-step-v) {
-    grid-template-columns: minmax(0, 1fr) repeat(2, calc(var(--slot-h) + 6px)); background: none; box-shadow: none;
-  }
-  .hd:not(.hd--compact) .hd-step:has(.hd-step-v)::before {
-    content: ""; grid-area: 1 / 2 / 2 / 4; height: var(--slot-h); border-radius: inherit;
-    background: var(--groove); box-shadow: var(--groove-shadow);
+    grid-template-columns: minmax(0, 1fr) repeat(2, calc(var(--slot-h) + 6px));
   }
   .hd:not(.hd--compact) .hd-step-b { grid-row: 1; justify-self: center; }
   .hd:not(.hd--compact) .hd-step-b:first-child { grid-column: 2; }
@@ -445,7 +440,6 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   }
   .hd-step-k { display: block; flex-basis: 100%; color: var(--ink-2); opacity: 1; }
 }
-.hd--compact .hd-step { background: none; box-shadow: none; }
 .hd--compact .hd-step-k { display: none; font-family: var(--font); }
 .hd--compact .hd-step-v { gap: 4px; font-size: 13.5px; }
 .hd--sheet .hd-step-k { display: inline; }
@@ -626,16 +620,12 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd--compact .hd-pill[data-switch] .hd-pill-w { display: none; }
 .hd--compact .hd-pill[data-switch]:active { scale: 0.92; }
 .hd--compact .hd-unav-t, .hd--compact .hd-pill-x, .hd--compact .hd-num, .hd--compact .hd-tl { display: none; }
-/* In a wide row the state sits beside the raised verb. The whole row control stays one 44px button. */
-@container hd (min-width: 400px) {
-  .hd--compact .hd-pill:has(> [data-action]) {
-    justify-content: flex-end; gap: 10px; padding: 0 var(--inset) 0 0;
-    border-radius: 8px; background: none; box-shadow: none; overflow: visible;
-  }
-  .hd--compact .hd-pill-x[data-action] {
-    display: grid; place-items: center; min-width: 72px; height: calc(var(--slot-h) - 2 * var(--inset));
-    padding-inline: 12px; border-radius: 99px; background: var(--btn); box-shadow: var(--btn-shadow); font-weight: 600;
-  }
+.hd--compact .hd-action { justify-content: end; gap: 10px; }
+.hd--compact .hd-action > button { min-width: 72px; padding-inline: 12px; font-size: 13px; }
+@container hd (max-width: 399px) {
+  .hd--compact .hd-action .hd-pill-w { display: none; }
+  .hd--compact:not([data-control="off"]) .hd-said { display: inline; }
+  .hd--compact .hd-slot:has(> .hd-action) { width: auto; }
 }
 /* With the control hidden, the value replaces it and the name's details button covers the row. */
 .hd-val {
@@ -678,7 +668,8 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 }
 .hd--sheet .hd-head { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "orb title num open"; row-gap: 0; }
 .hd--sheet .hd-num { display: block; font-size: 40px; }
-.hd--sheet .hd-area { white-space: normal; }
+.hd--sheet .hd-area { white-space: normal; overflow-wrap: anywhere; }
+.hd--sheet .hd-area:empty { display: none; }
 /* The sheet is where a truncated name can be read in full. */
 .hd--sheet .hd-name > span { white-space: normal; overflow-wrap: anywhere; }
 .hd--sheet .hd-unav-t, .hd--sheet .hd-pill-x { display: inline; }
@@ -773,6 +764,13 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-key svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hd-key--ok { background: var(--inv-bg); color: var(--inv-fg); box-shadow: none; }
 .hd-key:disabled { opacity: 0.35; cursor: default; }
+/* A short screen must fit the prompt and consequence above the keys. A long warning can scroll freely. */
+.hd-sheet .hd--sheet:has(.hd-kp) > .hd-head { position: relative; }
+@media (max-height: 720px) {
+  .hd--sheet:has(.hd-kp), .hd--sheet:has(.hd-kp) .hd-extra, .hd-kp { gap: 10px; }
+  .hd-kp-keys { --key-size: clamp(44px, 9dvh, 64px); grid-template-columns: repeat(3, var(--key-size)); gap: 8px 20px; }
+  .hd-key { width: var(--key-size); height: var(--key-size); font-size: 24px; }
+}
 /* Cancel is Confirm's Cancel (hd-cf-x): one raised pill for backing out, as wide as the keys above it. */
 .hd-kp-x { width: 256px; max-width: 100%; }
 
@@ -799,7 +797,7 @@ button.hd-pic:active .hd-pic-i { scale: 0.98; }
   .hd--compact { scale: none !important; }
   .hd-chev { translate: none !important; }
   .hd-kp-dots[data-error], .hd-kp-in[data-error] { animation: none; }
-  .hd-cf-x, .hd-cf-ok, .hd-key { scale: none !important; }
+  .hd-cf-x, .hd-cf-ok, .hd-key, .hd-action > button { scale: none !important; }
   .hd-sheet { transition: opacity 200ms var(--ease-out); }
   @starting-style { .hd-sheet[open] { opacity: 0; scale: none; translate: none; } }
   .hd-sheet[data-closing] { opacity: 0; scale: none; translate: none; transition-duration: 150ms; }

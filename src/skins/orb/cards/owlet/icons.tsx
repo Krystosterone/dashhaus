@@ -32,12 +32,3 @@ export function SleepIcon() {
     </svg>
   );
 }
-
-/** The outlined heart beside the heart-rate label. It beats while readings are arriving. */
-export function HeartIcon() {
-  return (
-    <svg className="ow-heart-i" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 13.6S2.2 10.1 2.2 6.1A3 3 0 0 1 8 4.7a3 3 0 0 1 5.8 1.4c0 4-5.8 7.5-5.8 7.5Z" />
-    </svg>
-  );
-}

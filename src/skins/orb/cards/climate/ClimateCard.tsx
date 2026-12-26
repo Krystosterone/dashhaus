@@ -104,7 +104,7 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
       status={sheet && area && !unav ? `${area} · ${status}` : status}
       value={<>{cur != null && !unav && <span className="hd-sub-optional">{fmtCurrent(cur)}° · </span>}{setText}</>}
       bareValue={valText}
-      readout={{ value: unav || cur == null ? null : <>{fmtCurrent(cur)}<span>°</span></> }}
+      readout={{ duplicate: sheet, value: unav || cur == null ? null : <>{fmtCurrent(cur)}<span>°</span></> }}
       onClose={onClose}
       control={slot}
       slotKind={slotKind}

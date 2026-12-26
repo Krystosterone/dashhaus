@@ -16,7 +16,7 @@ const meta = {
           "One numeric reading (`sensor.*`: CO₂ in ppm, power in W, energy in kWh): a reading, whatever it measures. The icon its device " +
           "class names, the figure in its unit (five places at most, scaled with an SI letter beyond), today's low and high (or a meter's " +
           "rise) as its second metric, and no glow. The status line says the area and what it measures. It warns only past a limit the " +
-          "person set (`warn_above`, `warn_below`): the word leads the status line behind the warn marker, advisory, and the figure keeps its ink. " +
+          "person set (`warn_above`, `warn_below`): the word leads the status line with a trailing marker, advisory, and the figure keeps its ink. " +
           "Tap the reading or the name for today's readings by hour. Same sizes and heights as the other cards.",
       },
     },
@@ -47,7 +47,7 @@ export const NoUnit: Story = { name: "No unit", args: { seed: "count" } };
 /** Reachable, no reading yet: the sensor card's words, `No reading yet` after the area on the status line and `Waiting…` in the readout. */
 export const NoReadingYet: Story = { name: "No reading yet", args: { seed: "waiting" } };
 /**
- * Past a limit the person set (`warn_above`, `warn_below`): core's word leads the status line behind the warn marker,
+ * Past a limit the person set (`warn_above`, `warn_below`): core's word leads the status line with a trailing marker,
  * in place of what it measures, then the area. Advisory, so the figure keeps its ink and the card no glow. Above and
  * below, at both footprints: a compact row's value line leads with the word too, the figure after it.
  */

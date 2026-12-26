@@ -145,8 +145,17 @@ export function CardTitle({ id, name, onOpen, openHint = "details", children }: 
 
 /** Round icon button. On cards it only closes the sheet; details open from the title or a press and hold. */
 export function CircleButton({ label, onClick, autoFocus, children }: { label: string; onClick?: () => void; autoFocus?: boolean; children: ReactNode }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const previous = useRef(autoFocus);
+  useEffect(() => {
+    // When the question disappears, keep keyboard focus in the sheet on a safe action.
+    if (!previous.current && autoFocus && button.current?.closest("dialog")?.open && document.activeElement === document.body) {
+      button.current.focus();
+    }
+    previous.current = autoFocus;
+  }, [autoFocus]);
   return (
-    <button type="button" className="hd-circ" aria-label={label} onClick={onClick} data-autofocus={autoFocus || undefined}>
+    <button ref={button} type="button" className="hd-circ" aria-label={label} onClick={onClick} data-autofocus={autoFocus || undefined}>
       <span className="hd-circ-i">{children}</span>
     </button>
   );
@@ -165,7 +174,7 @@ export function SheetClose({ label, onClick, focusOnOpen = true }: { label: stri
   );
 }
 
-/** The warn marker: outlined, or solid for an urgent warning (`data-level`). Without a label it repeats one already said. */
+/** The trailing warn marker: outlined, or solid for an urgent warning (`data-level`). Without a label it repeats one already said. */
 function AlertCue({ label, level }: { label?: string; level?: Severity }) {
   return (
     <span className="hd-alert-cue" data-level={level} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
@@ -181,7 +190,12 @@ function AlertCue({ label, level }: { label?: string; level?: Severity }) {
  */
 export function AlertStatus({ label, level, children }: { label: string; level?: Severity; children: ReactNode }) {
   const frame = useContext(FrameContext);
-  return <><AlertCue label={label} level={level ?? frame.level} /><span className="hd-warn">{timed(children)}</span></>;
+  return (
+    <span className="hd-warning">
+      <span className="hd-warn hd-ellipsis">{timed(children)}</span>
+      <AlertCue label={label} level={level ?? frame.level} />
+    </span>
+  );
 }
 
 /**
@@ -225,19 +239,24 @@ export function AlarmPill({ alert, more, value, action, spoken }: { alert: React
  */
 export function TogglePill({ label, on, onToggle, children, extra, action, turnOn, disabled, binary }: { binary?: boolean; label: string; on?: boolean; onToggle: () => void; children: ReactNode; extra?: ReactNode; action?: ReactNode; turnOn?: boolean; disabled?: boolean }) {
   const press = usePress({ onPress: onToggle, pressed: on, disabled });
-  const second = action ?? extra;
+  if (action) return (
+    <span className="hd-pill hd-action">
+      <span className="hd-pill-w" aria-hidden="true">{children}</span>
+      <button className="hd-btn hd-pill-x" data-action="" aria-label={label} {...press}>{action}</button>
+    </span>
+  );
   const showSwitch = binary && on != null && action == null && !turnOn;
   return (
     <button data-switch={showSwitch ? "" : undefined} className={turnOn ? "hd-btn hd-pill hd-pill--turn-on" : "hd-btn hd-pill"} aria-label={label} {...press}>
       <span className="hd-pill-w">{children}</span>
-      {second && <span className="hd-pill-x" data-action={action ? "" : undefined}>{second}</span>}
+      {extra && <span className="hd-pill-x">{extra}</span>}
       {showSwitch && <span className="hd-switch" aria-hidden="true" />}
     </button>
   );
 }
 
 /**
- * The state a pill with an `action` drops under 260 px, at the head of the status line there, so a narrow card still
+ * The state a pill with an `action` drops under 260 px, at the head of the status line there or in compact rows below 400 px, so a narrow card still
  * says it: `rest` when the line says more after it, `behind` after a warning, which leads. Hidden where the pill says
  * the state itself.
  */
@@ -960,12 +979,10 @@ export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = 
   const { article, nameId, sheet, compact, bare } = card;
   const slotRef = useSlotChange(slotKind);
   const open = sheet ? undefined : onOpen;
-  // A compact row has one cue (spec/orb.md → Compact cards carry their own identity). Where it is the row's value (no
-  // control, or a reading's figures), an urgent warning takes it, the status line still leading with it; a control
-  // keeps its place, since it is what to do. The marker here repeats the status line's, so it is said there once.
+  // An urgent value replaces the compact reading. Keep the full spoken warning on its single visible copy.
   const reading = attrs["data-role"] === "reading";
   const warnCue = compact && !sheet && level === "urgent" && !!alert && !unavailable && (bare || reading)
-    ? <><AlertCue level={level} /><span className="hd-warn">{timed(warning)}</span></>
+    ? <AlertStatus label={alert} level={level}>{warning}</AlertStatus>
     : null;
   const shown = urgent
     ?? (warnCue && bare ? <p className="hd-val">{warnCue}</p>
@@ -981,10 +998,10 @@ export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = 
             ? <Orb {...orb} unavailable={unavailable} onLongPress={open} />
             : <span className="hd-orb hd-orb--static" aria-hidden="true" aria-disabled={unavailable || undefined}><span className="hd-orb-i">{glyph}</span></span>}
           <CardTitle id={nameId} name={name} onOpen={open} openHint={openHint}>
-            <p className="hd-area" title={statusTitle}>{timed(status)}</p>
+            <p className="hd-area" data-replaced={warnCue ? "" : undefined} title={statusTitle}>{timed(status)}</p>
             {compact && <p className="hd-sub">{alert ? <AlertStatus label={alert}>{value}</AlertStatus> : timed(value)}</p>}
           </CardTitle>
-          {readout && (
+          {readout && !(sheet && readout.duplicate) && (
             <p
               className={["hd-num", readout.duplicate && "hd-num--control-duplicate", readout.word && "hd-num--word", readout.className].filter(Boolean).join(" ")}
               {...(readout.label ? { role: "img", "aria-label": readout.label } : { "aria-hidden": true })}

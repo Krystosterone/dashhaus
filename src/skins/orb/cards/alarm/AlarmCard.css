@@ -73,7 +73,6 @@
   color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden;
 }
 .al-st svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.al-st-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .al-st-s { display: none; }
 .al-st-x { margin-left: auto; padding-left: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; opacity: 0.72; }
 /* View only, outside compact rows: the readout sits on the head's axes, the mode's icon centred under the

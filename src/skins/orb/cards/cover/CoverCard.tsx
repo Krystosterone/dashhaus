@@ -92,12 +92,13 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
 
   // A door left open leads the status line behind the warn marker in every footprint, in the words a garage door's
   // binary sensor says it in (spec/orb.md → the warn colour); otherwise the room, and in the sheet what it is.
-  const areaText = sheet && area && !(access && open) ? `${area} · ${CLASS_LABEL[e.deviceClass]}` : identity;
+  const areaText = sheet && area && e.name !== CLASS_LABEL[e.deviceClass] && !(access && open) ? `${area} · ${CLASS_LABEL[e.deviceClass]}` : identity;
 
   // Its position is set on the window's bar. A garage door, door or gate's bar draws where it is dragged and asks once
   // let go, a tap at once; while the question stands it shows where it would go and takes no press, so the second tap
   // of a double tap can't ask again, and on Cancel it is back where the cover is.
   const settable = withPos && onSetPosition != null;
+  const stateInWarning = warned && !moving && !withPos;
   const [draft, setDraft] = useState<number | null>(null);
   // The position a released gesture asked for, held while Home Assistant catches up, so the bar never snaps back to
   // where the cover was. The next report (a new position) takes over.
@@ -117,7 +118,7 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
   };
   const held = released == null || released.from !== pos ? null : released.at;
   const shown = draft ?? (pending != null ? coverAskPosition(pending) : held ?? pos);
-  const shownText = shown === pos ? text : shown === 0 ? "Closed" : shown === 100 ? "Open" : `Open · ${shown}%`;
+  const shownText = pending ? `Target ${shown}%` : shown === pos ? text : shown === 0 ? "Closed" : shown === 100 ? "Open" : `Open · ${shown}%`;
   let slot;
   if (settable && asks) {
     slot = (
@@ -128,11 +129,12 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
     slot = <PositionBar id={`${uid}-p`} label={`${e.name} position`} kind={e.deviceClass === "curtain" ? "curtain" : "shade"} position={shown} moving={moving && draft == null && held == null} text={shownText} onChange={draftTo} onCommit={setTo} />;
   } else {
     slot = (
-      <OpenCloseControl name={e.name} open={open} moving={moving} either={either} asks={asks} flat={adrift || pending != null} text={text} canStop={e.supportsStop}
+      <OpenCloseControl name={e.name} open={open} moving={moving} either={either} asks={asks} flat={adrift || pending != null} text={text} caption={stateInWarning ? (sheet ? area ?? "" : "") : text} canStop={e.supportsStop}
         onOpen={asks ? () => guard.ask("open") : onOpenCover} onClose={asks ? () => guard.ask("close") : onCloseCover} onStop={onStopCover} />
     );
   }
 
+  const icon = <CoverIcon kind={e.deviceClass} open={open} stop={stopping} />;
   // The compact value appears under the name, or in place of a hidden control.
   // Stop replaces the direction between the arrows. Keep it under the name in the compact row.
   const status = card.compact && showControl !== false && stopping && !settable ? word : areaText;
@@ -143,20 +145,22 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
       name={e.name}
       attrs={{ "data-state": e.state, ...colors }}
       level={level}
-      orb={{ label: orbLabel, pressed: open && !unav, intensity: pos / 100, onToggle: orbAction, children: <CoverIcon kind={e.deviceClass} open={open} stop={stopping} /> }}
+      orb={pending && !stopping ? undefined : { label: orbLabel, pressed: open && !unav, intensity: pos / 100, onToggle: orbAction, children: icon }}
+      glyph={icon}
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails && (() => onOpenDetails())}
       status={alertLabel ? <AlertStatus label={alertLabel}>{warning}</AlertStatus> : status}
       value={subText}
       alert={alertLabel}
-      readout={{ value: unav ? null : figure ? <>{pos}<span>%</span></> : word, duplicate: true, word: !figure }}
+      readout={{ value: unav ? null : figure ? <>{pos}<span>%</span></> : word, duplicate: !pending || warned, word: !figure }}
       onClose={onClose}
       closeLabel={`Close ${e.name} details`}
       closeFocus={!pending}
       control={slot}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: [CLASS_LABEL[e.deviceClass], withPos ? "position" : "open / close", slats ? "tilt" : null].filter(Boolean).join(", ") }}
+      facts={pending || warned ? undefined : { start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged) }}
     >
+      {sheet && asks && !pending && <p className="hd-sr">{COVER_ASKS_HINT}</p>}
       {!unav && (
         <SheetBlock>
           {pending && (
@@ -164,17 +168,16 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
               question={coverQuestion(pending, e.name)} detail={coverAskDetail(pending, e)} action={coverAskAction(pending, e)}
               onConfirm={() => void guard.confirm()} onCancel={guard.close} />
           )}
-          {asks && !pending && <p className="hd-note">{COVER_ASKS_HINT}</p>}
           {settable && !asks && <ChoiceChips id={`${uid}-q`} label="Quick positions" options={QUICK_POSITIONS} value={moving ? null : pos} onChange={onSetPosition} />}
           {/* A garage door, door or gate's quick positions are its ends alone, each asking first. */}
           {settable && asks && !pending && !adrift && (
             <ChoiceChips id={`${uid}-q`} label="Quick positions" options={QUICK_ENDS.map((q) => ({ ...q, label: `${q.label}…` }))} value={moving ? null : pos} onChange={askTo} />
           )}
           {/* Slats set to an angle, or only opened and closed; none chosen while their tilt isn't known (unknown). */}
-          {slats && onSetTilt && <ChoiceChips id={`${uid}-t`} label="Slats" options={slats === "ends" ? SLAT_ENDS : SLAT_POSITIONS} value={e.tilt ?? null} onChange={onSetTilt} />}
+          {!pending && slats && onSetTilt && <ChoiceChips id={`${uid}-t`} label="Slats" options={slats === "ends" ? SLAT_ENDS : SLAT_POSITIONS} value={e.tilt ?? null} onChange={onSetTilt} />}
         </SheetBlock>
       )}
-      {history && <Today samples={history.samples} currentHour={history.currentHour} summary={e.lastChanged ? `${moving ? (open ? "Open" : "Closed") : word} since ${e.lastChanged}` : ""} />}
+      {history && !pending && <Today samples={history.samples} currentHour={history.currentHour} summary={!warned && e.lastChanged ? `${moving ? (open ? "Open" : "Closed") : word} since ${e.lastChanged}` : ""} />}
     </CardFrame>
   );
 }

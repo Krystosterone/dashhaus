@@ -70,6 +70,9 @@ Hooks can't be called in a loop, so a list renders one headless component per en
 
 ## In a skin
 
+In Orb, tap the name to see the lock state and battery. **Unlock…** releases the lock.
+**Open door…** also unlatches the door on supported locks. Each action requires confirmation or a code.
+
 Orb's `HaLockTile` and Field's `HaLockModule` are `useHaLock` above each skin's card. A press on a locked lock opens
 its details on the question, or on the keypad; Cancel takes the focus, so Enter never unlocks. A jam is marked as a
 warning, never a glow. They take the hook's options as props, plus their own:

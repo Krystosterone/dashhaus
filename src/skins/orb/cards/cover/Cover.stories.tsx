@@ -18,8 +18,8 @@ const meta = {
         component:
           "Curtains, blinds, shades and garage doors (Home Assistant covers; position 0 is closed, 100 open). The slot is the window: " +
           "the groove is the fabric, the accent is the daylight let through. Curtains close in from both ends; drag away from the middle to pull them apart. " +
-          "Blinds and shades cover from one side. Covers without a position get Close and Open buttons at the ends of a groove. " +
-          "The orb opens or closes, and becomes Stop while the cover moves. A garage door, door or gate never moves on one tap: the orb or either end of its groove " +
+          "Blinds and shades cover from one side. Covers without a position get round Close and Open buttons. " +
+          "The orb opens or closes, and becomes Stop while the cover moves. A garage door, door or gate never moves on one tap: the orb or a direction button " +
           "opens the sheet on the question, Stop is one tap, and its bar asks once let go. A garage door left open shows as a warning. Same sizes and heights as every card.",
       },
     },

@@ -57,7 +57,7 @@ export function AlarmStatus({ mode, by, onOpen }: { mode: AlarmMode | "off"; by?
   if (onOpen) return (
     <button type="button" className="al-st al-st--open" data-armed={armed || undefined} aria-label={`${label}. Change mode`} onClick={onOpen}>
       <ModeIcon mode={mode} />
-      <span className="al-st-l">{label}</span>
+      <span className="al-st-l hd-ellipsis">{label}</span>
       <span className="al-st-s">{armed ? MODE_LABEL[mode] : label}</span>
       <span className="al-st-x">Change</span>
     </button>
@@ -65,7 +65,7 @@ export function AlarmStatus({ mode, by, onOpen }: { mode: AlarmMode | "off"; by?
   return (
     <div className="al-st" data-armed={armed || undefined}>
       <ModeIcon mode={mode} />
-      <span className="al-st-l">{label}</span>
+      <span className="al-st-l hd-ellipsis">{label}</span>
       <span className="al-st-s">{armed ? MODE_LABEL[mode] : label}</span>
       {by && <span className="al-st-x">by {by}</span>}
     </div>

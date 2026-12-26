@@ -43,7 +43,7 @@ export function ToggleCard({ entity: e, history, variant, footprint, showControl
   // A mode is a state, not energy: on tints the orb, with no bloom and no glow.
   const colors = paint("state", 0);
 
-  const ends = on ? (e.until ? `Until ${e.until}` : sinceFact(e.lastChanged) ?? "On") : null;
+  const ends = on ? (e.until ? `Until ${e.until}` : sinceFact(e.lastChanged)) : null;
   // Where it applies; when it ends takes its place in compact cards, where the pill has no room to say so.
   // On and Off are the control's words: the status line never repeats them.
   const status = on && e.until && !unav
@@ -66,12 +66,12 @@ export function ToggleCard({ entity: e, history, variant, footprint, showControl
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
-      status={sheet && area ? `${area}${on && e.until ? ` · Until ${e.until}` : ""}` : status}
+      status={sheet ? area : status}
       value={subText}
       bareValue={valText}
       readout={{ value: unav ? null : word, duplicate: true, word: true }}
       onClose={onClose}
-      control={<TogglePill binary={!eitherWay(e)} label={`${e.name}: ${word} · ${on ? ends : "Turn on"}`} on={on} onToggle={onToggle} extra={on ? ends : "Turn on"}>{word}</TogglePill>}
+      control={<TogglePill binary={!eitherWay(e)} label={[e.name + ": " + word, on ? ends : "Turn on"].filter(Boolean).join(" · ")} on={on} onToggle={onToggle} extra={on ? ends : "Turn on"}>{word}</TogglePill>}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: toggleKind(e) }}
     >
       {!unav && (

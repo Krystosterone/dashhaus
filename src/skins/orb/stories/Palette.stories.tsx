@@ -36,7 +36,7 @@ export const Roles: Story = {
       <Role title="Button: tap it" rule="Raised. Orbs, toggle pills, stepper and open/close buttons, chips, keys. Off is this surface, nothing more.">
         <div style={{ ...pill, background: "var(--btn)", boxShadow: "var(--btn-shadow)" }}>Off</div>
       </Role>
-      <Role title="Groove: slide or set along it" rule="Recessed. Brightness, curtains and shades, the heat/cool range, the setpoint stepper, the alarm's mode switch.">
+      <Role title="Groove: slide or set along it" rule="Recessed. Brightness, curtains and shades, the heat/cool range, the alarm's mode switch.">
         <div style={{ ...pill, justifyItems: "start", paddingLeft: 16, background: "var(--groove)", boxShadow: "var(--groove-shadow)", color: "var(--ink-2)" }}>Off</div>
       </Role>
       <Role title="Readout: look at it" rule="No container. Sensor readings, today's temperatures, a view-only alarm. Nothing that can't be pressed looks pressable.">

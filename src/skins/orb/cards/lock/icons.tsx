@@ -11,14 +11,3 @@ export function LockIcon({ open = false, alert = false }: { open?: boolean; aler
     </svg>
   );
 }
-
-/** The door, for the sheet's Open action: a door ajar. */
-export function DoorIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor">
-      <path d="M5 17V3.5h10V17M3.5 17h13" />
-      <path d="M5 3.5l6 1.6V17" />
-      <path d="M9.2 10.5h.01" />
-    </svg>
-  );
-}

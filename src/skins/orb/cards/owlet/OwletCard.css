@@ -1,38 +1,26 @@
 /* Owlet sock card. Shell, header, bare icon, readout, metrics, today strip and sheet come from src/shared/card.css.
    Classes here start with ow-; colours only from tokens.css. */
 
-/* The sleep state leads, then the two vitals: three balanced metric columns with one label/value grammar, the
-   sleep state's word set as a figure. At useful widths they share the title's text axis, while the smallest
-   standard width keeps the whole slot. Units stay subordinate. */
+/* Sleep leads under the name. Both readings use the same caption and figure. */
 /* Reserve the caption and gap before sizing the figure. Wall captions grow to 18px. */
 .ow {
   --ow-gap: 2px;
   --ow-caption: max(12px, var(--type-caption));
   --ow-fig: min(clamp(26px, 6.8cqi, 30px), var(--slot-h) - var(--ow-caption) - var(--ow-gap));
 }
-.ow-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; }
+.ow-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
 .ow-vitals { display: contents; }
-/* One vital alone keeps its own column: it is not the bar's only figure, so it never takes the whole bar's width. */
-.ow-vitals > .hd-metric:only-child { grid-column: auto; }
-.ow-bar .hd-none { grid-column: 2 / -1; }
+.ow-bar .hd-none { grid-column: 1 / -1; }
 .ow-metric {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "cue label" "value value";
-  align-content: center; column-gap: 4px; row-gap: var(--ow-gap);
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "value";
+  align-content: center; row-gap: var(--ow-gap);
 }
-.ow-metric--oxygen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "value"; }
 .ow-label { grid-area: label; font-size: var(--ow-caption); color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ow-value {
   grid-area: value; min-width: 0; font-size: var(--ow-fig); font-weight: var(--type-readout-weight);
   letter-spacing: -0.03em; line-height: 1; color: var(--ink);
 }
 .ow-value small { margin-left: 3px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
-.ow-metric--sleep { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "value"; }
-/* A sleep state not settled yet is no reading, so it takes the plain words of one, not a figure, on the figure's
-   line so its caption stays level with the others. */
-.ow-sleep-none {
-  grid-area: value; display: flex; align-items: flex-end; height: var(--ow-fig);
-  font-size: 13.5px; font-weight: 600; line-height: 1.2; color: var(--ink-3);
-}
 .ow-compact-unit { display: none; }
 
 @container hd (min-width: 260px) {
@@ -44,62 +32,41 @@
   .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-value small { margin-left: 1px; font-size: 11px; }
 }
 
-/* Under 320px three figures don't fit: the sleep state keeps the large figure, and the vitals stack beside it
-   in the compact row's inline form, the liveness cue beside the heart rate. They sit in the shared metric grid's
-   proportional second track, left-aligned, never pinned to the card's right edge (spec/orb.md → Readout). */
-@container hd (max-width: 319px) {
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-bar { grid-template-columns: minmax(0, 1.35fr) minmax(max-content, 0.65fr); column-gap: 12px; }
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-vitals { display: grid; justify-items: start; align-content: center; row-gap: 4px; }
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-vitals .hd-none { grid-column: auto; }
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-vitals .ow-metric { display: flex; align-items: baseline; }
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-vitals .hd-label { display: none; }
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-vitals .ow-value { font-size: 13.5px; font-weight: 700; letter-spacing: 0; line-height: 1.2; }
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-vitals .ow-value small { margin-left: 2px; font-size: 12.5px; }
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-compact-unit { display: inline; }
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-heart { margin-right: 3px; }
-}
-
-/* Compact rows retain the concise inline figures, at the row's size (the shared hd-metric-v), and put the liveness cue
-   beside the heart rate. */
-/* The status line carries the sleep state there, so the slot keeps only the figures. */
-.hd--compact .ow-metric.ow-metric--sleep { display: none; }
+/* Compact rows carry the units inline. */
 .hd--compact .ow-metric { display: flex; align-items: baseline; column-gap: 0; }
 .hd--compact .ow-value small { margin-left: 2px; font-size: 12.5px; }
 .hd--compact .ow-compact-unit { display: inline; }
-.hd--compact .ow-heart { margin-right: 3px; }
 .ow.hd--sheet { --ow-fig: 30px; }
 
-/* Live: a small outlined heart is the liveness cue. Stale: it stands still and all metric text dims. */
-.ow-heart { grid-area: cue; display: inline-grid; place-items: center; width: 11px; color: var(--tone-pulse); }
-.ow-heart-i {
-  display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.5;
-  stroke-linecap: round; stroke-linejoin: round;
+.ow:not(.hd--compact, [data-focus-reading], [data-level="alarm"]) .ow-sleep { color: var(--ink); font-size: 1.25em; font-weight: 650; }
+@container hd (max-width: 239px) {
+  .ow-time { display: none; }
 }
-.ow-heart[data-live] .ow-heart-i { animation: ow-beat 2.4s var(--ease-out) infinite; transform-origin: 50% 60%; }
-@keyframes ow-beat { 0%, 12%, 100% { scale: 1; } 5% { scale: 1.24; } 9% { scale: 0.96; } }
-.ow[data-stale] :is(.ow-value, .ow-value small, .hd-label, .ow-heart, .hd-val) { color: var(--ink-3); }
+.ow[data-stale] :is(.ow-value, .ow-value small, .hd-label, .hd-val) { color: var(--ink-3); }
+.ow-notice { position: relative; min-width: 0; }
+.ow-open {
+  position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; border-radius: 99px; cursor: pointer;
+}
+.ow-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ow-open:active { background: color-mix(in oklab, var(--on-warn) 10%, transparent); }
 /* The sleep state after a warning in a compact row: its phrase where it fits, its figure under 440px. */
 .ow-sl-s { display: none; }
 @container hd (max-width: 439px) {
   .hd--compact .ow-sl-l { display: none; }
   .hd--compact .ow-sl-s { display: inline; }
 }
-/* Reduced motion: gentler, not none. The beat becomes a fade. */
-@media (prefers-reduced-motion: reduce) {
-  .ow-heart[data-live] .ow-heart-i { animation: ow-fade 2.4s var(--ease-in-out) infinite alternate; }
-  @keyframes ow-fade { to { opacity: 0.4; } }
-}
-
 /* A silent bell at the trailing edge of the header. Give the warning its full line on small cards. */
-.ow .hd-title:has(.ow-base-off) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
-.ow .hd-area:has(.ow-base-off) { display: contents; }
+.ow .hd-title:has(.ow-status) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+.ow .hd-area:has(.ow-status) { display: contents; }
+.ow-live:has(+ .ow-status) { grid-area: 1 / 2; font-size: 12px; }
 .ow-base-off { grid-area: 1 / 2 / 3; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .ow-base-off svg { width: 16px; height: 16px; }
-.ow-status { grid-column: 1; }
+.ow-status { grid-column: 1; margin-top: 2px; }
+.ow-live + .ow-status { grid-column: 1 / -1; }
 .ow:not(.hd--sheet) .ow-status { overflow: hidden; text-overflow: ellipsis; }
 .hd--compact .ow-base-off { grid-row: 1; }
 .hd--compact .ow-base-off span { display: none; }
-.hd--compact .ow-status, .ow .hd-title:has(.ow-base-off) .hd-sub { grid-column: 1 / -1; }
+.hd--compact .ow-status, .ow .hd-title:has(.ow-status) .hd-sub { grid-column: 1 / -1; }
 @container hd (max-width: 289px) {
   .ow-base-off { grid-row: 1; }
   .ow:not(.hd--sheet) .ow-base-off span { display: none; }
@@ -159,10 +126,9 @@
   .ow-alarm .ow-headline b { font-size: clamp(14px, 8.5cqi, 19px); }
   .ow[data-focus-reading] .ow-vitals { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 10px; }
   .ow[data-focus-reading] .ow-metric + .ow-metric { border: 0; padding: 0; }
-  .ow[data-focus-reading] .ow-metric { grid-template-areas: "cue label value"; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .ow[data-focus-reading] .ow-metric { grid-template-areas: "label value"; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .ow[data-focus-reading] .ow-value { font-size: 17px; }
   .ow[data-focus-reading] .ow-label { font-size: 12px; }
-  .ow[data-focus-reading] .ow-metric--oxygen .ow-label { grid-column: 1 / 3; }
 }
 
 /* Leave the leading alarm its full word before adding a second figure. */

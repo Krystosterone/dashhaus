@@ -5,7 +5,7 @@ import { JAMMED_MEANING, LOCK_WAITING, LOCK_WORD, lockAskAction, lockAskDetail, 
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { useGuardedAction } from "@dashhaus/core/primitives";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
-import { DoorIcon, LockIcon } from "./icons";
+import { LockIcon } from "./icons";
 import { AlertStatus, CardFrame, Confirm, Keypad, Said, SheetBlock, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
 import type { ActionCardProps, SheetProps } from "../../shared/ui";
 import "./LockCard.css";
@@ -36,7 +36,7 @@ export interface LockCardProps extends ActionCardProps<LockAction> {
  */
 export function LockCard({ entity: e, variant, footprint, showControl, onLock, onUnlock, onOpenDoor, readOnly, onOpenDetails, onClose, action }: LockCardProps) {
   const card = useCard("lk", { variant, footprint, showControl, area: e.area });
-  const { uid, sheet, compact, area } = card;
+  const { sheet, compact, area } = card;
   const unav = e.state === "unavailable";
   const locked = e.state === "locked";
   const moving = e.state === "locking" || e.state === "unlocking" || e.state === "opening";
@@ -64,7 +64,7 @@ export function LockCard({ entity: e, variant, footprint, showControl, onLock, o
 
   /** The tap: lock an unlocked (or jammed, or open) lock at once; ask before unlocking a locked one. */
   const tap = () => {
-    if (ro || unav || moving) return;
+    if (ro || unav || moving || pending) return;
     if (locked) guard.ask("unlock");
     else void guard.attempt("lock");
   };
@@ -91,8 +91,17 @@ export function LockCard({ entity: e, variant, footprint, showControl, onLock, o
 
   const icon = <LockIcon open={!unav && !locked && e.state !== "locking"} alert={jammed} />;
   const canOpen = e.supportsOpen && !!onOpenDoor && !ro && !unav && !moving && e.state !== "open";
-  // What asks first here, said once while no question stands: unlocking it, and opening the door where it can.
-  const hint = ro ? undefined : lockAsksHint(locked, canOpen);
+  const sheetStatus = jammed ? status : alertLabel ? <>{status} · {word}</> : [word, area].filter(Boolean).join(" · ");
+  const verb = cue ?? "Lock again";
+  const battery = e.battery != null && !unav && (!lowBattery || jammed) ? batteryText(e.battery) : null;
+  const hint = sheet && lockAsksHint(locked, canOpen);
+  const details = (
+    <div className="hd-acts">
+      {hint && <p className="hd-sr">{hint}</p>}
+      <TogglePill label={verb} onToggle={tap}>{verb}</TogglePill>
+      {canOpen && <TogglePill label="Open door…" onToggle={() => guard.ask("open")}>Open door…</TogglePill>}
+    </div>
+  );
 
   return (
     <CardFrame
@@ -100,12 +109,12 @@ export function LockCard({ entity: e, variant, footprint, showControl, onLock, o
       name={e.name}
       attrs={{ "data-state": e.state, ...colors }}
       level={level}
-      orb={ro ? undefined : { label: orbLabel, pressed: locked, intensity: 0, onToggle: tap, children: icon }}
-      glyph={ro ? icon : undefined}
+      orb={ro || sheet ? undefined : { label: orbLabel, pressed: locked, intensity: 0, onToggle: tap, children: icon }}
+      glyph={icon}
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails && (() => onOpenDetails())}
-      status={!ro && !moving && !unav && cue
+      status={sheet ? (unav ? area : sheetStatus) : !ro && !moving && !unav && cue
         ? alertLabel ? <>{status}<Said word={word} behind /></> : <><Said word={word} rest={!!status} />{status}</>
         : status}
       value={alertLabel ? warning : word}
@@ -114,8 +123,12 @@ export function LockCard({ entity: e, variant, footprint, showControl, onLock, o
       readout={{ value: unav ? null : word, duplicate: true, word: true }}
       onClose={onClose}
       closeFocus={!pending}
-      control={slot}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged, e.changedBy), end: ro ? "View only" : e.codeFormat ? "Code to unlock" : "No code" }}
+      slot={!sheet || unav || (!ro && !moving && !pending)}
+      control={sheet ? details : slot}
+      facts={pending ? undefined : {
+        start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged, e.changedBy),
+        end: [ro && "View only", battery, lowBattery && BATTERY_ADVICE].filter(Boolean).join(" · "),
+      }}
     >
       {!unav && (
         <SheetBlock>
@@ -124,19 +137,10 @@ export function LockCard({ entity: e, variant, footprint, showControl, onLock, o
             : <Confirm key={pending} busy={guard.busy} waiting={LOCK_WAITING} error={guard.failed ? ACTION_FAILED : null}
                 question={lockQuestion(pending, e.name)} detail={lockAskDetail(pending, e.name)} action={lockAskAction(pending)}
                 onConfirm={() => void guard.confirm()} onCancel={guard.close} />)}
-          {!pending && canOpen && (
-            // It asks first, so its name ends in Orb's mark; "Unlatch it", what it does, describes it.
-            <button type="button" className="lk-door" aria-label="Open door…" aria-describedby={`${uid}-door`} onClick={() => guard.ask("open")}>
-              <DoorIcon />
-              <span>Open door…</span>
-              <span className="hd-blk-v" id={`${uid}-door`}>Unlatch it</span>
-            </button>
-          )}
-          {!pending && hint && <p className="hd-note">{hint}</p>}
         </SheetBlock>
       )}
 
-      {!unav && !pending && e.battery != null && (
+      {card.featured && !sheet && !unav && e.battery != null && (
         <dl className="lk-last">
           {/* The figure keeps its own ink: the status line's marker already says a low battery (spec/orb.md). */}
           {e.battery != null && <div><dt>Battery</dt><dd>{lowBattery ? `${e.battery}% · ${BATTERY_ADVICE}` : `${e.battery}%`}</dd></div>}

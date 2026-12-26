@@ -140,7 +140,8 @@ describe("VacuumCard", () => {
   it("draws its state readout and its sheet's actions on the shared parts", () => {
     const { container } = render(<VacuumCard entity={{ ...cleaning, state: "returning", supportsPause: false }} variant="sheet" {...handlers()} />);
     expect(container.querySelector(".hd-st")?.textContent).toBe("Returning");
-    expect(container.querySelector(".hd-num")?.classList.contains("hd-num--long")).toBe(true);
+    expect(container.querySelector(".hd-num")).toBeNull();
+    expect(screen.getAllByText("Returning")).toHaveLength(1);
     const docked = render(<VacuumCard entity={{ ...cleaning, state: "idle" }} variant="sheet" {...handlers()} />);
     expect([...docked.container.querySelectorAll(".hd-acts button")].map((b) => b.textContent)).toEqual(["Return to dock", "Locate"]);
   });

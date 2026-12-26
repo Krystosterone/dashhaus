@@ -11,15 +11,14 @@
 .cv-bar[data-moving] .hd-level-fill { transition: clip-path 1000ms linear; }
 
 /* ---------- Open / close control: for covers without a position ----------
-   A groove holding two buttons, the state between them. Open isn't a fill: the orb says it,
-   and a door left open carries the warn cue. */
-.cv-oc-b { display: grid; place-items: center; width: var(--slot-h); height: var(--slot-h); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-.cv-oc-b > span { display: grid; place-items: center; width: var(--step-size); height: var(--step-size); border-radius: 50%; background: var(--btn); color: var(--ink); box-shadow: var(--btn-shadow); transition: scale var(--press) var(--ease-out), background-color 150ms var(--ease-out); }
-.cv-oc-b svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cv-oc-b:not(:disabled):active > span { scale: 0.9; }
-.cv-oc-b:focus-visible { outline: none; }
-.cv-oc-b:focus-visible > span { outline: 2px solid var(--ink); outline-offset: 1px; }
+   The warning already names the open state. Keep the two arrows together in that case. */
+.cv .hd-step:not(:has(.cv-oc-v, .cv-oc-stop)) {
+  grid-template-columns: repeat(2, var(--slot-h)); justify-content: end; gap: 6px;
+}
 .cv-oc-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 14px; font-weight: 600; }
+/* Use the sheet’s extra space for the room beside the arrows, like a setpoint beside its steps. */
+.cv.hd--sheet .hd-step:has(.cv-oc-v) { grid-template-columns: minmax(0, 1fr) repeat(2, calc(var(--slot-h) + 6px)); }
+.cv.hd--sheet .cv-oc-v { grid-area: 1 / 1; text-align: start; font-size: 17px; }
 .cv-oc-stop {
   position: relative; justify-self: center; display: inline-flex; align-items: center; gap: 7px; height: calc(var(--slot-h) - 2 * var(--inset)); padding: 0 var(--pad-in);
   border: 0; border-radius: 99px; background: var(--inv-bg); color: var(--inv-fg); font: 600 13.5px var(--font); cursor: pointer;
@@ -38,7 +37,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cv-bar[data-moving] :is(.hd-level-at, .hd-level-fill) { transition: none; }
-  .cv-oc-b > span, .cv-oc-stop { scale: none !important; }
+  .cv-oc-stop { scale: none !important; }
 }
 
 

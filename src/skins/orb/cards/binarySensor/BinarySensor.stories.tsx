@@ -15,7 +15,7 @@ const meta = {
         component:
           "One binary sensor (`binary_sensor.*`: a door, a window, a leak, smoke), with its device's battery: a reading. The icon its device class names, " +
           "its state in that class's words (Open, Wet, Smoke) with since when, and no glow. Smoke, gas and carbon monoxide fill the slot in warn; " +
-          "a leak, a garage door left open and a low battery lead the status line behind the warn marker. Tap the reading or the name for today's " +
+          "a leak, a garage door left open and a low battery lead the status line with a trailing marker. Tap the reading or the name for today's " +
           "hours on. Same sizes and heights as the other cards.",
       },
     },
@@ -37,7 +37,7 @@ type Story = StoryObj<typeof meta>;
 export const Closed: Story = {};
 export const Open: Story = { args: { seed: "open" } };
 export const Window: Story = { args: { seed: "window" } };
-/** A leak is urgent: the warn marker leads the status line; Wet stays in ink, the marker carries it. Never a glow. */
+/** A leak is urgent: the warning leads the status line; Wet stays in ink, the marker carries it. Never a glow. */
 export const Leak: Story = { args: { seed: "leak" } };
 /** Smoke is an alarm going off: the slot fills in warn with the alarm and since when, as the Owlet's vitals do; never more glow (attention-budget skill). */
 export const Smoke: Story = { args: { seed: "smoke" } };

@@ -96,8 +96,8 @@ export function AlarmCard({ entity: e, history, variant, footprint, showControl,
   let slot;
   if (e.state === "pending") slot = ro
     ? <Countdown kind="pending" label={left == null ? "Entry delay…" : "Entry delay"} left={left} total={e.delay} />
-    : <Countdown kind="pending" label={left == null ? "Entry delay · disarm now" : "Disarm now"} left={left} total={e.delay} action="Disarm" onAction={() => act({ kind: "disarm" })} />;
-  else if (e.state === "arming") slot = <Countdown kind="arming" label={left == null ? `Arming${to}…` : `Arming${to}`} left={left} total={e.delay} action={ro ? undefined : "Cancel"} onAction={ro ? undefined : () => act({ kind: "disarm" })} />;
+    : <Countdown kind="pending" label={left == null ? "Entry delay · disarm now" : "Disarm now"} left={left} total={e.delay} action="Disarm" onAction={pending ? undefined : () => act({ kind: "disarm" })} />;
+  else if (e.state === "arming") slot = <Countdown kind="arming" label={left == null ? `Arming${to}…` : `Arming${to}`} left={left} total={e.delay} action={ro ? undefined : "Cancel"} onAction={ro || pending ? undefined : () => act({ kind: "disarm" })} />;
   else if (e.state === "disarming") slot = <Countdown kind="disarming" label="Disarming…" left={left} total={e.delay} />;
   else slot = ro
     ? <AlarmStatus mode={armedMode ?? "off"} by={e.changedBy} />
@@ -118,12 +118,13 @@ export function AlarmCard({ entity: e, history, variant, footprint, showControl,
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails && (() => onOpenDetails())}
-      status={status}
+      status={sheet && open.length > 0 && e.state === "disarmed" ? <AlertStatus label={alertLabel!}>{openSentence(open)}</AlertStatus> : status}
       value={subText}
       alert={alertLabel}
       readout={{ value: word, duplicate: true, word: true }}
       onClose={onClose}
       closeFocus={!pending}
+      slot={!pending || moving || level === "alarm"}
       control={slot}
       // Triggered: the shared alarm pill, its alert and what set it off, since when where nothing can be pressed, and Disarm.
       urgent={level === "alarm" ? (
@@ -131,15 +132,18 @@ export function AlarmCard({ entity: e, history, variant, footprint, showControl,
           alert="Alarm"
           more={e.triggeredBy}
           value={ro ? sinceFact(e.lastChanged) : undefined}
-          action={ro ? undefined : <button type="button" className="al-cd-b hd-inset-hit--always" onClick={() => act({ kind: "disarm" })}>Disarm</button>}
+          action={ro || pending ? undefined : <button type="button" className="al-cd-b hd-inset-hit--always" onClick={() => act({ kind: "disarm" })}>Disarm</button>}
         />
       ) : undefined}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged, e.changedBy), end: ro ? "View only" : !e.codeFormat ? "No code" : codeToArm ? "Code to arm and disarm" : "Code to disarm" }}
+      facts={pending ? undefined : { start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged, e.changedBy), end: ro ? "View only" : !e.codeFormat ? undefined : codeToArm ? "Code to arm and disarm" : "Code to disarm" }}
     >
       {!unav && (
         <SheetBlock>
-          {open.length > 0 && (!pending || pending.kind === "arm") && (
-            <p className="hd-note"><span className="hd-warn">{openSentence(open)}</span>{ro ? null : <> Arming will leave {open.length > 1 ? "them" : "it"} unguarded.</>}</p>
+          {open.length > 0 && (!pending || pending.kind === "arm") && (!ro || e.state !== "disarmed") && (
+            <p className="hd-note">
+              {e.state !== "disarmed" && <span className="hd-warn">{openSentence(open)} </span>}
+              {!ro && <>Arming will leave {open.length > 1 ? "them" : "it"} unguarded.</>}
+            </p>
           )}
           {pending && (
             <Keypad key={guard.pendingKey} prompt={`Enter the code to ${alarmCodeFor(pending, e)}`} text={e.codeFormat === "text"} onSubmit={guard.submit} onCancel={guard.close} />

@@ -15,20 +15,19 @@ describe("OwletCard", () => {
     expect(container.querySelector(".hd-orb--static")).not.toBeNull();
   });
 
-  it("uses a vacant room line for live readings and keeps warnings first", () => {
+  it("puts Live beside the name and keeps warnings first", () => {
     const live = { ...sock, area: undefined, live: true };
     const { container, rerender } = render(<OwletCard entity={live} />);
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Live");
+    expect(container.querySelector(".ow-live")?.textContent).toBe("Live");
     rerender(<OwletCard entity={{ ...live, alerts: ["low_battery"] }} />);
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Battery low");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Battery low · Deep sleepDeep");
   });
 
   it("leads the readout with the sleep state, then reads both figures aloud", () => {
     const { container } = render(<OwletCard entity={sock} />);
     expect(screen.getByRole("img", { name: "deep sleep, heart rate 121 beats per minute, oxygen 98 percent" })).toBeTruthy();
-    expect([...container.querySelectorAll(".ow-metric")].map((m) => m.textContent)).toEqual(["SleepDeep", "Heart rateHeart121bpm", "Oxygen98% O₂"]);
-    // The status line is free for the area.
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Nursery");
+    expect([...container.querySelectorAll(".ow-metric")].map((m) => m.textContent)).toEqual(["Heart rateHeart121bpm", "Oxygen98% O₂"]);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Deep sleep");
   });
 
   it("opens details from the readings", () => {
@@ -41,7 +40,7 @@ describe("OwletCard", () => {
   it("keeps the readings when the sleep state is unknown, without dimming them", () => {
     const { container } = render(<OwletCard entity={{ ...sock, state: "unavailable" }} />);
     expect(container.querySelector("article")?.getAttribute("data-state")).toBe("unknown");
-    expect(container.querySelector(".ow-sleep-none")?.textContent).toBe("Unknown");
+    expect(container.querySelector(".ow-sleep")?.textContent).toBe("Sleep unknown");
     // spec/cards.md → its words live in core: `SLEEP_UNKNOWN`, the same in both skins.
     expect(screen.getByRole("img", { name: "sleep unknown, heart rate 121 beats per minute, oxygen 98 percent" })).toBeTruthy();
   });
@@ -52,19 +51,19 @@ describe("OwletCard", () => {
     expect(screen.getByText("Last seen 07:12")).toBeTruthy();
   });
 
-  it("beats the heart and says live while readings arrive", () => {
+  it("shows a single Live indicator while readings arrive", () => {
     const { container } = render(<OwletCard entity={{ ...sock, live: true }} />);
-    expect(container.querySelector(".ow-heart[data-live]")).not.toBeNull();
+    expect(container.querySelector(".ow-live")).not.toBeNull();
     expect(screen.getByRole("img", { name: "deep sleep, live, heart rate 121 beats per minute, oxygen 98 percent" })).toBeTruthy();
     expect(container.querySelector("article")?.getAttribute("data-level")).toBeNull();
   });
 
-  it("warns since when once readings stop, with the heart still", () => {
+  it("warns since when once readings stop, without a Live indicator", () => {
     const { container } = render(<OwletCard entity={{ ...sock, live: false, lastUpdated: "11:49" }} />);
     const card = container.querySelector("article");
     expect(card?.getAttribute("data-level")).toBe("urgent");
     expect(card?.hasAttribute("data-stale")).toBe(true);
-    expect(container.querySelector(".ow-heart[data-live]")).toBeNull();
+    expect(container.querySelector(".ow-live")).toBeNull();
     // spec/cards.md → a warning's words fit a row (13 characters): "Stopped 11:49" in every footprint, said whole aloud.
     expect(screen.queryByText("No new reading since 11:49")).toBeNull();
     expect(container.querySelector(".hd-warn")?.textContent).toBe("Stopped 11:49");
@@ -88,6 +87,14 @@ describe("OwletCard", () => {
     // The device problem still leads the status line, and the sleep state the alarm displaced follows it.
     expect(screen.getByRole("img", { name: "Warning: Nova: Battery low" })).toBeTruthy();
     expect(container.querySelector(".hd-area")?.textContent).toBe("Battery low · Deep sleepDeep");
+  });
+
+  it.each(["compact", "standard", "featured"] as const)("opens Details from the %s alarm", (footprint) => {
+    const open = vi.fn();
+    render(<OwletCard footprint={footprint} entity={{ ...sock, oxygen: 84, alerts: ["low_oxygen"] }} onOpenDetails={open} />);
+    fireEvent.click(screen.getByRole("button", { name: /Low oxygen, 84 percent.*Open details/ }));
+    expect(open).toHaveBeenCalledOnce();
+    expect(screen.getByRole("alert")).toBeTruthy();
   });
 
   it("keeps both readings under the alarm on a featured card", () => {
@@ -130,10 +137,11 @@ describe("OwletCard", () => {
     expect(screen.queryByText("Unavailable")).toBeNull();
   });
 
-  it("lists every alert in the sheet", () => {
+  it("keeps vital alerts in the headline and device problems in their own list", () => {
     render(<OwletCard entity={{ ...sock, alerts: ["low_battery", "high_heart_rate"] }} variant="sheet" />);
-    expect(screen.getByRole("heading", { name: "Alerts" })).toBeTruthy();
-    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["High heart rate", "Battery low"]);
+    expect(screen.getByRole("heading", { name: "Device warnings" })).toBeTruthy();
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Battery low"]);
+    expect(screen.getByRole("alert", { name: "High heart rate" })).toBeTruthy();
   });
 
   it("puts the vitals alert on the compact value line, its figure in the pill, and the plain sleep state on the status line", () => {
@@ -148,14 +156,17 @@ describe("OwletCard", () => {
   it("keeps the sleep state on a compact row's status line, after any warning", () => {
     const status = (entity: OwletEntity) => render(<OwletCard entity={entity} footprint="compact" />).container.querySelector(".hd-area")?.textContent;
     expect(status(sock)).toBe("Deep sleep");
-    expect(status({ ...sock, live: false, lastUpdated: "11:49" })).toBe("Stopped 11:49 · Deep sleepDeep");
+    expect(status({ ...sock, live: false, lastUpdated: "11:49" })).toBe("Deep sleep");
     expect(status({ ...sock, alerts: ["low_battery"] })).toBe("Battery low · Deep sleepDeep");
     const off = render(<OwletCard entity={{ ...sock, baseOn: false }} footprint="compact" />).container;
     expect(off.querySelector(".ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
     expect(off.querySelector(".ow-status")?.textContent).toBe("Deep sleep");
-    // On a 12-hour clock the word still leads, so a clipped line keeps it.
-    expect(status({ ...sock, live: false, lastUpdated: "11:49\u00a0AM" })).toBe("Stopped 11:49\u00a0AM · Deep sleepDeep");
-    expect(status({ ...sock, live: false, lastUpdated: "Fri 6:30\u00a0PM" })).toBe("Stopped 6:30\u00a0PM · Deep sleepDeep");
+    // The time belongs to the compact warning, including on a 12-hour clock.
+    for (const [lastUpdated, time] of [["11:49\u00a0AM", "11:49\u00a0AM"], ["Fri 6:30\u00a0PM", "6:30\u00a0PM"]]) {
+      const { container } = render(<OwletCard entity={{ ...sock, live: false, lastUpdated }} footprint="compact" />);
+      expect(container.querySelector(".hd-area")?.textContent).toBe("Deep sleep");
+      expect(container.querySelector(".hd-slot .hd-warn")?.textContent).toBe("Stopped " + time);
+    }
   });
 
   it("puts the sleep state and the readings on the compact value line", () => {
@@ -168,7 +179,7 @@ describe("OwletCard", () => {
     const onBaseToggle = () => { toggled++; };
     const { container, rerender } = render(<OwletCard entity={{ ...sock, baseOn: false }} onBaseToggle={onBaseToggle} />);
     expect(screen.getByRole("img", { name: "Base station off" })).toBeTruthy();
-    expect(container.querySelector(".ow-status")?.textContent).toBe("Nursery");
+    expect(container.querySelector(".ow-status")?.textContent).toBe("Deep sleep");
     expect(screen.queryByRole("button", { name: /Base station/ })).toBeNull();
     rerender(<OwletCard entity={{ ...sock, baseOn: false }} onBaseToggle={onBaseToggle} variant="sheet" />);
     screen.getByRole("button", { name: "Base station: Off · Turn on" }).click();
