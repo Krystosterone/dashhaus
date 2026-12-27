@@ -44,7 +44,7 @@ export function ModeShape({ mode }: { mode: HvacMode }) {
       return <path transform="translate(0 2)" d="M9 1h2v8.2l5.9-3.4 1 1.8-5.9 3.4 5.9 3.4-1 1.8-5.9-3.4V21H9v-8.2l-5.9 3.4-1-1.8L8 11 2.1 7.6l1-1.8L9 9.2V1Zm-2.8 0 3.8 2.2L13.8 1l1 1.7L11 4.9v4.3L14.8 11l-1 1.7-3.8-2.2-3.8 2.2-1-1.7L9 9.2V4.9L5.2 2.7l1-1.7Z" />;
     case "heat_cool":
     case "auto":
-      return <path d="M4 2h3v15l3-3 2 2-6.5 6.5L-1 16l2-2 3 3V2Zm9 22h3V9l3 3 2-2-6.5-6.5L8 10l2 2 3-3v15Z" />;
+      return <path transform="translate(1 1.3) scale(0.9)" d="M4 2h3v15l3-3 2 2-6.5 6.5L-1 16l2-2 3 3V2Zm9 22h3V9l3 3 2-2-6.5-6.5L8 10l2 2 3-3v15Z" />;
     case "dry":
       return <path d="M10 1S2.5 9.6 2.5 16a7.5 7.5 0 0 0 15 0C17.5 9.6 10 1 10 1Zm0 21a5 5 0 0 1-5-5h2a3 3 0 0 0 3 3v2Z" />;
     case "fan_only":

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Blank, Fader, Key, ModuleFrame, Picture, Screen, Today, timed, useDetails, Word } from "./ui";
+import { Blank, Fader, Key, ModuleFrame, Picture, Screen, Today, timed, useDetails, WarnWords, Word } from "./ui";
 import type { FieldFootprint } from "./ui";
 import type { ReactNode } from "react";
 import { PICTURE_WORDS } from "@dashhaus/core/entities/picture";
@@ -95,6 +95,14 @@ describe("ModuleFrame", () => {
   });
 });
 
+describe("WarnWords", () => {
+  it("marks since when to go whole, and lets any other detail shorten", () => {
+    const detail = (text: string) => render(<WarnWords word="Open" detail={text} />).container.querySelector(".fd-warn-d");
+    expect(detail(" since 18:30")?.hasAttribute("data-since")).toBe(true);
+    expect(detail(" · Back door")?.hasAttribute("data-since")).toBe(false);
+  });
+});
+
 describe("timed", () => {
   const whole = (line: string) => {
     const { container, unmount } = render(<p>{timed(line)}</p>);
@@ -160,7 +168,8 @@ describe("Key", () => {
     const key = screen.getByRole("button", { name: "Lamp" }) as HTMLButtonElement;
     expect(key.disabled).toBe(false);
     expect(key.getAttribute("aria-disabled")).toBe("true");
-    expect(key.querySelector(".fd-led")?.getAttribute("data-lit")).toBe("false");
+    // It still says what is on: the LED follows the entity, never the press.
+    expect(key.querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
     fireEvent.click(key);
     expect(onPress).not.toHaveBeenCalled();
     fireEvent.pointerDown(key, { button: 0 });

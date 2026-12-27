@@ -42,4 +42,4 @@ export function IconOpenOut() {
 }
 
 /** The player as a solid shape for the screen's pictogram (20 x 26): its face with the play mark cut out, lit while it plays. */
-export const MEDIA_PLAYER_PICT = <path d="M4 6.5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3Zm4 4.2v5.6l4.7-2.8Z" fillRule="evenodd" />;
+export const MEDIA_PLAYER_PICT = <path d="M4 6h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3Zm4 4.2v5.6l4.7-2.8Z" fillRule="evenodd" />;

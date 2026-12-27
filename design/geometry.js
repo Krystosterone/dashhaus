@@ -587,7 +587,8 @@ export function inspectDesign(root, patterns = []) {
     },
 
     // module.css .fd-key: a key is lifted, or sunk while chosen; one with nothing to do lies flat in the dim ink.
-    // spec/field.md → Keys: a lit LED only ever means on, so a key that can't act never lights one.
+    // spec/field.md → A lit LED says on: it follows the entity, not the press, so it is dark over a blank unavailable
+    // screen and lit on a unit no press can switch off.
     "field-disabled-treatment"(rule) {
       for (const key of drawn(".fd-key")) {
         const style = css(key);
@@ -599,7 +600,8 @@ export function inspectDesign(root, patterns = []) {
         }
         if (shadows(style).length) report(rule, key, `${said} is disabled but looks lifted`, "lifted", "flat");
         if (style.color === ink) report(rule, key, `${said} is disabled in the full ink`, style.color, "--fd-ink-3");
-        if (key.querySelector('.fd-led[data-lit="true"]')) report(rule, key, `${said} is disabled with its LED lit`, "lit", "unlit");
+        const gone = key.closest('.fd-module[data-state="unavailable"], .fd-panel:has([data-state="unavailable"])');
+        if (gone && key.querySelector('.fd-led[data-lit="true"]')) report(rule, key, `${said} is unavailable with its LED lit`, "lit", "unlit");
       }
     },
   };

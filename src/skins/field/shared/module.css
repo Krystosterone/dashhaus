@@ -141,6 +141,7 @@
 .fd-warn-t:has(> .fd-warn-d) { display: flex; flex-wrap: wrap; max-height: 1lh; }
 .fd-warn-w { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .fd-warn-d { flex: 1 1 0; min-width: 2em; max-width: max-content; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.fd-warn-d[data-since] { flex: none; }
 .fd-warn svg { flex: none; width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
 .fd-screen .fd-warn { color: var(--fd-screen-ink); }
 
@@ -330,7 +331,7 @@
   height: 2px;
   background:
     radial-gradient(circle at calc(100% - 1px) 50%, var(--fd-dot) 1px, transparent 1.2px) no-repeat,
-    radial-gradient(circle at 1px 50%, var(--fd-dot) 1px, transparent 1.2px) 0 0 / calc(100% / var(--fd-steps, 10)) 100% repeat-x;
+    radial-gradient(circle at 1px 50%, var(--fd-dot) 1px, transparent 1.2px) 0 0 / calc((100% - 2px) / var(--fd-steps, 10)) 100% repeat-x;
 }
 .fd-rail { position: absolute; inset: 0 18px 0 0; transform: translateX(calc(var(--v, 0) * 100%)); pointer-events: none; }
 .fd-fader[data-anim] .fd-rail { transition: transform 180ms var(--fd-ease-out); }
