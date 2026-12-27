@@ -1,11 +1,14 @@
 import type { HassEntity } from "../types";
 import { formatHaTime } from "../time";
+import type { HourCycle } from "../../entities/clock";
 import { stringValue } from "../util";
 import type { __Name__Entity } from "../../entities/__name__/types";
 
 export interface __Name__MapOptions {
   /** The clock the timestamps are formatted against (the tile's minute clock). */
   now?: Date;
+  /** The dashboard's hour cycle its times are said on (`useHourCycle`); the browser locale's when left out. */
+  hourCycle?: HourCycle;
   name?: string;
   area?: string;
   /** Use when the host knows the unit but the raw entity omits it. */
@@ -31,7 +34,7 @@ export function __name__FromHass(raw: HassEntity | undefined, entityId: string, 
     state,
     value,
     unit: options.unit ?? stringValue(attributes.unit_of_measurement),
-    lastUpdated: state === "ok" ? formatHaTime(raw?.last_updated, options.now) : undefined,
-    lastSeen: state === "unavailable" ? options.lastSeen : undefined,
+    lastUpdated: state === "ok" ? formatHaTime(raw?.last_updated, options.now, options.hourCycle) : undefined,
+    lastSeen: state === "unavailable" ? options.lastSeen ?? formatHaTime(stringValue(attributes.last_seen), options.now, options.hourCycle) : undefined,
   };
 }
