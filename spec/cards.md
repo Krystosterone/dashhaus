@@ -70,13 +70,14 @@ It holds in both skins, except where it names one. What only Field does is in [f
 ## Using the light card
 
 - **The brightness bar stays whether the light is on or off,** so the control never changes under a finger. Off, it claims no level, since Home Assistant reports none, and a brush across it turns the light on there. A lit light that has reported no brightness shows Orb's On pill instead: a bar would claim a level.
-- **The lamp's own colour is drawn only in its details.** On the card its warmth or its colour is a word, and Orb's compact rows keep the room alone.
+- **The lamp's own colour is drawn only in its details.** On the card its warmth or its colour is a word (`Neutral white`, `Amber`). Under 220 px Orb keeps the room alone, and under 240 px Field says the warmth in kelvin.
 - **A colour set elsewhere** (the device's own app) takes the name of the colour nearest its hue. Choosing that name sends Dashhaus's own colour for it.
 
 ## Using the climate card
 
 - **`heat_cool` is one bar with two thresholds.** Below the low one the unit heats, above the high one it cools, and between them it rests. The nearest handle follows a press; where the two meet, the first move decides which one moves.
 - **Under 260 px, and in compact cards, Orb's bar is a button** that says the range and opens the sheet, where each threshold has exact steps.
+- **An exact step is one step of the entity's own,** and Orb's sheet offers every mode, preset and fan speed the unit reports.
 
 ## Using the sensor card
 
@@ -87,7 +88,8 @@ It holds in both skins, except where it names one. What only Field does is in [f
 
 - **More than one warning** shows the most urgent and a count of the rest (`Hazardous air +2`), or on the narrowest cards the count alone (`3 warnings`), so an ellipsis never hides that there are more.
 - **Orb keeps feels-like beside the temperature.** Only a reading too wide for its card hides it, and it is still spoken.
-- **A chance of rain** is printed from 20%.
+- **On a forecast hour or day, a chance of rain** is printed from 20%. The line that says when rain starts prints any chance (`5% rain at 12:00`).
+- **In an Orb compact row under 320 px** a warning takes the value's place.
 
 ## Using the alarm card
 
@@ -102,14 +104,15 @@ It holds in both skins, except where it names one. What only Field does is in [f
 
 - **A garage door, door or gate asks before it moves, and before it is set to a position,** because it lets a person in. Stopping one is always a single press.
 - **A garage door Home Assistant gives no `device_class`** is drawn as a shade, and moves on one press until it has a class: set it under `customize` in Home Assistant, or as `device_class` in the card's YAML ([deploy.md](deploy.md)).
-- **Its quick positions are Closed and Open alone.** The bar sets anything between, so a gate's opening for people on foot has no key in the YAML.
+- **A garage door, door or gate's quick positions are Closed and Open alone.** The bar sets anything between, so a gate's opening for people on foot has no key in the YAML.
 - **Between Close and Open, Orb says Unknown for a cover whose place isn't known, never Stop:** a Stop at rest would say it is moving.
 - **While a cover travels,** Orb's fabric glides linearly between the positions Home Assistant reports.
+- **In an Orb compact row under 320 px** a warning takes the value's place.
 
 ## Using the toggle card
 
-- **The host owns the timer.** Home Assistant has no timed-on service for a `switch` or an `input_boolean`, so `onTurnOnFor(value)` hands over the choice, for a timer or an automation that turns the mode off.
-- **Orb's status line never says On or Off:** that is the pill's word.
+- **The host owns the timer.** Home Assistant has no timed-on service for a `switch` or an `input_boolean`, so `onTurnOnFor(value)` hands over the choice, for a timer or an automation that turns the mode off. While the mode is on, the choices read **Keep on**, with the one it was turned on with chosen.
+- **Orb's status line never says On or Off:** that is the pill's word. In a compact row, and on any card under 260 px, when the mode ends (`Until 12:54`) takes the area's place, since the pill has no room for it.
 - **A grid of modes is compact cards** in a CSS grid or a `JoinedBundle`. There is no toggle-only mini card.
 
 ## Using the owlet card

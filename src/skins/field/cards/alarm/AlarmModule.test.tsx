@@ -13,10 +13,10 @@ import type { AlarmEntity } from "@dashhaus/core/entities/alarm/types";
  */
 const draw = (seed: keyof typeof ALARM_SEEDS | AlarmEntity, footprint?: "compact" | "standard", props: Partial<AlarmModuleProps> = {}) => {
   const handlers = { onArm: vi.fn(() => true), onDisarm: vi.fn(() => true) };
-  const { container } = render(
+  const { container, unmount } = render(
     <AlarmModule entity={typeof seed === "string" ? { ...ALARM_SEEDS[seed].entity, changedAt: undefined } : seed} footprint={footprint} {...handlers} {...props} />,
   );
-  return { container, ...handlers, keys: [...container.querySelectorAll<HTMLButtonElement>(".fd-module .fd-key")] };
+  return { container, unmount, ...handlers, keys: [...container.querySelectorAll<HTMLButtonElement>(".fd-module .fd-key")] };
 };
 const meta = (container: HTMLElement) => container.querySelector(".fd-module .fd-meta")?.textContent;
 const read = (container: HTMLElement) => container.querySelector(".fd-module .fd-read")?.textContent;
@@ -41,6 +41,8 @@ describe("AlarmModule", () => {
     const one = container.querySelector<HTMLButtonElement>(".fd-module .fd-al-alt .fd-key")!;
     expect(one.getAttribute("aria-label")).toBe("Disarm Alarm");
     expect(one.querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
+    draw("away", "standard", { defaultOpen: true });
+    expect(screen.getByText("Watches everything.")).toBeTruthy();
   });
 
   it("opens the panel on the keypad for a mode that needs the code, and arms once it's typed", async () => {
@@ -52,6 +54,22 @@ describe("AlarmModule", () => {
     await act(async () => { fireEvent.click(panelKey("Enter code")); await Promise.resolve(); });
     expect(onArm).toHaveBeenCalledWith("away", "1234");
     expect(screen.queryByText("Code to arm away")).toBeNull();
+  });
+
+  it("takes letters for a text code, and leaves the keypad once the alarm is disarmed", async () => {
+    const text = { ...ALARM_SEEDS.away.entity, codeFormat: "text" as const };
+    // Without letters nobody could disarm a panel whose code has them.
+    const { container, onDisarm } = draw(text, "standard", { defaultAction: { kind: "disarm" } });
+    fireEvent.change(container.querySelector(".fd-pad-in")!, { target: { value: "Fern7" } });
+    await act(async () => { fireEvent.click(panelKey("Enter code")); await Promise.resolve(); });
+    expect(onDisarm).toHaveBeenCalledWith("Fern7");
+
+    // Disarmed from elsewhere, there is nothing left to type a code for.
+    const module = (entity: AlarmEntity) => <AlarmModule entity={entity} defaultAction={{ kind: "disarm" }} onArm={() => true} onDisarm={() => true} />;
+    const { rerender } = render(module(ALARM_SEEDS.away.entity));
+    expect(screen.getByText("Code to disarm", { selector: ".fd-pad *" })).toBeTruthy();
+    rerender(module(ALARM_SEEDS.disarmed.entity));
+    expect(document.querySelector(".fd-pad")).toBeNull();
   });
 
   it("says a wrong code and clears it for another try", async () => {
@@ -95,6 +113,10 @@ describe("AlarmModule", () => {
 
     const untimed = draw("armingUnknown");
     expect(untimed.container.querySelector(".fd-module .fd-read .fd-digits")?.getAttribute("data-pad")).toBe("----");
+
+    // On its way to disarmed, the key does nothing, on the module or in the panel.
+    const disarming = draw("disarming", "standard", { defaultOpen: true }).container.querySelectorAll('.fd-key[aria-label="Alarm, disarming"]');
+    expect([...disarming].map((k) => k.getAttribute("aria-disabled"))).toEqual(["true", "true"]);
   });
 
   it("makes the entry delay urgent, what set it off in an inverted block, and disarms from its key", () => {
@@ -107,6 +129,16 @@ describe("AlarmModule", () => {
     expect(meta(pending.container)).toMatch(/Front door$/);
     expect(meta(draw("pending", "standard", { entity: { ...ALARM_SEEDS.pending.entity, triggeredBy: undefined } }).container)).toMatch(/Disarm now$/);
     expect(draw("pending", "compact").container.querySelector(".fd-area .fd-warn")?.hasAttribute("data-block")).toBe(true);
+    document.body.innerHTML = "";
+
+    for (const [footprint, where] of [["standard", ".fd-module"], ["compact", ".fd-module"], ["standard", "dialog"]] as const) {
+      const { container, unmount } = draw("pending", footprint, { defaultOpen: where === "dialog" });
+      const key = container.querySelector<HTMLButtonElement>(`${where} .fd-key[aria-label="Disarm Alarm"]`)!;
+      expect(key.getAttribute("aria-disabled"), `${footprint} ${where}`).toBeNull();
+      fireEvent.click(key);
+      expect(container.querySelector(".fd-pad"), `${footprint} ${where}`).not.toBeNull();
+      unmount();
+    }
   });
 
   it("makes triggered the alarm: the figure says ALARM, its lines say what set it off and since when, and it is announced", () => {
@@ -134,6 +166,10 @@ describe("AlarmModule", () => {
     expect(standard.querySelector(".fd-module .fd-meta .fd-warn")?.textContent).toBe("Warning: 2 open");
     expect(meta(standard)).toBe("Warning: 2 openBack door, Kitchen window");
     expect(draw("openDoor", "compact").container.querySelector(".fd-area .fd-warn")?.textContent).toBe("Warning: 2 open · Back door, Kitchen window");
+    // The panel names them and what arming would leave unguarded, before any keypad, and only where it can be armed.
+    const panel = (props: Partial<AlarmModuleProps>) => draw("openDoor", "standard", { defaultOpen: true, ...props }).container.querySelector(".fd-al-open")?.textContent;
+    expect(panel({})).toMatch(/Back door and Kitchen window.* Arming will leave them unguarded\.$/);
+    expect(panel({ readOnly: true })).toMatch(/Back door and Kitchen window[^.]*\.?$/);
   });
 
   it("prints a row's mode in place of its area while armed, and its area while disarmed", () => {
@@ -147,6 +183,17 @@ describe("AlarmModule", () => {
     expect(container.querySelector(".fd-module .fd-glyph")).not.toBeNull();
     expect(container.querySelector(".fd-module .fd-today")).not.toBeNull();
     expect(read(container)).toBe("ON");
+    // An entry delay still counts, with nothing said to press.
+    const pending = draw({ ...ALARM_SEEDS.pending.entity, triggeredBy: undefined, changedAt: Date.now() - 6_000 }, "standard", { readOnly: true });
+    expect([pending.keys, read(pending.container), meta(pending.container)]).toEqual([[], "0:24", "Warning: Entry delay"]);
+  });
+
+  it("says in the panel what the code is for", () => {
+    for (const [seed, words] of [["disarmed", "Code to arm and disarm"], ["armFree", "Code to disarm"], ["noCode", "No code"], ["ring", "View only"]] as const) {
+      const { container, unmount } = draw(seed, "standard", { defaultOpen: true, readOnly: seed === "ring" });
+      expect(container.querySelector("dialog .fd-info")?.textContent, seed).toContain(words);
+      unmount();
+    }
   });
 
   it("blanks the screen while unavailable, says when it was last seen, and lays its key flat with no word", () => {

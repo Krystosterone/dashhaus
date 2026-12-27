@@ -82,6 +82,7 @@ describe("LightModule", () => {
 
   it("says ON for a dimmable light that hasn't reported its brightness", () => {
     expect(draw(LIGHT_SEEDS.noReading.entity).querySelector(".fd-read")?.textContent).toBe("ON");
+    expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("On");
   });
 
   it("keeps the key and the screen in a compact row, without the fader", () => {

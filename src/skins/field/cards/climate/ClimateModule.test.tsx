@@ -37,6 +37,9 @@ describe("ClimateModule", () => {
     expect(el.querySelector(".fd-read")?.textContent).toBe("OFF");
     expect(screen.queryByRole("slider")).toBeNull();
     expect(screen.getByRole("button", { name: "Baseboard, turn on" }).textContent).toContain("Turn on");
+    // Dry and fan have no target either: the screen says the mode.
+    const dry = draw({ ...CLIMATE_SEEDS.heating.entity, state: "dry", hvacAction: "drying" });
+    expect([dry.querySelector(".fd-meta")?.textContent, dry.querySelector(".fd-fader")]).toEqual(["DryDrying", null]);
   });
 
   it("keeps the compact footprint to the power key and current screen", () => {
@@ -88,7 +91,7 @@ describe("ClimateModule", () => {
     const onFanChange = vi.fn();
     render(
       <ClimateModule
-        entity={{ ...CLIMATE_SEEDS.heating.entity, state: "heat_cool", targetTemperature: undefined, targetLow: 19, targetHigh: 24 }}
+        entity={{ ...CLIMATE_SEEDS.heating.entity, state: "heat_cool", targetTemperature: undefined, targetLow: 19, targetHigh: 24, step: 1 }}
         defaultOpen
         onToggle={vi.fn()}
         onTargetChange={vi.fn()}
@@ -99,11 +102,11 @@ describe("ClimateModule", () => {
       />,
     );
     const panel = screen.getByRole("dialog", { name: "Thermostat details", hidden: true });
-    fireEvent.click(within(panel).getByRole("button", { name: "Raise heat threshold to 19.5°", hidden: true }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Raise heat threshold to 20°", hidden: true }));
     fireEvent.click(within(panel).getByRole("button", { name: "Set mode to Cool", hidden: true }));
     fireEvent.click(within(panel).getByRole("button", { name: "Set preset to Away", hidden: true }));
     fireEvent.click(within(panel).getByRole("button", { name: "Set fan to High", hidden: true }));
-    expect(onRangeChange).toHaveBeenCalledWith(19.5, 24);
+    expect(onRangeChange).toHaveBeenCalledWith(20, 24);
     expect(onModeChange).toHaveBeenCalledWith("cool");
     expect(onPresetChange).toHaveBeenCalledWith("away");
     expect(onFanChange).toHaveBeenCalledWith("high");

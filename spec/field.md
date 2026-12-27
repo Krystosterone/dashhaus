@@ -151,13 +151,13 @@ One section per module, for what only Field does and nothing else holds: a decis
 
 ## Weather
 
-- **A row's line says the sky, or a warning,** since a weather has no area of its own.
+- **A row's line says a warning, else rain or snow on its way, else the sky,** since a weather has no area of its own.
 - **The panel's hours, and its days, are each heard as one description,** not column by column.
 
 ## Toggle
 
 - **The key carries the mode's own glyph,** so a column of modes tells them apart.
-- **The panel prints what each duration ends at** under its key.
+- **The panel prints what a duration ends at under its key** where that has a name (`07:00`, `No end`). 30 min and 1 hour print none.
 
 ## Humidifier
 

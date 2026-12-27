@@ -4,6 +4,7 @@ import { HourCycleProvider } from "@dashhaus/core/hooks";
 import type { HourCycle } from "@dashhaus/core/entities/clock";
 import { describe, expect, it } from "vitest";
 import { WeatherCard } from "./WeatherCard";
+import { WEATHER_SEEDS } from "@dashhaus/core/seeds/weather";
 import type { WeatherEntity } from "@dashhaus/core/entities/weather/types";
 
 /** A card on a dashboard of this hour cycle; `render` puts it on 24 hours, the clock the seeds are written on. */
@@ -67,6 +68,11 @@ describe("WeatherCard", () => {
     expect(screen.getByRole("img", { name: /^Warning: / }).getAttribute("aria-label")).toBe("Warning: Home: Hazardous air, Gusts 84 km/h, Extreme UV");
     rerender(<WeatherCard entity={stormy} history={history} variant="sheet" />);
     expect(container.querySelector(".hd-area")?.textContent).toContain("Hazardous air · Strong gusts · Extreme UV");
+    // The sheet has every reading, the gusts' speed too, and five days.
+    rerender(<WeatherCard entity={WEATHER_SEEDS.partly.entity} daily={WEATHER_SEEDS.partly.daily} variant="sheet" />);
+    expect([...container.querySelectorAll(".wx-stat .hd-chip-sub")].map((l) => l.textContent)).toEqual(["Feels like", "Humidity", "Wind", "Air quality", "UV index", "Pressure"]);
+    expect(screen.getByText("NW, gusts 32")).toBeTruthy();
+    expect(container.querySelectorAll(".wx-day")).toHaveLength(5);
   });
 
   it("names falling rain once, by when it stops", () => {

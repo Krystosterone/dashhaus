@@ -62,10 +62,11 @@ describe("CoverModule", () => {
   });
 
   it("draws an unknown cover as drivable: blank segments and Unknown, every key live, and the key opens it", () => {
-    const { container, keys, onOpenCover, onCloseCover, onStopCover } = draw("unknown", "standard", { defaultOpen: true });
+    const { container, keys, onOpenCover, onCloseCover, onStopCover } = draw("unknown", "standard", { defaultOpen: true, history: { samples: [], currentHour: 11 } });
     expect(container.querySelector(".fd-module .fd-digits")?.getAttribute("data-pad")).toBe("----");
     expect(container.querySelector(".fd-module .fd-meta")?.textContent).toMatch(/^Unknown/);
     expect(keys.some((key) => key.getAttribute("aria-disabled") === "true")).toBe(false);
+    expect(container.querySelector("dialog .fd-today")?.textContent).toContain("Unknown since 06:00");
     // The module's key and the panel's are the same: each opens it.
     const opens = screen.getAllByRole("button", { name: "Open Study blind", hidden: true });
     expect(opens.length).toBeGreaterThan(0);
@@ -115,12 +116,18 @@ describe("CoverModule", () => {
   });
 
   it("moves it on its fader, with magnetic ends and its position in words", () => {
-    const { onSetPosition } = draw("curtains");
+    const { container, onSetPosition } = draw("curtains");
     const fader = screen.getByRole("slider", { name: "Curtains position" }) as HTMLInputElement;
     expect([fader.min, fader.max, fader.value]).toEqual(["0", "100", "70"]);
     expect(fader.getAttribute("aria-valuetext")).toBe("70% open");
     fireEvent.change(fader, { target: { value: "40" } });
     expect(onSetPosition).toHaveBeenCalledWith(40);
+    const at = onFader(container.querySelector<HTMLElement>(".fd-fader")!);
+    for (const [x, position] of [[3, 0], [97, 100]]) {
+      at("pointerdown", x);
+      at("pointerup", x);
+      expect(onSetPosition).toHaveBeenLastCalledWith(position);
+    }
   });
 
   it("stops it on the way from the key, and says where it's going", () => {
@@ -268,6 +275,8 @@ describe("CoverModule", () => {
     expect(onCloseCover).not.toHaveBeenCalled();
     expect(onOpenCover).not.toHaveBeenCalled();
     expect(screen.queryByText(/^(Open|Close) Gate\?$/)).toBeNull();
+    draw({ ...COVER_SEEDS.frontGate.entity, state: "closing", position: 40, supportsStop: false });
+    expect(slider("Front gate position: asks first").disabled).toBe(true);
   });
 
   it("prints where a row with no position is going on its line, since its screen is blank on the way", () => {
@@ -302,6 +311,9 @@ describe("CoverModule", () => {
     expect(screen.getByRole("button", { name: "Closed", hidden: true }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Half open", hidden: true }));
     expect(onSetPosition).toHaveBeenCalledWith(50);
+    document.body.innerHTML = "";
+    draw({ ...COVER_SEEDS.shade.entity, state: "opening" }, "standard", { defaultOpen: true });
+    expect(screen.getByRole("button", { name: "Closed", hidden: true }).getAttribute("aria-pressed")).toBe("false");
   });
 
   it("tilts a blind's slats in the panel", () => {
@@ -309,6 +321,7 @@ describe("CoverModule", () => {
     const slats = screen.getByRole("slider", { name: "Blind slats", hidden: true });
     fireEvent.change(slats, { target: { value: "80" } });
     expect(onSetTilt).toHaveBeenCalledWith(80);
+    expect(document.querySelector("dialog .fd-info")?.textContent).toContain("Blind · position, tilt");
   });
 
   it("closes, stops and opens a cover with no position from the panel, laying flat what can't act", () => {
@@ -328,6 +341,10 @@ describe("CoverModule", () => {
     fireEvent.click(key("Garage door, close: asks first"));
     expect(onCloseCover).not.toHaveBeenCalled();
     expect(screen.getByText("Close Garage door?")).toBeTruthy();
+    // Stop is there only for a cover that can stop.
+    draw(stuckGate, "standard", { defaultOpen: true });
+    expect(key("Gate, close: asks first")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Gate, stop", hidden: true })).toBeNull();
   });
 
   it("asks before any key moves a garage door whose place isn't known", () => {
