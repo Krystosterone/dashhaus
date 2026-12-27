@@ -6,15 +6,6 @@ import type { BinarySensorEntity } from "@dashhaus/core/entities/binarySensor/ty
 const door: BinarySensorEntity = { entityId: "binary_sensor.front_door", name: "Front door", area: "Hall", state: "on", deviceClass: "door", lastChanged: "11:31" };
 
 describe("BinarySensorCard", () => {
-  it("is a reading: no glow, a bare icon, its class prefix", () => {
-    const { container } = render(<BinarySensorCard entity={door} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("reading");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd bs");
-    expect(container.querySelector(".hd-orb--static")).not.toBeNull();
-  });
-
   it("draws every icon in a different shape while on, so the state reads without colour", () => {
     const icon = (deviceClass: BinarySensorEntity["deviceClass"], state: "on" | "off") => {
       const { container, unmount } = render(<BinarySensorCard entity={{ ...door, deviceClass, state }} />);
@@ -111,15 +102,6 @@ describe("BinarySensorCard", () => {
     expect(screen.getByRole("img", { name: "Warning: Front door: Battery 9%, replace soon" })).toBeTruthy();
     rerender(<BinarySensorCard entity={{ ...door, deviceClass: "moisture", battery: 9 }} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Leak detected");
-  });
-
-  it("hides the last state while unavailable, and says Unavailable on the status line", () => {
-    const { container, rerender } = render(<BinarySensorCard entity={{ ...door, state: "unavailable", lastSeen: "08:20" }} footprint="compact" />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Unavailable");
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Hall");
-    expect(screen.queryByText("Open")).toBeNull();
-    rerender(<BinarySensorCard entity={{ ...door, state: "unavailable", lastSeen: "08:20" }} />);
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Unavailable");
   });
 
   it("marks the readout's since when as said only where the status line gives it", () => {

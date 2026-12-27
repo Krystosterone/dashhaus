@@ -122,17 +122,4 @@ describe("DysonCard", () => {
     rerender(<DysonCard entity={{ ...DYSON_SEEDS.poorAir.entity, filters: DYSON_SEEDS.filter.entity.filters }} variant="sheet" onToggle={() => {}} />);
     expect(warned()).toEqual(["PM2.5", "HEPA filter", "Carbon filter"]);
   });
-
-  it("says Unavailable and ignores the orb while unavailable", () => {
-    const onToggle = vi.fn();
-    render(<DysonCard entity={DYSON_SEEDS.unavailable.entity} onToggle={onToggle} />);
-    fireEvent.click(screen.getByRole("button", { name: "Purifier" }));
-    expect(onToggle).not.toHaveBeenCalled();
-    expect(screen.getByText("Last seen 08:20")).toBeTruthy();
-  });
-
-  it("keeps one state cue in the compact row", () => {
-    const { container } = render(<DysonCard entity={DYSON_SEEDS.off.entity} footprint="compact" onToggle={() => {}} />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Off");
-  });
 });

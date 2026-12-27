@@ -25,15 +25,6 @@ const icon = (container: HTMLElement) => {
 };
 
 describe("SunCard", () => {
-  it("is a reading: no glow, a bare icon, its class prefix", () => {
-    const { container } = render(<SunCard entity={entity} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("reading");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd su");
-    expect(container.querySelector(".hd-orb--static")).not.toBeNull();
-  });
-
   it("leads with the sunset while it is up, counting down to it, the sunrise beside it", () => {
     const { container } = render(<SunCard entity={entity} />);
     expect(container.querySelector(".su-f")?.textContent).toBe("20:30");

@@ -10,18 +10,9 @@ import { CALENDAR_SEEDS } from "@dashhaus/core/seeds/calendar";
 const renderOn = (hourCycle: HourCycle, ui: ReactElement) => renderPlain(ui, { wrapper: ({ children }: { children: ReactNode }) => <HourCycleProvider hourCycle={hourCycle}>{children}</HourCycleProvider> });
 const render = (ui: ReactElement) => renderOn("h23", ui);
 
-const { normal, underWay, allDay, tomorrow, free, waiting, unavailable, manyAllDay } = CALENDAR_SEEDS;
+const { normal, underWay, allDay, tomorrow, free, waiting, manyAllDay } = CALENDAR_SEEDS;
 
 describe("CalendarCard", () => {
-  it("is a reading: no glow, a bare icon, its class prefix", () => {
-    const { container } = render(<CalendarCard entity={normal.entity} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("reading");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd ca");
-    expect(container.querySelector(".hd-orb--static")).not.toBeNull();
-  });
-
   it("leads with the next event and how long until it, and counts what's left today", () => {
     const onOpenDetails = vi.fn();
     const { container } = render(<CalendarCard entity={normal.entity} onOpenDetails={onOpenDetails} />);
@@ -63,12 +54,6 @@ describe("CalendarCard", () => {
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Team standup · Now");
     rerender(<CalendarCard entity={normal.entity} footprint="compact" showControl={false} />);
     expect(container.querySelector(".hd-read .ca-cue")?.textContent).toBe("In 2h 6m");
-  });
-
-  it("hides the events while unavailable", () => {
-    const { container } = render(<CalendarCard entity={unavailable.entity} footprint="compact" />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Unavailable");
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Unavailable");
   });
 
   it("lists today's events in the sheet, what's coming, and today's plan", () => {

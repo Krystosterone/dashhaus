@@ -5,10 +5,7 @@ import type { OwletModuleProps } from "./OwletModule";
 import { OWLET_SEEDS } from "@dashhaus/core/seeds/owlet";
 import { onHourCycle } from "@dashhaus/core/seeds/clock";
 
-/*
- * What every field module does, whatever it is: a reading has no keys, and unavailable blanks the screen. The frame
- * (footprints, details) is ModuleFrame's, tested in shared/ui.test.tsx; test what this sock itself does here.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the sock itself does. */
 const draw = (seed: keyof typeof OWLET_SEEDS, footprint?: "compact" | "standard", props: Partial<OwletModuleProps> = {}) => {
   const { container } = render(<OwletModule entity={OWLET_SEEDS[seed].entity} history={OWLET_SEEDS[seed].history} footprint={footprint} {...props} />);
   return {
@@ -26,10 +23,8 @@ describe("OwletModule", () => {
     HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute("open"); };
   });
 
-  it("is a reading: its sock lies flat where a key would be, and nothing on the module is pressed but its name", () => {
-    const { container } = draw("deep");
-    expect(container.querySelector(".fd-module .fd-key")).toBeNull();
-    expect(container.querySelector(".fd-row > .fd-glyph")).not.toBeNull();
+  it("says how long it slept over the meter", () => {
+    draw("deep");
     expect(screen.getByRole("img", { name: "Sleep by hour today. Asleep 9h 54m." })).toBeTruthy();
   });
 

@@ -10,21 +10,11 @@ import { CALENDAR_SEEDS } from "@dashhaus/core/seeds/calendar";
 const renderOn = (hourCycle: HourCycle, ui: ReactElement) => renderPlain(ui, { wrapper: ({ children }: { children: ReactNode }) => <HourCycleProvider hourCycle={hourCycle}>{children}</HourCycleProvider> });
 const render = (ui: ReactElement) => renderOn("h23", ui);
 
-/*
- * What every field module does, whatever it is: a reading has no keys, a lit pictogram says on, and unavailable
- * blanks the screen (spec/field.md → Unavailable). The frame (footprints, details) is ModuleFrame's, tested in
- * shared/ui.test.tsx; this tests what the calendar itself does.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the calendar itself does. */
 const draw = (seed: keyof typeof CALENDAR_SEEDS, footprint?: "compact" | "standard") =>
   render(<CalendarModule entity={CALENDAR_SEEDS[seed].entity} history={CALENDAR_SEEDS[seed].history} footprint={footprint} />).container;
 
 describe("CalendarModule", () => {
-  it("is a reading: no keys, its glyph on a flat plate", () => {
-    const container = draw("normal");
-    expect(container.querySelector(".fd-module .fd-key")).toBeNull();
-    expect(container.querySelector(".fd-module .fd-glyph")).not.toBeNull();
-  });
-
   it("leads with the clock the next event starts at, its title and how long until it on the meta lines", () => {
     const container = draw("normal");
     expect(container.querySelector(".fd-read-fig")?.textContent).toBe("14:00Dentist, In 2h 6m");
@@ -54,12 +44,6 @@ describe("CalendarModule", () => {
     expect(draw("normal", "compact").querySelector(".fd-area")?.textContent).toBe("Dentist");
     expect(draw("tomorrow", "compact").querySelector(".fd-area")?.textContent).toBe("School trip · Tomorrow");
     expect(draw("free", "compact").querySelector(".fd-area")?.textContent).toBe("Nothing today");
-  });
-
-  it("blanks the screen while unavailable and says when it was last seen", () => {
-    const container = draw("unavailable");
-    expect(container.querySelector(".fd-digits")?.textContent).toBe("Unavailable");
-    expect(container.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
   });
 
   it("lists today's events and what's coming in the panel, with today's hours busy", () => {

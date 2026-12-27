@@ -10,15 +10,6 @@ const entity: GuestWifiEntity = {
 };
 
 describe("GuestWifiCard", () => {
-  it("is a reading: no glow, a bare icon, its class prefix", () => {
-    const { container } = render(<GuestWifiCard entity={entity} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("reading");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd gw");
-    expect(container.querySelector(".hd-orb--static")).not.toBeNull();
-  });
-
   it("names the network on the status line and reads the code a digit at a time", () => {
     const onOpenDetails = vi.fn();
     const { container } = render(<GuestWifiCard entity={entity} onOpenDetails={onOpenDetails} />);
@@ -111,12 +102,6 @@ describe("GuestWifiCard", () => {
     const { container } = render(<GuestWifiCard entity={long} />);
     expect(container.querySelector(".gw-code")?.hasAttribute("data-long")).toBe(true);
     expect(render(<GuestWifiCard entity={entity} />).container.querySelector(".gw-code")?.hasAttribute("data-long")).toBe(false);
-  });
-
-  it("hides the code and the QR code while unavailable", () => {
-    const { container } = render(<GuestWifiCard entity={{ ...entity, state: "unavailable", lastSeen: "08:20" }} footprint="compact" />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Unavailable");
-    expect(screen.queryByText("98668-49366")).toBeNull();
   });
 
   it("draws a QR code that fails to load as an empty frame, says so, and tries a new one afresh", () => {

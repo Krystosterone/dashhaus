@@ -15,26 +15,14 @@ const raw: HassEntities = {
 };
 
 describe("HaNumericTile", () => {
-  it("maps the raw entity into the tile, what it measures included", async () => {
-    const { container } = renderConnected(<HaNumericTile entityId="sensor.living_room_co2" area="Living room" loadHistory={false} />, raw);
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Living room CO₂" })).toBeTruthy());
-    expect(screen.getByRole("button", { name: "Living room CO₂: 650 ppm. Open details" })).toBeTruthy();
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Living room · CO₂");
-  });
-
-  it("passes the limits it warns past through the hook to the card", async () => {
-    const { container } = renderConnected(<HaNumericTile entityId="sensor.living_room_co2" area="Living room" warnAbove={600} loadHistory={false} />, raw);
-    await waitFor(() => expect(container.querySelector(".hd-area")?.textContent).toBe("High CO₂ · Living room"));
+  it.each([[{ warnAbove: 600 }, "High CO₂ · Living room"], [{ warnBelow: 1000 }, "Low CO₂ · Living room"]])("passes the limit it warns past through the hook: %o", async (limit, says) => {
+    const { container } = renderConnected(<HaNumericTile entityId="sensor.living_room_co2" area="Living room" {...limit} loadHistory={false} />, raw);
+    await waitFor(() => expect(container.querySelector(".hd-area")?.textContent).toBe(says));
   });
 
   it("lets the host's unit stand in for a missing one", async () => {
     const bare = { "sensor.count": { ...raw["sensor.living_room_co2"], entity_id: "sensor.count", attributes: { friendly_name: "Count" } } };
     renderConnected(<HaNumericTile entityId="sensor.count" unit="pages" loadHistory={false} />, bare);
     await waitFor(() => expect(screen.getByRole("button", { name: "Count: 650 pages. Open details" })).toBeTruthy());
-  });
-
-  it("shows a missing entity as unavailable", async () => {
-    renderConnected(<HaNumericTile entityId="sensor.missing" name="Missing" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
   });
 });

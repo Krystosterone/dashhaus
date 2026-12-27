@@ -15,12 +15,8 @@ const statusLine = (container: HTMLElement) => {
 };
 
 describe("MediaPlayerCard", () => {
-  it("is a state: tinted while playing, never a glow", () => {
-    const { container } = render(<MediaPlayerCard entity={playing} {...press()} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("state");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd mp");
+  it("is tinted while playing", () => {
+    render(<MediaPlayerCard entity={playing} {...press()} />);
     expect(screen.getByRole("button", { name: /^Kitchen speaker: Playing · Pause/ }).getAttribute("aria-pressed")).toBe("true");
   });
 
@@ -207,12 +203,8 @@ describe("MediaPlayerCard", () => {
     expect(screen.getByText("View only")).toBeTruthy();
   });
 
-  it("says Unavailable, draws no artwork and ignores the orb while unavailable", () => {
-    const h = press();
-    const { container } = render(<MediaPlayerCard entity={{ ...playing, state: "unavailable", lastSeen: "08:20" }} footprint="featured" {...h} />);
-    fireEvent.click(screen.getByRole("button", { name: "Kitchen speaker: Unavailable" }));
-    expect(h.onPause).not.toHaveBeenCalled();
-    expect(screen.getByText("Last seen 08:20")).toBeTruthy();
+  it("draws no artwork while unavailable", () => {
+    const { container } = render(<MediaPlayerCard entity={{ ...playing, state: "unavailable" }} footprint="featured" {...press()} />);
     expect(container.querySelector(".hd-pic")).toBeNull();
   });
 
@@ -286,11 +278,6 @@ describe("MediaPlayerCard", () => {
     both.unmount();
     render(<MediaPlayerCard entity={{ ...MEDIA_PLAYER_SEEDS.steps.entity, state: "standby" }} variant="sheet" {...h} />);
     expect(screen.queryByRole("button", { name: /volume up/ })).toBeNull();
-  });
-
-  it("keeps one state cue in the compact row", () => {
-    const { container } = render(<MediaPlayerCard entity={{ ...playing, state: "off" }} footprint="compact" {...press()} />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Off");
   });
 
   it("stops a player that can't pause while it plays, never turning it off", () => {

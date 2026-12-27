@@ -11,15 +11,6 @@ const draw = ({ entity }: ToggleSeed, footprint?: "compact" | "standard") => {
 };
 
 describe("ToggleModule", () => {
-  it("presses its key once, and lights its LED while it's on", () => {
-    const { container, keys, onToggle } = draw(TOGGLE_SEEDS.dnd);
-    expect(keys).toHaveLength(1);
-    expect(keys[0].getAttribute("aria-pressed")).toBe("true");
-    expect(container.querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
-    fireEvent.click(keys[0]);
-    expect(onToggle).toHaveBeenCalledTimes(1);
-  });
-
   it("says ON with until when on the screen, and since when beside it", () => {
     const { container } = draw(TOGGLE_SEEDS.dnd);
     expect(container.querySelector(".fd-read")?.textContent).toBe("ON");
@@ -40,21 +31,9 @@ describe("ToggleModule", () => {
     expect(pict?.dataset.lit).toBe("true");
   });
 
-  it("blanks the screen while unavailable, says when it was last seen, and lays its key flat without a state word", () => {
-    const { container, keys } = draw(TOGGLE_SEEDS.unavailable);
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("---");
-    // spec/cards.md → Field's meta line still says the core word: `lastSeenFact`'s "Last seen".
-    expect(container.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
-    // Flat but still focusable, so a hold opens the details.
-    expect(keys.every((key) => key.getAttribute("aria-disabled") === "true" && !key.disabled)).toBe(true);
-    expect(container.querySelector(".fd-key-cap")).toBeNull();
-  });
-
-  it("leads a compact row with its square key, and keeps the screen", () => {
+  it("keeps its key square and its screen in a compact row", () => {
     const { container } = draw(TOGGLE_SEEDS.dnd, "compact");
-    const key = container.querySelector(".fd-module > .fd-key");
-    expect(key).not.toBeNull();
-    expect(key?.hasAttribute("data-wide")).toBe(false);
+    expect(container.querySelector(".fd-module > .fd-key")?.hasAttribute("data-wide")).toBe(false);
     expect(container.querySelector(".fd-read")?.textContent).toBe("ON");
   });
 

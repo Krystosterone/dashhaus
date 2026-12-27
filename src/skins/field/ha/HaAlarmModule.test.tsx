@@ -27,11 +27,4 @@ describe("HaAlarmModule", () => {
     await waitFor(() => expect(live.container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("disarmed"));
     expect(live.container.querySelector(".fd-module .fd-key")).toBeNull();
   });
-
-  it("follows the store when the panel stops responding", async () => {
-    const live = renderConnected(<HaAlarmModule entityId={ID} loadHistory={false} />, raw);
-    await waitFor(() => expect(live.container.querySelector(".fd-module")).not.toBeNull());
-    act(() => live.emit({ ...raw, [ID]: { ...raw[ID], state: "unavailable" } }));
-    await waitFor(() => expect(live.container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("unavailable"));
-  });
 });

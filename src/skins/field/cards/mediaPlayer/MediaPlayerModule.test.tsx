@@ -4,11 +4,7 @@ import { MediaPlayerModule } from "./MediaPlayerModule";
 import { MEDIA_PLAYER_SEEDS, MEDIA_PLAYER_WORST_CASE } from "@dashhaus/core/seeds/mediaPlayer";
 import type { MediaPlayerEntity } from "@dashhaus/core/entities/mediaPlayer/types";
 
-/*
- * What every field module does, whatever it is: its keys press, a lit LED says on, and unavailable blanks the screen
- * and lays every key flat, still focusable so a hold opens the details (spec/field.md → Unavailable). The frame
- * (footprints, details) is ModuleFrame's, tested in shared/ui.test.tsx; test what this media player itself does here.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the media player itself does. */
 const handlers = () => ({
   onPlay: vi.fn(), onPause: vi.fn(), onStop: vi.fn(), onPrevious: vi.fn(), onNext: vi.fn(), onTurnOn: vi.fn(), onTurnOff: vi.fn(),
   onVolumeChange: vi.fn(), onMuteChange: vi.fn(), onSourceChange: vi.fn(),
@@ -173,19 +169,8 @@ describe("MediaPlayerModule", () => {
     expect(within(panel).getByText("View only")).toBeTruthy();
   });
 
-  it("blanks the screen while unavailable, says when it was last seen, and lays every key flat with no state word", () => {
-    const { module, keys, h } = draw(S.unavailable.entity);
-    expect(module.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-    expect(module.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
-    expect(module.querySelector(".fd-pic")).toBeNull();
-    // Flat, not disabled: it keeps its focus and its hold, so the details still open; a press does nothing.
-    for (const key of keys) {
-      expect(key.disabled).toBe(false);
-      expect(key.getAttribute("aria-disabled")).toBe("true");
-      fireEvent.click(key);
-    }
-    for (const handler of Object.values(h)) expect(handler).not.toHaveBeenCalled();
-    expect(module.querySelector(".fd-key-cap")).toBeNull();
+  it("draws no artwork while unavailable", () => {
+    expect(draw({ ...S.playing.entity, state: "unavailable" }).module.querySelector(".fd-pic")).toBeNull();
   });
 
   it("starts its small print with when, Last seen while unavailable, and ends it with what it can do", () => {
@@ -252,10 +237,6 @@ describe("MediaPlayerModule", () => {
     render(<MediaPlayerModule entity={{ ...tv, state: "off" }} defaultOpen {...handlers()} onVolumeUp={onVolumeUp} onVolumeDown={onVolumeDown} />);
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Living room TV: volume up" }));
     expect(onVolumeUp).toHaveBeenCalledTimes(1);
-  });
-
-  it("leads a compact row with its key", () => {
-    expect(draw(S.playing.entity, "compact").container.querySelector(".fd-module > .fd-key")).not.toBeNull();
   });
 
   it("stops a player that can't pause while it plays, never turning it off", () => {

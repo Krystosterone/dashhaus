@@ -37,11 +37,6 @@ describe("HaCalendarTile", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /^Family: Dentist, (In 1h 1m|Tomorrow (\d\d:\d\d|\d{1,2}:\d\d\s[AP]M))\. Open details$/ })).toBeTruthy());
   });
 
-  it("shows a missing calendar as unavailable", async () => {
-    renderConnected(<HaCalendarTile entityId="calendar.missing" name="Missing" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
-  });
-
   it("asks nothing when the host supplies the events", async () => {
     const { callService } = renderConnected(<HaCalendarTile entityId="calendar.family" events={[]} />, raw);
     await waitFor(() => expect(screen.getByRole("button", { name: "Family: Free for 7 days. Open details" })).toBeTruthy());

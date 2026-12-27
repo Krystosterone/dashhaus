@@ -7,15 +7,6 @@ import { PICTURE_DOORSTEP } from "@dashhaus/core/seeds/pictures";
 const entity: CameraEntity = { entityId: "camera.front_door", name: "Front door", area: "Porch", state: "idle", picture: PICTURE_DOORSTEP, lastChanged: "08:16", brand: "Reolink", model: "Video Doorbell" };
 
 describe("CameraCard", () => {
-  it("is a reading: no glow, a bare icon, its class prefix", () => {
-    const { container } = render(<CameraCard entity={entity} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("reading");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd cm");
-    expect(container.querySelector(".hd-orb--static")).not.toBeNull();
-  });
-
   it("says its state in words and opens the details from it", () => {
     const onOpenDetails = vi.fn();
     render(<CameraCard entity={entity} onOpenDetails={onOpenDetails} />);
@@ -102,11 +93,6 @@ describe("CameraCard", () => {
     const { container } = render(<CameraCard entity={{ ...entity, motionDetection: true }} variant="sheet" />);
     const facts = [...(container.querySelector(".hd-info")?.children ?? [])].map((s) => s.textContent);
     expect(facts).toEqual(["Last changed 08:16", "Reolink Video Doorbell · motion detection on"]);
-  });
-
-  it("starts the small print with when it was last seen while unavailable", () => {
-    const { container } = render(<CameraCard entity={{ ...entity, state: "unavailable", lastSeen: "08:20" }} variant="sheet" />);
-    expect(container.querySelector(".hd-info")?.firstElementChild?.textContent).toBe("Last seen 08:20");
   });
 
   it("marks the readout's since when as said only where the status line gives it", () => {

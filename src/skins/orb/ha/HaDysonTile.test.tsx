@@ -18,15 +18,10 @@ const raw: HassEntities = {
 };
 
 describe("HaDysonTile", () => {
-  it("composes the companions beside the fan and routes the orb through the store", async () => {
-    const fake = renderConnected(<HaDysonTile entityId="fan.bedroom" />, raw);
+  it("composes the companions beside the fan", async () => {
+    renderConnected(<HaDysonTile entityId="fan.bedroom" />, raw);
     await waitFor(() => expect(screen.getByRole("heading", { name: "Purifier" })).toBeTruthy());
     expect(screen.getByText("Poor air")).toBeTruthy();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Purifier" }));
-      await Promise.resolve();
-    });
-    expect(fake.callService).toHaveBeenCalledWith("fan", "turn_off", { entity_id: "fan.bedroom" });
   });
 
   it("switches a companion on its own entity, from the sheet", async () => {
@@ -46,10 +41,5 @@ describe("HaDysonTile", () => {
     });
     await waitFor(() => expect(screen.getByRole("heading", { name: "Purifier" })).toBeTruthy());
     expect(screen.queryByText("Poor air")).toBeNull();
-  });
-
-  it("shows a missing entity as unavailable", async () => {
-    renderConnected(<HaDysonTile entityId="fan.missing" name="Missing" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
   });
 });

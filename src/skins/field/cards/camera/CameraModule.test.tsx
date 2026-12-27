@@ -5,21 +5,11 @@ import { CAMERA_SEEDS } from "@dashhaus/core/seeds/camera";
 import { onHourCycle } from "@dashhaus/core/seeds/clock";
 import { HourCycleProvider } from "@dashhaus/core/hooks";
 
-/*
- * What every field module does, whatever it is: a reading has no keys, and unavailable blanks the screen and says when
- * it was last seen (spec/field.md → Unavailable). The frame (footprints, details) is ModuleFrame's, tested in
- * shared/ui.test.tsx; test what this camera itself does here.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the camera itself does. */
 const draw = (seed: keyof typeof CAMERA_SEEDS, props: Partial<Parameters<typeof CameraModule>[0]> = {}) =>
   render(<CameraModule entity={CAMERA_SEEDS[seed].entity} {...props} />);
 
 describe("CameraModule", () => {
-  it("is a reading: nothing on it is a key", () => {
-    const { container } = draw("idle");
-    expect(container.querySelectorAll(".fd-module .fd-key")).toHaveLength(0);
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Since/);
-  });
-
   it("says its state at four places, in words for a screen reader, and in words on the meta line", () => {
     const { container } = draw("recording");
     expect(container.querySelector(".fd-read-fig")?.textContent).toBe("RECRecording");
@@ -46,10 +36,8 @@ describe("CameraModule", () => {
     expect(container.querySelector(".fd-pic")?.textContent).toBe("");
   });
 
-  it("blanks the screen while unavailable, says when it was last seen, and draws no frame", () => {
+  it("draws no frame while unavailable", () => {
     const { container } = draw("unavailable");
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-        expect(container.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
     expect(container.querySelector(".fd-pic")?.getAttribute("data-status")).toBe("unavailable");
     expect(container.querySelector("img")).toBeNull();
   });
@@ -101,10 +89,5 @@ describe("CameraModule", () => {
     const facts = [...(screen.getByRole("dialog").querySelector(".fd-info")?.children ?? [])].map((s) => s.textContent);
     expect(facts[0]).toMatch(/^Last changed /);
     expect(facts.at(-1)).toBe("Reolink Video Doorbell · motion detection on");
-  });
-
-  it("says Last seen in the panel's small print while unavailable, never Seen", () => {
-    draw("unavailable", { defaultOpen: true });
-    expect(screen.getByRole("dialog").querySelector(".fd-info")?.firstElementChild?.textContent).toBe("Last seen 08:20");
   });
 });

@@ -38,14 +38,6 @@ describe("WeatherCard", () => {
     expect(screen.getByText("No forecast")).toBeTruthy();
   });
 
-  it("is a reading: no glow, even on a clear day", () => {
-    const { container } = render(<WeatherCard entity={{ ...weather, state: "sunny" }} />);
-    const card = container.querySelector("article");
-
-    expect(card?.getAttribute("data-role")).toBe("reading");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-  });
-
   it("reads the condition and today's low–high on a calm day", () => {
     const { container } = render(<WeatherCard entity={weather} history={history} />);
 

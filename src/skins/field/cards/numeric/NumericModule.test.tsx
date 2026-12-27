@@ -4,23 +4,13 @@ import { NumericModule } from "./NumericModule";
 import { NUMERIC_SEEDS, NUMERIC_WORST_CASE } from "@dashhaus/core/seeds/numeric";
 import type { NumericSeed } from "@dashhaus/core/seeds/numeric";
 
-/*
- * What every field module does, whatever it is: unavailable blanks the screen (spec/field.md → Unavailable); a reading
- * has no keys. The frame (footprints, details) is ModuleFrame's, tested in shared/ui.test.tsx; test what this numeric
- * itself does here.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the numeric itself does. */
 const draw = (seed: keyof typeof NUMERIC_SEEDS | NumericSeed, footprint?: "compact" | "standard") => {
   const s = typeof seed === "string" ? NUMERIC_SEEDS[seed] : seed;
   return render(<NumericModule entity={s.entity} history={s.history} footprint={footprint} />).container;
 };
 
 describe("NumericModule", () => {
-  it("is a reading: no keys, its glyph on a flat plate", () => {
-    const container = draw("co2");
-    expect(container.querySelectorAll(".fd-key")).toHaveLength(0);
-    expect(container.querySelector(".fd-glyph")).not.toBeNull();
-  });
-
   it("says the figure in five places, its leading ones unlit, its unit after it, and what it measures", () => {
     const container = draw("co2");
     expect(container.querySelector(".fd-digits")?.textContent).toBe("650");
@@ -49,18 +39,12 @@ describe("NumericModule", () => {
     expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^No reading yet/);
   });
 
-  it("blanks the screen while unavailable, says when it was last seen, and keeps the day's readings over the meter", () => {
-    const container = draw("unavailable");
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("-----");
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
-    expect(container.querySelector(".fd-meta")?.textContent).toContain("Last seen 08:20");
-    expect(container.querySelector(".fd-today .fd-legend-v")?.textContent).toBe("37–41");
+  it("keeps the day's readings over the meter while unavailable", () => {
+    expect(draw("unavailable").querySelector(".fd-today .fd-legend-v")?.textContent).toBe("37–41");
   });
 
-  it("leads a compact row with a reading's glyph and keeps its pictogram", () => {
-    const row = draw("co2", "compact");
-    expect(row.querySelector(".fd-module > .fd-glyph")).not.toBeNull();
-    expect(row.querySelector(".fd-screen .fd-pict")).not.toBeNull();
+  it("keeps its pictogram in a compact row", () => {
+    expect(draw("co2", "compact").querySelector(".fd-screen .fd-pict")).not.toBeNull();
   });
 
   it("keeps a row's unit for the screen to show where it fits, and heard in full", () => {

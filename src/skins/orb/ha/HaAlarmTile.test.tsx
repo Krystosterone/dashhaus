@@ -19,7 +19,6 @@ const raw: HassEntities = {
   },
 };
 
-
 describe("HaAlarmTile", () => {
   it("maps a raw entity into the existing AlarmTile and routes controls through the store", async () => {
     const fake = renderConnected(<HaAlarmTile entityId="alarm_control_panel.house" area="Whole home" />, raw);
@@ -33,17 +32,5 @@ describe("HaAlarmTile", () => {
     expect(fake.callService).toHaveBeenCalledWith("alarm_control_panel", "alarm_arm_away", {
       entity_id: "alarm_control_panel.house",
     });
-  });
-
-  it("shows the unavailable slot when the panel stops responding", async () => {
-    const fake = renderConnected(<HaAlarmTile entityId="alarm_control_panel.house" />, raw);
-
-    await waitFor(() => expect(screen.getByRole("heading", { name: "House alarm" })).toBeTruthy());
-
-    act(() => fake.emit({
-      ...raw,
-      "alarm_control_panel.house": { ...raw["alarm_control_panel.house"], state: "unavailable" },
-    }));
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
   });
 });

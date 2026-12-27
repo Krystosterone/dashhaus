@@ -9,14 +9,6 @@ const entity: HumidifierEntity = {
 };
 
 describe("HumidifierCard", () => {
-  it("is a state: no glow while humidifying", () => {
-    const { container } = render(<HumidifierCard entity={entity} onToggle={() => {}} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("state");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd hu");
-  });
-
   it("gives the room's humidity and what it is doing on the status line", () => {
     const { container } = render(<HumidifierCard entity={entity} onToggle={() => {}} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("38% now · Humidifying");
@@ -57,19 +49,6 @@ describe("HumidifierCard", () => {
     expect(container.querySelector(".hd-area")?.textContent).toBe("38% now · Off");
     expect(container.querySelector(".hd-pill")?.textContent).toBe("Turn on");
     expect(container.querySelector(".hd-pill")?.classList.contains("hd-pill--turn-on")).toBe(true);
-  });
-
-  it("says Unavailable and ignores the orb while unavailable", () => {
-    const onToggle = vi.fn();
-    render(<HumidifierCard entity={{ ...entity, state: "unavailable", lastSeen: "08:20" }} onToggle={onToggle} />);
-    fireEvent.click(screen.getByRole("button", { name: "Bedroom" }));
-    expect(onToggle).not.toHaveBeenCalled();
-    expect(screen.getByText("Last seen 08:20")).toBeTruthy();
-  });
-
-  it("keeps one state cue in the compact row", () => {
-    const { container } = render(<HumidifierCard entity={{ ...entity, state: "off" }} footprint="compact" onToggle={() => {}} />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("38% · Off");
   });
 
   it("offers its modes in the sheet, where there are several and it can be reached", () => {

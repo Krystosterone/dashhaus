@@ -17,12 +17,8 @@ const statusLine = (container: HTMLElement) => {
 };
 
 describe("VacuumCard", () => {
-  it("is a state: no glow, and cleaning is tinted", () => {
-    const { container } = render(<VacuumCard entity={cleaning} {...handlers()} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("state");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd vc");
+  it("is tinted while cleaning", () => {
+    render(<VacuumCard entity={cleaning} {...handlers()} />);
     expect(screen.getByRole("button", { name: /^Robot vacuum: Cleaning · Pause/ }).getAttribute("aria-pressed")).toBe("true");
   });
 
@@ -117,20 +113,6 @@ describe("VacuumCard", () => {
     expect(h.onLocate).toHaveBeenCalledOnce();
     expect(h.onFanSpeedChange).toHaveBeenCalledWith("turbo");
     expect(screen.getByText("Battery 72%")).toBeTruthy();
-  });
-
-  it("says Unavailable and ignores the orb while unavailable", () => {
-    const h = handlers();
-    render(<VacuumCard entity={{ ...cleaning, state: "unavailable", lastSeen: "08:20" }} {...h} />);
-    fireEvent.click(screen.getByRole("button", { name: "Robot vacuum: Unavailable" }));
-    expect(h.onStart).not.toHaveBeenCalled();
-    expect(h.onPause).not.toHaveBeenCalled();
-    expect(screen.getByText("Last seen 08:20")).toBeTruthy();
-  });
-
-  it("keeps one state cue in the compact row", () => {
-    const { container } = render(<VacuumCard entity={{ ...cleaning, state: "docked" }} footprint="compact" {...handlers()} />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Docked");
   });
 
   it("keeps the tint on its way home, its active set (isActive), and rests once it stands", () => {

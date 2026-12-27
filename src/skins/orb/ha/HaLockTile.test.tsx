@@ -29,16 +29,6 @@ const raw: HassEntities = {
 };
 
 describe("HaLockTile", () => {
-  it("locks an unlocked lock through the store on a tap", async () => {
-    const fake = renderConnected(<HaLockTile entityId="lock.back_door" />, raw);
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Back door" })).toBeTruthy());
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Lock Back door" }));
-      await Promise.resolve();
-    });
-    expect(fake.callService).toHaveBeenCalledWith("lock", "lock", { entity_id: "lock.back_door" });
-  });
-
   it("never unlocks on a tap: it asks in the sheet, with the battery companion composed", async () => {
     const fake = renderConnected(<HaLockTile entityId="lock.front_door" batteryEntityId="sensor.front_door_battery" />, raw);
     await waitFor(() => expect(screen.getAllByText("Battery 9%").length).toBeGreaterThan(0));
@@ -48,10 +38,5 @@ describe("HaLockTile", () => {
     });
     expect(fake.callService).not.toHaveBeenCalled();
     expect(screen.getByText("Unlock Front door?")).toBeTruthy();
-  });
-
-  it("shows a missing entity as unavailable", async () => {
-    renderConnected(<HaLockTile entityId="lock.missing" name="Missing" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
   });
 });

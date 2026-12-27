@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FanCard } from "./FanCard";
 import type { FanEntity } from "@dashhaus/core/entities/fan/types";
@@ -13,14 +13,6 @@ const extractor: FanEntity = { entityId: "fan.bath", name: "Extractor", area: "B
 const noop = () => {};
 
 describe("FanCard", () => {
-  it("is a state: no glow while on", () => {
-    const { container } = render(<FanCard entity={tower} onToggle={noop} onPercentageChange={noop} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("state");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd fn");
-  });
-
   it("sets the speed on the groove, one stop per speed", () => {
     const onPercentageChange = vi.fn();
     render(<FanCard entity={tower} onToggle={noop} onPercentageChange={onPercentageChange} />);
@@ -87,23 +79,6 @@ describe("FanCard", () => {
     }
   });
 
-  it("says Unavailable and ignores the orb while unavailable", () => {
-    const onToggle = vi.fn();
-    render(<FanCard entity={{ ...tower, state: "unavailable", lastSeen: "08:20" }} history={{ samples: ["unavailable"], currentHour: 0, onMinutes: 0 }} variant="sheet" onToggle={onToggle} onPresetChange={noop} />);
-    fireEvent.click(screen.getByRole("button", { name: "Tower fan" }));
-    expect(onToggle).not.toHaveBeenCalled();
-    expect(screen.queryByRole("slider")).toBeNull();
-    expect(screen.queryByRole("group", { name: "Preset" })).toBeNull();
-    expect(screen.getByText(/08:20/).textContent).toBe("Last seen 08:20");
-  });
-
-  it("keeps one state cue in the compact row", () => {
-    const { container, rerender } = render(<FanCard entity={{ ...tower, state: "off", percentage: undefined }} footprint="compact" onToggle={noop} />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Off");
-    rerender(<FanCard entity={tower} footprint="compact" onToggle={noop} />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Speed 2");
-  });
-
   it("draws a fan that doesn't declare turning off with its icon bare and its state in words, never a refused press", () => {
     const { container } = render(<FanCard entity={{ ...extractor, state: "on", supportsTurnOff: false }} onToggle={noop} />);
     expect(container.querySelector("button.hd-orb")).toBeNull();
@@ -111,13 +86,8 @@ describe("FanCard", () => {
     expect(container.querySelector(".hd-st")?.textContent).toBe("On");
   });
 
-  it("says Unknown rather than Off, and offers on and off apart in the sheet while its state is assumed", () => {
-    const onTurnOn = vi.fn();
-    const { container, unmount } = render(<FanCard entity={{ ...extractor, state: "unknown" }} onToggle={noop} />);
+  it("says Unknown rather than Off", () => {
+    const { container } = render(<FanCard entity={{ ...extractor, state: "unknown" }} onToggle={noop} />);
     expect(container.querySelector(".hd-pill")?.textContent).toContain("Unknown");
-    unmount();
-    render(<FanCard entity={{ ...extractor, assumedState: true }} variant="sheet" onToggle={noop} onTurnOn={onTurnOn} onTurnOff={noop} />);
-    fireEvent.click(within(screen.getByRole("group", { name: "Turn" })).getByRole("button", { name: "On" }));
-    expect(onTurnOn).toHaveBeenCalledOnce();
   });
 });

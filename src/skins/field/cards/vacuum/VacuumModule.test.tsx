@@ -4,11 +4,7 @@ import { VacuumModule } from "./VacuumModule";
 import { VACUUM_SEEDS } from "@dashhaus/core/seeds/vacuum";
 import type { VacuumEntity } from "@dashhaus/core/entities/vacuum/types";
 
-/*
- * What every field module does, whatever it is: its keys press, a lit LED says on, and unavailable blanks the screen
- * and lays every key flat, still focusable so a hold opens the details (spec/field.md → Unavailable). The frame
- * (footprints, details) is ModuleFrame's, tested in shared/ui.test.tsx; this tests what the vacuum itself does.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the vacuum itself does. */
 const handlers = () => ({ onStart: vi.fn(), onPause: vi.fn(), onReturnToBase: vi.fn(), onLocate: vi.fn(), onFanSpeedChange: vi.fn() });
 const draw = (entity: VacuumEntity | keyof typeof VACUUM_SEEDS, footprint?: "compact" | "standard") => {
   const h = handlers();
@@ -58,19 +54,6 @@ describe("VacuumModule", () => {
     expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Emptying the bin/);
   });
 
-  it("blanks the screen while unavailable, says when it was last seen, and lays every key flat with no state word", () => {
-    const { container, keys, handlers: h } = draw("unavailable");
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
-    for (const key of keys) {
-      expect(key.disabled).toBe(false);
-      expect(key.getAttribute("aria-disabled")).toBe("true");
-      fireEvent.click(key);
-    }
-    for (const handler of Object.values(h)) expect(handler).not.toHaveBeenCalled();
-    expect(container.querySelector(".fd-key-cap")).toBeNull();
-  });
-
   it("offers Locate and the fan speeds in the panel, and marks a low battery there", () => {
     const h = handlers();
     const { container, rerender } = render(<VacuumModule entity={VACUUM_SEEDS.cleaning.entity} {...h} defaultOpen />);
@@ -83,10 +66,6 @@ describe("VacuumModule", () => {
     expect(container.querySelector(".fd-hint .fd-warn")?.textContent).toContain("Battery 9%");
   });
 
-  it("leads a compact row with its key", () => {
-    expect(draw("cleaning", "compact").container.querySelector(".fd-module > .fd-key")).not.toBeNull();
-  });
-
   it("rests while it stands in a state it names, through the module's rest, and lights while it moves", () => {
     for (const seed of ["docked", "paused"] as const) expect(draw(seed).container.querySelector(".fd-module")?.hasAttribute("data-rest")).toBe(true);
     const cleaning = draw("cleaning").container;
@@ -95,10 +74,5 @@ describe("VacuumModule", () => {
     expect(returning.container.querySelector(".fd-module")?.hasAttribute("data-rest")).toBe(false);
     expect(returning.keys[0].querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
     expect(returning.container.querySelector(".fd-meta")?.textContent).toContain("To the dock");
-  });
-
-  it("says when it was last seen in core's words while unavailable", () => {
-    const { container } = draw({ ...VACUUM_SEEDS.cleaning.entity, state: "unavailable", lastSeen: "08:20" });
-    expect(container.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
   });
 });

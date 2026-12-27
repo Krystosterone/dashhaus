@@ -86,11 +86,6 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
   const seedKeys = [...seedBody.matchAll(/^ {2}(\w+): /gm)].map((m) => ({ key: m[1], index: m.index }));
   const seedText = (i) => seedBody.slice(seedKeys[i].index, seedKeys[i + 1]?.index);
   const unavailableSeed = seedKeys.find((_, i) => /state: "unavailable"/.test(seedText(i)))?.key;
-  /** Whether a seed is one an action that asks only for some entities (its `when`) asks for. */
-  const seedAsks = (key, when) => {
-    const text = seedText(seedKeys.findIndex((entry) => entry.key === key));
-    return Object.entries(when).every(([field, values]) => values.includes(text.match(new RegExp(`\\b${field}: "([^"]+)"`))?.[1]));
-  };
   const firstSeed = seedKeys.find((_, i) => !/state: "unavailable"/.test(seedText(i)))?.key;
   if (!unavailableSeed || !firstSeed) fail(`${CONST}_SEEDS needs an unavailable example and an available one, for the Unavailable and default stories`);
 
@@ -99,9 +94,6 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
   const entityId = orbStory.match(/entityId="([^"]+)"/)?.[1];
   if (!transport || !entityId) fail(`${ORB}/ha/Ha${Name}Tile.stories.tsx must import a createDemo…HaTransport and draw an entityId, for field's connected story`);
 
-  // The connected test's entity, and whether it asks for a code.
-  const { fixtureId } = domain;
-  const fixture = JSON.parse(read(packageFile("core", `src/ha/fixtures/${name}.json`)));
   const { domains } = domain;
 
   // ---------- Files from the templates ----------
@@ -159,14 +151,6 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     "/>",
   ].filter(Boolean).map((line) => indent + line).join("\n") : "";
   const today = todayAt("      ");
-  // The connected test's count: what one press of each key sends at once. What asks first sends nothing; what takes
-  // a code sends only while the entity asks for none.
-  const fixtureCode = !!fixture[fixtureId]?.attributes?.code_format;
-  // One that asks only for some entities (its `when`) asks where the fixture's raw entity says so: its state, or the
-  // attribute of the field's name (`deviceClass` is Home Assistant's `device_class`).
-  const raw = (field) => (field === "state" ? fixture[fixtureId]?.state : fixture[fixtureId]?.attributes?.[field.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)]);
-  const fixtureAsks = (when) => Object.entries(when).every(([field, values]) => values.includes(raw(field)));
-  const sentAtOnce = pressed.filter(({ takes, asks, when }) => !(asks && (!when || fixtureAsks(when))) && !(takes === "code" && fixtureCode)).length;
   // ---------- Values on field's parts ----------
   /**
    * A level as a fader. One that asks first (for the entities its `when` says) draws where it is slid and asks in the
@@ -248,7 +232,6 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     __historyLive__: history ? "      history={history}" : "",
     __historyDemo__: history ? "        history={demo.history}" : "",
     __historyDestructure__: history ? ", history" : "",
-    __loadHistory__: history ? " loadHistory={false}" : "",
     __todayImport__: history ? "Today, " : "",
     __todaySummaryImport__: minutesIn ? `\nimport { todaySummary } from "${packageSpecifier("core", "entities/today")}";` : "",
     __todayBlock__: today,
@@ -344,37 +327,12 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     })() : "      {panel}",
     __guardedAbout__: guardedWords ? `; ${guardedWords}, never one press` : "",
     __wordsConst__: toggle ? "" : '/** A state as words: "deep_sleep" becomes "deep sleep". */\nconst words = (state: string) => state.replace(/[_-]+/g, " ");\n',
-    // The module test's presses: each action once, and what asks first never on one press.
-    __vi__: pressed.length ? ", vi" : "",
-    __testHandlers__: pressed.map(({ action }) => `${action}: vi.fn()`).join(", "),
-    __testExpect__: pressed.map(({ action, takes, asks, when }) => asks
-      ? (when ? (seedAsks(firstSeed, when) ? `    expect(handlers.${action}, "${labelOf(action)} asks first here: never one press").not.toHaveBeenCalled();` : `    expect(handlers.${action}).toHaveBeenCalledTimes(1);`)
-        : `    expect(handlers.${action}, "${labelOf(action)} asks first: never one press").not.toHaveBeenCalled();`)
-      : takes === "code" ? "" : `    expect(handlers.${action}).toHaveBeenCalledTimes(1);`).filter(Boolean).join("\n"),
-    __sentAtOnce__: String(sentAtOnce),
-    // What asks first opens the panel on its question (or keypad), and a press alone never does it.
-    __guardedTest__: (() => {
-      // An action that always asks, on the first seed; else one that asks only for some entities, on a seed it asks for.
-      const first = [...pressed.filter(({ asks, when }) => asks && !when).map((p) => ({ ...p, seed: firstSeed })),
-        ...pressed.filter(({ asks, when }) => asks && when).map((p) => ({ ...p, seed: seedKeys.map(({ key }) => key).find((key) => seedAsks(key, p.when)) }))].find(({ seed }) => seed);
-      if (!first) return "";
-      return [
-        `  it("opens the panel on ${labelOf(first.action)}'s question or keypad, and doesn't ${labelOf(first.action).toLowerCase()} on the press", () => {`,
-        `    const { keys, handlers } = draw("${first.seed}");`,
-        `    fireEvent.click(keys.find((key) => key.getAttribute("aria-label")?.startsWith("${labelOf(first.action)} "))!);`,
-        `    expect(handlers.${first.action}).not.toHaveBeenCalled();`,
-        '    expect(document.querySelector(".fd-cf, .fd-pad")).not.toBeNull();',
-        "  });",
-        "",
-      ].join("\n");
-    })(),
     __seeds__: packageSpecifier("core", `seeds/${name}`),
     __firstSeed__: firstSeed, __firstSeedWords__: seedWords(firstSeed),
     __unavailableSeed__: unavailableSeed,
     __transport__: transport[1],
     __transportPath__: transport[2],
     __entityId__: entityId,
-    __fixtureId__: fixtureId,
     __Name__: Name,
     __name__: name,
     __CONST__: CONST,

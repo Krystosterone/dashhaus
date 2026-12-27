@@ -41,12 +41,4 @@ describe("HaOwletModule", () => {
     });
     expect(live.callService).toHaveBeenCalledWith("switch", "turn_off", { entity_id: BASE });
   });
-
-  it("follows the store when the sock stops responding", async () => {
-    const live = renderLive();
-    await waitFor(() => expect(live.container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("deep_sleep"));
-    const gone = owletDemoEntities({ [ID]: "unavailable", "sensor.owlet_sock_ac000w0123_heart_rate": "unavailable", "sensor.owlet_sock_ac000w0123_o2_saturation": "unavailable" });
-    act(() => live.emit(gone));
-    await waitFor(() => expect(live.container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("unavailable"));
-  });
 });

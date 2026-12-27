@@ -70,16 +70,6 @@ describe("LightModule", () => {
     expect(key.textContent).toBe("");
   });
 
-  it("blanks the screen, lays the key flat and drops the fader while unavailable", () => {
-    const el = draw(LIGHT_SEEDS.unavailable.entity);
-    expect(el.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("---");
-    expect(screen.getByText("Unavailable", { selector: ".fd-sr" })).toBeTruthy();
-    const key = screen.getByRole("button", { name: "Shelf strip, unavailable" });
-    expect(key.getAttribute("aria-disabled")).toBe("true");
-    expect(key.hasAttribute("data-wide")).toBe(true);
-    expect(screen.queryByRole("slider", { name: "Shelf strip brightness", hidden: true })).toBeNull();
-  });
-
   it("says ON for a dimmable light that hasn't reported its brightness", () => {
     expect(draw(LIGHT_SEEDS.noReading.entity).querySelector(".fd-read")?.textContent).toBe("ON");
     expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("On");
@@ -123,12 +113,5 @@ describe("LightModule", () => {
     expect(within(group).getByRole("button", { name: "Blue", hidden: true }).getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(within(group).getByRole("button", { name: "Blue", hidden: true }));
     expect(onColorChange).toHaveBeenCalledWith([220, 100]);
-  });
-
-  it("offers on and off apart in the panel while its state is assumed", () => {
-    const onTurnOn = vi.fn();
-    render(<LightModule entity={LIGHT_SEEDS.assumed.entity} onToggle={vi.fn()} onBrightnessChange={vi.fn()} onTurnOn={onTurnOn} onTurnOff={vi.fn()} defaultOpen />);
-    fireEvent.click(screen.getByRole("button", { name: "Porch lantern, turn on" }));
-    expect(onTurnOn).toHaveBeenCalledOnce();
   });
 });

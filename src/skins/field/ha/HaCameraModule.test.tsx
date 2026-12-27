@@ -27,12 +27,4 @@ describe("HaCameraModule", () => {
     await waitFor(() => expect(live.container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("idle"));
     expect(live.container.querySelector(".fd-pic")).toBeNull();
   });
-
-  it("follows the store when the entity stops responding, and draws no frame", async () => {
-    const live = renderLive();
-    await waitFor(() => expect(live.container.querySelector(".fd-module")).not.toBeNull());
-    act(() => live.emit({ ...raw, [ID]: { ...raw[ID], state: "unavailable" } }));
-    await waitFor(() => expect(live.container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("unavailable"));
-    expect(live.container.querySelector(".fd-pic")?.getAttribute("data-status")).toBe("unavailable");
-  });
 });

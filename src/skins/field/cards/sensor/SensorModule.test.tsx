@@ -63,11 +63,8 @@ describe("SensorModule", () => {
     expect(el.querySelector(".fd-meta")?.textContent).toBe("HumidityComfortable");
   });
 
-  it("blanks the screen while unavailable, with when it was last seen, and makes up no reading", () => {
+  it("makes up no reading while unavailable", () => {
     const el = draw(SENSOR_SEEDS.garage);
-    expect(el.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-    // spec/cards.md → Field's meta line still says the core word: `lastSeenFact`'s "Last seen".
-    expect(el.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
     expect(el.querySelector(".fd-warn")).toBeNull();
     expect(el.querySelectorAll(".fd-meter-h[data-state='unav']").length).toBeGreaterThan(0);
   });

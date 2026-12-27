@@ -18,15 +18,6 @@ const draw = (entity: FanEntity, options: { footprint?: "compact" | "standard"; 
 };
 
 describe("FanModule", () => {
-  it("switches from its key, its LED lit while on", () => {
-    const { container, onToggle } = draw(FAN_SEEDS.on.entity);
-    const key = screen.getByRole("button", { name: "Tower fan" });
-    expect(key.getAttribute("aria-pressed")).toBe("true");
-    expect(container.querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
-    fireEvent.click(key);
-    expect(onToggle).toHaveBeenCalledTimes(1);
-  });
-
   it("sets the speed on the fader, one stop per speed, in percent", () => {
     const { onPercentageChange } = draw(FAN_SEEDS.on.entity);
     const fader = screen.getByRole("slider", { name: "Tower fan speed" });
@@ -71,20 +62,6 @@ describe("FanModule", () => {
     cleanup();
     draw({ ...entity, supportsPreset: false, supportsOscillate: false, supportsDirection: false }, { defaultOpen: true });
     expect(screen.queryAllByRole("button", { name: /^(Set preset|Oscillate|Turn (forward|reverse))/, hidden: true })).toEqual([]);
-  });
-
-  it("blanks the screen while unavailable, says when it was last seen, and lays its key flat with no state word", () => {
-    const { container, onToggle } = draw(FAN_SEEDS.unavailable.entity);
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("---");
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
-    expect(screen.queryByRole("slider")).toBeNull();
-    expect(container.querySelector(".fd-key-cap")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Garage fan, unavailable" }));
-    expect(onToggle).not.toHaveBeenCalled();
-  });
-
-  it("leads a compact row with its key", () => {
-    expect(draw(FAN_SEEDS.on.entity, { footprint: "compact" }).container.querySelector(".fd-module > .fd-key")).not.toBeNull();
   });
 
   it("lays a fan flat whose press it doesn't declare (no TURN_OFF while on)", () => {

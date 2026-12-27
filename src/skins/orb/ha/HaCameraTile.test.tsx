@@ -27,14 +27,4 @@ describe("HaCameraTile", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Front door" })).toBeTruthy());
     expect(container.querySelector(".hd-pic")).toBeNull();
   });
-
-  it("opens the details from the name, as every card does", async () => {
-    renderConnected(<HaCameraTile entityId="camera.front_door" />, raw);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Front door details" })).toBeTruthy());
-  });
-
-  it("shows a missing entity as unavailable", async () => {
-    renderConnected(<HaCameraTile entityId="camera.missing" name="Missing" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
-  });
 });

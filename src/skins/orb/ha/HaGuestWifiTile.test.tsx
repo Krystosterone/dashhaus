@@ -37,9 +37,4 @@ describe("HaGuestWifiTile", () => {
     renderConnected(<HaGuestWifiTile entityId="sensor.site_voucher" defaultOpen />, raw);
     expect((await screen.findByRole("img", { name: "QR code to join Maple Guests" })).getAttribute("src")).toBe("/api/image_proxy/image.site_qr_code?token=t");
   });
-
-  it("shows a missing entity with no way to make a code as unavailable", async () => {
-    renderConnected(<HaGuestWifiTile entityId="sensor.missing_voucher" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
-  });
 });

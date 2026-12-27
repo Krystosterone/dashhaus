@@ -235,12 +235,6 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
   const guardedWords = guards
     ? ` ${[askWords.length && `${andList(askWords)} ${askWords.length > 1 ? "ask" : "asks"} first, on the sheet's question or keypad`, asked.length > asks.length && `${andList(asked.filter((g) => !g.asks).map(({ action }) => card.labelOf(action)))} ${asked.length - asks.length > 1 ? "take" : "takes"} a code where the ${words} wants one`].filter(Boolean).join(", and ")}: never one press.`
     : "";
-  const fixture = JSON.parse(read(packageFile("core", `src/ha/fixtures/${name}.json`)));
-  // What the card test asks first for: an action that always asks on the first seed, else one that asks only for some
-  // entities (its `when`) on the first seed it asks for; none when no seed is one it asks for.
-  const seedAsks = (when) => seedKeys.find((_, i) => Object.entries(when).every(([field, values]) => values.includes(seedText(i).match(new RegExp(`\\b${field}: "([^"]+)"`))?.[1])))?.key;
-  const tested = [...asks.filter(({ when }) => !when).map(({ action }) => ({ action, seed: firstSeed })), ...asks.filter(({ when }) => when).map(({ action, when }) => ({ action, seed: seedAsks(when) }))].find(({ seed }) => seed);
-
   const fill = filler({
     __Name__: Name, __name__: name, __CONST__: CONST, __Label__: Label, __label__: words, __code__: code,
     __domains__: domain.domains.map((d) => `${d}.*`).join("`, `"),
@@ -263,19 +257,6 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
     __propsBaseImport__: guards ? "ActionCardProps" : "CardProps",
     __actionType__: guards ? `\n/** What asks first, or takes a code: the sheet opens on its question or keypad${askLevels.length ? ", a level on the value it would be set to" : ""}. */\nexport type ${Name}Action = ${actionKeys};\n` : "",
     __guardBlock__: guardBlock,
-    __testImports__: tested ? "fireEvent, render, screen" : "render",
-    __viImport__: tested ? ", vi" : "",
-    __guardTest__: tested ? [
-      "",
-      `  it("never does what asks first on one press: the sheet asks first", () => {`,
-      "    const run = vi.fn();",
-      `    const { entity } = ${CONST}_SEEDS.${tested.seed};`,
-      `    render(<${Name}Card entity={entity} variant="sheet" ${tested.action}={run} />);`,
-      `    fireEvent.click(screen.getByRole("button", { name: \`${card.labelOf(tested.action)} \${entity.name}…\` }));`,
-      "    expect(run).not.toHaveBeenCalled();",
-      `    expect(screen.getByText(\`${card.labelOf(tested.action)} \${entity.name}?\`)).toBeTruthy();`,
-      "  });",
-    ].join("\n") : "",
     __onOpen__: guards ? "onOpenDetails && (() => onOpenDetails())" : "onOpenDetails",
     __closeFocus__: guards ? "\n      closeFocus={!guard.pending}" : "",
     __factsImport__: facts.join(", "),
@@ -309,17 +290,14 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
     __demoImport__: hasHook ? `, useDemo${Name}` : "",
     __historyDemo__: today ? "        history={demo.history}" : "",
     __demoProps__: demoProps,
-    // The connected tile and its story and test.
+    // The connected tile and its story.
     __historyDestructure__: today ? ", history" : "",
     __actions__: kind === "control" ? ", actions" : "",
     __historyLive__: today ? "      history={history}" : "",
     __liveProps__: drawn.map((action) => `${action}={actions.${action}}`).join(" "),
     __transport__: transport,
     __entityId__: entityId,
-    __fixtureId__: domain.fixtureId,
-    __loadHistory__: domain.options.includes("loadHistory") ? " loadHistory={false}" : "",
   });
-  if (!fixture[domain.fixtureId]) fail(`${domain.fixtureId} is not in its fixture`);
 
   const change = changes();
   const { edit } = change;

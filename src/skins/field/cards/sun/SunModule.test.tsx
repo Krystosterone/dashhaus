@@ -7,11 +7,7 @@ import { SunModule } from "./SunModule";
 import { SUN_SEEDS } from "@dashhaus/core/seeds/sun";
 import type { SunEntity } from "@dashhaus/core/entities/sun/types";
 
-/*
- * What every field module does, whatever it is: a reading has no keys, so nothing on it is pressed but its name, and
- * unavailable blanks the screen (spec/field.md → Unavailable). The frame (footprints, details) is ModuleFrame's,
- * tested in shared/ui.test.tsx; test what the sun itself does here.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the sun itself does. */
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 9, day, hour, minute).getTime();
 const entity: SunEntity = {
   entityId: "sun.sun", name: "Sun", state: "ok", up: true, now: at(19, 15, 55),
@@ -27,12 +23,6 @@ const draw = (e: SunEntity, footprint?: "compact" | "standard") => render(<SunMo
 const arrow = (container: HTMLElement) => ({ "9": "up", "3.5": "down" })[/M12 ([\d.]+)V/.exec(container.querySelector(".fd-glyph")!.innerHTML)![1]];
 
 describe("SunModule", () => {
-  it("is a reading: no keys, a glyph on its plate", () => {
-    const container = draw(entity);
-    expect(container.querySelectorAll(".fd-key")).toHaveLength(0);
-    expect(container.querySelector(".fd-glyph")).not.toBeNull();
-  });
-
   it("is a clock of what comes next, lit while the sun is up, and names it and counts down to it", () => {
     const container = draw(entity);
     expect(container.querySelector(".fd-read-fig [aria-hidden]")?.textContent).toBe("20:30");
@@ -68,11 +58,8 @@ describe("SunModule", () => {
     expect(container.querySelector(".fd-meta")?.textContent).toBe("Down all day");
   });
 
-  it("blanks the screen before its first report, and while unavailable says when it was last seen", () => {
+  it("says No reading yet before its first report", () => {
     expect(draw({ entityId: "sun.sun", name: "Sun", state: "ok", now: entity.now }).querySelector(".fd-meta")?.textContent).toBe("No reading yet");
-    const container = draw({ entityId: "sun.sun", name: "Sun", state: "unavailable", now: entity.now, lastSeen: "08:20" });
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-    expect(container.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
   });
 
   it("draws the sun's height by hour on today's meter, the hours ahead dim, and the day's daylight", () => {
@@ -80,10 +67,6 @@ describe("SunModule", () => {
     const { container } = render(<SunModule entity={seed.entity} history={seed.history} />);
     expect(container.querySelector(".fd-today .fd-legend-v")?.textContent).toMatch(/^Daylight 10h 4\dm$/);
     expect(container.querySelectorAll(".fd-meter-h[data-ahead]").length).toBe(12);
-  });
-
-  it("leads a compact row with its glyph", () => {
-    expect(draw(entity, "compact").querySelector(".fd-module > .fd-glyph")).not.toBeNull();
   });
 
   describe("on a 12-hour clock", () => {

@@ -7,12 +7,6 @@ import { GUEST_WIFI_SEEDS } from "@dashhaus/core/seeds/guestWifi";
 const { entity } = GUEST_WIFI_SEEDS.ready;
 
 describe("GuestWifiModule", () => {
-  it("is a reading: its glyph on a flat plate, nothing pressed on the module", () => {
-    const { container } = render(<GuestWifiModule entity={entity} onNewCode={() => Promise.resolve()} onRefresh={() => Promise.resolve()} />);
-    expect(container.querySelector(".fd-module .fd-glyph")).not.toBeNull();
-    expect(container.querySelector(".fd-module .fd-key")).toBeNull();
-  });
-
   it("shows the code on the screen, heard a digit at a time, and prints the network on the plate", () => {
     const { container } = render(<GuestWifiModule entity={entity} />);
     expect(container.querySelector(".fd-module .fd-gw-gs")?.textContent).toBe("9866849366");
@@ -55,13 +49,6 @@ describe("GuestWifiModule", () => {
     expect(onNewCode).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Change the password for Maple Guests 5G?")).toBeTruthy();
     expect(screen.getByRole("dialog", { hidden: true }).textContent).toContain(ACTION_FAILED);
-  });
-
-  it("blanks the screen while unavailable, says when it was last seen, and offers nothing to press", () => {
-    const { container } = render(<GuestWifiModule entity={GUEST_WIFI_SEEDS.unavailable.entity} onNewCode={() => Promise.resolve()} defaultOpen />);
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
-    expect(screen.queryByRole("button", { name: /new code/i })).toBeNull();
   });
 
   it("says there is no code, and offers a new one in the panel", () => {

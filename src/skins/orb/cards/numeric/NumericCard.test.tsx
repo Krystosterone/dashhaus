@@ -7,15 +7,6 @@ import type { NumericEntity } from "@dashhaus/core/entities/numeric/types";
 const entity: NumericEntity = { entityId: "sensor.living_room_co2", name: "Living room CO₂", area: "Living room", state: "ok", value: 650.25, unit: "ppm", deviceClass: "carbon_dioxide", stateClass: "measurement" };
 
 describe("NumericCard", () => {
-  it("is a reading: no glow, a bare icon, its class prefix", () => {
-    const { container } = render(<NumericCard entity={entity} />);
-    const card = container.querySelector("article");
-    expect(card?.getAttribute("data-role")).toBe("reading");
-    expect(card?.getAttribute("data-glow")).toBeNull();
-    expect(card?.className).toBe("hd nm");
-    expect(container.querySelector(".hd-orb--static")).not.toBeNull();
-  });
-
   it("reads the figure aloud with today's range, and opens details from it", () => {
     const onOpenDetails = vi.fn();
     const { co2 } = NUMERIC_SEEDS;
@@ -66,13 +57,6 @@ describe("NumericCard", () => {
     const { container } = render(<NumericCard entity={grid.entity} history={grid.history} variant="sheet" />);
     expect(container.querySelector(".nm-today")).toBeNull();
     expect(screen.getByText("Low -1240 W · High 420 W")).toBeTruthy();
-  });
-
-  it("hides the last value while unavailable", () => {
-    const { container } = render(<NumericCard entity={{ ...entity, state: "unavailable", lastSeen: "08:20" }} footprint="compact" />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Unavailable");
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Unavailable");
-    expect(screen.queryByText("650")).toBeNull();
   });
 
   it("puts symbol units on the figure and word units after a space", () => {

@@ -1,7 +1,7 @@
 /**
  * The card generator edits files it doesn't own, by anchoring on their text, so a refactor elsewhere can break it
  * without anyone running it. A dry run against the repo catches a moved anchor; a real run in a copy of the repo
- * checks that what it writes still typechecks and passes the conformance and Storybook shape tests, in orb and, with
+ * checks that what it writes still typechecks and passes the every-card table, the conformance and the Storybook shape tests, in orb and, with
  * `--skin field`, over both generated and hand-built domains in field.
  */
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -75,7 +75,7 @@ describe("new-card", () => {
       }
       const typecheck = await typecheckCopy(copy);
       expect(typecheck.status, typecheck.output).toBe(0);
-      const tests = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts", "verify/orb-conformance.test.ts", "src/skins/field/cards/probeFan", "src/skins/field/cards/probeCo2", "src/skins/field/ha/HaProbeFanModule.test.tsx", "src/skins/field/ha/HaProbeCo2Module.test.tsx", "verify/field-conformance.test.ts", "verify/storybook.test.ts", "src/skins/orb/lovelace", "src/skins/field/lovelace", "packages/core/src/ha/mappers/fixtures.test.ts", "packages/core/src/ha/actions/actions.test.ts", "packages/core/src/demo/transports.test.ts", "packages/core/src/demo/probeCo2.test.ts", "packages/core/src/ha/mappers/probe", "packages/core/src/ha/actions/probeFan"]);
+      const tests = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts", "verify/orb-conformance.test.ts", "src/skins/orb/cards/probeCo2", "verify/every-card.test.tsx", "verify/field-conformance.test.ts", "verify/storybook.test.ts", "src/skins/orb/lovelace", "src/skins/field/lovelace", "packages/core/src/ha/mappers/fixtures.test.ts", "packages/core/src/ha/actions/actions.test.ts", "packages/core/src/demo/transports.test.ts", "packages/core/src/demo/probeCo2.test.ts", "packages/core/src/ha/mappers/probe", "packages/core/src/ha/actions/probeFan"]);
       expect(tests.status, tests.output).toBe(0);
       const lint = await run(copy, "npx", ["eslint", "src/skins/field"]);
       expect(lint.status, lint.output).toBe(0);
@@ -142,8 +142,13 @@ describe("new-card", () => {
       expect(module).toContain("levelQuestion(e.name, levels[a.level].words, levels[a.level].text(a.value))");
       const typecheck = await typecheckCopy(copy);
       expect(typecheck.status, typecheck.output).toBe(0);
-      const tests = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts", "src/skins/field/cards/probeLatch", "src/skins/field/ha/HaProbeLatchModule.test.tsx", "src/skins/orb/cards/probeLatch", "src/skins/orb/ha/HaProbeLatchTile.test.tsx", "verify/field-conformance.test.ts", "verify/orb-conformance.test.ts"]);
+      const tests = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts", "verify/field-conformance.test.ts", "verify/orb-conformance.test.ts"]);
       expect(tests.status, tests.output).toBe(0);
+      // The tables read the domain's guarded actions from `domains.json`, as `npm run domains` writes it.
+      const domains = await run(copy, "node", ["scripts/domains.js"]);
+      expect(domains.status, domains.output).toBe(0);
+      const drawn = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts", "verify/every-card.test.tsx", "verify/guarded-actions.test.tsx", "-t", "probeLatch"]);
+      expect(drawn.status, drawn.output).toBe(0);
     }, 240_000);
 
     it("refuses a domain whose hook needs an option a generated module can't know, and says which", async () => {

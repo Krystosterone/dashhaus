@@ -24,7 +24,6 @@ const raw: HassEntities = {
   "binary_sensor.nursery_panic": sensor("binary_sensor.nursery_panic", "on", "Nursery panic"),
 };
 
-
 describe("HaOwletTile", () => {
   it("composes the sleep state with the integration's heart rate and oxygen sensors", async () => {
     renderConnected(<HaOwletTile entityId={`${BASE}_sleep_state`} name="Nova" />, raw);
@@ -101,10 +100,5 @@ describe("HaOwletTile", () => {
   it("uses explicit companion ids over the derived ones", async () => {
     renderConnected(<HaOwletTile entityId={`${BASE}_sleep_state`} name="Nova" heartRateEntityId="sensor.nursery_bpm" />, raw);
     await waitFor(() => expect(screen.getByRole("button", { name: /heart rate 140 beats per minute, oxygen 97 percent/ })).toBeTruthy());
-  });
-
-  it("shows a missing sock as unavailable", async () => {
-    renderConnected(<HaOwletTile entityId="sensor.owlet_sock_gone_sleep_state" name="Nova" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
   });
 });

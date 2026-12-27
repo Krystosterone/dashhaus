@@ -6,11 +6,7 @@ import type { CoverModuleProps } from "./CoverModule";
 import { COVER_SEEDS, COVER_WORST_CASE } from "@dashhaus/core/seeds/cover";
 import type { CoverEntity } from "@dashhaus/core/entities/cover/types";
 
-/*
- * What every field module does, whatever it is: its keys (a control's; a reading has none) press, a lit LED says on,
- * and unavailable blanks the screen and lays every key flat. The frame (footprints, details) is ModuleFrame's, tested
- * in shared/ui.test.tsx; test what this cover itself does here.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the cover itself does. */
 const draw = (seed: keyof typeof COVER_SEEDS | CoverEntity, footprint?: "compact" | "standard", props: Partial<CoverModuleProps> = {}) => {
   const handlers = { onOpenCover: vi.fn(), onCloseCover: vi.fn(), onStopCover: vi.fn(), onSetPosition: vi.fn(), onSetTilt: vi.fn() };
   const { container, unmount } = render(
@@ -51,16 +47,6 @@ describe("CoverModule", () => {
     expect(container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("open");
   });
 
-  it("blanks the screen while unavailable, says when it was last seen, and lays every key flat with no state word", () => {
-    const { container, keys } = draw("unavailable");
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("---");
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
-    // Flat but still focusable, so a hold opens the details.
-    expect(keys.every((key) => key.getAttribute("aria-disabled") === "true" && !key.disabled)).toBe(true);
-    expect(container.querySelector(".fd-key-cap")).toBeNull();
-    expect(screen.queryByRole("slider")).toBeNull();
-  });
-
   it("draws an unknown cover as drivable: blank segments and Unknown, every key live, and the key opens it", () => {
     const { container, keys, onOpenCover, onCloseCover, onStopCover } = draw("unknown", "standard", { defaultOpen: true, history: { samples: [], currentHour: 11 } });
     expect(container.querySelector(".fd-module .fd-digits")?.getAttribute("data-pad")).toBe("----");
@@ -76,10 +62,6 @@ describe("CoverModule", () => {
     fireEvent.click(screen.getByRole("button", { name: "Study blind, stop", hidden: true }));
     expect(onCloseCover).toHaveBeenCalledOnce();
     expect(onStopCover).toHaveBeenCalledOnce();
-  });
-
-  it("leads a compact row with its key, or a reading's glyph", () => {
-    expect(draw("curtains", "compact").container.querySelector(".fd-module > .fd-key, .fd-module > .fd-glyph")).not.toBeNull();
   });
 
   it("leads with how open it is, then its state and since when", () => {
@@ -357,7 +339,6 @@ describe("CoverModule", () => {
     expect(onOpenCover).not.toHaveBeenCalled();
     expect(onCloseCover).not.toHaveBeenCalled();
   });
-
 
   it("sets slats that only open and close on two keys, never a fader for an angle", () => {
     const { container, onSetTilt } = draw("venetian", "standard", { defaultOpen: true });

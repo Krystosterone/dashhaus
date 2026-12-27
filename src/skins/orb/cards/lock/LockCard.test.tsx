@@ -12,16 +12,6 @@ const unlocked: LockEntity = { ...locked, state: "unlocked" };
 afterEach(() => { vi.useRealTimers(); });
 
 describe("LockCard", () => {
-  it("is a state: no glow, locked or not, and the locked orb is tinted", () => {
-    for (const entity of [locked, unlocked, { ...locked, state: "jammed" as const }]) {
-      const { container, unmount } = render(<LockCard entity={entity} onLock={() => {}} onUnlock={() => {}} />);
-      const card = container.querySelector("article");
-      expect(card?.getAttribute("data-role")).toBe("state");
-      expect(card?.getAttribute("data-glow")).toBeNull();
-      unmount();
-    }
-  });
-
   it("locks on a tap of the orb or the pill", () => {
     const onLock = vi.fn();
     render(<LockCard entity={unlocked} onLock={onLock} onUnlock={() => {}} />);
@@ -136,10 +126,5 @@ describe("LockCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Front door: Unavailable" }));
     expect(onLock).not.toHaveBeenCalled();
     expect(screen.getByText("Last seen 08:20")).toBeTruthy();
-  });
-
-  it("keeps one state cue in the compact row", () => {
-    const { container } = render(<LockCard entity={unlocked} footprint="compact" onLock={() => {}} onUnlock={() => {}} />);
-    expect(container.querySelector(".hd-sub")?.textContent).toBe("Unlocked");
   });
 });

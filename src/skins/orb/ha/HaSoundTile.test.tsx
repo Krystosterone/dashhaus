@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { HaSoundTile } from "./HaSoundTile";
 import type { HassEntities } from "@dashhaus/core";
@@ -28,24 +28,7 @@ const raw: HassEntities = {
   },
 };
 
-
 describe("HaSoundTile", () => {
-  it("maps the raw entity into the tile and routes the orb through the store", async () => {
-    const fake = renderConnected(<HaSoundTile entityId="switch.bedroom" />, raw);
-
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Bedroom" })).toBeTruthy());
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Bedroom" }));
-      await Promise.resolve();
-    });
-    expect(fake.callService).toHaveBeenCalledWith("switch", "toggle", { entity_id: "switch.bedroom" });
-  });
-
-  it("shows a missing entity as unavailable", async () => {
-    renderConnected(<HaSoundTile entityId="switch.missing" name="Missing" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
-  });
-
   it("finds the volume beside its device and sets it from the sheet", async () => {
     const fake = renderConnected(<HaSoundTile entityId="switch.nursery_music" name="White noise" defaultOpen loadHistory={false} />, raw);
 

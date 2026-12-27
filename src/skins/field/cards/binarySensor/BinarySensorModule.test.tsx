@@ -4,23 +4,13 @@ import { BinarySensorModule } from "./BinarySensorModule";
 import { BINARY_SENSOR_SEEDS, atTime } from "@dashhaus/core/seeds/binarySensor";
 import type { BinarySensorEntity } from "@dashhaus/core/entities/binarySensor/types";
 
-/*
- * What every field module does, whatever it is: a reading has no keys, a lit pictogram says on, and unavailable
- * blanks the screen (spec/field.md → Unavailable). The frame (footprints, details) is ModuleFrame's, tested in
- * shared/ui.test.tsx; this tests what the binary sensor itself does.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the binary sensor itself does. */
 const draw = (name: keyof typeof BINARY_SENSOR_SEEDS, footprint?: "compact" | "standard") => {
   const seed = atTime(BINARY_SENSOR_SEEDS[name], Date.now());
   return render(<BinarySensorModule entity={seed.entity} history={seed.history} footprint={footprint} />).container;
 };
 
 describe("BinarySensorModule", () => {
-  it("is a reading: no keys, its glyph on a flat plate", () => {
-    const container = draw("closed");
-    expect(container.querySelector(".fd-module .fd-key")).toBeNull();
-    expect(container.querySelector(".fd-module .fd-glyph")).not.toBeNull();
-  });
-
   it("says the state in its device class's words, short on the figure and whole on the meta line, its picture lit while on", () => {
     const closed = draw("closed");
     expect(closed.querySelector(".fd-read-fig")?.textContent).toBe("SHUTClosed");
@@ -82,15 +72,5 @@ describe("BinarySensorModule", () => {
     expect(draw("lowBattery").querySelector(".fd-area")?.textContent).toBe("Warning: Battery 9%");
     expect(draw("leak", "compact").querySelector(".fd-area")?.textContent).toBe("Warning: Leak detected");
     expect(draw("leak").querySelector(".fd-area")?.textContent).toBe("Kitchen");
-  });
-
-  it("blanks the screen while unavailable and says when it was last seen", () => {
-    const container = draw("unavailable");
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
-  });
-
-  it("leads a compact row with its glyph", () => {
-    expect(draw("closed", "compact").querySelector(".fd-module > .fd-glyph")).not.toBeNull();
   });
 });

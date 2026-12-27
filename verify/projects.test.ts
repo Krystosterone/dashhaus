@@ -48,6 +48,8 @@ describe("workspace projects", () => {
       "verify/guarded-actions.test.tsx",
       "verify/card-figures.test.tsx",
       "verify/generated-skins.test.tsx",
+      "verify/every-card.test.tsx",
+      "verify/connected-controls.test.tsx",
       "docs/examples/**/*.test.{ts,tsx}",
     ]);
     expect(project("checks")?.include, "the other repo checks read the repo, no DOM").toEqual(["verify/**/*.test.{ts,tsx}"]);

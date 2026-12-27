@@ -80,7 +80,7 @@ describe.each(cards)("$name card", ({ name, Name, dir, cardFile, source, code, w
   });
 
   it("connects to Home Assistant", () => {
-    const missing = [`packages/core/src/ha/hooks/${name}.ts`, `${SKIN}/ha/Ha${Name}Tile.tsx`, `${SKIN}/ha/Ha${Name}Tile.test.tsx`, `${SKIN}/ha/Ha${Name}Tile.stories.tsx`, `packages/core/src/ha/mappers/${name}.ts`, `packages/core/src/ha/mappers/${name}.test.ts`, `packages/core/src/ha/fixtures/${name}.json`].filter((p) => !exists(p));
+    const missing = [`packages/core/src/ha/hooks/${name}.ts`, `${SKIN}/ha/Ha${Name}Tile.tsx`, `${SKIN}/ha/Ha${Name}Tile.stories.tsx`, `packages/core/src/ha/mappers/${name}.ts`, `packages/core/src/ha/mappers/${name}.test.ts`, `packages/core/src/ha/fixtures/${name}.json`].filter((p) => !exists(p));
     expect(missing, "home-assistant-integration skill → Adding a domain").toEqual([]);
     expect(read("packages/core/src/ha/mappers/fixtures.test.ts"), "register the fixture in packages/core/src/ha/mappers/fixtures.test.ts").toContain(`"../fixtures/${name}.json"`);
     expect(core, "give it a headless component in @dashhaus/core").toHaveProperty(`Ha${Name}`);

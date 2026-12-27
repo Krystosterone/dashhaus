@@ -31,24 +31,30 @@ import type { ComponentType, ReactNode } from "react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { skinTemplates } from "../scripts/packages.js";
-import { ALARM_SEEDS, ALARM_WORST_CASE } from "@dashhaus/core/seeds/alarm";
-import { COVER_SEEDS, COVER_WORST_CASE } from "@dashhaus/core/seeds/cover";
-import { GUEST_WIFI_SEEDS, GUEST_WIFI_WORST_CASE } from "@dashhaus/core/seeds/guestWifi";
-import { DEMO_CODE, LOCK_SEEDS, LOCK_WORST_CASE } from "@dashhaus/core/seeds/lock";
+import { DEMO_CODE } from "@dashhaus/core/seeds/lock";
 import * as orbSkin from "@dashhaus/orb";
 import * as fieldSkin from "@dashhaus/field";
 
 interface Guarded { action: string; asks: boolean; code?: boolean; when?: Record<string, string[]> }
 type Entity = Record<string, unknown> & { name: string; state: string };
-const domains = JSON.parse(readFileSync(join(process.cwd(), skinTemplates.package, "src/domains.json"), "utf8")) as Record<string, { guarded: Guarded[]; levels?: (Guarded & { field: string })[] }>;
+const domains = JSON.parse(readFileSync(join(process.cwd(), skinTemplates.package, "src/domains.json"), "utf8")) as Record<string, { actions: string[]; guarded: Guarded[]; levels: (Guarded & { field: string })[] }>;
 
-/** Each domain's seeds, every handler its cards take (the card's prop name for the domain's handler), and its seeds' read-only flag. */
-const DOMAINS: Record<string, { seeds: { entity: Entity; readOnly?: boolean }[]; handlers: Record<string, string> }> = {
-  alarm: { seeds: [...Object.values(ALARM_SEEDS), ...ALARM_WORST_CASE], handlers: { onArm: "onArm", onDisarm: "onDisarm" } },
-  cover: { seeds: [...Object.values(COVER_SEEDS), ...COVER_WORST_CASE], handlers: { onOpenCover: "onOpenCover", onCloseCover: "onCloseCover", onStopCover: "onStopCover", onSetPosition: "onSetPosition", onSetTilt: "onSetTilt" } },
-  guestWifi: { seeds: [...Object.values(GUEST_WIFI_SEEDS), ...GUEST_WIFI_WORST_CASE], handlers: { onRefresh: "onRefresh", onNewCode: "onNewCode" } },
-  lock: { seeds: [...Object.values(LOCK_SEEDS), ...LOCK_WORST_CASE], handlers: { onLock: "onLock", onUnlock: "onUnlock", onOpen: "onOpenDoor" } },
-} as never;
+/** What asks first: a guarded press, and a declared level that asks (set, then asked). */
+const guardedOf = (domain: string): Guarded[] => [...domains[domain].guarded, ...domains[domain].levels.filter((level) => level.asks)];
+
+/** A handler whose prop a card names otherwise: a card's `onOpen` would open its details. */
+const PROPS: Record<string, string> = { "lock.onOpen": "onOpenDoor" };
+/** Every domain with something guarded: its seeds, its handlers (the card's prop name for each), and its seeds' read-only flag. */
+const DOMAINS: Record<string, { seeds: { entity: Entity; readOnly?: boolean }[]; handlers: Record<string, string> }> = Object.fromEntries(await Promise.all(
+  Object.keys(domains).filter((name) => guardedOf(name).length).map(async (name) => {
+    const seeds = Object.entries((await import(`../packages/core/src/seeds/${name}.ts`)) as Record<string, object>);
+    const actions = [...domains[name].actions, ...[...domains[name].guarded, ...domains[name].levels].map(({ action }) => action)];
+    return [name, {
+      seeds: seeds.filter(([key]) => /_(SEEDS|WORST_CASE)$/.test(key)).flatMap(([, examples]) => Object.values(examples)),
+      handlers: Object.fromEntries(actions.map((action) => [action, PROPS[`${name}.${action}`] ?? action])),
+    }];
+  }),
+));
 
 type Draw = (entity: Entity, handlers: Record<string, unknown>, surface: string, readOnly?: boolean) => ReactNode;
 interface Skin { mark: RegExp; question: string; keypad: string; footprints: string[]; cards: Record<string, Draw> }
@@ -65,8 +71,6 @@ const SKINS: Record<string, Skin> = {
   field: { mark: /: asks first$/, question: ".fd-cf", keypad: ".fd-pad", footprints: ["compact", "standard"], cards: drawn(fieldSkin, "Module") },
 };
 
-/** What asks first: a guarded press, and a declared level that asks (set, then asked). */
-const guardedOf = (domain: string): Guarded[] => [...(domains[domain]?.guarded ?? []), ...(domains[domain]?.levels ?? []).filter((level) => level.asks)];
 const asksFor = (g: Guarded, e: Entity) => g.asks && Object.entries(g.when ?? {}).every(([field, values]) => values.includes(String(e[field])));
 /** What a press may never do for this entity: an action that asks for it, or one that takes a code it wants. */
 const neverOnePress = (domain: string, e: Entity) => guardedOf(domain).filter((g) => asksFor(g, e) || (g.code && !!e.codeFormat));
@@ -92,9 +96,7 @@ beforeAll(() => {
 afterEach(cleanup);
 
 describe("an action that asks first", () => {
-  it("is held for every domain that declares one, and those are drawn in both skins", () => {
-    const declared = Object.keys(domains).filter((name) => guardedOf(name).length);
-    expect(declared.filter((name) => !(name in DOMAINS)), "add the domain's seeds and handlers here").toEqual([]);
+  it("is drawn in both skins, for every domain that declares one", () => {
     for (const [name, skin] of Object.entries(SKINS)) for (const [domain, draw] of Object.entries(skin.cards)) {
       expect(() => render(<>{draw(DOMAINS[domain].seeds[0].entity, {}, "standard")}</>), `${name} ${domain}`).not.toThrow();
       cleanup();

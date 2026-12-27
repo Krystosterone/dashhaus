@@ -5,34 +5,9 @@ import { HaCoverTile } from "./HaCoverTile";
 import type { HassEntities } from "@dashhaus/core";
 import { renderConnected } from "@dashhaus/core/testing";
 
-const raw: HassEntities = {
-  "cover.living_room": {
-    entity_id: "cover.living_room",
-    state: "open",
-    attributes: {
-      friendly_name: "Living room blinds",
-      device_class: "blind",
-      current_position: 100,
-      current_tilt_position: 50,
-      supported_features: 4 | 8 | 16,
-    },
-    last_changed: "2026-10-19T10:00:00Z",
-    last_updated: "2026-10-19T10:00:00Z",
-  },
-};
-
-
 afterEach(() => { vi.useRealTimers(); });
 
 describe("HaCoverTile", () => {
-  it("maps a raw cover entity into the existing CoverTile", async () => {
-    const fake = renderConnected(<HaCoverTile entityId="cover.living_room" />, raw);
-
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Living room blinds" })).toBeTruthy());
-    act(() => fake.emit({ ...raw, "cover.living_room": { ...raw["cover.living_room"], state: "unavailable" } }));
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
-  });
-
   it("drives a cover Home Assistant reports as unknown: Close and Open both reach the store", async () => {
     // A Somfy RTS blind on an assumed state: open, close and stop, and never a position.
     const rts: HassEntities = {
@@ -85,50 +60,6 @@ describe("HaCoverTile", () => {
       });
     }
     expect(fake.callService.mock.calls.map(([domain, service]) => `${domain}.${service}`)).toEqual(["cover.close_cover", "cover.open_cover"]);
-  });
-
-  it("sends one set_cover_position for a drag or a tap, none before the release, and holds where it was let go", async () => {
-    const fake = renderConnected(<HaCoverTile entityId="cover.living_room" />, raw);
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Living room blinds" })).toBeTruthy());
-    const bar = document.querySelector<HTMLElement>(".cv-bar")!;
-    Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: -12, width: 124 }) });
-    Object.defineProperty(Element.prototype, "setPointerCapture", { value: vi.fn(), configurable: true });
-    const at = (type: string, x: number) => {
-      const event = new MouseEvent(type, { bubbles: true, clientX: x, button: 0 });
-      Object.defineProperties(event, { pointerId: { value: 1 }, pointerType: { value: "mouse" } });
-      fireEvent(bar.querySelector(".hd-track-hit")!, event);
-    };
-    const sends = () => fake.calls.filter(({ domain, service }) => domain === "cover" && service === "set_cover_position").map(({ data }) => data.position);
-
-    act(() => { at("pointerdown", 80); at("pointermove", 60); at("pointermove", 40); });
-    expect(sends(), "nothing between press and release").toEqual([]);
-    act(() => { at("pointerup", 40); });
-    expect(sends(), "one set, where it was let go").toEqual([40]);
-    // Held where it was let go until Home Assistant reports, then follows what it reports.
-    expect((screen.getByRole("slider", { name: "Living room blinds position" }) as HTMLInputElement).value).toBe("40");
-    act(() => { at("pointerdown", 40); at("pointerup", 40); });
-    expect(sends(), "a tap where it is sends nothing").toEqual([40]);
-    expect((screen.getByRole("slider", { name: "Living room blinds position" }) as HTMLInputElement).value).toBe("40");
-    act(() => fake.emitEntity("cover.living_room", { attributes: { current_position: 45 } }));
-    expect((screen.getByRole("slider", { name: "Living room blinds position" }) as HTMLInputElement).value).toBe("45");
-    // A tap where it already is sends nothing; a tap elsewhere sends once.
-    act(() => { at("pointerdown", 45); at("pointerup", 45); });
-    expect(sends()).toEqual([40]);
-    act(() => { at("pointerdown", 60); at("pointerup", 60); });
-    expect(sends()).toEqual([40, 60]);
-  });
-
-  it("sends one set_cover_position for held keys, on key up", async () => {
-    const fake = renderConnected(<HaCoverTile entityId="cover.living_room" />, raw);
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Living room blinds" })).toBeTruthy());
-    const sends = () => fake.calls.filter(({ domain, service }) => domain === "cover" && service === "set_cover_position").map(({ data }) => data.position);
-    const slider = screen.getByRole("slider", { name: "Living room blinds position" }) as HTMLInputElement;
-    act(() => { fireEvent.keyDown(slider, { key: "ArrowLeft" }); });
-    act(() => { fireEvent.keyDown(slider, { key: "ArrowLeft" }); });
-    expect(sends(), "nothing while a key is held").toEqual([]);
-    expect(slider.value).toBe("98");
-    act(() => { fireEvent.keyUp(slider, { key: "ArrowLeft" }); });
-    expect(sends()).toEqual([98]);
   });
 
   it("asks before a template gate the YAML names a gate moves to a position, and sets it once answered", async () => {

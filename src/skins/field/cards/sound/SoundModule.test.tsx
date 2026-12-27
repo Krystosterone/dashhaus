@@ -4,11 +4,7 @@ import { SoundModule } from "./SoundModule";
 import type { SoundModuleProps } from "./SoundModule";
 import { SOUND_SEEDS } from "@dashhaus/core/seeds/sound";
 
-/*
- * What every field module does, whatever it is: its keys (a control's; a reading has none) press, a lit LED says on,
- * and unavailable blanks the screen and lays every key flat. The frame (footprints, details) is ModuleFrame's, tested
- * in shared/ui.test.tsx; test what this sound itself does here.
- */
+/* What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what the sound itself does. */
 const draw = (seed: keyof typeof SOUND_SEEDS, footprint?: "compact" | "standard", props: Partial<SoundModuleProps> = {}) => {
   const onToggle = vi.fn();
   const onVolumeChange = vi.fn();
@@ -25,29 +21,6 @@ const draw = (seed: keyof typeof SOUND_SEEDS, footprint?: "compact" | "standard"
 };
 
 describe("SoundModule", () => {
-  it("presses each of its keys once, and lights their LEDs while it's on", () => {
-    const { container, keys, onToggle } = draw("on");
-    const on = container.querySelector(".fd-module")?.getAttribute("data-state") === "on";
-    for (const key of keys) {
-      expect(key.getAttribute("aria-pressed")).toBe(String(on));
-      fireEvent.click(key);
-    }
-    expect(onToggle).toHaveBeenCalledTimes(keys.length);
-  });
-
-  it("blanks the screen while unavailable, says when it was last seen, and lays every key flat with no state word", () => {
-    const { container, keys } = draw("unavailable");
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("---");
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
-    // Flat but still focusable, so a hold opens the details.
-    expect(keys.every((key) => key.getAttribute("aria-disabled") === "true" && !key.disabled)).toBe(true);
-    expect(container.querySelector(".fd-key-cap")).toBeNull();
-  });
-
-  it("leads a compact row with its key, or a reading's glyph", () => {
-    expect(draw("on", "compact").container.querySelector(".fd-module > .fd-key, .fd-module > .fd-glyph")).not.toBeNull();
-  });
-
   it("leads the screen with the volume while it plays, and keeps the volume to the panel", () => {
     const { container } = draw("on");
     expect(container.querySelector(".fd-read")?.textContent).toBe("62%");

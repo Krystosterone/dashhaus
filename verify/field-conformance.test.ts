@@ -61,7 +61,7 @@ describe("the generic card checks", () => {
 
 describe.each(cards)("field $name card", ({ name, Name, dir, moduleFile, code, words }) => {
   it("has the standard files", () => {
-    const missing = [moduleFile, `${dir}/${Name}Module.css`, `${dir}/${Name}Module.stories.tsx`, `${dir}/${Name}Module.test.tsx`, `${dir}/icons.tsx`, `packages/core/src/seeds/${name}.ts`, `packages/core/src/entities/${name}/types.ts`].filter((p) => !exists(p));
+    const missing = [moduleFile, `${dir}/${Name}Module.css`, `${dir}/${Name}Module.stories.tsx`, `${dir}/icons.tsx`, `packages/core/src/seeds/${name}.ts`, `packages/core/src/entities/${name}/types.ts`].filter((p) => !exists(p));
     expect(missing, "create each file; npm run new-card -- <name> --skin field writes them all").toEqual([]);
   });
 
@@ -90,8 +90,8 @@ describe.each(cards)("field $name card", ({ name, Name, dir, moduleFile, code, w
   });
 
   it("connects to Home Assistant through the shared hook", () => {
-    const missing = [`${SKIN}/ha/Ha${Name}Module.tsx`, `${SKIN}/ha/Ha${Name}Module.test.tsx`, `${SKIN}/ha/Ha${Name}Module.stories.tsx`].filter((p) => !exists(p));
-    expect(missing, `create its connected module, on the shared useHa${Name} hook, with its test and its story`).toEqual([]);
+    const missing = [`${SKIN}/ha/Ha${Name}Module.tsx`, `${SKIN}/ha/Ha${Name}Module.stories.tsx`].filter((p) => !exists(p));
+    expect(missing, `create its connected module, on the shared useHa${Name} hook, with its story`).toEqual([]);
     expect(exists(`${SKIN}/ha/Ha${Name}Module.tsx`) && read(`${SKIN}/ha/Ha${Name}Module.tsx`), `call useHa${Name}, and only adapt what it returns`).toMatch(new RegExp(`\\buseHa${Name}\\(`));
   });
 

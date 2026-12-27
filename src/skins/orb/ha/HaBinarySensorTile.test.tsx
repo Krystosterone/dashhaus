@@ -33,9 +33,4 @@ describe("HaBinarySensorTile", () => {
     renderConnected(<HaBinarySensorTile entityId="binary_sensor.kitchen_leak" batteryEntityId="sensor.kitchen_leak_battery" footprint="compact" loadHistory={false} />, { ...raw, "binary_sensor.kitchen_leak": { ...raw["binary_sensor.kitchen_leak"], state: "off" } });
     await waitFor(() => expect(screen.getAllByText("Battery 8%").length).toBeGreaterThan(0));
   });
-
-  it("shows a missing entity as unavailable", async () => {
-    renderConnected(<HaBinarySensorTile entityId="binary_sensor.missing" name="Missing" />, raw);
-    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
-  });
 });

@@ -2,14 +2,13 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AlarmModule } from "./AlarmModule";
 import type { AlarmModuleProps } from "./AlarmModule";
-import { ALARM_SEEDS, ALARM_WORST_CASE } from "@dashhaus/core/seeds/alarm";
+import { ALARM_SEEDS } from "@dashhaus/core/seeds/alarm";
 import type { AlarmEntity } from "@dashhaus/core/entities/alarm/types";
 
 /*
- * What every field module does, whatever it is: its keys (a control's; a reading has none) press, a lit LED says on,
- * and unavailable blanks the screen and lays every key flat. The frame (footprints, details) is ModuleFrame's, tested
- * in shared/ui.test.tsx; test what this alarm itself does here. jsdom applies no container queries, so a module draws
- * both its mode keys and the one key that stands in for them where they don't fit.
+ * What every card does is verify/every-card.test.tsx's, the frame shared/ui.test.tsx's; this tests what
+ * the alarm itself does. jsdom applies no container queries, so a module draws both its mode keys and the one key that
+ * stands in for them where they don't fit.
  */
 const draw = (seed: keyof typeof ALARM_SEEDS | AlarmEntity, footprint?: "compact" | "standard", props: Partial<AlarmModuleProps> = {}) => {
   const handlers = { onArm: vi.fn(() => true), onDisarm: vi.fn(() => true) };
@@ -194,19 +193,5 @@ describe("AlarmModule", () => {
       expect(container.querySelector("dialog .fd-info")?.textContent, seed).toContain(words);
       unmount();
     }
-  });
-
-  it("blanks the screen while unavailable, says when it was last seen, and lays its key flat with no word", () => {
-    const { container, keys } = draw("unavailable");
-    expect(container.querySelector(".fd-module .fd-digits")?.getAttribute("data-pad")).toBe("---");
-    expect(meta(container)).toMatch(/^Unavailable/);
-    expect(keys.length).toBe(1);
-    expect(keys[0].getAttribute("aria-disabled")).toBe("true");
-    expect(keys[0].disabled).toBe(false);
-    expect(container.querySelector(".fd-module .fd-key-cap")).toBeNull();
-  });
-
-  it("draws every worst-case seed", () => {
-    for (const seed of ALARM_WORST_CASE) expect(draw(seed.entity).container.querySelector(".fd-module")).not.toBeNull();
   });
 });

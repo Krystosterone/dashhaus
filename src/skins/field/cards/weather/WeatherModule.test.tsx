@@ -71,11 +71,8 @@ describe("WeatherModule", () => {
     expect(area?.querySelector(".fd-wx-warn-s")?.textContent).toBe("3 warnings");
   });
 
-  it("blanks the screen while unavailable, with when it was last seen, and keeps what today read", () => {
+  it("keeps what today read while unavailable", () => {
     const el = draw(WEATHER_SEEDS.unavailable);
-    expect(el.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-    // spec/cards.md → Field's meta line still says the core word: `lastSeenFact`'s "Last seen".
-    expect(el.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
     expect(el.querySelector(".fd-screen .fd-pict")?.getAttribute("data-lit")).toBe("false");
     expect(el.querySelector(".fd-row .fd-legend-v")?.textContent).toBe("2°–3°");
     expect(el.querySelectorAll(".fd-meter-h[data-state='unav']").length).toBeGreaterThan(0);

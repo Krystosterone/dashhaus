@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LockModule } from "./LockModule";
-import { LOCK_SEEDS, LOCK_WORST_CASE } from "@dashhaus/core/seeds/lock";
+import { LOCK_SEEDS } from "@dashhaus/core/seeds/lock";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { LOCK_WAITING } from "@dashhaus/core/entities/lock/words";
 import { SETTLE_MS } from "@dashhaus/core/hooks";
@@ -16,13 +16,6 @@ const draw = (entity: LockEntity, props: Partial<Parameters<typeof LockModule>[0
 afterEach(() => { vi.useRealTimers(); });
 
 describe("LockModule", () => {
-  it("prints the last contact once in Details and once on the closed module", () => {
-    const { container } = draw(LOCK_SEEDS.unavailable.entity, { defaultOpen: true });
-    for (const surface of [container.querySelector(".fd-module")!, screen.getByRole("dialog")]) {
-      expect(surface.textContent?.match(/Last seen/g)).toHaveLength(1);
-    }
-  });
-
   it("locks an unlocked lock on a press, its key saying Lock and its LED dark", () => {
     const { keys, onLock, container } = draw(LOCK_SEEDS.unlocked.entity);
     const [key] = keys();
@@ -134,21 +127,8 @@ describe("LockModule", () => {
     expect(container.querySelector(".fd-module .fd-area")?.textContent).toContain("Battery 12%");
   });
 
-  it("blanks the screen while unavailable and lays its key flat, still focusable", () => {
-    const { container, keys, onLock } = draw(LOCK_SEEDS.unavailable.entity, { defaultOpen: true });
+  it("says nothing of what a press does while unavailable", () => {
+    draw(LOCK_SEEDS.unavailable.entity, { defaultOpen: true });
     expect(screen.getByRole("dialog", { hidden: true }).textContent).not.toContain("Locking takes one press");
-    expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
-    const [key] = keys();
-    expect(key.getAttribute("aria-disabled")).toBe("true");
-    fireEvent.click(key);
-    expect(onLock).not.toHaveBeenCalled();
-  });
-
-  it("keeps its height's anatomy with the worst-case data", () => {
-    for (const seed of LOCK_WORST_CASE) {
-      const { container, unmount } = draw(seed.entity, { footprint: "compact" });
-      expect(container.querySelector(".fd-module")?.getAttribute("data-footprint")).toBe("compact");
-      unmount();
-    }
   });
 });

@@ -23,8 +23,8 @@ const withoutLines = (pattern: RegExp) => (source: string) => source.split("\n")
 
 /** Remove the fan's orb card and field module, and what they registered, leaving its domain in core. */
 const removeFan = (copy: string) => {
-  for (const path of ["src/skins/orb/cards/fan", "src/skins/orb/ha/HaFanTile.tsx", "src/skins/orb/ha/HaFanTile.stories.tsx", "src/skins/orb/ha/HaFanTile.test.tsx",
-    "src/skins/field/cards/fan", "src/skins/field/ha/HaFanModule.tsx", "src/skins/field/ha/HaFanModule.stories.tsx", "src/skins/field/ha/HaFanModule.test.tsx"]) {
+  for (const path of ["src/skins/orb/cards/fan", "src/skins/orb/ha/HaFanTile.tsx", "src/skins/orb/ha/HaFanTile.stories.tsx",
+    "src/skins/field/cards/fan", "src/skins/field/ha/HaFanModule.tsx", "src/skins/field/ha/HaFanModule.stories.tsx"]) {
     rmSync(join(copy, path), { recursive: true, force: true });
   }
   change(copy, "src/skins/orb/index.ts", withoutLines(/^\/\/ Fan$|\.\/cards\/fan\/|\.\/ha\/HaFanTile"/));
@@ -47,7 +47,7 @@ const removeFan = (copy: string) => {
  * Foundations draw it through `DemoLockTile`'s seed, footprint and showControl, which the generated demo keeps.
  */
 const removeOrbLock = (copy: string) => {
-  for (const path of ["src/skins/orb/cards/lock", "src/skins/orb/ha/HaLockTile.tsx", "src/skins/orb/ha/HaLockTile.stories.tsx", "src/skins/orb/ha/HaLockTile.test.tsx"]) {
+  for (const path of ["src/skins/orb/cards/lock", "src/skins/orb/ha/HaLockTile.tsx", "src/skins/orb/ha/HaLockTile.stories.tsx"]) {
     rmSync(join(copy, path), { recursive: true, force: true });
   }
   change(copy, "src/skins/orb/index.ts", withoutLines(/^\/\/ Lock$|\.\/cards\/lock\/|\.\/ha\/HaLockTile"/));
@@ -103,9 +103,11 @@ describe("new-card from a domain's description", () => {
     const typecheck = await typecheckCopy(copy);
     expect(typecheck.status, typecheck.output).toBe(0);
     const tests = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts",
-      "src/skins/orb/cards/fan", "src/skins/orb/ha/HaFanTile.test.tsx", "src/skins/orb/cards/lock", "src/skins/orb/ha/HaLockTile.test.tsx", "src/skins/field/cards/fan", "src/skins/field/ha/HaFanModule.test.tsx",
       "verify/orb-conformance.test.ts", "verify/field-conformance.test.ts", "verify/storybook.test.ts", "verify/card-copies.test.ts", "verify/card-words.test.ts"]);
     expect(tests.status, tests.output).toBe(0);
+    // What every card does; a hand-drawn card's own words (its compact cue, its assumed state) stay to write.
+    const drawn = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts", "verify/every-card.test.tsx", "verify/guarded-actions.test.tsx", "-t", "(orb|field) (fan|lock).*(says it is|is a control|names every|opens its|follows|never one press)"]);
+    expect(drawn.status, drawn.output).toBe(0);
     const lint = await run(copy, "npx", ["eslint", "src/skins/orb/cards/fan", "src/skins/orb/cards/lock", "src/skins/orb/ha", "src/skins/field/cards/fan", "src/skins/field/ha"]);
     expect(lint.status, lint.output).toBe(0);
   }, 300_000);
