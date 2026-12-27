@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LockModule } from "./LockModule";
 import { LOCK_SEEDS, LOCK_WORST_CASE } from "@dashhaus/core/seeds/lock";
+import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
+import { LOCK_WAITING } from "@dashhaus/core/entities/lock/words";
 import { SETTLE_MS } from "@dashhaus/core/hooks";
 import type { LockEntity } from "@dashhaus/core/entities/lock/types";
 
@@ -31,9 +33,11 @@ describe("LockModule", () => {
     expect(container.querySelector(".fd-read-fig")?.textContent).toContain("OPEN");
   });
 
-  it("never unlocks on a press: the panel opens on the question, Cancel focused, Unlock waiting a moment", async () => {
+  it("never unlocks on a press: the panel opens on the question, Cancel focused, Unlock waiting a moment, and stands when it fails", async () => {
     vi.useFakeTimers();
-    const { keys, onUnlock } = draw(LOCK_SEEDS.locked.entity);
+    let answer!: (outcome: "failed" | "done") => void;
+    const onUnlock = vi.fn(() => new Promise<"failed" | "done">((resolve) => { answer = resolve; }));
+    const { keys } = draw(LOCK_SEEDS.locked.entity, { onUnlock });
     const [key] = keys();
     expect(key.querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
     fireEvent.click(key);
@@ -42,8 +46,12 @@ describe("LockModule", () => {
     fireEvent.click(screen.getByRole("button", { name: "Unlock, Front door", hidden: true }));
     expect(onUnlock).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(SETTLE_MS); });
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Unlock, Front door", hidden: true })); });
+    fireEvent.click(screen.getByRole("button", { name: "Unlock, Front door", hidden: true }));
     expect(onUnlock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(LOCK_WAITING)).toBeTruthy();
+    await act(async () => { answer("failed"); });
+    expect(screen.getByText("Unlock Front door?")).toBeTruthy();
+    expect(screen.getByRole("dialog", { hidden: true }).textContent).toContain(ACTION_FAILED);
   });
 
   it("takes the code on its keypad when the lock asks for one", async () => {
@@ -65,13 +73,29 @@ describe("LockModule", () => {
   });
 
   it("offers Open door in the panel only where the lock can", () => {
-    draw(LOCK_SEEDS.locked.entity, { defaultOpen: true });
+    const { unmount } = draw(LOCK_SEEDS.locked.entity, { defaultOpen: true });
     expect(screen.getByRole("button", { name: "Open door, Front door: asks first", hidden: true })).toBeTruthy();
+    unmount();
+    draw({ ...LOCK_SEEDS.locked.entity, supportsOpen: false }, { defaultOpen: true });
+    expect(screen.queryByRole("button", { name: /Open door/, hidden: true })).toBeNull();
   });
 
-  it("is urgent while jammed, and its key locks again", () => {
+  it("shuts its key's padlock only while locked, locking or unavailable, and lights the screen's only while locked", () => {
+    const look = (state: LockEntity["state"]) => {
+      const { container, unmount } = draw({ ...LOCK_SEEDS.locked.entity, state });
+      const drawn = { shackle: container.querySelector(".fd-module .fd-key svg path")?.getAttribute("d"), lit: container.querySelector(".fd-module .fd-pict")?.getAttribute("data-lit") };
+      unmount();
+      return drawn;
+    };
+    const states: LockEntity["state"][] = ["locked", "locking", "unavailable", "unlocked", "unlocking", "jammed", "open", "opening"];
+    expect(states.filter((state) => look(state).shackle === look("locked").shackle)).toEqual(["locked", "locking", "unavailable"]);
+    expect(states.filter((state) => look(state).lit === "true")).toEqual(["locked"]);
+  });
+
+  it("is urgent while jammed, says what it means, and its key locks again", () => {
     const { container, keys, onLock } = draw(LOCK_SEEDS.jammed.entity);
     expect(container.querySelector(".fd-warn[data-block]")?.textContent).toContain("Jammed");
+    expect(container.querySelector(".fd-module .fd-meta")?.textContent).toContain("May not be locked");
     // Its name holds what the key prints, whole, for voice control.
     expect(keys()[0].getAttribute("aria-label")).toBe("Lock again, Garage side door");
     fireEvent.click(keys()[0]);

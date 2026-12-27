@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { GuestWifiCard } from "./GuestWifiCard";
+import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import type { GuestWifiEntity } from "@dashhaus/core/entities/guestWifi/types";
 
 const entity: GuestWifiEntity = {
@@ -86,8 +87,8 @@ describe("GuestWifiCard", () => {
     expect(screen.getByRole("button", { name: "Make a new code for Guest Wi-Fi" })).toBeTruthy();
   });
 
-  it("says a password, read every character, and asks before making a new one", async () => {
-    const onNewCode = vi.fn(() => Promise.resolve());
+  it("says a password, read every character, and asks before making a new one, still asking when it fails", async () => {
+    const onNewCode = vi.fn(async () => "failed" as const);
     const password: GuestWifiEntity = { entityId: "input_text.guest", name: "Guest Wi-Fi", state: "ready", access: "password", network: "Maple Guests 5G", code: "ripe-Mango-42" };
     const { container } = render(<GuestWifiCard entity={password} onNewCode={onNewCode} variant="sheet" />);
     expect(container.querySelector(".hd-label")?.textContent).toBe("Password");
@@ -101,6 +102,8 @@ describe("GuestWifiCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
     await act(async () => {});
     expect(onNewCode).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Change the password for Maple Guests 5G?")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe(`${ACTION_FAILED}.`);
   });
 
   it("shrinks a password that isn't a voucher's digits, and cuts it only on the card", () => {

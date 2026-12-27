@@ -38,6 +38,9 @@ describe("BinarySensorModule", () => {
     expect(fig({ ...base, deviceClass: "moisture", state: "off" })).toBe("DRYDry");
     expect(fig({ ...base, deviceClass: "presence", state: "off" })).toBe("AWAYAway");
     expect(fig({ ...base, deviceClass: "connectivity" })).toBe("ONConnected");
+    expect(fig({ ...base, deviceClass: "battery" })).toBe("LOWLow");
+    expect(fig({ ...base, deviceClass: "cold" })).toBe("COLDCold");
+    expect(fig({ ...base, deviceClass: "heat" })).toBe("HOTHot");
     const clear = draw("lowBattery");
     expect(clear.querySelector(".fd-read-fig")?.textContent).toBe("OKClear");
     expect(clear.querySelector(".fd-module")?.getAttribute("data-state")).toBe("off");
@@ -52,9 +55,11 @@ describe("BinarySensorModule", () => {
     expect(draw("smoke", "compact").querySelector(".fd-read-fig")?.textContent).toBe("Smoke, 2m");
   });
 
-  it("warns of a garage door left open as the cover does, on the screen, and in a row on the area's line", () => {
+  it("warns of a garage door left open as the cover does, on the screen, and in a row on the area's line, its low battery in the panel", () => {
     const long = BINARY_SENSOR_SEEDS.long.entity;
-    const standard = render(<BinarySensorModule entity={long} />).container;
+    const standard = render(<BinarySensorModule entity={long} defaultOpen />).container;
+    expect(standard.querySelector(".fd-module")?.textContent).not.toContain("Battery");
+    expect(screen.getByRole("dialog", { hidden: true }).textContent).toContain("Warning: Battery 3%, replace soon");
     expect(standard.querySelector(".fd-meta")?.textContent).toBe("Warning: OpenSince Fri 18:30");
     expect(standard.querySelector(".fd-area")?.textContent).toBe(long.area);
     const row = render(<BinarySensorModule entity={long} footprint="compact" />).container;

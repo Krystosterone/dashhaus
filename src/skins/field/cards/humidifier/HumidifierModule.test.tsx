@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HumidifierModule } from "./HumidifierModule";
 import type { HumidifierModuleProps } from "./HumidifierModule";
@@ -91,9 +91,10 @@ describe("HumidifierModule", () => {
     expect(screen.queryByRole("slider")).toBeNull();
   });
 
-  it("has no fader without onTargetChange", () => {
-    draw("on", "standard", { onTargetChange: undefined });
+  it("has no fader without onTargetChange, and keeps the target on its screen", () => {
+    const { container } = draw("on", "standard", { onTargetChange: undefined });
     expect(screen.queryByRole("slider")).toBeNull();
+    expect(container.querySelector(".fd-meta")?.textContent).toBe("Humidify to 45%Humidifying");
   });
 
   it("steps the target one percent in the panel, and stops at the unit's bound", () => {
@@ -110,9 +111,13 @@ describe("HumidifierModule", () => {
     expect(onModeChange).toHaveBeenCalledWith("boost");
   });
 
-  it("draws no mode keys for a unit without modes", () => {
-    draw("dehumidifier", "standard", { defaultOpen: true });
-    expect(screen.queryByRole("button", { name: /^Set mode to/, hidden: true })).toBeNull();
+  it("draws no mode keys for a unit without modes, with only one, or out of reach", () => {
+    const { on, dehumidifier } = HUMIDIFIER_SEEDS;
+    for (const entity of [dehumidifier.entity, { ...on.entity, modes: ["normal"] }, { ...on.entity, state: "unavailable" as const }]) {
+      draw("on", "standard", { entity, defaultOpen: true });
+      expect(screen.queryByRole("button", { name: /^Set mode to/, hidden: true })).toBeNull();
+      cleanup();
+    }
   });
 
   it("draws no Room channel in the panel while off for a unit that reports no room humidity, and no words of its own", () => {

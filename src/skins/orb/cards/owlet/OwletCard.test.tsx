@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { OwletCard } from "./OwletCard";
+import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
+import { SETTLE_MS } from "@dashhaus/core/hooks";
 import type { OwletEntity } from "@dashhaus/core/entities/owlet/types";
 
 const sock: OwletEntity = { entityId: "sensor.owlet_sock_1_sleep_state", name: "Nova", area: "Nursery", state: "deep_sleep", heartRate: 121.4, oxygen: 98 };
@@ -15,12 +17,18 @@ describe("OwletCard", () => {
     expect(container.querySelector(".hd-orb--static")).not.toBeNull();
   });
 
-  it("puts Live beside the name and keeps warnings first", () => {
+  it("puts Live beside the name and gives it up to a warning, an alarm or the silent bell", () => {
     const live = { ...sock, area: undefined, live: true };
     const { container, rerender } = render(<OwletCard entity={live} />);
     expect(container.querySelector(".ow-live")?.textContent).toBe("Live");
     rerender(<OwletCard entity={{ ...live, alerts: ["low_battery"] }} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Battery low · Deep sleepDeep");
+    for (const place of [{}, { footprint: "featured" }, { variant: "sheet" }] as const) {
+      for (const [more, shown] of [[{}, true], [{ alerts: ["low_battery"] }, false], [{ alerts: ["low_oxygen"] }, false], [{ baseOn: false }, false]] as [Partial<OwletEntity>, boolean][]) {
+        rerender(<OwletCard entity={{ ...live, ...more }} {...{ footprint: undefined, variant: undefined, ...place }} />);
+        expect(!!container.querySelector(".ow-live"), JSON.stringify([place, more])).toBe(shown);
+      }
+    }
   });
 
   it("leads the readout with the sleep state, then reads both figures aloud", () => {
@@ -126,7 +134,13 @@ describe("OwletCard", () => {
     expect(screen.getByRole("alert").querySelector(".hd-alarm-v")?.textContent?.trim()).toBe("79% O₂ · 72 bpm");
   });
 
-  it("sounds the alarm even when the readings are gone, and in a compact row without its control", () => {
+  it("sounds the alarm even when the readings are gone or the sock charges, and in a compact row without its control", () => {
+    for (const charging of [false, true]) for (const place of [{ footprint: "compact" }, { footprint: "standard" }, { footprint: "featured" }, { variant: "sheet" }] as const) {
+      const { container, unmount } = render(<OwletCard entity={{ ...sock, state: "unavailable", heartRate: undefined, oxygen: undefined, charging, alerts: ["low_heart_rate"] }} {...place} />);
+      expect(screen.getByRole("alert").textContent, JSON.stringify(place)).toContain("Low pulse");
+      expect(container.querySelector("article")?.getAttribute("data-level")).toBe("alarm");
+      unmount();
+    }
     render(<OwletCard entity={{ ...sock, state: "unavailable", heartRate: undefined, oxygen: undefined, alerts: ["low_heart_rate"] }} footprint="compact" showControl={false} />);
     expect(screen.getByRole("alert").querySelector(".hd-sr")?.textContent).toBe("Nova. Low heart rate");
   });
@@ -234,6 +248,18 @@ describe("OwletCard", () => {
     rerender(draw(true, false));
     fireEvent.click(screen.getByRole("button", { name: /Turn off/ }));
     expect(toggle).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the question, and says so, when turning the base off doesn't go through", async () => {
+    vi.useFakeTimers();
+    try {
+      render(<OwletCard entity={{ ...sock, baseOn: true, alerts: ["low_battery"] }} variant="sheet" onBaseToggle={async () => "failed"} />);
+      fireEvent.click(screen.getByRole("button", { name: /Turn off/ }));
+      act(() => { vi.advanceTimersByTime(SETTLE_MS); });
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Turn off" })); });
+      expect(screen.getByRole("status").textContent).toBe(`${ACTION_FAILED}.`);
+      expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+    } finally { vi.useRealTimers(); }
   });
 
   it.each(["compact", "standard", "featured"] as const)("keeps the base state with a warning on %s cards", (footprint) => {

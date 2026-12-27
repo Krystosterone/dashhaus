@@ -11,6 +11,11 @@ describe("binary sensor words", () => {
     expect(stateWord({ state: "off", deviceClass: "moisture" })).toBe("Dry");
     expect(stateWord({ state: "on", deviceClass: "smoke" })).toBe("Smoke");
     expect(stateWord({ state: "off", deviceClass: "smoke" })).toBe("Clear");
+    // Home Assistant's `on` is the unsafe side of these two.
+    expect(stateWord({ state: "on", deviceClass: "lock" })).toBe("Unlocked");
+    expect(stateWord({ state: "off", deviceClass: "lock" })).toBe("Locked");
+    expect(stateWord({ state: "on", deviceClass: "safety" })).toBe("Unsafe");
+    expect(stateWord({ state: "off", deviceClass: "safety" })).toBe("Safe");
     expect(stateWord({ state: "on" })).toBe("On");
     expect(stateWord({ state: "unavailable", deviceClass: "door" })).toBe("Unavailable");
   });
@@ -26,6 +31,8 @@ describe("binary sensor words", () => {
 
   it("says a warning only while on, for a class that warns", () => {
     expect(alertWord({ state: "on", deviceClass: "moisture" })).toBe("Leak detected");
+    expect(alertWord({ state: "on", deviceClass: "gas" })).toBe("Gas alarm");
+    expect(alertWord({ state: "on", deviceClass: "carbon_monoxide" })).toBe("CO alarm");
     expect(alertWord({ state: "off", deviceClass: "smoke" })).toBeUndefined();
     expect(alertWord({ state: "on", deviceClass: "door" })).toBeUndefined();
     for (const cls of Object.keys(ON_SEVERITY)) {

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { GuestWifiModule } from "./GuestWifiModule";
+import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { GUEST_WIFI_SEEDS } from "@dashhaus/core/seeds/guestWifi";
 
 const { entity } = GUEST_WIFI_SEEDS.ready;
@@ -40,8 +41,8 @@ describe("GuestWifiModule", () => {
     expect(screen.getByRole("status").textContent).toBe("The codes already given keep working.");
   });
 
-  it("shows a password as it is typed, case and all, and asks before making a new one", async () => {
-    const onNewCode = vi.fn(() => Promise.resolve());
+  it("shows a password as it is typed, case and all, and asks before making a new one, still asking when it fails", async () => {
+    const onNewCode = vi.fn(async () => "failed" as const);
     const { container } = render(<GuestWifiModule entity={GUEST_WIFI_SEEDS.password.entity} onNewCode={onNewCode} defaultOpen />);
     expect(container.querySelector(".fd-module .fd-gw-t")?.textContent).toBe("ripe-Mango-sunset-42");
     expect(container.querySelector(".fd-module .fd-sr")?.textContent).toBe("Password r i p e dash capital M a n g o dash s u n s e t dash 4 2");
@@ -52,6 +53,8 @@ describe("GuestWifiModule", () => {
     fireEvent.click(screen.getByRole("button", { name: "Change the password for Maple Guests 5G" }));
     await act(async () => {});
     expect(onNewCode).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Change the password for Maple Guests 5G?")).toBeTruthy();
+    expect(screen.getByRole("dialog", { hidden: true }).textContent).toContain(ACTION_FAILED);
   });
 
   it("blanks the screen while unavailable, says when it was last seen, and offers nothing to press", () => {
@@ -67,11 +70,13 @@ describe("GuestWifiModule", () => {
     expect(screen.getByRole("status").textContent).toBe("Every code has been used. Make a new one to give.");
   });
 
-  it("prints a QR code that fails to load as an empty frame, and says so", () => {
-    const { container } = render(<GuestWifiModule entity={GUEST_WIFI_SEEDS.password.entity} defaultOpen />);
+  it("prints a QR code that fails to load as an empty frame, says so, and tries a new one afresh", () => {
+    const { container, rerender } = render(<GuestWifiModule entity={GUEST_WIFI_SEEDS.password.entity} defaultOpen />);
     fireEvent.error(screen.getByRole("img", { name: /QR code to join/ }));
     expect(screen.queryByRole("img", { name: /QR code/ })).toBeNull();
     expect(container.querySelector("span.fd-gw-qr")).not.toBeNull();
     expect(screen.getByText("No QR code. Choose Maple Guests 5G in Wi-Fi settings and type the password.")).not.toBeNull();
+    rerender(<GuestWifiModule entity={{ ...GUEST_WIFI_SEEDS.password.entity, qr: "data:image/svg+xml,next" }} defaultOpen />);
+    expect(screen.getByRole("img", { name: /QR code to join/ })).toBeTruthy();
   });
 });

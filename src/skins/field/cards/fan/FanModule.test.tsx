@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FanModule } from "./FanModule";
 import { FAN_SEEDS } from "@dashhaus/core/seeds/fan";
@@ -59,7 +59,7 @@ describe("FanModule", () => {
     expect(container.querySelector(".fd-key-cap")?.textContent).toBe("Off");
   });
 
-  it("holds presets, oscillation and direction in the panel", () => {
+  it("holds presets, oscillation and direction in the panel, each where the fan declares it", () => {
     const entity: FanEntity = { ...FAN_SEEDS.on.entity, supportsDirection: true, direction: "forward" };
     const { onPresetChange, onOscillateChange, onDirectionChange } = draw(entity, { defaultOpen: true });
     fireEvent.click(screen.getByRole("button", { name: "Set preset to Sleep" }));
@@ -68,6 +68,9 @@ describe("FanModule", () => {
     expect(onPresetChange).toHaveBeenCalledWith("sleep");
     expect(onOscillateChange).toHaveBeenCalledWith(false);
     expect(onDirectionChange).toHaveBeenCalledWith("reverse");
+    cleanup();
+    draw({ ...entity, supportsPreset: false, supportsOscillate: false, supportsDirection: false }, { defaultOpen: true });
+    expect(screen.queryAllByRole("button", { name: /^(Set preset|Oscillate|Turn (forward|reverse))/, hidden: true })).toEqual([]);
   });
 
   it("blanks the screen while unavailable, says when it was last seen, and lays its key flat with no state word", () => {

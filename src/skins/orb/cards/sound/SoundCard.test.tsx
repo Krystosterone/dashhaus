@@ -40,6 +40,8 @@ describe("SoundCard", () => {
     const { container, rerender } = render(<SoundCard entity={{ ...entity, volume: 62 }} onToggle={() => {}} onVolumeChange={onVolumeChange} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Upstairs · Volume 62%");
     expect(screen.queryByRole("slider")).toBeNull();
+    rerender(<SoundCard footprint="featured" entity={{ ...entity, volume: 62 }} onToggle={() => {}} onVolumeChange={onVolumeChange} />);
+    expect(container.querySelector(".hd-num")?.textContent).toBe("62%");
 
     rerender(<SoundCard variant="sheet" entity={{ ...entity, state: "off", volume: 62 }} onToggle={() => {}} onVolumeChange={onVolumeChange} />);
     const slider = screen.getByRole("slider", { name: "Volume" });

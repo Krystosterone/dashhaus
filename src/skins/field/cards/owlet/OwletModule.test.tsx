@@ -97,6 +97,16 @@ describe("OwletModule", () => {
     expect(row.line).toBe("Warning: Low oxygen");
     expect(row.container.querySelector(".fd-area .fd-warn")?.hasAttribute("data-block")).toBe(true);
     expect(row.read).toBe("84% O₂");
+    for (const [alert, word] of [["low_heart_rate", "Low"], ["high_heart_rate", "High"]] as const) {
+      const heart = draw("deep", "standard", { entity: { ...OWLET_SEEDS.deep.entity, alerts: [alert] } });
+      expect([heart.read, heart.meta]).toEqual(["121bpm", [word, "98% O₂"]]);
+    }
+    // The base station sounds whatever the sock reports: charging or out of reach, the alarm still shows, in its own words.
+    for (const seed of ["charging", "unavailable"] as const) {
+      const gone = draw(seed, "standard", { entity: { ...OWLET_SEEDS[seed].entity, alerts: ["low_oxygen"] } });
+      expect(gone.container.querySelector(".fd-module")?.getAttribute("data-level"), seed).toBe("alarm");
+      expect(gone.meta[0], seed).toBe("Low oxygen");
+    }
   });
 
   it("names the next vitals alert on the second line, and lets the advisory battery step aside", () => {
@@ -144,8 +154,12 @@ describe("OwletModule", () => {
     expect(container.querySelector(".fd-area .fd-warn")?.hasAttribute("data-block")).toBe(false);
   });
 
-  it("lists every alert in the panel, keeps the sleep state on its screen, and switches the base station only there", () => {
+  it("lists every alert in the panel, stopped readings too, keeps the sleep state on its screen, and switches the base station only there", () => {
     const onBaseToggle = vi.fn();
+    const stopped = render(<OwletModule entity={{ ...OWLET_SEEDS.stale.entity, alerts: ["low_battery"], baseOn: false }} onBaseToggle={onBaseToggle} defaultOpen />);
+    expect([...stopped.container.querySelectorAll(".fd-ow-say li")].map((li) => li.textContent)).toEqual(["Warning: Battery low", "Warning: No new reading since 11:49"]);
+    expect(screen.getByRole("dialog").textContent).toContain("Sounds no alarm.");
+    stopped.unmount();
     render(<OwletModule entity={{ ...OWLET_SEEDS.critical.entity, baseOn: true }} history={OWLET_SEEDS.critical.history} onBaseToggle={onBaseToggle} defaultOpen />);
     const panel = screen.getByRole("dialog", { name: "Nova details" });
     expect([...panel.querySelectorAll(".fd-ow-say li")].map((li) => li.textContent)).toEqual(["Warning: Critical oxygen", "Warning: Low heart rate", "Warning: Battery low"]);

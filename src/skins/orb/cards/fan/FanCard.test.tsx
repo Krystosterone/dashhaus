@@ -57,9 +57,14 @@ describe("FanCard", () => {
     expect(container.querySelector(".hd-area")?.textContent).toBe("Bedroom · Oscillating");
     rerender(<FanCard entity={{ ...tower, presetMode: "sleep" }} onToggle={noop} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Bedroom · Sleep");
+    // Under a bundle's lid, which names the room: its preset, or since when.
+    rerender(<FanCard entity={{ ...tower, area: undefined, presetMode: "sleep" }} onToggle={noop} />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Sleep");
+    rerender(<FanCard entity={{ ...extractor, area: undefined, lastChanged: "07:40" }} onToggle={noop} />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Since 07:40");
   });
 
-  it("holds presets, oscillation and direction in the sheet only", () => {
+  it("holds presets, oscillation and direction in the sheet only, each where the fan declares it", () => {
     const onPresetChange = vi.fn();
     const onOscillateChange = vi.fn();
     const onDirectionChange = vi.fn();
@@ -75,6 +80,11 @@ describe("FanCard", () => {
     expect(onOscillateChange).toHaveBeenCalledWith(false);
     expect(onDirectionChange).toHaveBeenCalledWith("reverse");
     expect(screen.getByText("3 speeds, presets, oscillates, reverses")).toBeTruthy();
+    const none = { supportsPreset: false, supportsOscillate: false, supportsDirection: false };
+    for (const [declared, name] of [["supportsPreset", "Preset"], ["supportsOscillate", "Oscillation"], ["supportsDirection", "Direction"]] as const) {
+      rerender(<FanCard {...props} entity={{ ...entity, ...none, [declared]: true }} variant="sheet" />);
+      expect(["Preset", "Oscillation", "Direction"].filter((group) => screen.queryByRole("group", { name: group }))).toEqual([name]);
+    }
   });
 
   it("says Unavailable and ignores the orb while unavailable", () => {

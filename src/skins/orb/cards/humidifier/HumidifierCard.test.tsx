@@ -72,11 +72,15 @@ describe("HumidifierCard", () => {
     expect(container.querySelector(".hd-sub")?.textContent).toBe("38% · Off");
   });
 
-  it("offers its modes in the sheet", () => {
+  it("offers its modes in the sheet, where there are several and it can be reached", () => {
     const onModeChange = vi.fn();
-    render(<HumidifierCard entity={entity} variant="sheet" onToggle={() => {}} onModeChange={onModeChange} />);
+    const { rerender } = render(<HumidifierCard entity={entity} variant="sheet" onToggle={() => {}} onModeChange={onModeChange} />);
     fireEvent.click(screen.getByRole("button", { name: "Eco" }));
     expect(onModeChange).toHaveBeenCalledWith("eco");
+    for (const less of [{ modes: ["normal"] }, { state: "unavailable" }] as const) {
+      rerender(<HumidifierCard entity={{ ...entity, ...less } as HumidifierEntity} variant="sheet" onToggle={() => {}} onModeChange={onModeChange} />);
+      expect(screen.queryByRole("group", { name: "Mode" })).toBeNull();
+    }
   });
 
   it("says a featured card's humidity in its large readout, with the status line's copy for a narrow card", () => {
