@@ -65,7 +65,7 @@ describe("LightModule", () => {
 
   it("keeps an unavailable on/off light's key wide, without a state word it doesn't know", () => {
     draw({ ...LIGHT_SEEDS.onOff.entity, state: "unavailable" });
-    const key = screen.getByRole("button", { name: "Porch light" });
+    const key = screen.getByRole("button", { name: "Porch light, unavailable" });
     expect(key.hasAttribute("data-wide")).toBe(true);
     expect(key.textContent).toBe("");
   });
@@ -74,7 +74,7 @@ describe("LightModule", () => {
     const el = draw(LIGHT_SEEDS.unavailable.entity);
     expect(el.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("---");
     expect(screen.getByText("Unavailable", { selector: ".fd-sr" })).toBeTruthy();
-    const key = screen.getByRole("button", { name: "Shelf strip" });
+    const key = screen.getByRole("button", { name: "Shelf strip, unavailable" });
     expect(key.getAttribute("aria-disabled")).toBe("true");
     expect(key.hasAttribute("data-wide")).toBe(true);
     expect(screen.queryByRole("slider", { name: "Shelf strip brightness", hidden: true })).toBeNull();

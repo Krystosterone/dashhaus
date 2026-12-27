@@ -160,6 +160,17 @@ describe("Screen", () => {
 });
 
 describe("Key", () => {
+  it("claims no off for a latching key that can't act: only that it is on, or nothing", () => {
+    const said = (pressed: boolean, unavailable: boolean) => {
+      const { container, unmount } = render(<Key label="Lamp" pressed={pressed} unavailable={unavailable} onPress={() => {}}>{null}</Key>);
+      const state = container.querySelector("button")!.getAttribute("aria-pressed");
+      expect(container.querySelector(".fd-led")?.getAttribute("data-lit")).toBe(String(pressed));
+      unmount();
+      return state;
+    };
+    expect([said(false, false), said(true, true), said(false, true)]).toEqual(["false", "true", null]);
+  });
+
   it("lies flat while unavailable but stays focusable: a tap does nothing, a hold still opens the details", () => {
     vi.useFakeTimers();
     const onPress = vi.fn();

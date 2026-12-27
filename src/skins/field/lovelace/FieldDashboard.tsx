@@ -1,7 +1,8 @@
 import { createContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useActionStatus } from "@dashhaus/core/lovelace/skin";
-import { MAIN_PAGE, resolveNav, sectionAnchors, useRowLayout, useSensorCard } from "@dashhaus/core/lovelace";
+import { MAIN_PAGE, resolveNav, sectionAnchors, useNoticeFocus, useRowLayout, useSensorCard } from "@dashhaus/core/lovelace";
 import type { NavEntry, PanelInfo } from "@dashhaus/core/lovelace";
 import { useDashboardNav } from "@dashhaus/core/lovelace";
 import { renderCard, rowItems } from "@dashhaus/core/lovelace/schema";
@@ -101,22 +102,44 @@ function LiveModule({ item, footprint }: LiveProps) {
   return renderCard(LIVE, item, item.footprint ?? footprint);
 }
 
-/** The latest command Home Assistant rejected, with Retry when repeating it is safe, and Dismiss. */
+/** The panel open over the dashboard `anchor` is in, if any, followed while `watch` holds. */
+function useOpenPanel(anchor: RefObject<HTMLElement | null>, watch: boolean): Element | null {
+  const [panel, setPanel] = useState<Element | null>(null);
+  useLayoutEffect(() => {
+    const root = anchor.current?.getRootNode();
+    if (!watch || !(root instanceof Document || root instanceof ShadowRoot)) return;
+    const find = () => setPanel(root.querySelector("dialog.fd-panel[open]"));
+    find();
+    const observer = new MutationObserver(find);
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+    return () => { observer.disconnect(); setPanel(null); };
+  }, [anchor, watch]);
+  return panel;
+}
+
+/**
+ * The latest command Home Assistant rejected, with Retry when repeating it is safe, and Dismiss. It docks on the page,
+ * or in the panel open over it, which hides the page and takes its focus.
+ */
 function ActionNotice() {
   const status = useActionStatus();
+  const anchor = useRef<HTMLSpanElement>(null);
+  const panel = useOpenPanel(anchor, status != null);
+  const focus = useNoticeFocus(status != null);
   if (!status) return null;
   const { title, detail, canRetry, retrying } = status;
-  return (
+  const notice = (
     <div className="fd-notice" role="alert" aria-label="Home Assistant action failed">
       <p className="fd-notice-t"><strong>{title}</strong><span>{detail}</span></p>
-      <div className="fd-notice-keys">
+      <div className="fd-notice-keys" {...focus}>
         {canRetry && (
-          <Key label={retrying ? "Retrying" : "Retry"} caption={retrying ? "Retrying" : "Retry"} disabled={retrying} onPress={status.retry}>{null}</Key>
+          <Key label={retrying ? "Retrying" : "Retry"} caption={retrying ? "Retrying" : "Retry"} unavailable={retrying} onPress={status.retry}>{null}</Key>
         )}
         <Key label="Dismiss" caption="Dismiss" onPress={status.dismiss}>{null}</Key>
       </div>
     </div>
   );
+  return <><span ref={anchor} hidden />{panel ? createPortal(notice, panel) : notice}</>;
 }
 
 /** A page's titled rows, in order, each with its id: two rows of one title still get one id each. */

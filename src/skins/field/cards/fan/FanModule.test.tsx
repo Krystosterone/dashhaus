@@ -76,7 +76,7 @@ describe("FanModule", () => {
     expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
     expect(screen.queryByRole("slider")).toBeNull();
     expect(container.querySelector(".fd-key-cap")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Garage fan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Garage fan, unavailable" }));
     expect(onToggle).not.toHaveBeenCalled();
   });
 

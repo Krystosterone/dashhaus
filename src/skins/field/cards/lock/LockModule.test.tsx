@@ -65,8 +65,37 @@ describe("LockModule", () => {
   it("is urgent while jammed, and its key locks again", () => {
     const { container, keys, onLock } = draw(LOCK_SEEDS.jammed.entity);
     expect(container.querySelector(".fd-warn[data-block]")?.textContent).toContain("Jammed");
+    // Its name holds what the key prints, whole, for voice control.
+    expect(keys()[0].getAttribute("aria-label")).toBe("Lock again, Garage side door");
     fireEvent.click(keys()[0]);
     expect(onLock).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers nothing to press where it is view only: its key says the state, its LED that it's locked", () => {
+    const { keys } = draw(LOCK_SEEDS.locked.entity, { readOnly: true });
+    expect(keys()[0].getAttribute("aria-label")).toBe("Front door, locked");
+    expect(keys()[0].getAttribute("aria-disabled")).toBe("true");
+    expect(keys()[0].querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
+  });
+
+  it("keeps the keyboard in the panel: on the close key once a question or keypad goes, on Enter while it checks", async () => {
+    const close = (name: string) => screen.getByRole("button", { name: `Close ${name} details`, hidden: true });
+    const { unmount } = draw(LOCK_SEEDS.locked.entity, { defaultAction: "unlock" });
+    const cancel = screen.getByRole("button", { name: "Cancel", hidden: true });
+    expect(document.activeElement).toBe(cancel);
+    fireEvent.click(cancel);
+    expect(document.activeElement).toBe(close("Front door"));
+    unmount();
+
+    let answer!: (outcome: "wrong_code") => void;
+    draw(LOCK_SEEDS.code.entity, { defaultAction: "unlock", onUnlock: () => new Promise((resolve) => { answer = resolve; }) });
+    fireEvent.click(screen.getByRole("button", { name: "1", hidden: true }));
+    const enter = screen.getByRole<HTMLButtonElement>("button", { name: "Enter code", hidden: true });
+    enter.focus();
+    fireEvent.click(enter);
+    expect([enter.disabled, enter.getAttribute("aria-disabled")]).toEqual([false, "true"]);
+    await act(async () => { answer("wrong_code"); });
+    expect(document.activeElement).toBe(enter);
   });
 
   it("prints a low battery on the plate in place of the area", () => {

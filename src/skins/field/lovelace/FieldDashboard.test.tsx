@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HassEntities } from "@dashhaus/core";
 import { renderConnected } from "@dashhaus/core/testing";
@@ -35,6 +35,29 @@ describe("FieldDashboard quiet", () => {
     await waitFor(() => expect(screen.getByText("Sunday Morning")).toBeTruthy());
     expect(document.querySelector(".fd-mp-prog")).toBeNull();
     expect(document.querySelector(".fd-mp-clock")).toBeNull();
+  });
+});
+
+describe("FieldDashboard rejected command", () => {
+  const lamp = { "light.kitchen": { entity_id: "light.kitchen", state: "on", attributes: { friendly_name: "Kitchen light", supported_color_modes: ["onoff"] } } } as HassEntities;
+
+  it("says so in the panel open over the page, and back on the page once it closes", async () => {
+    const config = parseFieldConfig({ cards: ["light.kitchen"] });
+    const live = renderConnected(<FieldDashboard rows={config.rows ?? []} footprint={config.footprint} nav={false} />, lamp);
+    live.callService.mockRejectedValue(new Error("rejected"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Kitchen light" })).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Kitchen light details" }));
+    const panel = document.querySelector<HTMLElement>("dialog.fd-panel")!;
+    const key = panel.querySelector<HTMLElement>('.fd-key[aria-label="Kitchen light"]')!;
+    key.focus();
+    await act(async () => { fireEvent.click(key); });
+    await waitFor(() => expect(panel.querySelector(".fd-notice")).not.toBeNull());
+    expect(document.querySelectorAll(".fd-notice")).toHaveLength(1);
+    act(() => { panel.removeAttribute("open"); });
+    await waitFor(() => expect(panel.querySelector(".fd-notice")).toBeNull());
+    expect(document.querySelectorAll(".fd-notice")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(document.querySelector(".fd-notice")).toBeNull());
   });
 });
 

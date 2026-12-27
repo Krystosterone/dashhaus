@@ -94,7 +94,7 @@ export function DysonModule({ entity: e, footprint = "standard", history, onTogg
   const at = speed ?? 1;
   const controls = (where: "m" | "p") => (
     <ModuleRow className="fd-dy-row" solo={!faded}>
-      <Key label={e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!faded && !unav ? (on ? "On" : "Off") : undefined}>
+      <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!faded && !unav ? (on ? "On" : "Off") : undefined}>
         <IconDyson />
       </Key>
       {faded && (
@@ -161,7 +161,7 @@ export function DysonModule({ entity: e, footprint = "standard", history, onTogg
       pict={pict}
       read={read}
       meta={meta}
-      lead={<Key label={e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel}><IconDyson /></Key>}
+      lead={<Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel}><IconDyson /></Key>}
       controls={controls}
       aside={aside}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: dysonAbilities(e) }}

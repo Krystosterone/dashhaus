@@ -411,7 +411,10 @@
   touch-action: manipulation;
 }
 button.fd-pic { cursor: pointer; }
-button.fd-pic:focus-visible { outline: 2px solid var(--fd-focus); outline-offset: 2px; }
+/* Its focus ring is drawn on the window itself: the well it sits in clips one outside it, and the well is dark in both
+   finishes, so the ring is the screen's ink, with a dark line inside it for a bright frame. */
+button.fd-pic:focus-visible { outline: 2px solid transparent; outline-offset: -2px; }
+button.fd-pic:focus-visible .fd-pic-i::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--fd-screen-ink); border-radius: inherit; box-shadow: inset 0 0 0 1px var(--fd-screen); }
 .fd-pic-i { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: inherit; background: var(--fd-screen); transition: transform var(--fd-press) var(--fd-ease-out); }
 button.fd-pic:active .fd-pic-i { transform: scale(0.98); }
 /* The frame fills the window, never its own size: a 9:16 still in a 16:9 window, or 3:4 artwork in a square one,
