@@ -37,7 +37,6 @@ const removeField = (copy: string) => {
     .replace(", fieldStorybook", ""), "Field"));
   writeChanged(copy, "dashboard.config.mjs", (source) => source.replace(/\n {4}\{\n {6}path: "dashhaus-field",[\s\S]*?\n {4}\},/, ""));
   writeChanged(copy, "spec/deploy.md", (source) => source.replace(/\n## The field dashboard[\s\S]*?(?=\n## |\n?$)/i, ""));
-  writeChanged(copy, "spec/cards.md", (source) => source.replace(/\n### Field [^\n]*(?:module|Card)\n[\s\S]*?(?=\n## |\n### )/gi, ""));
   writeChanged(copy, "scripts/generated-skins.js", (source) => source.replace(/^ {2}\{ id: "field".*\n/m, ""));
 };
 
@@ -105,7 +104,6 @@ describe("new-skin", () => {
       }
       expect(readFileSync(join(copy, "scripts/generated-skins.js"), "utf8")).toContain('{ id: "field"');
       expect(readFileSync(join(copy, "spec/deploy.md"), "utf8").match(/^## The Field dashboard$/gm)).toHaveLength(1);
-      expect(readFileSync(join(copy, "spec/cards.md"), "utf8").match(/^### Field .* Card$/gm)).toHaveLength(FIELD_DOMAINS.length);
     }, 300_000);
   });
 });

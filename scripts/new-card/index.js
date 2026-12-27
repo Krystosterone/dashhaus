@@ -153,33 +153,10 @@ edit(fixtures, after(markers.mapperImports, fill(`import { __name__FromHass } fr
 `)));
 edit(fixtures, after(markers.fixtures, fill(`  { domain: "__label__", fixture: __name__, map: __name__FromHass, keepsState: ${!reading} },`)));
 
-// The per-card spec, for the author to finish.
-edit(seams.cardsDoc, before(markers.cardsDoc, fill(reading ? `## Using the __label__ card
+// Its spec: what the author decides, which no test, type or story can say.
+edit(seams.cardsDoc, before(markers.cardsDoc, fill(`## Using the __label__ card
 
-One \`__domain__.*\` reading:
-
-\`\`\`tsx
-<__Name__Tile entity={entity} history={today} />
-<Ha__Name__Tile entityId="__domain__.living_room" />
-\`\`\`
-
-- **A reading:** a bare icon, the figure as a readout with no container, and no glow. Tap the reading or the name for the sheet.
-- **Status line:** the area.
-- **Unavailable:** \`unknown\`, \`unavailable\` and a missing entity say Unavailable and hide the last value; a state that isn't a number is "No reading yet".
-- **Featured and sheet:** today's readings by hour, with the low and the high.
-
-` : `## Using the __label__ card
-
-One \`__domain__.*\` entity, switched on and off:
-
-\`\`\`tsx
-<__Name__Tile entity={entity} history={today} onToggle={toggle} />
-<Ha__Name__Tile entityId="__domain__.bedroom" />
-\`\`\`
-
-- **Switching:** the orb and the pill both toggle it. Both are raised buttons when off and take the card's tint when on (a state: no bloom, no glow).
-- **Status line:** the area. It never says On or Off; that's the pill's word.
-- **Sheet:** press and hold the orb, or tap the name, for today's history.
+- **Generated:** write here what this card decides, and why, where no test, type or story can say it.
 
 `)));
 
@@ -225,7 +202,7 @@ Next:
   2. Make it the ${words}: fields in ${packageFile("core", `src/entities/${name}/types.ts`)}, the card in ${Name}Card.tsx,
      attributes in ${packageFile("core", `src/ha/mappers/${name}.ts`)}${reading ? "" : `, services in ${packageFile("core", `src/ha/actions/${name}.ts`)}`}
   3. Draw its icon in ${SKIN}/cards/${name}/icons.tsx
-  4. Finish "Using the ${words} card" in ${seams.cardsDoc}
+  4. Write what it decides, and why, under "Using the ${words} card" in ${seams.cardsDoc}
   5. Its Lovelace card: its YAML keys in ${seams.orb.config} and ${seams.deployDoc}${placed ? "" : `,
      and its place in the automatic layout, ${seams.orb.auto}`}${sharesDomain ? `
      (${domain}.* already has a card, so a card picks this one with \`card: ${name}\`, or without it

@@ -116,14 +116,6 @@ export type { Ha__Skin____Name__CardProps } from "./ha/Ha__Skin____Name__Card";
   if (change.exists(`${SKIN}/ha/Empty.stories.tsx`)) change.remove(`${SKIN}/ha/Empty.stories.tsx`);
 
   change.edit(study ? studies.designDoc(skin) : seams.skinDoc(skin), (source) => `${source.trimEnd()}\n\n## ${Label}\n\nThe generated ${words} Card shows its normalized state and a truthful primary reading. ${pressed.length ? `Its neutral actions are ${pressed.map((action) => `\`${card.labelOf(action)}\``).join(", ")}${guarded.length ? `; ${guarded.map(({ action }) => `\`${card.labelOf(action)}\``).join(", ")} ${guarded.some(({ asks }) => asks) ? "ask first or take a code" : "take a code"}, answered in Details` : ""}.` : "It starts read-only because its shared actions need domain-specific input."}${leftOutSaid} Replace the placeholder glyph and detail facts during bespoke design.\n`);
-  // spec/cards.md describes the shipped skins' cards; a study's stay in its own design rules.
-  if (!study) change.edit(seams.cardsDoc, (source) => {
-    const at = source.indexOf(`## Using the ${words} card`);
-    if (at === -1) return source;
-    const next = source.indexOf("\n## ", at + 1);
-    const end = next === -1 ? source.length : next + 1;
-    return `${source.slice(0, end).trimEnd()}\n\n### ${Section} ${words} Card\n\n\`${Skin}${Name}Card\` is the ${Section} skin's neutral drawing of the shared \`${Name}Entity\`; \`Ha${Skin}${Name}Card\` connects the same \`useHa${Name}\` hook. See [${skin}.md](${skin}.md#${words.replace(/ /g, "-")}).\n\n${source.slice(end)}`;
-  });
   // The Examples page draws every Card's seeds, a section each (a hand-composed page has no markers and is left alone).
   const examples = `${SKIN}/dashboards/Examples.stories.tsx`;
   if (change.read(examples).includes(markers.exampleImports)) {
