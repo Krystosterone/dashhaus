@@ -88,7 +88,7 @@ export function LockModule({ entity: e, footprint = "standard", onLock, onUnlock
   const icon = <IconLock open={!unav && !locked && e.state !== "locking"} alert={jammed} />;
   const key = (wide: boolean) => (
     <Key
-      label={unav ? `${e.name}, unavailable` : moving ? `${e.name}, ${word.toLowerCase()}` : locked ? `Unlock ${e.name}: asks first` : `Lock ${e.name}`}
+      label={unav ? `${e.name}, unavailable` : moving ? `${e.name}, ${word.toLowerCase()}` : ro ? `${e.name}, ${word.toLowerCase()}` : locked ? `Unlock ${e.name}: asks first` : jammed ? `${verb}, ${e.name}` : `Lock ${e.name}`}
       led={!unav && locked}
       unavailable={unav || moving || ro}
       onPress={press}

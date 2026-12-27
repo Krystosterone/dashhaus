@@ -1,5 +1,5 @@
-import { createContext, isValidElement, useContext, useEffect, useId, useRef } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import { useKeypad, usePress } from "@dashhaus/core/primitives";
 import { useSettled } from "@dashhaus/core/hooks";
 import type { Picture as PictureLifecycle } from "@dashhaus/core/hooks";
@@ -152,7 +152,9 @@ export interface KeyProps {
 
 /** A key: flat-topped and just raised, so you press it. A latching key's LED is lit while it's pressed. */
 export function Key({ label, pressed, led, chosen, disabled, unavailable, onPress, onHold, wide, caption, children }: KeyProps) {
-  const press = usePress({ onPress: chosen ? () => {} : onPress, onHold, pressed: pressed ?? chosen, disabled, unavailable });
+  // One that can't act and isn't on says only that it is unavailable: `not pressed` would claim an off nobody reported.
+  const latched = unavailable && !pressed ? undefined : pressed;
+  const press = usePress({ onPress: chosen ? () => {} : onPress, onHold, pressed: latched ?? chosen, disabled, unavailable });
   const lit = pressed ?? led;
   return (
     <button className="fd-key" aria-label={label} data-wide={wide || caption ? "" : undefined} data-chosen={chosen || undefined} {...press}>
@@ -799,6 +801,22 @@ export function Today({ legend = "Today", summary, label, samples = NO_HOURS, cu
    word is core's (`@dashhaus/core/entities/guard`, the domain's own words), printed bare: Field ends no in-progress
    word or warning in punctuation (spec/field.md → Type). */
 
+/**
+ * A question or a keypad that leaves an open panel while it holds the focus (answered or cancelled) gives it to the
+ * panel's close key, where a panel's focus starts, rather than dropping it on the page. While it is busy its keys lie
+ * flat but keep the focus (`unavailable`, never `disabled`).
+ */
+function useFocusBack(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => {
+      const panel = el?.closest("dialog");
+      const root = el?.getRootNode() as Document | ShadowRoot | undefined;
+      if (panel?.open && el?.contains(root?.activeElement ?? null)) panel.querySelector<HTMLElement>(".fd-key--close")?.focus();
+    };
+  }, [ref]);
+}
+
 export interface ConfirmProps {
   /** The question, as the block's legend: "Unlock Front door?" */
   question: string;
@@ -828,6 +846,7 @@ export interface ConfirmProps {
 export function Confirm({ question, detail, action, actionLabel = action, icon, busy, waiting = WAITING, error, onConfirm, onCancel }: ConfirmProps) {
   const uid = useId();
   const settled = useSettled();
+  const root = useRef<HTMLDivElement>(null);
   // Cancel takes focus: marked for a panel that opens on the question, focused for one already open.
   const keys = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -835,13 +854,14 @@ export function Confirm({ question, detail, action, actionLabel = action, icon, 
     cancel?.setAttribute("data-autofocus", "");
     if (cancel?.closest("dialog")?.open) cancel.focus();
   }, []);
+  useFocusBack(root);
   return (
-    <div className="fd-cf" role="group" aria-labelledby={`${uid}-q`} aria-describedby={`${uid}-d`}>
+    <div className="fd-cf" ref={root} role="group" aria-labelledby={`${uid}-q`} aria-describedby={`${uid}-d`}>
       <Legend id={`${uid}-q`}>{question}</Legend>
       <p className="fd-hint" id={`${uid}-d`} role="status">{busy ? waiting : error ? <Warn>{error}</Warn> : detail}</p>
       <div className="fd-cf-keys" ref={keys}>
         <Key label="Cancel" wide caption="Cancel" onPress={onCancel}><IconCancel /></Key>
-        <Key label={actionLabel} wide caption={action} disabled={busy} onPress={() => { if (settled() && !busy) onConfirm(); }}>{icon}</Key>
+        <Key label={actionLabel} wide caption={action} unavailable={busy} onPress={() => { if (settled()) onConfirm(); }}>{icon}</Key>
       </div>
     </div>
   );
@@ -869,6 +889,7 @@ const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 export function Keypad({ prompt, text, onSubmit, onCancel }: KeypadProps) {
   const uid = useId();
   const { code, error, busy, press, back, submit, rootProps, inputProps } = useKeypad({ text, onSubmit });
+  useFocusBack(rootProps.ref);
   const places = Math.max(4, code.length);
   const status = busy ? CHECKING_CODE
     : error === "wrong" ? <Warn>{WRONG_CODE}</Warn>
@@ -892,10 +913,10 @@ export function Keypad({ prompt, text, onSubmit, onCancel }: KeypadProps) {
         </div>
       )}
       <div className="fd-pad-keys">
-        {DIGITS.map((d) => <Key key={d} label={d} wide disabled={busy} onPress={() => press(d)}><span className="fd-key-fig">{d}</span></Key>)}
-        <Key label="Delete" wide disabled={busy} unavailable={!code} onPress={back}><IconDelete /></Key>
-        <Key label="0" wide disabled={busy} onPress={() => press("0")}><span className="fd-key-fig">0</span></Key>
-        <Key label="Enter code" wide disabled={busy} unavailable={!code} onPress={() => void submit()}><IconEnter /></Key>
+        {DIGITS.map((d) => <Key key={d} label={d} wide unavailable={busy} onPress={() => press(d)}><span className="fd-key-fig">{d}</span></Key>)}
+        <Key label="Delete" wide unavailable={busy || !code} onPress={back}><IconDelete /></Key>
+        <Key label="0" wide unavailable={busy} onPress={() => press("0")}><span className="fd-key-fig">0</span></Key>
+        <Key label="Enter code" wide unavailable={busy || !code} onPress={() => void submit()}><IconEnter /></Key>
       </div>
       <Key label="Cancel" wide caption="Cancel" onPress={onCancel}>{null}</Key>
     </div>

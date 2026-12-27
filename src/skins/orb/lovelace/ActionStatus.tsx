@@ -1,17 +1,11 @@
-import { useLayoutEffect, useRef } from "react";
+import { useNoticeFocus } from "@dashhaus/core/lovelace";
 import { useActionStatus } from "@dashhaus/core/lovelace/skin";
 import "./ActionStatus.css";
 
 /** One dashboard-level recovery surface for the latest rejected Home Assistant action. */
 export function ActionStatus() {
   const status = useActionStatus();
-  const previous = useRef<HTMLElement | null>(null);
-  const visible = status != null;
-  useLayoutEffect(() => {
-    if (visible) return;
-    previous.current?.focus();
-    previous.current = null;
-  }, [visible]);
+  const focus = useNoticeFocus(status != null);
   if (!status) return null;
   const { title, detail, canRetry, retrying } = status;
 
@@ -26,20 +20,7 @@ export function ActionStatus() {
           <strong aria-hidden="true">{title}</strong>
           <span aria-hidden="true">{detail}</span>
         </span>
-        <span
-          className="ha-action-buttons"
-          onPointerDown={() => { previous.current = null; }}
-          onFocus={({ target, currentTarget, relatedTarget }) => {
-            if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) {
-              previous.current = target.matches(":focus-visible") ? relatedTarget : null;
-            }
-          }}
-          onBlur={({ currentTarget, relatedTarget }) => {
-            // Switching windows blurs the button without moving focus within the page.
-            if (!relatedTarget && !currentTarget.ownerDocument.hasFocus()) return;
-            if (!(relatedTarget instanceof Node && currentTarget.contains(relatedTarget))) previous.current = null;
-          }}
-        >
+        <span className="ha-action-buttons" {...focus}>
           {canRetry && (
             // Keep keyboard focus here if Home Assistant rejects the retry too.
             <button

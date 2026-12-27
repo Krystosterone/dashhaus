@@ -76,7 +76,7 @@ export function LightModule({ entity: e, footprint = "standard", history, onTogg
   const faded = dimmable && !unav;
   const controls = (where: "m" | "p") => (
     <ModuleRow className="fd-lt-row" solo={!faded}>
-      <Key label={e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!dimmable && !unav ? word : undefined}>
+      <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!dimmable && !unav ? word : undefined}>
         <IconBulb />
       </Key>
       {faded && (
@@ -123,7 +123,7 @@ export function LightModule({ entity: e, footprint = "standard", history, onTogg
       pict={pict}
       read={read}
       meta={meta}
-      lead={<Key label={e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={openPanel}><IconBulb /></Key>}
+      lead={<Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={openPanel}><IconBulb /></Key>}
       controls={controls}
       aside={aside}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: lightAbilities(e) }}

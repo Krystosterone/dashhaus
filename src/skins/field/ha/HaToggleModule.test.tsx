@@ -30,7 +30,7 @@ describe("HaToggleModule", () => {
     const live = renderConnected(<HaToggleModule entityId="input_boolean.guest_mode" icon="guest" description="Lets visitors on the Wi-Fi." loadHistory={false} defaultOpen />, raw);
     await waitFor(() => expect(screen.getByText("Lets visitors on the Wi-Fi.")).toBeTruthy());
     // The module's key and the panel's, which is open.
-    const keys = () => screen.getAllByRole("button", { name: "Guest", hidden: true }) as HTMLButtonElement[];
+    const keys = () => screen.getAllByRole("button", { name: /^Guest(, unavailable)?$/, hidden: true }) as HTMLButtonElement[];
     expect(keys().map((key) => key.getAttribute("aria-disabled"))).toEqual([null, null]);
     act(() => live.emit({ ...raw, "input_boolean.guest_mode": { ...raw["input_boolean.guest_mode"], state: "unavailable" } }));
     await waitFor(() => expect(live.container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("unavailable"));

@@ -16,6 +16,9 @@
   background: var(--fd-module);
   box-shadow: var(--fd-panel-shadow);
 }
+/* In an open panel it docks there, at the foot of what the panel shows; a question or a keypad says its own failure. */
+.fd-panel > .fd-notice { margin: 0 16px 16px; }
+.fd-panel:has(.fd-cf, .fd-pad) > .fd-notice { display: none; }
 .fd-notice-t { flex: 1 1 220px; display: grid; gap: 2px; margin: 0; font-size: 12px; line-height: 1.35; }
 .fd-notice-t strong { font-weight: 600; letter-spacing: 0.02em; }
 .fd-notice-t span { color: var(--fd-ink-2); }

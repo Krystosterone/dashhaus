@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { FieldDashboard } from "./FieldDashboard";
@@ -7,7 +7,7 @@ import { parseFieldConfig } from "./config";
 import type { ModuleConfig } from "./config";
 import { areaColumns, areaName, areaRows, autoModules, energyModules } from "./auto";
 import { areaOrder, outsideArea } from "@dashhaus/core/lovelace/layout";
-import { HaProvider, useHaSelector } from "@dashhaus/core";
+import { HaProvider, useHaSelector, useHaStatus, useHaStore } from "@dashhaus/core";
 import { createHaStore } from "@dashhaus/core";
 import { DEMO_ENERGY_PREFS, DEMO_WALL_HOUSE, DEMO_WALL_HOUSE_ORDERED, DEMO_WALL_HOUSE_WORST_CASE, createDemoHaTransport, createDemoHouseTransport, createDemoWallHouseTransport, demoWallInput } from "@dashhaus/core/demo";
 import type { DemoWallHouse } from "@dashhaus/core/demo";
@@ -114,6 +114,25 @@ function Automatic() {
 function AutomaticHouse() {
   const store = useMemo(() => createHaStore(createDemoHouseTransport()), []);
   return <HaProvider store={store}><Automatic /></HaProvider>;
+}
+
+/** Sends one command, which Home Assistant refuses. */
+function Refused({ children }: { children: ReactNode }) {
+  const store = useHaStore();
+  const status = useHaStatus();
+  const sent = useRef(false);
+  useEffect(() => {
+    if (status !== "connected" || sent.current) return;
+    sent.current = true;
+    void store.callService("light", "toggle", { entity_id: "light.ceiling" }).catch(() => undefined);
+  }, [status, store]);
+  return children;
+}
+
+function ActionFailureExample() {
+  const store = useMemo(() => createHaStore({ ...createDemoHaTransport(ENTITIES), callService: async () => { throw new Error("Demo action rejected"); } }), []);
+  const rows = useMemo(() => areaRows(ITEMS.slice(0, 2)), []);
+  return <HaProvider store={store}><Refused><FieldDashboard title="Home" rows={rows} footprint="standard" now={NOW} /></Refused></HaProvider>;
 }
 
 /** A panel's frame, at its real size: what is past its height is past the fold, and scrolls inside. */
@@ -383,3 +402,5 @@ export const AutomaticWallWide: Story = { name: "Automatic layout, wall panel, w
  * own beside the first, and the rest follow two by two in area order, each still one area under its legend.
  */
 export const AutomaticWallPortrait: Story = { name: "Automatic layout, wall panel, portrait", render: () => <WallHouse label="Wall panel, portrait" width={800} height={1280} /> };
+/** Home Assistant refused a command: what it was, Retry where repeating it is safe, and Dismiss. Open a module's panel, and it says so there. */
+export const ActionFailure: Story = { name: "Action failure and retry", render: () => <ActionFailureExample /> };

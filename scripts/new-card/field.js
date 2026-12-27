@@ -135,7 +135,7 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
       const ifAsks = card.whenExpr(when);
       return `    <Key key="${action}" label={\`${label} \${e.name}\${${ifAsks} ? ": asks first" : ""}\`} unavailable={unav} onPress={() => (${ifAsks} ? ask("${keyOf(action)}") : void guard.attempt("${keyOf(action)}"))} onHold={${hold}} wide={wide} caption={wide && !unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
     }
-    if (action === "onToggle" && toggle) return `    <Key key="${action}" label={e.name} pressed={on} unavailable={unav} onPress={() => ${action}?.()} onHold={${hold}} wide={wide} caption={wide && !unav ? (on ? "On" : "Off") : undefined}><Icon${Name} /></Key>,`;
+    if (action === "onToggle" && toggle) return `    <Key key="${action}" label={unav ? \`\${e.name}, unavailable\` : e.name} pressed={on} unavailable={unav} onPress={() => ${action}?.()} onHold={${hold}} wide={wide} caption={wide && !unav ? (on ? "On" : "Off") : undefined}><Icon${Name} /></Key>,`;
     if (asks || takes === "code") return `    <Key key="${action}" label={\`${label} \${e.name}${asks ? ": asks first" : ""}\`} unavailable={unav} onPress={() => ${asks ? "ask" : "attempt"}("${keyOf(action)}")} onHold={${hold}} wide={wide} caption={wide && !unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
     return `    <Key key="${action}" label={\`${label} \${e.name}\`} unavailable={unav} onPress={() => ${action}?.()} onHold={${hold}} wide={wide} caption={wide && !unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
   });

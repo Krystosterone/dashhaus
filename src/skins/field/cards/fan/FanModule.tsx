@@ -76,7 +76,7 @@ export function FanModule({ entity: e, footprint = "standard", history, onToggle
   const at = speed ?? 1;
   const controls = (where: "m" | "p") => (
     <ModuleRow className="fd-fn-row" solo={!faded}>
-      <Key label={e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!faded && !unav ? fanWord(e) : undefined}>
+      <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!faded && !unav ? fanWord(e) : undefined}>
         <IconFan />
       </Key>
       {faded && (
@@ -117,7 +117,7 @@ export function FanModule({ entity: e, footprint = "standard", history, onToggle
       pict={pict}
       read={read}
       meta={meta}
-      lead={<Key label={e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel}><IconFan /></Key>}
+      lead={<Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel}><IconFan /></Key>}
       controls={controls}
       aside={aside}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: fanAbilities(e) }}

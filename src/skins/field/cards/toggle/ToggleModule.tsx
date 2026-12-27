@@ -51,7 +51,7 @@ export function ToggleModule({ entity: e, footprint = "standard", history, onTog
     : undefined;
   // Square at the head of a compact row; across the row in a module and the panel, with its state word.
   const key = (wide: boolean) => (
-    <Key label={e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={details.openDetails} wide={wide} caption={wide && !unav ? toggleWord(e) : undefined}>
+    <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={details.openDetails} wide={wide} caption={wide && !unav ? toggleWord(e) : undefined}>
       <IconMode icon={e.icon} />
     </Key>
   );
