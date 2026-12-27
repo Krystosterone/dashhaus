@@ -29,7 +29,7 @@ const meta = {
     seed: { control: "select", options: SEEDS, description: "Example sock" },
     width: { control: { type: "range", min: 160, max: 640, step: 2 }, description: "Container width in px" },
     footprint: { control: "inline-radio", options: ["compact", "standard", "featured"] },
-    showControl: { control: "boolean", description: "Compact only: show the readings in the row (off: the row opens details)" },
+    showControl: { control: "boolean", description: "Compact only: give the reading its own Details button. When off, tap anywhere in the row." },
     name: { control: "text" },
     defaultOpen: { control: "boolean", description: "Open the detail sheet on load" },
   },
@@ -123,9 +123,15 @@ export const Compact: Story = {
   parameters: { layout: "padded", controls: { include: ["width"] } },
   args: { width: 360 },
   render: ({ width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {SEEDS.map((seed) => <DemoTile key={seed} seed={seed} footprint="compact" />)}
-      {SEEDS.map((seed) => <DemoTile key={`${seed}-bare`} seed={seed} footprint="compact" showControl={false} />)}
+    <div data-compact-modes="" style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
+      {[true, false].map((showControl) => (
+        <figure key={String(showControl)} style={{ display: "grid", gap: 8, width, maxWidth: "100%", margin: 0 }}>
+          <figcaption style={{ font: "500 13px var(--font)", color: "var(--ink-2)" }}>
+            {showControl ? "Reading button" : "Whole row"}
+          </figcaption>
+          {SEEDS.map((seed) => <DemoTile key={seed} seed={seed} footprint="compact" showControl={showControl} />)}
+        </figure>
+      ))}
     </div>
   ),
 };

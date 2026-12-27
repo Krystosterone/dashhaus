@@ -29,7 +29,7 @@
 
 /* Give both readings a caption when the name still has room. */
 @container hd (min-width: 350px) {
-  .sw.hd--compact:not([data-control="off"]) .hd-slot:has(.sw-bar) { width: 162px; }
+  .sw.hd--compact .hd-slot:has(.sw-bar) { width: 162px; }
   .sw.hd--compact .sw-bar { column-gap: 16px; padding-inline-end: 6px; }
   .sw.hd--compact :is(.sw-t, .sw-h) { display: grid; row-gap: 3px; }
   .sw.hd--compact .sw-h { border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }

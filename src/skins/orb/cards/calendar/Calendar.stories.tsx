@@ -27,7 +27,7 @@ const meta = {
     seed: { control: "select", options: SEEDS, description: "Example calendar" },
     width: { control: { type: "range", min: 160, max: 640, step: 2 }, description: "Container width in px" },
     footprint: { control: "inline-radio", options: ["compact", "standard", "featured"] },
-    showControl: { control: "boolean", description: "Compact only: show when in the row (off: the row opens details)" },
+    showControl: { control: "boolean", description: "Compact only: give the reading its own Details button. When off, tap anywhere in the row." },
     defaultOpen: { control: "boolean", description: "Open the detail sheet on load" },
   },
   args: { seed: "normal", width: SIZES.M, footprint: "standard" },

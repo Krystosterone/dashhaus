@@ -41,7 +41,7 @@ __leftOut__
       value={word}
       readout={{ value: unav ? null : word, duplicate: true, word: true }}
       onClose={onClose}__closeFocus__
-      control={__control__}
+      __slotProp__
       facts={{ start: __factsStart____factsEnd__ }}
     >
 __sheetBlocks__

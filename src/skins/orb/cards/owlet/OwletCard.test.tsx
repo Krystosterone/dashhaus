@@ -118,6 +118,7 @@ describe("OwletCard", () => {
     // spec/cards.md → a warning's words fit a row (13 characters, `ALERT_WORD`); the details' list says each in full.
     expect(screen.getByRole("alert").querySelector(".hd-sr")?.textContent).toBe("Nova. Critical oxygen, 98 percent. Low heart rate, 71 beats per minute");
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Critical O₂ · 98% O₂ · Low pulse");
+    expect(container.querySelector(".hd-sub .hd-whole")?.textContent).toBe(" · 98% O₂");
   });
 
   it("pairs two different alerts with both figures in a standard alarm pill", () => {
@@ -154,7 +155,7 @@ describe("OwletCard", () => {
     expect(container.querySelector(".hd-sub")?.textContent).toBe(word);
     rerender(<OwletCard entity={{ ...entity, alerts: ["sock_off"] }} footprint="compact" showControl={false} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Sock off");
-    expect(container.querySelector(".hd-val")?.textContent).toBe(word);
+    expect(container.querySelector(".hd-unav")?.textContent).toBe(word);
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Sock off");
   });
 
@@ -184,7 +185,8 @@ describe("OwletCard", () => {
   it("keeps the sleep state on a compact row's status line, after any warning", () => {
     const status = (entity: OwletEntity) => render(<OwletCard entity={entity} footprint="compact" />).container.querySelector(".hd-area")?.textContent;
     expect(status(sock)).toBe("Deep sleep");
-    expect(status({ ...sock, live: false, lastUpdated: "11:49" })).toBe("Deep sleep");
+    expect(status({ ...sock, live: false, lastUpdated: "11:49" })).toBe("Was in deep sleep");
+    expect(status({ ...sock, state: "awake", live: false })).toBe("Was awake");
     expect(status({ ...sock, alerts: ["low_battery"] })).toBe("Battery low · Deep sleepDeep");
     const off = render(<OwletCard entity={{ ...sock, baseOn: false }} footprint="compact" />).container;
     expect(off.querySelector(".hd-accessory .ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
@@ -192,7 +194,7 @@ describe("OwletCard", () => {
     // The time belongs to the compact warning, including on a 12-hour clock.
     for (const [lastUpdated, time] of [["11:49\u00a0AM", "11:49\u00a0AM"], ["Fri 6:30\u00a0PM", "6:30\u00a0PM"]]) {
       const { container } = render(<OwletCard entity={{ ...sock, live: false, lastUpdated }} footprint="compact" />);
-      expect(container.querySelector(".hd-area")?.textContent).toBe("Deep sleep");
+      expect(container.querySelector(".hd-area")?.textContent).toBe("Was in deep sleep");
       expect(container.querySelector(".hd-slot .hd-warn")?.textContent).toBe("Stopped " + time);
     }
   });
@@ -200,6 +202,7 @@ describe("OwletCard", () => {
   it("puts the sleep state and the readings on the compact value line", () => {
     const { container } = render(<OwletCard entity={sock} footprint="compact" />);
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Deep sleep · 121 bpm · 98% O₂");
+    expect([...container.querySelectorAll(".hd-sub .hd-whole")].map((part) => part.textContent)).toEqual([" · 121 bpm", " · 98% O₂"]);
   });
 
   it("says when the base station is off, and switches it in the sheet only", () => {

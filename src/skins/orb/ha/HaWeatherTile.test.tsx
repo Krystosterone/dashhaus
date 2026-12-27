@@ -78,7 +78,8 @@ describe("HaWeatherTile", () => {
     expect(document.querySelector("article[data-control='off']")).toBeTruthy();
     await waitFor(() => expect(fake.callService).toHaveBeenCalledTimes(2));
     expect(document.querySelector(".hd-c > article")).toBeTruthy();
-    expect(document.querySelector(".hd-slot .hd-val")).toBeTruthy();
+    expect(document.querySelector(".hd-slot [role=img] .wx-rd-t")).toBeTruthy();
+    expect(document.querySelector(".hd-slot button")).toBeNull();
     // A bare compact row opens details through the details button's full-row overlay (CSS), which jsdom
     // doesn't lay out: click the button the row tap lands on.
     fireEvent.click(screen.getByRole("button", { name: "Home weather details" }));

@@ -45,7 +45,7 @@ This order is a proposal for review. The skin spec remains authoritative.
 - A bare shield takes the same space as a reading icon. The view-only mode starts under the name. Only a confirmed armed state earns a green check.
 - A resting reading uses 24 px. From 260 px, a plain control state uses 17 px. A slider gives up some travel so Closed reads the same beside arrows or a rail.
 
-The frame aligns readings with the name from 260 px. A forecast, a long network code or a featured headline can use the full width. A compact warning ends at the reading inset in both interaction modes. The target stays 44 px high so a press above the text still reaches Details. A title accessory follows the centre of the row. Aligning a silent bell to the name alone places it above the readings.
+The frame aligns readings with the name from 260 px. A forecast, a long network code or a featured headline can use the full width. A compact reading keeps the same figures and units when the whole row opens Details. Switching to plain text changes the width and moves the silent bell. A compact warning ends at the reading inset in both interaction modes. The target stays 44 px high so a press above the text still reaches Details. A title accessory follows the centre of the row. Aligning a silent bell to the name alone places it above the readings.
 
 ## Strong examples
 

@@ -23,7 +23,6 @@
 
 /* Compact rows keep the figure (at the row's size, the shared hd-metric-n) and its unit alone, inline and
    right-aligned; today waits for the card. */
-.hd--compact .nm-f small { margin-left: 3px; font-size: 12.5px; }
 .hd--compact .nm-today { display: none; }
 
 /* The sheet's header carries a long unit (µg/m³) a little smaller than the figure's own. */

@@ -106,13 +106,14 @@ describe("NumericCard", () => {
     expect(container.querySelector(".hd-warn")).toBeNull();
   });
 
-  it("leads a compact row's value line with the warning and the figure after it; a hidden reading's place keeps the figure", () => {
+  it("leads a compact row's value line with the warning and the figure after it and keeps the figure in both tap modes", () => {
     const { high } = NUMERIC_SEEDS;
     const { container, rerender } = render(<NumericCard entity={high.entity} footprint="compact" />);
     expect(container.querySelector(".hd-sub")?.textContent).toBe("High CO₂ · 1450 ppm");
     expect(container.querySelector(".hd-sub .hd-warn")?.textContent).toBe("High CO₂");
     rerender(<NumericCard entity={high.entity} footprint="compact" showControl={false} />);
-    expect(container.querySelector(".hd-val")?.textContent).toBe("1450 ppm");
+    expect(container.querySelector(".hd-read .nm-v")?.textContent).toBe("1450");
+    expect(container.querySelector(".hd-read .hd-unit")?.textContent).toBe("ppm");
   });
 
   it("says the limits in the sheet's small print, whether or not it warns", () => {

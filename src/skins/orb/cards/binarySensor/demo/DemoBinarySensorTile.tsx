@@ -9,7 +9,7 @@ export interface DemoBinarySensorTileProps {
   /** Container width in px. Width changes anatomy; the selected footprint keeps its height. */
   width?: number;
   footprint?: CardFootprint;
-  /** Compact only: false hides the state; the row opens the detail sheet. */
+  /** Compact only: false opens Details from the whole row. */
   showControl?: boolean;
   defaultOpen?: boolean;
 }

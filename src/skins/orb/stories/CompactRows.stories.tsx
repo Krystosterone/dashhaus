@@ -65,7 +65,7 @@ function Rows({ showControl, width }: { showControl: boolean; width: number }) {
 
 function Compare({ width }: { width: number }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 32, alignItems: "flex-start" }}>
+    <div data-compact-modes="" style={{ display: "flex", flexWrap: "wrap", gap: 32, alignItems: "flex-start" }}>
       {[true, false].map((c) => (
         <figure key={String(c)} style={{ margin: 0, display: "grid", gap: 10 }}>
           <figcaption style={{ font: "500 13px var(--font)", color: "var(--ink-2)" }}>{c ? "showControl (default)" : "showControl={false}"}</figcaption>
@@ -81,7 +81,7 @@ const meta = {
   component: Compare,
   parameters: {
     layout: "padded",
-    docs: { description: { component: "Every 60px compact card can hide its control (showControl={false}): the value replaces it and the row opens details. All card types keep the same anatomy and rhythm." } },
+    docs: { description: { component: "Every 60px compact card can hide its control (showControl={false}): the value replaces it and the row opens details. Readings keep their layout in both modes. All card types keep the same anatomy and rhythm." } },
   },
   argTypes: { width: { control: { type: "range", min: 240, max: 560, step: 2 } } },
   args: { width: 380 },

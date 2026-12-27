@@ -4,7 +4,7 @@ import { numericFact, numericLimitFact, numericWords } from "@dashhaus/core/enti
 import { numericSeverity, numericWarning } from "@dashhaus/core/entities/numeric/severity";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { NumericIcon } from "./icons";
-import { AlertStatus, CardFrame, Readout, Today, paint, useCard, detailsSheet } from "../../shared/ui";
+import { AlertStatus, CardFrame, Today, paint, useCard, detailsSheet } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./NumericCard.css";
 
@@ -56,7 +56,7 @@ export function NumericCard({ entity: e, history, variant, footprint, showContro
   const bar = (
     <span className="hd-bar hd-bar--pair nm-bar">
       {figure != null
-        ? <span className="hd-metric nm-f"><span className="nm-v hd-metric-n">{figure}</span>{e.unit && <small>{e.unit}</small>}</span>
+        ? <span className="hd-metric nm-f"><span className="nm-v hd-metric-n">{figure}</span>{e.unit && <small className="hd-unit">{e.unit}</small>}</span>
         : <span className="hd-none">Waiting…</span>}
       {figure != null && todayMetric && (
         <span className="hd-metric hd-metric--sub nm-today">
@@ -80,15 +80,13 @@ export function NumericCard({ entity: e, history, variant, footprint, showContro
       onOpen={onOpenDetails}
       status={status}
       // A compact row's value line leads with the warning behind its marker, as its status line does, and the figure
-      // follows in its own ink, so a clip gives up the figure first; a hidden reading's place keeps the figure alone.
+      // follows in its own ink, so a clip gives up the figure first.
       value={warning ? <><AlertStatus label={alertLabel!}>{warning.word}</AlertStatus>{` · ${text}`}</> : text}
-      bareValue={text}
       readout={{ value: figure != null ? <>{figure}{e.unit && <span>{e.unit}</span>}</> : null, label: sheet && figure != null ? spoken : undefined }}
       onClose={onClose}
       // The sheet's header says the figure and its strip the day: it keeps the slot only to say there is none.
       slot={!sheet || unav || figure == null}
-      control={sheet || !onOpenDetails ? <Readout label={heard}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${heard}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: heard, content: bar }}
       // When first, then what it is and the limits it warns past.
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: [numericFact(e), numericLimitFact(e)].filter(Boolean).join(" · ") }}
     >

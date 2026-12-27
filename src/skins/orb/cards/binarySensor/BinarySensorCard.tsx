@@ -5,7 +5,7 @@ import { batteryAdvice, batteryText, isLowBattery } from "@dashhaus/core/entitie
 import { lastChangedFact, lastSeenFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { BinarySensorIcon } from "./icons";
-import { AlarmPill, AlertStatus, CardFrame, Readout, Today, detailsSheet, paint, timed, useCard } from "../../shared/ui";
+import { AlarmPill, AlertStatus, CardFrame, Today, detailsSheet, paint, timed, useCard } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./BinarySensorCard.css";
 
@@ -85,14 +85,12 @@ export function BinarySensorCard({ entity: e, history, variant, footprint, showC
       status={status}
       value={warning ?? word}
       alert={alertLabel}
-      bareValue={word}
       readout={{ value: unav ? null : word, label: sheet && !unav ? spoken : undefined, word: true }}
       onClose={onClose}
       // The sheet's header already says the state; it keeps the slot only for an alarm, or the dashed unavailable.
       slot={!sheet || unav || alarm}
       urgent={alarm ? <AlarmPill detailsLabel={`${e.name}: ${spoken}`} alert={alertWord(e)} value={since && <><span className="bs-al-k">Since </span>{since}</>} /> : undefined}
-      control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: spoken, content: bar }}
       // When first, what the device is after it; `Facts`' `warn` marks the start, so a low battery marks its own end.
       facts={{
         start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged),

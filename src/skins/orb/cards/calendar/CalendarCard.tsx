@@ -5,7 +5,7 @@ import { CALENDAR_WORDS, eventCue, eventDay, eventDetail, eventSpan, eventWhen, 
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { CalendarIcon } from "./icons";
-import { CardFrame, Readout, SheetBlock, Today, detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, SheetBlock, Today, detailsSheet, paint, useCard } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./CalendarCard.css";
 
@@ -100,10 +100,8 @@ export function CalendarCard({ entity: e, history, variant, footprint, showContr
       onOpen={onOpenDetails}
       status={status}
       value={next ? `${next.title} · ${cue}` : cue}
-      bareValue={cue}
       onClose={onClose}
-      control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: spoken, content: bar }}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: horizonFact(e.days, e.calendars) }}
     >
       <SheetBlock>

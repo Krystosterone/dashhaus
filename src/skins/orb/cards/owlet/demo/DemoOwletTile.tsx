@@ -10,7 +10,7 @@ export interface DemoOwletTileProps {
   /** Container width in px. Width changes anatomy; the selected footprint keeps its height. */
   width?: number;
   footprint?: CardFootprint;
-  /** Compact only: false hides the readings; the row opens the detail sheet. */
+  /** Compact only: false opens Details from the whole row. */
   showControl?: boolean;
   /** Override the baby's name. */
   name?: string;

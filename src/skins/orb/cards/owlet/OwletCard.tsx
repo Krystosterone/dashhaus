@@ -7,7 +7,7 @@ import { rangeSummary, todaySummary } from "@dashhaus/core/entities/today";
 import { OwletIcon, SilentBellIcon, SleepIcon } from "./icons";
 import { ALERT_SAID, ALERT_WORD, BASE_OFF_CONFIRM, CHARGING, SLEEP_FIGURE, SLEEP_UNKNOWN, SLEEP_WORD, fmtBpm, fmtOxygen, normalize, rankAlerts, staleSaid, staleText } from "@dashhaus/core/entities/owlet/readings";
 import { URGENT_PROBLEMS, owletSeverity } from "@dashhaus/core/entities/owlet/severity";
-import { AlarmPill, AlertStatus, CardFrame, Confirm, Readout, SheetBlock, Today, TodayStrip, TogglePill, detailsSheet, paint, timed, useCard } from "../../shared/ui";
+import { AlarmPill, AlertStatus, CardFrame, Confirm, Readout, SheetBlock, Today, TodayStrip, TogglePill, compactValues, detailsSheet, paint, timed, useCard } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./OwletCard.css";
 
@@ -82,7 +82,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   const problemLabel = problem ? `Warning: ${e.name}: ${ALERT_SAID[problem]}` : stale ? `Warning: ${e.name}: ${staleSaid(e.lastUpdated)}` : null;
   const vitalFigure = !vital ? null : vital.endsWith("oxygen") ? (o2 != null ? `${fmtOxygen(o2)}% O₂` : null) : hr != null ? `${fmtBpm(hr)} bpm` : null;
   // The most urgent alert and its figure first, so an ellipsis only ever takes the others.
-  const vitalText = vital ? [ALERT_WORD[vital], vitalFigure, ...vitals.slice(1).map((a) => ALERT_WORD[a])].filter(Boolean).join(" · ") : null;
+  const vitalText = vital ? compactValues(ALERT_WORD[vital], [vitalFigure, ...vitals.slice(1).map((a) => ALERT_WORD[a])]) : null;
   // Two oxygen alerts can refer to the same reading. Give the figure to the first one only.
   const oxygen = o2 != null ? `${fmtOxygen(o2)} percent` : null;
   const pulse = hr != null ? `${fmtBpm(hr)} beats per minute` : null;
@@ -97,7 +97,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   }).join(". ");
 
   const sleepWord = sleep ? SLEEP_WORD[sleep] : SLEEP_UNKNOWN;
-  const readings = [hr != null ? `${fmtBpm(hr)} bpm` : null, o2 != null ? `${fmtOxygen(o2)}% O₂` : null].filter(Boolean).join(" · ");
+  const readings = [hr != null ? `${fmtBpm(hr)} bpm` : null, o2 != null ? `${fmtOxygen(o2)}% O₂` : null];
   const figures = [pulse && `heart rate ${pulse}`, oxygen && `oxygen ${oxygen}`].filter(Boolean).join(", ");
   const vitalsSpoken = !figures ? "no reading yet" : e.live ? `live, ${figures}` : stale ? `${figures}, ${staleSaid(e.lastUpdated).toLowerCase()}` : figures;
   const spoken = `${sleepWord.toLowerCase()}, ${vitalsSpoken}`;
@@ -112,16 +112,19 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   const showLead = !(sheet && vital) && !(compact && level === "urgent" && !offline);
   // The slot already gives the offline state unless a vitals alarm takes its place.
   const offlineWord = e.charging ? CHARGING : "Unavailable";
+  const rowSleep = compact && stale && sleep
+    ? sleep === "awake" ? "Was awake" : `Was in ${sleepWord.toLowerCase()}`
+    : sleepWord;
   const status = offline ? (problem && showLead ? lead : vital ? offlineWord : card.area)
     : showLead && lead ? <>{lead}{showSleep && sleep && <><span className="ow-sep"> · </span><span className="ow-sl-l">{sleepWord}</span><span className="ow-sl-s">{SLEEP_FIGURE[sleep]}</span></>}</>
     : showSleep ? <>
-        <span className="ow-sleep">{sleepWord}</span>
+        <span className="ow-sleep">{rowSleep}</span>
         {standard && vital && e.lastUpdated && <span className="ow-time"> · {timed(e.lastUpdated)}</span>}
       </> : null;
   const live = e.live && !offline && !lead && !vital && !baseOff && !compact;
   // Under 320px a compact row keeps only this line, so it carries the alert, the sleep state and the readings.
   // Before a first reading the figures' place waits ("Waiting…"), as the readout does (spec/cards.md).
-  const subText = offline ? (problem ? ALERT_WORD[problem] : offlineWord) : [sleep ? SLEEP_WORD[sleep] : null, readings || "Waiting…"].filter(Boolean).join(" · ");
+  const subText = offline ? (problem ? ALERT_WORD[problem] : offlineWord) : compactValues(sleep ? sleepWord : null, hr == null && o2 == null ? ["Waiting…"] : readings);
   // The frame draws the trailing warning marker.
   const sub = vitalText ?? (problem ? ALERT_WORD[problem] : stale ? staleWords : subText);
   const subLabel = vitalText ? `Alert: ${e.name}: ${vitalSaid}` : problemLabel;
@@ -148,13 +151,13 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
         {hr != null && (
           <span className="hd-metric ow-metric ow-metric--heart" data-alarm={pulseAlert ? true : undefined}>
             <span className="hd-label ow-label"><span className="hd-label-long">Heart rate</span><span className="hd-label-short">Heart</span></span>
-            <span className="ow-value hd-metric-v">{fmtBpm(hr)}<small>bpm</small></span>
+            <span className="ow-value hd-metric-v">{fmtBpm(hr)}<small className="hd-unit">bpm</small></span>
           </span>
         )}
         {o2 != null && (
           <span className="hd-metric ow-metric ow-metric--oxygen" data-alarm={oxygenAlert ? true : undefined}>
             <span className="hd-label ow-label">Oxygen</span>
-            <span className="ow-value hd-metric-v">{fmtOxygen(o2)}<small>%<span className="ow-compact-unit"> O₂</span></small></span>
+            <span className="ow-value hd-metric-v">{fmtOxygen(o2)}<small className="hd-unit">%<span className="ow-compact-unit"> O₂</span></small></span>
           </span>
         )}
         {hr == null && o2 == null && <span className="hd-none">Waiting…</span>}
@@ -192,7 +195,6 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
       alert={subLabel}
       // An urgent problem, or readings that stopped, takes a compact row's readout in its own words.
       warning={problem && URGENT_PROBLEMS.has(problem) ? ALERT_WORD[problem] : staleWords}
-      bareValue={offline ? offlineWord : !sleep && readings && !stale ? <span className="ow-current">{readings}</span> : readings || "Waiting…"}
       onClose={onClose}
       urgent={vital && focus ? (
         <div className="ow-alarm" role="alert" aria-label={vitals.map((a) => ALERT_SAID[a]).join(", ")}>
@@ -207,8 +209,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
           value={secondFigure && !compact ? <>{vitalFigure}<span className="ow-second"> · {secondFigure}</span></> : vitalFigure}
         />
       ) : undefined}
-      control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: spoken, content: bar }}
       // When first, then what the device is: on its charger, the reason it reports nothing.
       facts={alarmTime ? undefined : { start: offline ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated, e.live) }}
     >

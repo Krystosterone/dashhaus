@@ -5,7 +5,7 @@ import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { useGuardedAction } from "@dashhaus/core/primitives";
 import { GuestWifiIcon } from "./icons";
-import { CardFrame, Confirm, FeaturedEmpty, Readout, SheetBlock, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, Confirm, FeaturedEmpty, SheetBlock, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./GuestWifiCard.css";
 
@@ -108,8 +108,7 @@ export function GuestWifiCard({ entity: e, variant, footprint, showControl, onOp
       status={status}
       value={text}
       onClose={onClose}
-      control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: spoken, content: bar }}
       // When first (it last reported, or was last seen), then its code: when that was made.
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: unav ? "" : madeFact(e.created) }}
     >

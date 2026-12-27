@@ -6,7 +6,7 @@ import type { HourCycle } from "@dashhaus/core/entities/clock";
 import { SUN_WORDS, daylightSummary, degrees, isActive, positionFact, scheduleTime, sunAfter, sunAllDay, sunEventName, sunNext, sunSaid, sunSchedule, sunTime, sunWhen } from "@dashhaus/core/entities/sun/words";
 import { lastSeenFact, unavailableSince, updatedFact } from "@dashhaus/core/entities/facts";
 import { SunIcon } from "./icons";
-import { CardFrame, Readout, SheetBlock, detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, SheetBlock, detailsSheet, paint, useCard } from "../../shared/ui";
 import type { CardProps, SheetProps, Vars } from "../../shared/ui";
 import "./SunCard.css";
 
@@ -131,10 +131,8 @@ export function SunCard({ entity: e, history, variant, footprint, showControl, o
       onOpen={onOpenDetails}
       status={status}
       value={when ? `${when} · ${figure}` : figure}
-      bareValue={figure}
       onClose={onClose}
-      control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: spoken, content: bar }}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: unav ? undefined : positionFact(e) }}
     >
       {history && !compact && <SunPath day={history} unavailable={unav} since={unav && !sheet ? unavailableSince(e.lastSeen) : undefined} />}

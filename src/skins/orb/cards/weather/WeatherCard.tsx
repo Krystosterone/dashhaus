@@ -7,7 +7,7 @@ import { aqiBand, conditionLabel, deg0, isNight, rangeText, todayRange, uvBand, 
 import { weatherSeverity } from "@dashhaus/core/entities/weather/severity";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { ConditionIcon } from "./conditions";
-import { AlertStatus, CardFrame, Readout, SheetBlock, fmt1, paint, useCard, detailsSheet } from "../../shared/ui";
+import { AlertStatus, CardFrame, SheetBlock, fmt1, paint, useCard, detailsSheet } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./WeatherCard.css";
 
@@ -19,10 +19,7 @@ export interface WeatherCardProps extends CardProps {
   hourly?: HourlyForecast[];
   /** Shown in the sheet. */
   daily?: DailyForecast[];
-  /**
-   * Compact only. false removes the inline reading, shows its value in its place, and makes the row open
-   * the detail sheet. Default true.
-   */
+  /** Compact only. Set false to open Details from the whole row. */
   showControl?: boolean;
   /** Card only: the name and the reading open the details sheet. */
   onOpenDetails?: () => void;
@@ -34,8 +31,8 @@ const deg = (t: number) => `${fmt1(t).replace(/\.0$/, "")}°`;
 const HOURS_AHEAD = 12;
 
 /** Now, then feels-like on its baseline: one metric in the shared bar. A readout: no container. */
-function Reading({ now, feels, label, onOpen }: { now: number; feels?: number; label: string; onOpen?: () => void }) {
-  const read = (
+function Reading({ now, feels }: { now: number; feels?: number }) {
+  return (
     <span className="hd-bar wx-bar">
       <span className="hd-metric wx-rd">
         <span className="wx-rd-t hd-metric-n">{fmt1(now)}°</span>
@@ -43,7 +40,6 @@ function Reading({ now, feels, label, onOpen }: { now: number; feels?: number; l
       </span>
     </span>
   );
-  return <Readout label={label} onOpen={onOpen}>{read}</Readout>;
 }
 
 /** The coming hours, one column each, as many as the width fits. */
@@ -139,20 +135,17 @@ export function WeatherCard({ entity: e, history, hourly, daily, variant, footpr
     : rest;
 
   const readLabel = t == null ? "" : `${fmt1(t)} degrees now${feels != null ? `, feels like ${Math.round(feels) || 0}` : ""}`;
-  let slot;
-  // Before a first temperature the figure's place waits, as every reading's does; a dashed outline means unavailable only.
-  if (t == null) slot = <Readout label={`${e.name}: No reading yet`} onOpen={sheet ? undefined : onOpenDetails}><span className="hd-bar wx-bar"><span className="hd-none">Waiting…</span></span></Readout>;
-  else slot = <Reading now={t} feels={feels} label={readLabel} onOpen={sheet ? undefined : onOpenDetails} />;
+  const bar = t == null
+    ? <span className="hd-bar wx-bar"><span className="hd-none">Waiting…</span></span>
+    : <Reading now={t} feels={feels} />;
 
   const nextHours = (hourly ?? []).filter((h) => h.hour > hour && h.hour <= hour + HOURS_AHEAD);
   const hoursEmpty = unav ? "No forecast" : "No forecast yet";
 
   const now = t != null ? `${fmt1(t)}°` : null;
   const feelsText = feels != null ? `Feels ${deg0(feels)}` : null;
-  // The compact value appears under the name, or in place of a hidden reading.
+  // The compact value appears under the name below 320 px.
   const subText: ReactNode = unav ? "Unavailable" : warningSummary ?? [now, feelsText, precip ?? label].filter(Boolean).join(" · ");
-  // The status line already says the condition: the replacement value is the reading.
-  const valText = unav ? "Unavailable" : now ? [now, feelsText].filter(Boolean).join(" · ") : label;
   return (
     <CardFrame
       card={card}
@@ -168,13 +161,12 @@ export function WeatherCard({ entity: e, history, hourly, daily, variant, footpr
       status={unav ? null : status}
       value={subText}
       alert={alertLabel}
-      bareValue={valText}
       // In the sheet the large figure stands in for the reading, so it is spoken there.
       readout={{ value: t != null ? <>{fmt1(t)}<span>°</span></> : null, label: sheet && t != null ? readLabel : undefined }}
       onClose={onClose}
       // The sheet already says now (the large figure) and feels-like (its tile); its slot only reports a missing reading.
       slot={!(sheet && t != null)}
-      control={slot}
+      reading={{ label: readLabel || "No reading yet", content: bar }}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated) }}
     >
       {!unav && (

@@ -17,7 +17,9 @@ const themes = ["dark","light"];
 
 export async function load(page, base, story, theme, cardWidth, size) {
   const width = story.includes("-dashboards-") ? 1600 : story.includes("-foundations-") ? 1280 : cardWidth ? Math.max(360, cardWidth + 36) : 520;
-  await page.setViewportSize({width, height:story.includes("-cards-") && !/--(details|sizes|compact|footprints|all-states|worst-case)/.test(story) ? size === "featured" ? 420 : 320 : 940});
+  // Compact collections can place the two tap modes side by side. Keep explicit width probes narrow.
+  const paired = !cardWidth && story.startsWith("orb-cards-") && story.endsWith("--compact");
+  await page.setViewportSize({width:paired ? 820 : width, height:story.includes("-cards-") && !/--(details|sizes|compact|footprints|all-states|worst-case)/.test(story) ? size === "featured" ? 420 : 320 : 940});
   await page.goto(base + storyUrl(story,theme,cardWidth,size));
   await page.locator("#storybook-root > *").first().waitFor({timeout:10000});
   await page.evaluate(async () => {

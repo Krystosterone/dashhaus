@@ -211,6 +211,14 @@ export function timed(line: ReactNode): ReactNode {
   return parts.map((part, index) => (part.time ? <span key={index} className="hd-time">{part.text}</span> : part.text));
 }
 
+/** A compact line may shorten the lead, but never show a partial measurement such as "7…" for "79%". */
+export function compactValues(lead: string | null, values: (string | null)[]) {
+  const parts = values.filter((part) => part != null);
+  return <>{lead}{parts.map((part, index) => (
+    <span className="hd-whole" key={index}>{lead || index > 0 ? " · " : ""}{part}</span>
+  ))}</>;
+}
+
 /**
  * An alarm that has gone off, in the slot: the one place warn fills (spec/orb.md → One UI language). Its alert on the
  * left in bold, any others after it while there is room (`more`), and its figure or since when on the right
@@ -940,7 +948,9 @@ export interface CardFrameProps {
   closeLabel?: string;
   /** Focus lands on the close button when the sheet opens. Default true. */
   closeFocus?: boolean;
-  /** The card's control, or a reading's figures, in the slot while the entity is available. */
+  /** The frame keeps these figures in both tap modes and owns the Details button. */
+  reading?: { label: string; content: ReactNode };
+  /** A control that gives way to bareValue when the whole row opens Details. */
   control?: ReactNode;
   /** What can't wait, shown in the slot over everything else (an owlet's vital alarm). */
   urgent?: ReactNode;
@@ -989,23 +999,24 @@ function useSlotChange(kind: string | undefined) {
   return slotRef;
 }
 
-export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = false, lastSeen, unavailableWord, onOpen, openHint, accessory, fullWidthReading, status, statusTitle, value, alert, warning = value, bareValue = value, readout, onClose, closeLabel, closeFocus = true, control, urgent, slot = true, slotKind, facts, children }: CardFrameProps) {
+export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = false, lastSeen, unavailableWord, onOpen, openHint, accessory, fullWidthReading, status, statusTitle, value, alert, warning = value, bareValue = value, readout, onClose, closeLabel, closeFocus = true, reading, control, urgent, slot = true, slotKind, facts, children }: CardFrameProps) {
   const { article, nameId, sheet, compact, bare } = card;
   const slotRef = useSlotChange(slotKind);
   const open = sheet ? undefined : onOpen;
   // An urgent value replaces the compact reading. Keep the full spoken warning on its single visible copy.
-  const reading = attrs["data-role"] === "reading";
+  const openReading = reading && !bare ? open : undefined;
   const warnCue = compact && !sheet && level === "urgent" && alert && !unavailable && (bare || reading)
-    ? <Readout label={alert} onOpen={bare ? undefined : open}>
+    ? <Readout label={alert} onOpen={openReading}>
         <span className="hd-bar hd-val"><AlertStatus label={alert}>{warning}</AlertStatus></span>
       </Readout>
     : null;
   const shown = urgent ?? warnCue
-    ?? (bare ? <p className="hd-val">{bareValue}</p>
+    ?? (bare && !reading ? <p className="hd-val">{bareValue}</p>
       : unavailable ? <UnavailableSlot lastSeen={sheet && facts?.start ? undefined : lastSeen} word={unavailableWord} />
+      : reading ? <Readout label={open ? `${name}: ${reading.label}` : reading.label} onOpen={openReading}>{reading.content}</Readout>
       : control);
   return (
-    <FrameContext.Provider value={{ sheet, unavailable, lastSeen, level, openReading: reading && !bare ? open : undefined }}>
+    <FrameContext.Provider value={{ sheet, unavailable, lastSeen, level, openReading }}>
       <article {...article} {...attrs} data-level={level}>
         <header className="hd-head">
           {orb

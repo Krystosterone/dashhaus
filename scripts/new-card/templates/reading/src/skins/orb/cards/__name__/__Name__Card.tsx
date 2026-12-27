@@ -3,7 +3,7 @@ import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { rangeSummary } from "@dashhaus/core/entities/today";
 import { fmt__Name__ as fmt, with__Name__Unit as withUnit } from "@dashhaus/core/entities/__name__/words";
 import { __Name__Icon } from "./icons";
-import { CardFrame, Readout, Today, normalizeReadings, paint, useCard, detailsSheet } from "../../shared/ui";
+import { CardFrame, Today, normalizeReadings, paint, useCard, detailsSheet } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./__Name__Card.css";
 
@@ -33,7 +33,7 @@ export function __Name__Card({ entity: e, history, variant, footprint, showContr
 
   const bar = (
     <span className="hd-bar">
-      {value != null ? <span className="hd-metric hd-metric-n __code__-f">{fmt(value)}{e.unit && <small>{e.unit}</small>}</span> : <span className="hd-none">Waiting…</span>}
+      {value != null ? <span className="hd-metric hd-metric-n __code__-f">{fmt(value)}{e.unit && <small className="hd-unit">{e.unit}</small>}</span> : <span className="hd-none">Waiting…</span>}
     </span>
   );
 
@@ -49,8 +49,7 @@ export function __Name__Card({ entity: e, history, variant, footprint, showContr
       status={status}
       value={text}
       onClose={onClose}
-      control={card.sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: spoken, content: bar }}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated) }}
     >
       {series && (

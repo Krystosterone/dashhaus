@@ -6,7 +6,7 @@ import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { sensorSeverity } from "@dashhaus/core/entities/sensor/severity";
 import { rangeSummary } from "@dashhaus/core/entities/today";
 import { toCelsius, comfortLabel, trendOf, normalize, fmtTemp, fmtHum, TREND_WORD, IconThermo, IconThermoOff } from "./readings";
-import { AlertStatus, CardFrame, Readout, SheetBlock, Today, TodayStrip, detailsSheet, paint, useCard } from "../../shared/ui";
+import { AlertStatus, CardFrame, SheetBlock, Today, TodayStrip, detailsSheet, paint, useCard } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./SensorCard.css";
 
@@ -14,10 +14,7 @@ export interface SensorCardProps extends CardProps {
   entity: SensorEntity;
   /** Shown in the featured footprint and in the sheet. */
   history?: SensorHistory;
-  /**
-   * Compact only. false removes the inline reading, shows its value in its place, and makes the row open
-   * the detail sheet. Default true.
-   */
+  /** Compact only. Set false to open Details from the whole row. */
   showControl?: boolean;
   /** Card only: the name and the readings open the details sheet. */
   onOpenDetails?: () => void;
@@ -80,7 +77,7 @@ export function SensorCard({ entity: e, history, variant, footprint, showControl
   const tempSeries = history ? normalize(history.temperature) : null;
   const humSeries = history?.humidity ? normalize(history.humidity) : null;
 
-  // The compact value appears under the name, or in place of a hidden reading: a figure's place, so before the first
+  // The compact value appears under the name below 320 px: a figure's place, so before the first
   // value it waits, as the readout does, while the status line says "No reading yet" (spec/cards.md).
   const subText = unav ? "Unavailable" : batteryWarning ?? (empty ? "Waiting…" : readout);
   return (
@@ -99,8 +96,7 @@ export function SensorCard({ entity: e, history, variant, footprint, showControl
       readout={{ value: t != null ? <>{fmtTemp(t)}<span>°</span></> : null, label: sheetFigure ? `${fmtTemp(t)} degrees` : undefined }}
       onClose={onClose}
       slot={!(sheetFigure && h == null)}
-      control={sheet || !onOpenDetails ? <Readout label={sheetFigure ? `humidity ${fmtHum(h!)} percent` : spoken}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: sheetFigure ? `humidity ${fmtHum(h!)} percent` : spoken, content: bar }}
       // When first, then what the device is: its battery, a low one in the warn ink of its own end.
       facts={{
         start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated),

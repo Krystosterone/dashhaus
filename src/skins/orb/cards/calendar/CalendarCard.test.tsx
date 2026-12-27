@@ -62,7 +62,7 @@ describe("CalendarCard", () => {
     expect(container.querySelector(".hd-area")?.textContent).toBe("Team standup");
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Team standup · Now");
     rerender(<CalendarCard entity={normal.entity} footprint="compact" showControl={false} />);
-    expect(container.querySelector(".hd-val")?.textContent).toBe("In 2h 6m");
+    expect(container.querySelector(".hd-read .ca-cue")?.textContent).toBe("In 2h 6m");
   });
 
   it("hides the events while unavailable", () => {

@@ -3,7 +3,7 @@ import type { CameraEntity } from "@dashhaus/core/entities/camera/types";
 import { LIVE_VIEW, cameraKind, cameraWord, liveViewSaid, openStillWord, STILL_REFRESH, stillNote } from "@dashhaus/core/entities/camera/words";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { CameraIcon } from "./icons";
-import { CardFrame, Picture, Readout, SheetBlock, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, Picture, SheetBlock, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./CameraCard.css";
 
@@ -112,8 +112,7 @@ export function CameraCard({ entity: e, still = true, refresh = STILL_REFRESH, p
       // The sheet's header says the state; it keeps the slot only for the dashed unavailable.
       slot={!sheet || unav}
       // The reading opens the details, as the name does.
-      control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
-        : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
+      reading={{ label: spoken, content: bar }}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: unav ? "" : cameraKind(e) }}
     >
       {onOpenLive && !unav && (

@@ -27,7 +27,7 @@ const meta = {
     seed: { control: "select", options: SEEDS, description: "Example camera" },
     width: { control: { type: "range", min: 160, max: 640, step: 2 }, description: "Container width in px" },
     footprint: { control: "inline-radio", options: ["compact", "standard", "featured"] },
-    showControl: { control: "boolean", description: "Compact only: show the reading in the row (off: the row opens details)" },
+    showControl: { control: "boolean", description: "Compact only: give the reading its own Details button. When off, tap anywhere in the row." },
     still: { control: "boolean", description: "False: no still, as `stills: false` on the dashboard" },
     paused: { control: "boolean", description: "Hold the still, as a `quiet` dashboard does" },
     defaultOpen: { control: "boolean", description: "Open the detail sheet on load" },

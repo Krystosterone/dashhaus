@@ -123,7 +123,7 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
   const switchChips = ({ action, field }) => `<ChoiceChips id={\`\${card.uid}-${field}\`} label="${fieldWords(field)}" options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]} value={e.${field} == null ? null : e.${field} ? "on" : "off"} onChange={(v) => ${action}?.(v === "on")} />`;
   const [slotLevel, ...sheetLevels] = values.levels;
   const control = kind === "reading"
-    ? "<Readout label={`${e.name}: ${word}`} onOpen={card.sheet ? undefined : onOpenDetails}>{word}</Readout>"
+    ? null
     : slotLevel ? levelBar(slotLevel, true)
     : toggle ? "<TogglePill label={`${e.name}: ${word}`} on={on} onToggle={() => onToggle?.()}>{word}</TogglePill>"
     : slotTap ? pill(slotTap)
@@ -143,7 +143,6 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
     values.levels.length && "LevelBar",
     guards && "Confirm",
     codeWord && "Keypad",
-    kind === "reading" && "Readout",
     (sheet.length || guards) && "SheetBlock",
     today && "Today",
     kind === "control" && (!slotLevel || otherTaps.length || asked.length) && "TogglePill",
@@ -294,7 +293,7 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
       : `glyph={<${Name}Icon />}`,
     __lastSeen__: has("lastSeen") ? "e.lastSeen" : "undefined",
     __status__: has("area") ? "card.area" : '""',
-    __control__: control,
+    __slotProp__: control ? `control={${control}}` : 'reading={{ label: word, content: <span className="hd-bar">{word}</span> }}',
     __factsStart__: small.start,
     __factsEnd__: small.end ? `, end: ${small.end}` : "",
     __batteryImport__: small.battery ? `\nimport { batteryText } from "${packageSpecifier("core", "entities/battery")}";` : "",

@@ -113,6 +113,33 @@ const config: TestRunnerConfig = {
       }),
     );
     if (spills.length) throw new Error(`Orb readout overflow\n  ${spills.join("\n  ")}`);
+    // Paired stories use the same data in both columns. Changing the tap target must leave every reading in place.
+    if (context.id === "orb-cards-owlet--compact" || context.id.startsWith("orb-foundations-compact-rows--")) {
+      await page.evaluate(() => {
+        const columns = [...document.querySelectorAll("[data-compact-modes] > figure")].map((group) =>
+          [...group.querySelectorAll('.hd--compact[data-role="reading"]')]);
+        const [buttons, rows] = columns;
+        if (columns.length !== 2 || !buttons.length || buttons.length !== rows.length) throw new Error("Missing paired compact readings");
+        function layout(card: Element) {
+          const box = card.getBoundingClientRect();
+          return [...card.querySelectorAll(".hd-accessory, .hd-slot, .hd-read, .hd-bar, .hd-metric, .hd-unit, .hd-warning, .hd-alarm, .hd-unav")]
+            .filter((el) => el.getClientRects().length)
+            .map((el) => {
+              const rect = el.getBoundingClientRect();
+              return [el.className, (el as HTMLElement).innerText, rect.left - box.left, rect.top - box.top, rect.width, rect.height];
+            });
+        }
+        buttons.forEach((card, i) => {
+          const row = rows[i];
+          const name = card.querySelector(".hd-name")?.textContent;
+          if (row.querySelectorAll("button").length !== 1 || !row.querySelector("button.hd-open") ||
+              (card.querySelector(".hd-read") && !card.querySelector("button.hd-read"))) {
+            throw new Error(`Wrong compact Details targets for ${name}`);
+          }
+          if (JSON.stringify(layout(card)) !== JSON.stringify(layout(row))) throw new Error(`Compact reading moved for ${name} at row ${i + 1}`);
+        });
+      });
+    }
     // Mixed columns keep a continuous surface between compact tiles, including on the automatic wall.
     if (context.id.startsWith("orb-dashboards-")) {
       const seams = await page.locator(".dash-sec > :is(.dash-grid--1, .dash-row[data-tracks='1'])").evaluateAll((columns) =>
@@ -222,6 +249,13 @@ const config: TestRunnerConfig = {
         }
         return false;
       };
+      for (const line of document.querySelectorAll(".ow .hd-sub")) {
+        for (const node of texts(line)) {
+          if (/\d+ *(?:bpm|%)/.test(node.data) && !whole(node, line)) {
+            found.push(`Owlet can clip the figure or unit in "${node.data}"`);
+          }
+        }
+      }
       for (const node of texts(document.body)) {
         for (const match of node.data.matchAll(TIME)) {
           const time = span(node, match.index, match.index + match[0].length);
@@ -259,7 +293,7 @@ const config: TestRunnerConfig = {
       }
       return found;
     });
-    if (cuts.length) throw new Error(`A clip cuts a time or a warning's word\n  ${cuts.join("\n  ")}`);
+    if (cuts.length) throw new Error(`A clip cuts a time, reading or warning\n  ${cuts.join("\n  ")}`);
     // A story draws one clock (AGENTS.md → Storybook: a setting changes the whole story or none of it), so a story that
     // says a 12-hour time says no 24-hour one, as a seed left on its own clock would. Only a time no 12-hour clock
     // writes counts: a padded or afternoon hour (`08:20`, `18:30`). A Header story lines up several dashboards' headers,

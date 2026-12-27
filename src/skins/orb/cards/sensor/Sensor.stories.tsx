@@ -24,7 +24,7 @@ const meta = {
     sensor: { control: "select", options: [...SENSORS, "bedroom"], description: "Example sensor" },
     width: { control: { type: "range", min: 160, max: 640, step: 2 }, description: "Container width in px" },
     footprint: { control: "inline-radio", options: ["compact", "standard", "featured"] },
-    showControl: { control: "boolean", description: "Compact only: show the reading in the row (off: the row opens details)" },
+    showControl: { control: "boolean", description: "Compact only: give the reading its own Details button. When off, tap anywhere in the row." },
     name: { control: "text" },
     defaultOpen: { control: "boolean", description: "Open the detail sheet on load" },
   },
