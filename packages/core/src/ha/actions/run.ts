@@ -1,5 +1,5 @@
 import { HaActionError } from "../types";
-import type { HaStore } from "../types";
+import type { HaActionOptions, HaStore } from "../types";
 import { providerDetails } from "../util";
 
 export type ServiceCaller = Pick<HaStore, "callService">;
@@ -26,11 +26,13 @@ export function serviceRunner(caller: ServiceCaller, domain: string, entity: { e
     },
     /**
      * Run a service and answer when Home Assistant has: nothing once it took it, else the sanitized error. Never
-     * rejects, and reports nothing itself, so the caller decides which answers are errors (a wrong code isn't).
+     * rejects, and reports nothing itself, so the caller decides which answers are errors (a wrong code isn't). An
+     * action that asks first passes `{ retry: false }`.
      */
-    async attempt(service: string, data: Record<string, unknown> = {}): Promise<HaActionError | undefined> {
+    async attempt(service: string, data: Record<string, unknown> = {}, options?: HaActionOptions): Promise<HaActionError | undefined> {
       try {
-        await caller.callService(domain, service, { entity_id: entityId, ...data });
+        const target = { entity_id: entityId, ...data };
+        await (options ? caller.callService(domain, service, target, options) : caller.callService(domain, service, target));
         return undefined;
       } catch (cause) {
         return sanitized(service, cause);

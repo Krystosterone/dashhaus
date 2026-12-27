@@ -45,6 +45,25 @@ describe("usePress", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it("swallows the click a release right after a hold lands on what the hold opened, and no later one", () => {
+    const { button } = setup();
+    const onBackdrop = vi.fn();
+    const backdrop = render(<button onClick={onBackdrop}>Backdrop</button>).getByText("Backdrop");
+    const hold = () => { act(() => { down(button); }); act(() => vi.advanceTimersByTime(450)); };
+    hold();
+    fireEvent.pointerUp(button);
+    fireEvent.click(backdrop);
+    expect(onBackdrop).not.toHaveBeenCalled();
+    fireEvent.click(backdrop);
+    expect(onBackdrop).toHaveBeenCalledTimes(1);
+    // Most releases never click: a new press, or a moment, ends the watch.
+    hold();
+    fireEvent.pointerUp(button);
+    fireEvent.pointerDown(backdrop);
+    fireEvent.click(backdrop);
+    expect(onBackdrop).toHaveBeenCalledTimes(2);
+  });
+
   it("lets the guard lapse when the click that ends a hold never arrives", () => {
     const { onPress, button } = setup();
     act(() => { down(button); });

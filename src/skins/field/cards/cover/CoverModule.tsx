@@ -1,12 +1,12 @@
 import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import type { CoverAction, CoverAsk, CoverEntity, CoverHistory } from "@dashhaus/core/entities/cover/types";
+import type { CoverAction, CoverAsk, CoverEntity, CoverHistory, CoverResult } from "@dashhaus/core/entities/cover/types";
 import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskOpens, coverAskPosition, coverAskSettled, coverAskTo, coverAsksFirst, hasPosition, isMoving, openness, slatsBy, snapEnds } from "@dashhaus/core/entities/cover/position";
 import { COVER_ASKS_HINT, LEFT_OPEN_WORD, SLAT_ENDS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText, positionText } from "@dashhaus/core/entities/cover/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
-import { useGuardedAction } from "@dashhaus/core/primitives";
+import { guardedOutcome, useGuardedAction } from "@dashhaus/core/primitives";
 import { Blank, Confirm, Digits, Fader, Key, ModuleFrame, Pictogram, Today, Warn, WarnWords, useDetails, KeyGroup, ModuleRow, Channel } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconCover, IconDown, IconStop, IconUp, SLATS, WINDOW } from "./icons";
@@ -18,16 +18,16 @@ export interface CoverModuleProps {
   /** Today, for the detail panel. Omit to leave the panel without it. */
   history?: CoverHistory;
   /** A press does it, except on a garage door, door or gate, which asks first in the panel. */
-  onOpenCover: () => void;
+  onOpenCover: () => CoverResult;
   /** A press does it, except on a garage door, door or gate, which asks first in the panel. */
-  onCloseCover: () => void;
+  onCloseCover: () => CoverResult;
   /** Always one press. */
   onStopCover: () => void;
   /**
    * Move it to a position, 0 closed to 100 open. Omit, or a cover without a position, and there is no fader. A garage
    * door, door or gate's fader asks first in the panel, once it is let go.
    */
-  onSetPosition?: (position: number) => void;
+  onSetPosition?: (position: number) => CoverResult;
   /** Tilt a blind's slats, 0 to 100. Omit, or a cover without tilt, and the panel has no slats fader. */
   onSetTilt?: (tilt: number) => void;
   /** Open the detail panel on first render (stories). */
@@ -118,8 +118,10 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
     if (!changed) return;
     setDraft(null);
     if (v === pos) { setReleased(null); return; }
-    setReleased({ at: v, from: pos });
-    onSetPosition?.(v);
+    const asked = { at: v, from: pos };
+    setReleased(asked);
+    // Refused, it goes back to where the cover is, unless another position has been asked for since.
+    void guardedOutcome(() => onSetPosition?.(v)).then((result) => { if (result === "failed") setReleased((now) => (now === asked ? null : now)); });
   };
   const held = released == null || released.from !== pos ? null : released.at;
   const shown = draft ?? (pending != null ? coverAskPosition(pending) : held ?? pos);

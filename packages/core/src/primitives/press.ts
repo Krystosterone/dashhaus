@@ -7,6 +7,36 @@ const HOLD_MS = 450;
 const HOLD_SLOP = 10;
 /** The click that ends a hold usually never arrives (the sheet opens under the finger), so the guard lapses. */
 const GUARD_MS = 1000;
+/** How long after the release its click may still come. */
+const RELEASE_MS = 350;
+
+/**
+ * A finger let go right after a hold can still click, on whatever the hold opened under it: a sheet's backdrop, which
+ * closes it, or a key in it. That one click is swallowed; a new press ends the watch, so no other ever is.
+ */
+function swallowRelease(button: Element) {
+  const view = button.ownerDocument.defaultView;
+  if (!view) return;
+  const onClick = (e: Event) => {
+    stop();
+    if (e.composedPath().includes(button)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const onRelease = () => {
+    view.addEventListener("click", onClick, true);
+    view.setTimeout(stop, RELEASE_MS);
+  };
+  const stop = () => {
+    view.removeEventListener("click", onClick, true);
+    view.removeEventListener("pointerup", onRelease, true);
+    view.removeEventListener("pointercancel", stop, true);
+    view.removeEventListener("pointerdown", stop, true);
+  };
+  view.addEventListener("pointerup", onRelease, true);
+  view.addEventListener("pointercancel", stop, true);
+  view.addEventListener("pointerdown", stop, true);
+}
 
 export interface PressOptions {
   /** A tap, a click, or Enter or Space on the focused button. */
@@ -24,7 +54,8 @@ export interface PressOptions {
 /**
  * A button's behaviour, for any skin to draw: tap to press, optionally hold, optionally latch. Spread the result
  * onto a `<button>`. A hold fires after 450 ms unless the pointer moves more than 10 px, buzzes where the device
- * can, sets `data-holding` while it builds, and swallows the click that ends it. The context menu a long touch
+ * can, sets `data-holding` while it builds, and swallows the click that ends it, on
+ * the button or on what the hold opened. The context menu a long touch
  * would open is suppressed while a hold is wired.
  */
 export function usePress({ onPress, onHold, pressed, disabled, unavailable }: PressOptions) {
@@ -44,12 +75,14 @@ export function usePress({ onPress, onHold, pressed, disabled, unavailable }: Pr
   const onPointerDown = (e: PointerEvent) => {
     if (!hold || e.button > 0) return;
     fired.current = 0;
+    const button = e.currentTarget as Element;
     start.current = { x: e.clientX, y: e.clientY };
     setHolding(true);
     timer.current = window.setTimeout(() => {
       fired.current = Date.now();
       setHolding(false);
       try { navigator.vibrate?.(8); } catch { /* not supported */ }
+      swallowRelease(button);
       hold();
     }, HOLD_MS);
   };

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import type { GuestWifiEntity } from "@dashhaus/core/entities/guestWifi/types";
+import type { GuestWifiEntity, GuestWifiOutcome } from "@dashhaus/core/entities/guestWifi/types";
 import { NEW_PASSWORD_ACTION, NEW_PASSWORD_HINT, NEW_PASSWORD_WAITING, NONE_HINT, codeGroups, isGroupedCode, joinWords, madeFact, qrFailedWords, newPasswordLabel, newPasswordQuestion, newSecretWords, noneSentence, noneWord, secretWord, shortTerms, spokenCode } from "@dashhaus/core/entities/guestWifi/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
@@ -16,7 +16,7 @@ export interface GuestWifiModuleProps {
   /** Panel only: fetch the code again now. Answers once Home Assistant has. Omit to leave it out. */
   onRefresh?: () => Promise<void>;
   /** Panel only: make a new code or password (a password asks first). Answers once Home Assistant has. Omit to leave it out. */
-  onNewCode?: () => Promise<void>;
+  onNewCode?: () => Promise<GuestWifiOutcome | void>;
   /** Open the detail panel on first render (stories). */
   defaultOpen?: boolean;
 }
@@ -70,7 +70,7 @@ export function GuestWifiModule({ entity: e, footprint = "standard", onRefresh, 
   const glyph = <Glyph unavailable={unav}><IconGuestWifi /></Glyph>;
 
   // One press at a time: its key lies flat and says it is waiting until Home Assistant answers.
-  const press = (which: Exclude<Pending, null>, action?: () => Promise<void>) => action && (() => {
+  const press = (which: Exclude<Pending, null>, action?: () => Promise<unknown>) => action && (() => {
     if (pending) return;
     setPending(which);
     void action().finally(() => setPending(null));

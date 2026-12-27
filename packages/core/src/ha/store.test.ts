@@ -354,6 +354,12 @@ describe("createHaStore actions", () => {
     await lock.store.callService("lock", "unlock", { entity_id: "lock.front" }).catch(() => undefined);
     expect(lock.store.canRetryLastAction?.()).toBe(false);
 
+    // Any other action that asks first says so, and what it says never reaches Home Assistant.
+    const garage = await connected({ callService: vi.fn(async () => { throw new Error("rejected"); }) });
+    await garage.store.callService("cover", "open_cover", { entity_id: "cover.garage" }, { retry: false }).catch(() => undefined);
+    expect(garage.store.canRetryLastAction?.()).toBe(false);
+    expect(garage.transport.callService).toHaveBeenCalledWith("cover", "open_cover", { entity_id: "cover.garage" });
+
     const unknown = await connected({ callService: vi.fn(async () => { throw 3; }) });
     await unknown.store.callService("cover", "open_cover", { entity_id: "cover.garage" }).catch(() => undefined);
     expect(unknown.store.getSnapshot().lastActionError).toMatchObject({ code: "transport_unknown", category: "connection", retryable: false });

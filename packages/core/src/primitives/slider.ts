@@ -8,6 +8,9 @@ const DRAG_SLOP = 4;
 export const trackPos = (clientX: number, r: DOMRect, inset: number) =>
   Math.min(1, Math.max(0, (clientX - r.left - inset) / Math.max(1, r.width - inset * 2)));
 
+/** The keys that raise a range's value. */
+const RAISES = new Set(["ArrowRight", "ArrowUp", "PageUp", "End"]);
+
 /** Keyboard value for a range whose reported endpoints may not align to its step: steps go from the value. */
 export function rangeKeyValue(event: KeyboardEvent, value: number, min: number, max: number, step: number) {
   let next: number;
@@ -101,6 +104,8 @@ function useTrackGesture<T extends HTMLElement>(pick: (clientX: number, root: T,
 
 /** How a slider that commits once (`onCommit`), and whose value may move on by itself (`current`), settles. */
 interface Settle {
+  /** A key that raises it, at the high end it already sits at, still reports (`reportUnchanged`). */
+  wakes?: boolean;
   /** Where the value is now: keys step from it. Default the value as drawn. */
   current?: () => number;
   /** A key step set this: it is committed on key up, so a held arrow commits once. */
@@ -129,7 +134,7 @@ function rangeInput(value: number, valueText: string, min: number, max: number, 
       still();
       const from = settle.current ? clamp(settle.current(), min, max) : value;
       const next = rangeKeyValue(event, from, min, max, step);
-      if (next == null || next === from) return;
+      if (next == null || (next === from && !(settle.wakes && RAISES.has(event.key)))) return;
       set(next);
       settle.keyed?.(next);
     },
@@ -159,7 +164,7 @@ export interface SliderOptions<T extends HTMLElement> {
   along?: (clientX: number, rect: DOMRect, inset: number) => number;
   /** A pointer value onto the grid. Default: the nearest step counted from `min`. The result is kept in range. */
   snap?: (raw: number) => number;
-  /** A tap where the thumb already sits still reports, e.g. so a light that's off turns on at its level. */
+  /** A tap where the thumb already sits, or a key raising it past its high end, still reports, e.g. so a light that's off turns on at its level. */
   reportUnchanged?: boolean;
   /** What the value means, read out for it ("Off. Last set to 40 percent"). */
   valueText: (value: number) => string;
@@ -202,8 +207,9 @@ export function useSlider<T extends HTMLElement>({ value, min, max, step = 1, in
     picked.current = next;
     if (next !== v || reportUnchanged) onChange(next);
   }, () => settle(picked));
-  const commits: Settle = disabled || !onCommit ? { current } : {
+  const commits: Settle = disabled || !onCommit ? { current, wakes: reportUnchanged } : {
     current,
+    wakes: reportUnchanged,
     keyed: (next) => { keyed.current = next; },
     keyUp: () => settle(keyed),
     swiped: (next) => onCommit(next),

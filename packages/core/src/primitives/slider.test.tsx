@@ -118,6 +118,15 @@ describe("useSlider", () => {
     expect(loud.onChange).toHaveBeenCalledWith(50);
   });
 
+  it("wakes at its high end on a key that raises it, never on one that lowers it", () => {
+    const atTop = mount({ value: 100, max: 100, reportUnchanged: true });
+    for (const key of ["ArrowRight", "ArrowUp", "PageUp", "End"]) fireEvent.keyDown(atTop.input, { key });
+    expect(atTop.onChange.mock.calls).toEqual([[100], [100], [100], [100]]);
+    const atBottom = mount({ value: 0, min: 0, reportUnchanged: true });
+    for (const key of ["ArrowLeft", "Home"]) fireEvent.keyDown(atBottom.input, { key });
+    expect(atBottom.onChange).not.toHaveBeenCalled();
+  });
+
   it("maps and snaps through the skin's own functions, then keeps the result in range", () => {
     const { onChange, hit } = mount({ along: (x, r) => Math.abs(x - (r.left + r.width / 2)) / (r.width / 2), snap: (raw) => (raw >= 97 ? 120 : Math.round(raw)) });
     fireEvent(hit, ptr("pointerdown", 10, "mouse"));

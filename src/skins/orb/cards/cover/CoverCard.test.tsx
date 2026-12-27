@@ -40,6 +40,17 @@ const button = (name: string) => screen.getByRole("button", { name }) as HTMLBut
 afterEach(() => { vi.useRealTimers(); });
 
 describe("CoverCard", () => {
+  it("puts a refused bar back where the cover is", async () => {
+    const { container } = draw(COVER_SEEDS.blind.entity, { onSetPosition: vi.fn(async () => "failed" as const) });
+    const bar = () => screen.getByRole<HTMLInputElement>("slider").value;
+    const was = bar();
+    const { at } = onBar(container);
+    at("pointerdown", 20);
+    expect(bar()).not.toBe(was);
+    await act(async () => { at("pointerup", 20); });
+    expect(bar()).toBe(was);
+  });
+
   it("keeps the time in the warning alone when a compact door hides its controls", () => {
     const { container } = draw(garage, { footprint: "compact", showControl: false });
     expect(container.querySelector(".hd-area .hd-warn")?.textContent).toMatch(/^Open since/);

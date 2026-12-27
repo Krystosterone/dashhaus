@@ -11,7 +11,7 @@ describe("createGuestWifiHandlers", () => {
     const store = caller();
     const { onNewCode } = createGuestWifiHandlers(store, { refresh, newCode });
     await onNewCode!();
-    expect(store.callService).toHaveBeenCalledWith("button", "press", { entity_id: "button.maple_create" });
+    expect(store.callService).toHaveBeenCalledWith("button", "press", { entity_id: "button.maple_create" }, { retry: false });
   });
 
   it("presses the update button to fetch the codes again", async () => {
@@ -26,7 +26,7 @@ describe("createGuestWifiHandlers", () => {
     await handlers.onNewCode!();
     await handlers.onRefresh!();
     expect(store.callService.mock.calls).toEqual([
-      ["script", "turn_on", { entity_id: "script.new_guest_password" }],
+      ["script", "turn_on", { entity_id: "script.new_guest_password" }, { retry: false }],
       ["input_button", "press", { entity_id: "input_button.fetch_guest_code" }],
     ]);
   });
@@ -44,7 +44,7 @@ describe("createGuestWifiHandlers", () => {
   it("reports a rejection, sanitized, and never throws", async () => {
     const onError = vi.fn();
     const store = { callService: vi.fn().mockRejectedValue(new Error("secret detail")) };
-    await expect(createGuestWifiHandlers(store, { newCode, onError }).onNewCode!()).resolves.toBeUndefined();
+    await expect(createGuestWifiHandlers(store, { newCode, onError }).onNewCode!()).resolves.toBe("failed");
     expect(onError).toHaveBeenCalledWith(expect.any(HaActionError));
     expect(onError.mock.calls[0][0].message).not.toContain("secret");
   });

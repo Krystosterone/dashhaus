@@ -1,5 +1,6 @@
 import { HaActionError } from "./types";
 import type {
+  HaActionOptions,
   HaServiceCallOptions,
   HaSnapshot,
   HaStore,
@@ -14,7 +15,10 @@ import { perfEnabled, perfMark, perfMarkAfterPaint } from "../perf";
 
 /** `home-assistant-js-websocket`'s ERR_CONNECTION_LOST: in-flight commands are rejected with it when the socket drops. */
 const ERR_CONNECTION_LOST = 3;
-/** Domains whose actions ask first, or take a code, on their card: never repeated by a one-tap Retry. */
+/**
+ * Domains whose every action asks first, or takes a code, on its card: never repeated by a one-tap Retry. An action
+ * that asks only sometimes (a garage door's) says so itself, with `retry: false`.
+ */
 const ASKS_FIRST = new Set(["lock", "alarm_control_panel"]);
 
 type ErrorDetails = { domain?: string; service?: string; entityId?: string; retryCount?: number };
@@ -222,9 +226,9 @@ export function createHaStore(transport: HaTransport, initialEntities?: HassEnti
     domain: string,
     serviceName: string,
     serviceData: Record<string, unknown> = {},
-    options: HaServiceCallOptions = {},
+    { retry: repeatable = true, ...options }: HaActionOptions = {},
   ) => {
-    if (!isRecord(serviceData) || !isServiceOptions(options)) {
+    if (!isRecord(serviceData) || typeof repeatable !== "boolean" || !isServiceOptions(options)) {
       const error = new HaActionError("invalid_input", "Invalid Home Assistant service input", { domain, service: serviceName });
       if (action) {
         failedAction = undefined;
@@ -240,8 +244,8 @@ export function createHaStore(transport: HaTransport, initialEntities?: HassEnti
     // Only Retry reuses this closure. A fresh press starts its own count, even on the same device.
     let retryCount = 0;
     const execute = () => request(`${domain}.${serviceName}`, { ...details, retryCount: retryCount++ }, call, action, retry);
-    // A code is never kept, and a lock's or an alarm's action asks first on its card: Retry would skip the question.
-    if (action && !Object.prototype.hasOwnProperty.call(serviceData, "code") && !ASKS_FIRST.has(domain)) retry = execute;
+    // A code is never kept, and an action that asks first on its card isn't either: Retry would skip the question.
+    if (action && repeatable && !Object.prototype.hasOwnProperty.call(serviceData, "code") && !ASKS_FIRST.has(domain)) retry = execute;
     return execute();
   };
 

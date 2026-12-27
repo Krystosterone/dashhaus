@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
-import type { CoverAction, CoverAsk, CoverEntity, CoverHistory } from "@dashhaus/core/entities/cover/types";
+import type { CoverAction, CoverAsk, CoverEntity, CoverHistory, CoverResult } from "@dashhaus/core/entities/cover/types";
 import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskPosition, coverAskSettled, coverAskTo, coverAsksFirst, hasPosition, isAccess, isMoving, openness, slatsBy } from "@dashhaus/core/entities/cover/position";
 import { COVER_ASKS_HINT, SLAT_ENDS, SLAT_POSITIONS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText } from "@dashhaus/core/entities/cover/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
 import { lastChangedFact, lastSeenFact } from "@dashhaus/core/entities/facts";
-import { useGuardedAction } from "@dashhaus/core/primitives";
+import { guardedOutcome, useGuardedAction } from "@dashhaus/core/primitives";
 import { CoverIcon } from "./icons";
 import { PositionBar, OpenCloseControl } from "./parts";
 import { AlertStatus, CardFrame, ChoiceChips, Confirm, SheetBlock, Today, detailsSheet, paint, useCard } from "../../shared/ui";
@@ -24,13 +24,13 @@ export interface CoverCardProps extends ActionCardProps<CoverAsk> {
    */
   showControl?: boolean;
   /** A tap does it, except on a garage door, door or gate, which asks first in the sheet. */
-  onOpenCover: () => void;
+  onOpenCover: () => CoverResult;
   /** A tap does it, except on a garage door, door or gate, which asks first in the sheet. */
-  onCloseCover: () => void;
+  onCloseCover: () => CoverResult;
   /** Always one tap. */
   onStopCover: () => void;
   /** A drag or a tap sets it, except on a garage door, door or gate, which asks first in the sheet once it is let go. */
-  onSetPosition?: (position: number) => void;
+  onSetPosition?: (position: number) => CoverResult;
   onSetTilt?: (tilt: number) => void;
 }
 
@@ -113,8 +113,10 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
     if (!changed) return;
     setDraft(null);
     if (v === pos) { setReleased(null); return; }
-    setReleased({ at: v, from: pos });
-    onSetPosition?.(v);
+    const asked = { at: v, from: pos };
+    setReleased(asked);
+    // Refused, it goes back to where the cover is, unless another position has been asked for since.
+    void guardedOutcome(() => onSetPosition?.(v)).then((result) => { if (result === "failed") setReleased((now) => (now === asked ? null : now)); });
   };
   const held = released == null || released.from !== pos ? null : released.at;
   const shown = draft ?? (pending != null ? coverAskPosition(pending) : held ?? pos);
