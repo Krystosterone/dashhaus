@@ -34,6 +34,14 @@ This order is a proposal for review. The skin spec remains authoritative.
 | Inverted words | Act soon | `JAMMED` |
 | Inverted screen | Act now | `84% O₂`, `ALARM` |
 
+## Reading a small module
+
+- A player key shows its command, even without a caption. A play triangle beside Pause gives conflicting instructions. The screen keeps the player pictogram.
+- A blank reading needs a visible reason. Buffering takes priority over the track title. A missing temperature takes priority over a second copy of the target.
+- Coincident limits split the handle into two halves. Drawing the upper thumb on top hides the lower limit.
+- One area heading can name the room for several cards. Keep distinct information such as a warning or a timestamp.
+- A phone alert can use two lines. An ellipsis after the oxygen number loses the unit and the count.
+
 ## Fixed measures
 
 - A standard module is 160 px tall: header, screen and a 44 px control row. A compact row is 64 px. State, entity type and a missing area never change the height.

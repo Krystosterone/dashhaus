@@ -61,6 +61,7 @@ export function ClimateModule({ entity: e, footprint = "standard", history, onTo
   // A mode with no target (dry, fan only) sets no parameter, so its pictogram lights in the figure's ink.
   const pict = <Pictogram level={level} lit={on} param={hasSingle || hasRange || !on ? "a" : "neutral"}><ModeShape mode={pictMode} /></Pictogram>;
 
+  const missing = on && e.currentTemperature == null && mode !== "dry" && mode !== "fan_only";
   const read: ReactNode = unavailable ? <Blank places={4} label="Unavailable" />
     : !on ? "OFF"
     : e.currentTemperature != null ? <Temperature value={e.currentTemperature} unit={e.unit} />
@@ -75,6 +76,7 @@ export function ClimateModule({ entity: e, footprint = "standard", history, onTo
     ? ["Unavailable", seen]
     : !on
       ? ["Off", room]
+      : missing ? [roomTemperatureBlank(e), hasRange || hasSingle || !target ? ACTION_LABEL[action] : `${target.label} ${target.value}`]
       : [target ? `${target.label} ${target.value}` : MODE_META[mode].label, ACTION_LABEL[action]];
 
   const setRange = onRangeChange ? (low: number, high: number) => {
@@ -158,9 +160,9 @@ export function ClimateModule({ entity: e, footprint = "standard", history, onTo
       pict={pict}
       read={read}
       meta={meta}
-      repeatedTarget={hasSingle || hasRange}
+      repeatedTarget={!missing && (hasSingle || hasRange)}
       {...controls}
-      aside={aside}
+      aside={missing ? undefined : aside}
       facts={{ start: changeTime(e), end: unavailable ? "" : climateFacts(e) }}
     >
       {hasSingle && onTargetChange && target && e.targetTemperature != null && (

@@ -88,7 +88,7 @@ function Entry({ entry: e }: { entry: Reported }) {
   return (
     <button type="button" className="fd-alerts-entry" data-level={e.level} onClick={e.open}>
       <span className="fd-alerts-tag" aria-hidden="true" style={delay ? ({ "--fd-alarm-delay": delay } as CSSProperties) : undefined}>{e.level === "alarm" ? <IconAlarm /> : <IconUrgent />}{WORD[e.level]}</span>
-      <span className="fd-alerts-what"><span className="fd-sr">{WORD[e.level]}: </span><b>{e.name}</b><span> · {e.what}</span></span>
+      <span className="fd-alerts-what"><span className="fd-sr">{WORD[e.level]}: </span><b>{e.name}</b><span><span className="fd-alerts-separator"> · </span>{e.what}</span></span>
     </button>
   );
 }

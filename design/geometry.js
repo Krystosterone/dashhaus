@@ -30,6 +30,7 @@ export const GEOMETRY_RULES = [
   "field-legend-clearance",
   "field-figure-axis",
   "field-whole-figure",
+  "field-alert-copy",
   "field-blank-reason",
   "field-pictogram-centring",
   "field-key-centring",
@@ -566,6 +567,14 @@ export function inspectDesign(root, patterns = []) {
             if (rects.length && left < end - 1 && right > end + 1) report(rule, line, `"${words(line)}" is cut inside its figure "${match[0].trim()}"`, px(right - end), "a whole figure or none");
           }
         }
+      }
+    },
+
+    // A phone must keep the warning, its unit and location even when the name takes a separate line.
+    "field-alert-copy"(rule) {
+      for (const line of drawn(".fd-alerts-entry[data-level] .fd-alerts-what")) {
+        const cut = Math.max(line.scrollWidth - line.clientWidth, line.scrollHeight - line.clientHeight);
+        if (cut > 1) report(rule, line, "the alert clips its message", px(cut), "a complete warning");
       }
     },
 

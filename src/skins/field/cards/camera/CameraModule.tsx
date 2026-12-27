@@ -119,7 +119,7 @@ export function CameraModule({ entity: e, footprint = "standard", still = true, 
       meta={metaOf(note, stillTime(picture))}
       lead={glyph}
       body={body}
-      panelScreen={{ pict, read, meta: metaOf(panelNote, stillTime(panelPicture)) }}
+      panelScreen={{ pict, read, meta: unav ? [word] : metaOf(panelNote, stillTime(panelPicture)) }}
       panelPicture={still && !unav && (
         <Picture picture={panelPicture} label={label} fit="contain" onOpen={onOpenLive} openLabel={openStillWord(true)}>
           <svg viewBox="0 0 20 26" aria-hidden="true">{CAMERA_PICT}</svg>

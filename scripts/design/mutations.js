@@ -419,6 +419,17 @@ export const mutations = [
   },
   {
     // A row went blank and still said only where it is.
+    id: "field-alert-clipped",
+    story: "field-foundations-alerts--on-a-dashboard",
+    rule: "field-alert-copy",
+    inject(root) {
+      const text = root.querySelector(".fd-alerts-entry[data-level] .fd-alerts-what");
+      if (!text) return false;
+      Object.assign(text.style, { width: "90px", whiteSpace: "nowrap", overflow: "hidden" });
+      return true;
+    },
+  },
+  {
     id: "field-blank-row-says-area",
     story: "field-cards-lock--compact",
     rule: "field-blank-reason",

@@ -217,11 +217,13 @@
    a row under 300 px, the widths spec/field.md → Footprints gives; they start that wide to leave a warning's word room. */
 @container (max-width: 239px) {
   .fd-module[data-footprint="standard"] .fd-meta-2 { display: none; }
+  /* Give the reason for blank segments both lines when the second fact is hidden. */
+  .fd-module[data-footprint="standard"] .fd-screen:has(.fd-digits .fd-sr) .fd-meta > span:first-child {
+    max-height: 26px;
+    white-space: normal;
+  }
   .fd-module[data-footprint="standard"] .fd-read { font-size: 22px; }
   .fd-module[data-footprint="standard"] .fd-screen .fd-pict { display: none; }
-  /* A first line that repeats the figure or the fader target (`Screen`'s echo) gives its place to the second. */
-  .fd-module[data-footprint="standard"] .fd-meta[data-echo] > span:first-child { display: none; }
-  .fd-module[data-footprint="standard"] .fd-meta[data-echo] > .fd-meta-2 { display: block; }
 }
 /* A narrow row, under 300 px, keeps the figure on a narrower screen and lets the pictogram go. */
 @container (max-width: 279px) {
@@ -360,6 +362,9 @@
 .fd-range-rail[data-param="b"] .fd-thumb {
   background: linear-gradient(90deg, transparent 8.25px, var(--fd-thumb-line) 8.25px 9.75px, transparent 9.75px), var(--fd-param-b);
 }
+/* At one value, split the two handles around the true position. Each keeps its own focus ring. */
+.fd-range[data-joined] .fd-range-rail--low .fd-thumb { clip-path: inset(-6px 10px -6px -6px); }
+.fd-range[data-joined] .fd-range-rail--high .fd-thumb { clip-path: inset(-6px -6px -6px 10px); }
 .fd-range:has(.fd-range-in--low:focus-visible) .fd-range-rail--low .fd-thumb,
 .fd-range:has(.fd-range-in--high:focus-visible) .fd-range-rail--high .fd-thumb {
   outline: 2px solid var(--fd-focus);
