@@ -1,12 +1,13 @@
-import { useId, useRef, useState } from "react";
+import { useId } from "react";
+import { useCoverPosition } from "@dashhaus/core/hooks";
 import type { ReactNode } from "react";
 import type { CoverAction, CoverAsk, CoverEntity, CoverHistory, CoverResult } from "@dashhaus/core/entities/cover/types";
-import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskOpens, coverAskPosition, coverAskSettled, coverAskTo, coverAsksFirst, hasPosition, isMoving, openness, slatsBy, snapEnds } from "@dashhaus/core/entities/cover/position";
+import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskOpens, coverAskSettled, coverAsksFirst, hasPosition, isMoving, openness, slatsBy, snapEnds } from "@dashhaus/core/entities/cover/position";
 import { COVER_ASKS_HINT, LEFT_OPEN_WORD, SLAT_ENDS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText, positionText } from "@dashhaus/core/entities/cover/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
 import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
-import { guardedOutcome, useGuardedAction } from "@dashhaus/core/primitives";
+import { useGuardedAction } from "@dashhaus/core/primitives";
 import { Blank, Confirm, Digits, Fader, Key, ModuleFrame, Pictogram, Today, Warn, WarnWords, useDetails, KeyGroup, controlRow, Channel, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconCover, IconDown, IconStop, IconUp, SLATS, WINDOW } from "./icons";
@@ -104,27 +105,7 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
   // Its fader draws where it is slid, and asks once let go, a press at once; while the question stands it shows where it
   // would go and takes no press, so the second press of a double press can't ask again, and on Cancel it is back where
   // the cover is.
-  const [draft, setDraft] = useState<number | null>(null);
-  // The position a released gesture asked for, held while Home Assistant catches up, so the fader never snaps back to
-  // where the cover was. The next report (a new position) takes over.
-  const [released, setReleased] = useState<{ at: number; from: number } | null>(null);
-  // Whether this gesture picked a value at all: a press where the fader already is reports nothing.
-  const picked = useRef(false);
-  const draftTo = (v: number) => { picked.current = true; setDraft(v); };
-  const askTo = (v: number) => { picked.current = false; setDraft(null); if (v !== pos) ask(coverAskTo(v)); };
-  const setTo = (v: number) => {
-    const changed = picked.current;
-    picked.current = false;
-    if (!changed) return;
-    setDraft(null);
-    if (v === pos) { setReleased(null); return; }
-    const asked = { at: v, from: pos };
-    setReleased(asked);
-    // Refused, it goes back to where the cover is, unless another position has been asked for since.
-    void guardedOutcome(() => onSetPosition?.(v)).then((result) => { if (result === "failed") setReleased((now) => (now === asked ? null : now)); });
-  };
-  const held = released == null || released.from !== pos ? null : released.at;
-  const shown = draft ?? (pending != null ? coverAskPosition(pending) : held ?? pos);
+  const { shown, draftTo, askTo, setTo } = useCoverPosition(e, onSetPosition, ask, pending);
   const openPanel = () => { guard.close(); details.openDetails(); };
   const adrift = asks && moving && !e.supportsStop;
   const toward: CoverAction = open ? "close" : "open";
@@ -155,7 +136,7 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
         valueText={positionText(shown)}
         snap={snap}
         onChange={draftTo}
-        onCommit={asks ? askTo : setTo}
+        onCommit={setTo}
       />
     ),
   );

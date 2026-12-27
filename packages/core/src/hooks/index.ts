@@ -1,4 +1,5 @@
 /** React hooks with no UI of their own. */
+export { useCoverPosition } from "./useCoverPosition";
 export { useDelayLeft } from "./useDelayLeft";
 export { useDemoClimate } from "./useDemoClimate";
 export type { ClimateSeed } from "./useDemoClimate";

@@ -44,7 +44,10 @@ A player that declares it can seek (`supportsSeek`) moves to a position you give
 which answers `true` once Home Assistant has taken it and `false` when it didn't. Each seek makes most players
 rebuffer, so seek once, when the finger lifts, not on every move. `useSeek`, from `@dashhaus/core/hooks`, does that:
 while a finger or a key is on the bar it holds a draft you draw, still; it seeks once on release; and the bar runs on
-from where it was let go until Home Assistant reports the new position, with no snap back. Its `slider` is what
+from where it was let go until Home Assistant reports the new position, with no snap back.
+
+Each arrow press moves five seconds from the current playback position. When an earlier seek arrives late,
+`useSeek` gives the latest seek up to three seconds from release. Its `slider` is what
 `useSlider` takes, from `@dashhaus/core/primitives`, whose `onCommit` is called once when a gesture ends.
 
 <Example file="entities/mediaPlayer/Seek.tsx" />
