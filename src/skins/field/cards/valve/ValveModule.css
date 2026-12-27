@@ -1,0 +1,2 @@
+/* Valve module (fd-vl): the key, then the position fader across the rest of the row. Its panel's quick positions are
+   KeyGroups, and its close, stop and open TravelKeys; all of it is shared (shared/module.css, shared/panel.css). */

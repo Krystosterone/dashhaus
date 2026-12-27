@@ -204,6 +204,8 @@ typed beside its types in `node_modules/@dashhaus/core/dist/entities/`:
 | `@dashhaus/core/entities/toggle/words` | `toggleWord`, `toggleKind` |
 | `@dashhaus/core/entities/vacuum/words` | a vacuum's state in words (`vacuumWord`), its active set (`isActive`: cleaning and returning), what one press does now (`vacuumPress`, `pressWord`, `pressKeyWord`, `pressSaid`, `pressHint`), sending it home and finding it (`RETURN_WORDS`, `returnSaid`, `LOCATE_WORD`, `locateSaid`), its warning (`vacuumWarning`), `batteryFact`, `fanSpeedLabel`, `FAN_SPEED` |
 | `@dashhaus/core/entities/vacuum/severity` | `vacuumSeverity`: an error urgent, a low battery away from the dock advisory |
+| `@dashhaus/core/entities/valve/words` | a valve's state in words (`valveWord`, with its position `valveText`), its kind (`valveKind`), and a gas valve's question (`valveQuestion`, `valveAskDetail`, `valveAskAction`) |
+| `@dashhaus/core/entities/valve/position` | what one press does now (`valvePress`), which ends act (`opensNow`, `closesNow`), `hasSettablePosition`, and whether opening it asks first (`valveAsksFirst`) |
 | `@dashhaus/core/entities/weather/conditions` | `SKY` (each condition as a sky to draw), `CONDITION_LABEL`, `compass`, `precipitation` |
 | `@dashhaus/core/entities/weather/readings` | `conditionLabel` (a condition in words, by day or night), `isNight`, `deg0`, `aqiBand`, `uvBand`, `weatherWarnings`, `weatherWarningsSaid` |
 | `@dashhaus/core/entities/weather/severity` | `weatherSeverity` |
@@ -221,7 +223,7 @@ npm run add -- --help                  # the domains it knows
 ```
 
 `@dashhaus/core` has hooks for lights, sensors, climate, covers, weather, alarm panels, humidifiers, switches and
-`input_boolean` (toggle), sound machines (sound), Owlet socks (owlet), locks (lock) and fans (fan). `npm run add` writes `cards/<domain>/` and
+`input_boolean` (toggle), sound machines (sound), Owlet socks (owlet), locks (lock), fans (fan) and valves (valve). `npm run add` writes `cards/<domain>/` and
 its adapter in `ha/`, and registers it in `lovelace/registry.tsx` for its Home Assistant domains, so the automatic
 layout and the YAML pick it up. The preview already has entities for it. Then `npm test`, `npm run snapshot`, and give
 it its own drawing.

@@ -138,6 +138,7 @@ const preview: Preview = {
               "Calendar",
               "Sun",
               "Dyson",
+              "Valve",
               // new-card: cards
             ],
             "Dashboards", ["Examples", ["Phone", "Tablet", "Wall panel", "Wall panel, far", "Phone, alarm below the fold"], "Lovelace card", "Header", "Nav bar"],
@@ -154,6 +155,7 @@ const preview: Preview = {
               "Calendar",
               "Sun",
               "Dyson",
+              "Valve",
               // new-card: connected
             ],
           ],

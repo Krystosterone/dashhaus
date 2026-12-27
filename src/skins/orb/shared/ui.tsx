@@ -12,6 +12,8 @@ import { lastSeenFact, unavailableSince } from "@dashhaus/core/entities/facts";
 import { ACTION_FAILED, CHECKING_CODE, WAITING, WRONG_CODE } from "@dashhaus/core/entities/guard";
 import { PICTURE_WORDS } from "@dashhaus/core/entities/picture";
 import { hourLabel, lineParts } from "@dashhaus/core/entities/clock";
+import { snapEnds } from "@dashhaus/core/entities/cover/position";
+import { positionText } from "@dashhaus/core/entities/cover/words";
 import type { Severity } from "@dashhaus/core/entities/severity";
 import "./card.css";
 
@@ -587,6 +589,54 @@ export function LevelTrack({ slider, text, origin, className = "", ...track }: L
         </>
       )}
     </SliderTrack>
+  );
+}
+
+/* ---------- What opens and closes: a cover, a valve ---------- */
+
+/**
+ * How far open something is, set on one slim bar (0 closed, 100 open). `origin="center"` opens from the middle, as a
+ * pair of curtains does. A tap jumps (animated), a drag follows the finger, the ends are magnetic, and while it moves
+ * the fill glides linearly between Home Assistant's reports. `onCommit` is called once a tap or a drag lets go: the
+ * position is sent then, or asked then where it asks first.
+ */
+export function PositionBar({ id, label, origin = "start", position, moving, disabled, text, onChange, onCommit }: {
+  id: string; label: string; origin?: "start" | "center"; position: number; moving: boolean; disabled?: boolean; text: string; onChange: (v: number) => void; onCommit?: (v: number) => void;
+}) {
+  return (
+    <LevelTrack
+      id={id}
+      label={label}
+      slider={{ value: Math.round(position), min: 0, max: 100, snap: (raw) => snapEnds(Math.round(raw)), valueText: positionText, disabled, onChange, onCommit }}
+      className="hd-pos"
+      origin={origin}
+      text={() => text}
+      data-moving={moving || undefined}
+    />
+  );
+}
+
+const IconUp = () => <svg className="hd-step-i" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 8.5 7 5l3.5 3.5" /></svg>;
+const IconDown = () => <svg className="hd-step-i" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5 7 9l3.5-3.5" /></svg>;
+
+/** One end of `OpenClose`: what a press does, whether it can now (else it lies flat), and whether it asks first. */
+export interface OpenCloseEnd { onPress: () => void; disabled?: boolean; asks?: boolean }
+
+/**
+ * Close and open, for what has no position to set here: close at one end, open at the other, and the state in words
+ * between them, or Stop while `onStop` is given. An end that asks first says so in its name ("Close Garage door…").
+ * `caption` is the word drawn, where it isn't `text`; empty, the two buttons stay together.
+ */
+export function OpenClose({ name, text, caption = text, close, open, onStop }: { name: string; text: string; caption?: string; close: OpenCloseEnd; open: OpenCloseEnd; onStop?: () => void }) {
+  return (
+    <div className="hd-step hd-oc" role="group" aria-label={name}>
+      <button type="button" className="hd-btn hd-step-b hd-oc-b" aria-label={`Close ${name}${close.asks ? "…" : ""}`} disabled={close.disabled} onClick={close.onPress}><span><IconDown /></span></button>
+      <AnnounceChange label={name} value={text} />
+      {onStop
+        ? <button type="button" className="hd-oc-stop hd-step-label hd-inset-hit" onClick={onStop}><i aria-hidden="true" />Stop</button>
+        : caption && <span className="hd-oc-v hd-step-label">{caption}</span>}
+      <button type="button" className="hd-btn hd-step-b hd-oc-b" aria-label={`Open ${name}${open.asks ? "…" : ""}`} disabled={open.disabled} onClick={open.onPress}><span><IconUp /></span></button>
+    </div>
   );
 }
 

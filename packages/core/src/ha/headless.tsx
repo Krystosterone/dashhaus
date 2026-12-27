@@ -10,6 +10,7 @@ import { useHaVacuum } from "./hooks/vacuum";
 import { useHaCalendar } from "./hooks/calendar";
 import { useHaSun } from "./hooks/sun";
 import { useHaDyson } from "./hooks/dyson";
+import { useHaValve } from "./hooks/valve";
 // new-card: headless imports
 import { useHaLight } from "./hooks/light";
 import { useHaClimate } from "./hooks/climate";
@@ -68,4 +69,5 @@ export const HaVacuum = headless(useHaVacuum, "HaVacuum");
 export const HaCalendar = headless(useHaCalendar, "HaCalendar");
 export const HaSun = headless(useHaSun, "HaSun");
 export const HaDyson = headless(useHaDyson, "HaDyson");
+export const HaValve = headless(useHaValve, "HaValve");
 // new-card: headless components

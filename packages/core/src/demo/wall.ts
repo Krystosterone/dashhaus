@@ -48,7 +48,7 @@ const PLUMBING = ["switch.owlet_sock_ac000w0123_base_station_on", "sensor.dishwa
 
 /**
  * The everyday house: four rooms, the weather and the sun joining Outside, and the house's own alarm, modes, guest
- * Wi-Fi and calendars in no room. The office, the kitchen, the extractor and the vacuums are hidden.
+ * Wi-Fi and calendars in no room. The office, the kitchen, the extractor, the vacuums and the valves are hidden.
  */
 export const DEMO_WALL_HOUSE: DemoWallHouse = {
   areas: { bedroom: "Bedroom", living_room: "Living room", nursery: "Nursery", outside: "Outside" },
@@ -76,6 +76,8 @@ export const DEMO_WALL_HOUSE: DemoWallHouse = {
   hidden: [
     ...PLUMBING,
     "humidifier.office",
+    "valve.water_main",
+    "valve.garden_beds",
     "switch.office",
     "fan.bathroom_extractor",
     "media_player.kitchen_speaker",

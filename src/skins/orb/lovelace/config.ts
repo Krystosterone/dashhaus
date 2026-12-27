@@ -63,6 +63,7 @@ export type Kind =
   | "calendar"
   | "sun"
   | "dyson"
+  | "valve"
   // new-card: kinds
   ;
 
@@ -85,6 +86,7 @@ export const DOMAIN_KIND: Record<string, Kind> = {
   vacuum: "vacuum",
   calendar: "calendar",
   sun: "sun",
+  valve: "valve",
   // new-card: domain kinds
 };
 
@@ -135,6 +137,7 @@ export type CardConfig = CardBase & (
   | { kind: "calendar"; calendars?: string[]; days?: number; events: boolean }
   | { kind: "sun" }
   | { kind: "dyson"; companions?: Partial<Record<DysonCompanion, string>> }
+  | { kind: "valve" }
   // new-card: card configs
 );
 
@@ -269,6 +272,7 @@ const KIND_SPECS: Record<Kind, Omit<CardKindSpec, "domains" | "id">> = {
     keys: ["companions"],
     readOptions: readDysonOptions,
   },
+  valve: {},
   // new-card: kind specs
 };
 

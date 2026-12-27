@@ -100,6 +100,10 @@ describe("autoModules", () => {
     expect(autoModules({ states: { "cover.garage_door": state("cover.garage_door", "Garage door") } })).toEqual([{ entity: "cover.garage_door", kind: "cover" }]);
   });
 
+  it("takes every visible valve", () => {
+    expect(autoModules({ states: { "valve.water_main": state("valve.water_main", "Water main") } })).toEqual([{ entity: "valve.water_main", kind: "valve" }]);
+  });
+
   it("takes every visible Owlet sock by its sleep state sensor, among the rest by name, and leaves its readings out", () => {
     const modules = autoModules({
       states: {

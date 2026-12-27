@@ -21,4 +21,5 @@ export * from "./calendar";
 export * from "./sun";
 export * from "./dyson";
 export * from "./wall";
+export * from "./valve";
 // new-card: demo transports

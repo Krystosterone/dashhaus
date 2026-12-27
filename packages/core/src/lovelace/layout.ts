@@ -280,6 +280,7 @@ export const WALL_BANDS: Readonly<Record<WallBand, readonly string[]>> = {
     "dyson",
     "mediaPlayer",
     "vacuum",
+    "valve",
     // new-card: wall actions
   ],
   security: ["alarm", "lock", "binarySensor"],

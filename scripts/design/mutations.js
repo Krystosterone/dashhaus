@@ -74,7 +74,7 @@ export const mutations = [
     story: "orb-cards-cover--shade-closed",
     rule: "orb-state-type",
     inject(root) {
-      const state = root.querySelector(".cv-bar > .hd-level-value");
+      const state = root.querySelector(".hd-pos > .hd-level-value");
       state?.style.setProperty("font-size", "14px");
       return !!state;
     },

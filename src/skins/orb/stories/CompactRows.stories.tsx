@@ -21,6 +21,7 @@ import { DemoDysonTile as Dyson } from "../cards/dyson/demo/DemoDysonTile";
 import { DemoSoundTile as Sound } from "../cards/sound/demo/DemoSoundTile";
 import { DemoMediaPlayerTile as MediaPlayer } from "../cards/mediaPlayer/demo/DemoMediaPlayerTile";
 import { DemoVacuumTile as Vacuum } from "../cards/vacuum/demo/DemoVacuumTile";
+import { DemoValveTile as Valve } from "../cards/valve/demo/DemoValveTile";
 // new-card: compact imports
 
 /** Every card's compact row, with its control and without. */
@@ -58,6 +59,7 @@ function Rows({ showControl, width }: { showControl: boolean; width: number }) {
     <Sound key="sound-on" seed="on" footprint="compact" showControl={showControl} />,
     <MediaPlayer key="mediaPlayer-playing" seed="playing" footprint="compact" showControl={showControl} />,
     <Vacuum key="vacuum-cleaning" seed="cleaning" footprint="compact" showControl={showControl} />,
+    <Valve key="valve" seed="open" footprint="compact" showControl={showControl} />,
     // new-card: compact rows
   ];
   return <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>{rows}</div>;

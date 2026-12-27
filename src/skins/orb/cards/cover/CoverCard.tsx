@@ -7,8 +7,7 @@ import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
 import { lastChangedFact, lastSeenFact } from "@dashhaus/core/entities/facts";
 import { useGuardedAction } from "@dashhaus/core/primitives";
 import { CoverIcon } from "./icons";
-import { PositionBar, OpenCloseControl } from "./parts";
-import { AlertStatus, CardFrame, ChoiceChips, Confirm, SheetBlock, Today, detailsSheet, paint, useCard } from "../../shared/ui";
+import { AlertStatus, CardFrame, ChoiceChips, Confirm, OpenClose, PositionBar, SheetBlock, Today, detailsSheet, paint, useCard } from "../../shared/ui";
 import type { ActionCardProps, SheetProps } from "../../shared/ui";
 import "./CoverCard.css";
 
@@ -101,18 +100,20 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
   const stateInWarning = warned && !moving && !withPos;
   const { shown, draft, held, draftTo, askTo, setTo } = useCoverPosition(e, onSetPosition, guard.ask, pending);
   const shownText = pending ? `Target ${shown}%` : shown === pos ? text : shown === 0 ? "Closed" : shown === 100 ? "Open" : `Open · ${shown}%`;
+  const flat = adrift || pending != null;
   let slot;
   if (settable && asks) {
     slot = (
-      <PositionBar id={`${uid}-p`} label={`${e.name} position…`} kind={e.deviceClass === "curtain" ? "curtain" : "shade"} position={shown} moving={moving && draft == null} text={shownText}
-        disabled={adrift || pending != null} onChange={draftTo} onCommit={setTo} />
+      <PositionBar id={`${uid}-p`} label={`${e.name} position…`} origin={e.deviceClass === "curtain" ? "center" : "start"} position={shown} moving={moving && draft == null} text={shownText}
+        disabled={flat} onChange={draftTo} onCommit={setTo} />
     );
   } else if (settable) {
-    slot = <PositionBar id={`${uid}-p`} label={`${e.name} position`} kind={e.deviceClass === "curtain" ? "curtain" : "shade"} position={shown} moving={moving && draft == null && held == null} text={shownText} onChange={draftTo} onCommit={setTo} />;
+    slot = <PositionBar id={`${uid}-p`} label={`${e.name} position`} origin={e.deviceClass === "curtain" ? "center" : "start"} position={shown} moving={moving && draft == null && held == null} text={shownText} onChange={draftTo} onCommit={setTo} />;
   } else {
     slot = (
-      <OpenCloseControl name={e.name} open={open} moving={moving} either={either} asks={asks} flat={adrift || pending != null} text={text} caption={stateInWarning ? (sheet ? area ?? "" : "") : text} canStop={e.supportsStop}
-        onOpen={asks ? () => guard.ask("open") : onOpenCover} onClose={asks ? () => guard.ask("close") : onCloseCover} onStop={onStopCover} />
+      <OpenClose name={e.name} text={text} caption={stateInWarning ? (sheet ? area ?? "" : "") : text} onStop={stopping ? onStopCover : undefined}
+        close={{ onPress: asks ? () => guard.ask("close") : onCloseCover, disabled: flat || (!open && !moving && !either), asks }}
+        open={{ onPress: asks ? () => guard.ask("open") : onOpenCover, disabled: flat || (open && !moving && !either), asks }} />
     );
   }
 

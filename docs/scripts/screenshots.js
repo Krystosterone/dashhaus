@@ -74,6 +74,7 @@ const KINDS = {
   mediaPlayer: ["orb-cards-mediaplayer--playing", "field-cards-mediaplayer--playing"],
   numeric: ["orb-cards-numeric--co-2", "field-cards-numeric--co-2"],
   vacuum: ["orb-cards-vacuum--cleaning", "field-cards-vacuum--cleaning"],
+  valve: ["orb-cards-valve--position", "field-cards-valve--position"],
   calendar: ["orb-cards-calendar--next", "field-cards-calendar--next"],
   sun: ["orb-cards-sun--normal", "field-cards-sun--normal"],
   dyson: ["orb-cards-dyson--on", "field-cards-dyson--on"],

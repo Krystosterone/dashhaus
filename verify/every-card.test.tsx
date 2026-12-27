@@ -96,7 +96,10 @@ const times = (root: Element, words: string) => (root.textContent ?? "").split(w
  * Buttons in one card's details that share a name because they are one action: the orb of a cover that asks first and
  * the end of the control under it ask the same question.
  */
-const SAME_NAME: Record<string, string[]> = { "orb cover": ["Close Garage door…", "Close Gate…"] };
+const SAME_NAME: Record<string, string[]> = { "orb cover": ["Close Garage door…", "Close Gate…"], "orb valve": ["Open Gas main…"] };
+
+/** Seeds a control's card draws as a reading, since the entity declares nothing to press. */
+const ONLY_READ: Record<string, string[]> = { valve: ["readOnly"] };
 
 beforeAll(() => {
   // jsdom has no modal dialog; these do what a browser's do to the `open` attribute.
@@ -139,16 +142,17 @@ describe.each(cards)("$skin $name", ({ skin, name }) => {
 
   it(isReading(name) ? "is a reading: no disc, no key and no glow" : "is a control, and glows only with energy at work", async () => {
     for (const [key, seed] of (await seedsOf(name)).filter(([, { readOnly }]) => !readOnly)) {
+      const reads = isReading(name) || !!ONLY_READ[name]?.includes(key);
       for (const footprint of ["compact", "standard"]) {
         const { card, handlers } = draw(skin, name, seed, { footprint });
         if (skin === "orb") {
           const { role } = card.dataset;
-          if (isReading(name)) expect([role, !!card.querySelector(".hd-orb--static")], key).toEqual(["reading", true]);
+          if (reads) expect([role, !!card.querySelector(".hd-orb--static")], key).toEqual(["reading", true]);
           else expect(GLOWS.includes(name) ? ["state", "energy"] : ["state"], key).toContain(role);
           if (role !== "energy") expect(card.hasAttribute("data-glow"), key).toBe(false);
         } else {
-          expect(card.querySelectorAll(".fd-key").length > 0, key).toBe(!isReading(name));
-          if (footprint === "compact") expect(card.querySelector(`:scope > ${isReading(name) ? ".fd-glyph" : ".fd-key"}`), `${key}: what leads the row`).not.toBeNull();
+          expect(card.querySelectorAll(".fd-key").length > 0, key).toBe(!reads);
+          if (footprint === "compact") expect(card.querySelector(`:scope > ${reads ? ".fd-glyph" : ".fd-key"}`), `${key}: what leads the row`).not.toBeNull();
         }
         if (isSwitch(name)) {
           const on = String(card.dataset.state === "on");
@@ -182,6 +186,7 @@ describe.each(cards)("$skin $name", ({ skin, name }) => {
 it.each([
   ["dyson", "off", "Off"], ["fan", "off", "Off"], ["fan", "on", "Speed 2"], ["humidifier", "off", "47% · Off"], ["lock", "unlocked", "Unlocked"],
   ["mediaPlayer", "off", "Off"], ["sound", "off", "Off"], ["vacuum", "docked", "Docked"],
+  ["valve", "closed", "Closed"],
 ])("orb %s: its compact row, %s, says its state once: %s", async (name, key, cue) => {
   const [, seed] = (await seedsOf(name)).find(([k]) => k === key)!;
   expect(draw("orb", name, seed, { footprint: "compact" }).card.querySelector(".hd-sub")?.textContent).toBe(cue);
@@ -224,6 +229,11 @@ const SENDS: Record<string, string | { first: string; orb?: string[]; field?: st
   "vacuum.downstairs": { first: "vacuum.pause", orb: ["vacuum.pause"], field: ["vacuum.return_to_base"] },
   "vacuum.upstairs": { first: "vacuum.start", orb: ["vacuum.start"] },
   "vacuum.kitchen": { first: "vacuum.start", orb: ["vacuum.start"], field: ["vacuum.return_to_base"] },
+  "valve.water_main": { first: "valve.close_valve", orb: ["valve.close_valve"] },
+  "valve.garden_beds": "valve.close_valve",
+  "valve.greenhouse_drip": "valve.stop_valve",
+  "valve.pool_fill": { first: "valve.stop_valve", orb: ["valve.stop_valve", "valve.open_valve"] },
+  "valve.cistern": { first: "valve.close_valve", orb: ["valve.close_valve", "valve.open_valve"] },
 };
 
 /** What a host may set beside the entity: every hook takes its own of these, and a card the last ones. */

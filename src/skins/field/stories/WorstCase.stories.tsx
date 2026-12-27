@@ -60,6 +60,9 @@ import { SUN_SEEDS, SUN_WORST_CASE } from "@dashhaus/core/seeds/sun";
 import { DysonModule } from "../cards/dyson/DysonModule";
 import { DYSON_SEEDS, DYSON_WORST_CASE, useDemoDyson } from "@dashhaus/core/seeds/dyson";
 import type { DysonSeed } from "@dashhaus/core/seeds/dyson";
+import { ValveModule } from "../cards/valve/ValveModule";
+import { VALVE_SEEDS, VALVE_WORST_CASE, useDemoValve } from "@dashhaus/core/seeds/valve";
+import type { ValveSeed } from "@dashhaus/core/seeds/valve";
 // new-card: worst case imports
 
 /*
@@ -132,6 +135,10 @@ function Vacuum({ seed, footprint }: { seed: VacuumSeed; footprint: FieldFootpri
 function Dyson({ seed, footprint }: { seed: DysonSeed; footprint: FieldFootprint }) {
   return <DysonModule {...useDemoDyson(seed)} footprint={footprint} />;
 }
+
+function Valve({ seed, footprint }: { seed: ValveSeed; footprint: FieldFootprint }) {
+  return <ValveModule {...useDemoValve(seed)} footprint={footprint} />;
+}
 // new-card: worst case modules
 
 /** Every module, in the order Orb's page draws its cards, so the two pages read alike; a new module joins the end. */
@@ -157,6 +164,7 @@ const CARDS: WorstCaseCard<FieldFootprint>[] = [
   card("Calendar", CALENDAR_WORST_CASE, [CALENDAR_SEEDS.normal], (seed, footprint) => <CalendarModule entity={seed.entity} history={seed.history} footprint={footprint} />),
   card("Sun", SUN_WORST_CASE, [SUN_SEEDS.normal], (seed, footprint) => <SunModule entity={seed.entity} history={seed.history} footprint={footprint} />),
   card("Dyson", DYSON_WORST_CASE, [DYSON_SEEDS.on], (seed, footprint) => <Dyson seed={seed} footprint={footprint} />),
+  card("Valve", VALVE_WORST_CASE, [VALVE_SEEDS.open, VALVE_SEEDS.position], (seed, footprint) => <Valve seed={seed} footprint={footprint} />),
   // new-card: worst cases
 ];
 

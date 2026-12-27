@@ -76,7 +76,7 @@ describe("HaCoverTile", () => {
     const fake = renderConnected(<HaCoverTile entityId="cover.template_gate" deviceClass="gate" />, gate);
     await waitFor(() => expect(screen.getByRole("heading", { name: "Front gate" })).toBeTruthy());
     vi.useFakeTimers();
-    const bar = document.querySelector<HTMLElement>(".cv-bar")!;
+    const bar = document.querySelector<HTMLElement>(".hd-pos")!;
     Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: -12, width: 124 }) });
     Object.defineProperty(Element.prototype, "setPointerCapture", { value: vi.fn(), configurable: true });
     const at = (type: string, x: number) => {

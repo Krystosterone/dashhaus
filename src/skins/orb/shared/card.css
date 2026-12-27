@@ -855,3 +855,46 @@ button.hd-pic:active .hd-pic-i { scale: 0.98; }
 @media (prefers-reduced-motion: reduce) {
   .hd-dial-turn, .hd-dial-tick { transition: none; }
 }
+
+/* PositionBar: how far open something is, on the slim track. It leaves room for the travel direction beside it. */
+.hd-pos[data-disabled] .hd-level-at { visibility: hidden; }
+@container hd (min-width: 260px) {
+  .hd-pos { --level-label: 112px; }
+  .hd:not(.hd--compact) .hd-pos > .hd-level-value { font-size: var(--type-state); font-weight: 600; }
+}
+/* Home Assistant reports position about once a second. Glide between reports, never during a drag. */
+.hd-pos[data-moving] .hd-level-at { transition: transform 1000ms linear; }
+.hd-pos[data-moving] .hd-level-fill { transition: clip-path 1000ms linear; }
+
+/* OpenClose: close and open on the stepper's two buttons, with the state or Stop between them. With no word left to
+   say (a warning already names the state), the two arrows stay together. */
+.hd-oc:not(:has(.hd-oc-v, .hd-oc-stop)) {
+  grid-template-columns: repeat(2, var(--slot-h)); justify-content: end; gap: 6px;
+}
+.hd-oc-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 14px; font-weight: 600; }
+/* The shared stepper pairs its arrows to the right when a caption or Stop leads the row. */
+@container hd (min-width: 260px) {
+  .hd:not(.hd--compact) :is(.hd-oc-v, .hd-oc-stop) { grid-area: 1 / 1; justify-self: start; text-align: start; }
+  .hd:not(.hd--compact) .hd-oc-v { font-size: var(--type-state); }
+}
+.hd-oc-stop {
+  position: relative; justify-self: center; display: inline-flex; align-items: center; gap: 7px; height: calc(var(--slot-h) - 2 * var(--inset)); padding: 0 var(--pad-in);
+  border: 0; border-radius: 99px; background: var(--inv-bg); color: var(--inv-fg); font: 600 13.5px var(--font); cursor: pointer;
+  transition: scale var(--press) var(--ease-out);
+}
+.hd-oc-stop i { width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
+.hd-oc-stop:active { scale: 0.96; }
+.hd-oc-stop:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* A warning already gives the state. Let it use the space left by the missing caption. */
+.hd--compact .hd-slot:has(.hd-oc-b):has(.hd-step-label) { min-width: 154px; }
+.hd--compact .hd-slot:has(.hd-oc-b):not(:has(.hd-step-label)) { width: calc(2 * var(--slot-h) + 6px); }
+.hd--compact .hd-oc-v { font-size: 12.5px; }
+.hd--compact .hd-oc-stop { height: var(--slot-h); padding-inline: 7px; gap: 5px; font-size: 12px; }
+@container hd (max-width: 199px) {
+  .hd-oc-stop { padding-inline: 5px; gap: 4px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hd-pos[data-moving] :is(.hd-level-at, .hd-level-fill) { transition: none; }
+  .hd-oc-stop { scale: none !important; }
+}

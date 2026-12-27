@@ -67,6 +67,13 @@ describe("autoDashboard", () => {
     });
   });
 
+  it("puts a valve with its area's controls, never under Security", () => {
+    const valve = state("valve.water_main", { friendly_name: "Water main" });
+    const withValve = { ...input, states: { ...states, [valve.entity_id]: valve }, entities: { ...input.entities, "valve.water_main": { area_id: "bedroom" } } };
+    const row = parseDashboardConfig(autoDashboard(withValve)).rows?.find((r) => r.title === "Bedroom");
+    expect(row?.cards.map((entry) => entry.item.kind)).toEqual(["cover", "light", "valve"]);
+  });
+
   it("puts locks under Security after the alarm, each with its device's battery", () => {
     const withLocks = {
       ...input,

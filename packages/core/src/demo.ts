@@ -1,6 +1,7 @@
 import type { HaTransport, HassEntity, HassEntities } from "./ha/types";
 import { ALARM_SERVICES } from "./demo/alarm";
 import { COVER_SERVICES } from "./demo/cover";
+import { VALVE_SERVICES } from "./demo/valve";
 import { fanServices } from "./demo/fan";
 import { HUMIDIFIER_SERVICES } from "./demo/humidifier";
 import { VOLUME_SERVICES } from "./demo/sound";
@@ -193,6 +194,7 @@ export function createDemoHaTransport(seed: HassEntities = initial): HaTransport
       ...onOffServices("switch"),
       ...VOLUME_SERVICES,
       ...COVER_SERVICES,
+      ...VALVE_SERVICES,
       ...ALARM_SERVICES,
       ...fanServices(),
       ...HUMIDIFIER_SERVICES,

@@ -350,6 +350,32 @@ export function Steps({ group, label, value, downLabel, upLabel, atMin, atMax, u
   );
 }
 
+/** Stop, on a key while what it drives travels. */
+export const IconStop = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx="1.2" fill="currentColor" /></svg>;
+/** Closing and opening, on `TravelKeys` and on the yes that answers their question. */
+export const IconDown = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...STEP_STROKE} strokeLinejoin="round"><path d="M7 10l5 5 5-5" /></svg>;
+export const IconUp = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...STEP_STROKE} strokeLinejoin="round"><path d="M7 14l5-5 5 5" /></svg>;
+
+/** One of `TravelKeys`: what a press does, whether it can now (else it lies flat), and whether it asks first. */
+export interface TravelKey { onPress: () => void; unavailable?: boolean; asks?: boolean }
+
+/**
+ * What opens and closes with no position to set here (a garage door, a shut-off valve), in its panel: close, stop where
+ * it stops, and open, each acting once; the one that can't act lies flat. One that asks first says so in its name.
+ */
+export function TravelKeys({ name, close, stop, open }: { name: string; close: TravelKey; stop?: TravelKey; open: TravelKey }) {
+  const key = (word: string, icon: ReactNode, { onPress, unavailable, asks }: TravelKey) => (
+    <Key label={`${name}, ${word.toLowerCase()}${asks ? ": asks first" : ""}`} wide caption={word} unavailable={unavailable} onPress={onPress}>{icon}</Key>
+  );
+  return (
+    <KeyGroup legend="Move">
+      {key("Close", <IconDown />, close)}
+      {stop && key("Stop", <IconStop />, stop)}
+      {key("Open", <IconUp />, open)}
+    </KeyGroup>
+  );
+}
+
 /**
  * A reading's identity where a key would sit: the domain's glyph on a plate that lies flat, as a key that can't
  * be pressed does. Not a control, so it isn't a button and has no LED; the name opens the details.
@@ -503,6 +529,11 @@ export function Digits({ value, text: formatted, places = 3 }: { value?: number;
   const text = formatted ?? String(Math.round(value ?? 0));
   const pad = "0".repeat(Math.max(0, places - text.length));
   return <span className="fd-digits" data-pad={pad || undefined}>{text}</span>;
+}
+
+/** A percentage on the screen, in its three places: the leading digits unlit, heard as the bare number. */
+export function Percent({ value }: { value: number }) {
+  return <><Digits value={value} /><small>%</small></>;
 }
 
 /**

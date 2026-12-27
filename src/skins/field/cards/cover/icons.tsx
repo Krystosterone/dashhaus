@@ -31,19 +31,6 @@ export function IconCover({ kind, open }: { kind: CoverClass; open: boolean }) {
   return <svg viewBox="0 0 24 24" {...STROKE}><path d={d} /></svg>;
 }
 
-/** Stop, on the key while the cover travels. */
-export function IconStop() {
-  return <svg viewBox="0 0 24 24"><rect x="7.5" y="7.5" width="9" height="9" rx="1.2" fill="currentColor" /></svg>;
-}
-
-/** Close and open, for the transport keys of a cover that only opens and closes. */
-export function IconDown() {
-  return <svg viewBox="0 0 24 24" {...STROKE}><path d="M7 10l5 5 5-5" /></svg>;
-}
-export function IconUp() {
-  return <svg viewBox="0 0 24 24" {...STROKE}><path d="M7 14l5-5 5 5" /></svg>;
-}
-
 /**
  * A window under its rail, as a solid shape for the screen's pictogram (20 x 26). Lit from the bottom up to how
  * open it is, as daylight under a blind that rolls up; the rail lights only fully open.

@@ -2,6 +2,7 @@ import type { HourSample } from "../entities/history";
 import type { LightHistory } from "../entities/light/types";
 import type { ClimateHistory } from "../entities/climate/types";
 import type { CoverHistory } from "../entities/cover/types";
+import type { ValveHistory } from "../entities/valve/types";
 import type { ToggleHistory } from "../entities/toggle/types";
 import type { AlarmHistory } from "../entities/alarm/types";
 import type { SensorHistory, Reading } from "../entities/sensor/types";
@@ -238,6 +239,9 @@ export function coverHistoryFromHass(records: Records, entityId: string, now?: D
   const { samples, currentHour } = build(only(records, entityId), when, { value: coverSample });
   return { samples, currentHour };
 }
+
+/** A valve's day, read as a cover's: its position each hour, else all or nothing by its state. */
+export const valveHistoryFromHass: (records: Records, entityId: string, now?: Date) => ValveHistory = coverHistoryFromHass;
 
 /* ------------------------------------------------------------------ *
  * Alarm                                                               *

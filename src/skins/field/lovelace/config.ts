@@ -173,6 +173,7 @@ export type FieldKind =
   | "calendar"
   | "sun"
   | "dyson"
+  | "valve"
   // new-card: kinds
   ;
 
@@ -211,6 +212,7 @@ export const FIELD_KINDS: Record<FieldKind, KindSpec> = {
   calendar: { domains: ["calendar"] },
   sun: { domains: ["sun"] },
   dyson: { domains: ["fan"] },
+  valve: { domains: ["valve"] },
   // new-card: field kinds
 };
 

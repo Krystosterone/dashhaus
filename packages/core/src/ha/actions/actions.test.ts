@@ -31,6 +31,7 @@ const DOMAINS: Record<string, Domain> = {
     args: { onTargetChange: [20], onRangeChange: [19, 24], onModeChange: ["heat_cool"] },
   },
   Cover: { entity: { state: "open", deviceClass: "blind", supportsPosition: true, supportsStop: true, supportsTilt: true } },
+  Valve: { entity: { state: "open", supportsOpen: true, supportsClose: true, supportsStop: true, supportsPosition: true } },
   Alarm: { entity: { state: "disarmed", modes: ["away"] }, args: { onArm: ["away", "1234"] }, noRefusal: "a disarm is never refused for the alarm's state" },
   Owlet: { entity: { baseOn: true }, options: { baseEntityId: "switch.sock_base" }, noRefusal: "it is offered only while its switch says on or off" },
   Humidifier: { entity: { targetHumidity: 40, minHumidity: 0, maxHumidity: 100, modes: ["eco"] } },
@@ -59,6 +60,7 @@ const DOMAINS: Record<string, Domain> = {
 const SLID = [
   "Light onBrightnessChange", "Light onKelvinChange", "Climate onTargetChange", "Climate onRangeChange", "Humidifier onTargetChange", "Sound onVolumeChange",
   "Fan onPercentageChange", "Dyson onPercentageChange", "MediaPlayer onVolumeChange", "Cover onSetPosition", "Cover onSetTilt",
+  "Valve onSetPosition",
 ];
 
 const modules = Object.entries(core).flatMap(([name, create]) => {

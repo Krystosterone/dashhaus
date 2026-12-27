@@ -29,6 +29,7 @@ const CONTROL_CARDS: Record<string, string> = {
   fan: "fan",
   media_player: "mediaPlayer",
   vacuum: "vacuum",
+  valve: "valve",
   // new-card: auto control cards
 };
 
@@ -47,6 +48,7 @@ function discover(input: LayoutInput) {
     "fan",
     "media_player",
     "vacuum",
+    "valve",
     // new-card: auto controls
   );
   // A Dyson's fan draws the dyson card, its device's companions with it; a Hot+Cool's heater is one of them.
@@ -135,6 +137,7 @@ export function autoDashboard(input: LayoutInput, title = "Home", { layout }: Au
     "fan",
     "media_player",
     "vacuum",
+    "valve",
     // new-card: auto order
   ];
   const areaIds = [...groups.keys()].filter(Boolean).sort((a, b) => areas[a].name.localeCompare(areas[b].name));

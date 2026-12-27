@@ -106,5 +106,9 @@ export { DysonModule } from "./cards/dyson/DysonModule";
 export type { DysonModuleProps } from "./cards/dyson/DysonModule";
 export { HaDysonModule } from "./ha/HaDysonModule";
 export type { HaDysonModuleProps } from "./ha/HaDysonModule";
+export { ValveModule } from "./cards/valve/ValveModule";
+export type { ValveModuleProps } from "./cards/valve/ValveModule";
+export { HaValveModule } from "./ha/HaValveModule";
+export type { HaValveModuleProps } from "./ha/HaValveModule";
 // new-card: card exports
 export type { FieldFootprint } from "./shared/ui";

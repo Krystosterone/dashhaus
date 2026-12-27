@@ -7,20 +7,18 @@ import { usePicture } from "@dashhaus/core/hooks";
 import type { PictureStatus } from "@dashhaus/core/hooks";
 import { ARTWORK_SUNDAY, ARTWORK_TALL, PICTURE_DOORSTEP, PICTURE_NURSERY, PICTURE_WIDE } from "@dashhaus/core/seeds/pictures";
 import {
-  AlarmPill, AlertStatus, CardFrame, CardTitle, ChoiceChips, CircleButton, Confirm, Dial, Facts, IconClose, Keypad, LevelBar, Orb, Picture, Readout, Said, Stepper, Today, TodayStrip, TogglePill, SliderTrack, UnavailableSlot, paint, useCard,
+  AlarmPill, AlertStatus, CardFrame, CardTitle, ChoiceChips, CircleButton, Confirm, Dial, Facts, IconClose, Keypad, LevelBar, OpenClose, Orb, Picture, PositionBar, Readout, Said, Stepper, Today, TodayStrip, TogglePill, SliderTrack, UnavailableSlot, paint, useCard,
 } from "../shared/ui";
 import type { CardFootprint, CardFrameProps, HourSample } from "../shared/ui";
 import { BrightnessBar, ColorChips, IconBulb, WarmthRuler } from "../cards/light/parts";
 import { LAMP_COLORS } from "../cards/light/color";
 import type { LampColor } from "../cards/light/color";
 import { VolumeBar } from "../cards/sound/parts";
-import { PositionBar } from "../cards/cover/parts";
 import { RangeBar } from "../cards/climate/RangeBar";
 import { ModeIcon } from "../cards/climate/modes";
 // The card tracks below bring their own fills, and an alarm its Disarm; their cards' CSS draws them.
 import "../cards/light/LightCard.css";
 import "../cards/sound/SoundCard.css";
-import "../cards/cover/CoverCard.css";
 import "../cards/climate/ClimateCard.css";
 import "../cards/alarm/AlarmCard.css";
 
@@ -214,6 +212,14 @@ function AllParts() {
         <State label="Its cue: a compact row's mode" width={200}><Stepper label="Heat to, with its mode" cue={<ModeIcon mode="heat" />} value={setpoint} unit="°" format={(v) => v.toFixed(1)} min={18} max={23} step={0.5} onChange={setSetpoint} /></State>
       </Part>
 
+      <Part name="Open and close" rule="For what opens and closes with no position to set (OpenClose): a garage door, a shut-off valve. Close and open beside the state in words, or beside Stop on its way. The end that can't act lies flat; one that asks first says so in its name.">
+        <State label="Open" width={280}><OpenClose name="Water main" text="Open" close={{ onPress: () => {} }} open={{ onPress: () => {}, disabled: true }} /></State>
+        <State label="On its way" width={280}><OpenClose name="Pool fill" text="Closing" onStop={() => {}} close={{ onPress: () => {}, disabled: true }} open={{ onPress: () => {} }} /></State>
+        <State label="Narrow" width={200}><OpenClose name="Orchard" text="Unknown" close={{ onPress: () => {} }} open={{ onPress: () => {} }} /></State>
+        <State label="Opening asks first" width={280}><OpenClose name="Gas main" text="Closed" close={{ onPress: () => {}, disabled: true }} open={{ onPress: () => {}, asks: true }} /></State>
+        <State label="Its state said elsewhere: the buttons alone" width={280}><OpenClose name="Garage door" text="Open" caption="" close={{ onPress: () => {}, asks: true }} open={{ onPress: () => {}, disabled: true, asks: true }} /></State>
+      </Part>
+
       <Part name="Dial" rule="A value you turn round a circle: its heading and what the value means, a ring of ticks over its range with a gap where it can't go, lit in the accent where the card says, and a stem to a ring knob turned to the value. Press or drag anywhere on it; it follows the finger and is sent once when let go. The arrow keys step it. The card draws what sits in its middle.">
         <State label="Lit across a sweep, turn it" width={260}>
           <Dial id="parts-dial" label="Aim" heading="Points" says={(v) => `${v}°`} valueText={(v) => `Points ${v} degrees`} value={aim} min={0} max={350} top={175} topLabel="Ahead"
@@ -237,8 +243,8 @@ function AllParts() {
       <Part name="Track, each card's fill" rule="Brightness, volume and shade position share one handle. Curtains open from the middle. The heat/cool range fills the zone between its handles. The warmth ruler has no groove.">
         <State label="Light: brightness" width={280}><BrightnessBar id="parts-light" label="Brightness" value={level} on onChange={setLevel} /></State>
         <State label="Sound: volume" width={280}><VolumeBar id="parts-sound" value={volume} on onChange={setVolume} /></State>
-        <State label="Cover: curtains" width={280}><PositionBar id="parts-curtain" label="Curtains position" kind="curtain" position={curtain} moving={false} text={`${curtain}% open`} onChange={setCurtain} /></State>
-        <State label="Cover: shade" width={280}><PositionBar id="parts-shade" label="Shade position" kind="shade" position={shade} moving={false} text={`${shade}% open`} onChange={setShade} /></State>
+        <State label="Cover: curtains" width={280}><PositionBar id="parts-curtain" label="Curtains position" origin="center" position={curtain} moving={false} text={`${curtain}% open`} onChange={setCurtain} /></State>
+        <State label="Cover: shade" width={280}><PositionBar id="parts-shade" label="Shade position" position={shade} moving={false} text={`${shade}% open`} onChange={setShade} /></State>
         <State label="Climate: heat/cool range, cooling" width={280}>
           <div data-action="cooling" className="cw"><RangeBar id="parts-range" name="Thermostat" low={range[0]} high={range[1]} current={22.5} min={16} max={30} step={0.5} onChange={setRangePair} /></div>
         </State>

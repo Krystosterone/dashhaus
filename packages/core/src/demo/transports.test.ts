@@ -32,6 +32,7 @@ const HOT_COOL = "climate.living_room_hot_cool";
 const SPEAKER = "media_player.kitchen_speaker";
 const TV = "media_player.living_room_tv";
 const ROBOT = "vacuum.robot_vacuum";
+const BEDS = "valve.garden_beds";
 const pressed = { state: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) as unknown };
 
 /** What each service leaves of an entity as it is seeded. An on/off entity's toggle, turn_on and turn_off need no row. */
@@ -105,6 +106,12 @@ const CHANGES: Change[] = [
   ["vacuum.return_to_base", "vacuum.upstairs_vacuum", {}, { state: "returning" }],
   ["vacuum.locate", ROBOT, {}, { state: "docked" }],
   ["vacuum.set_fan_speed", ROBOT, { fan_speed: "turbo" }, { state: "docked", attributes: { fan_speed: "turbo" } }],
+  ["valve.open_valve", BEDS, {}, { state: "open", attributes: { current_position: 100 } }],
+  ["valve.close_valve", BEDS, {}, { state: "closed", attributes: { current_position: 0 } }],
+  ["valve.close_valve", "valve.water_main", {}, { state: "closed" }],
+  ["valve.stop_valve", BEDS, {}, { state: "open", attributes: { current_position: 60 } }],
+  ["valve.set_valve_position", BEDS, { position: 25 }, { state: "open", attributes: { current_position: 25 } }],
+  ["valve.set_valve_position", BEDS, { position: 0 }, { state: "closed", attributes: { current_position: 0 } }],
 ];
 
 /** What a service refuses, as Home Assistant would: data out of range, or an entity that can't do it. */

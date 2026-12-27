@@ -17,6 +17,7 @@ import { createDemoVacuumHaTransport } from "./vacuum";
 import { createDemoCalendarHaTransport } from "./calendar";
 import { createDemoSunHaTransport } from "./sun";
 import { createDemoDysonHaTransport } from "./dyson";
+import { createDemoValveHaTransport } from "./valve";
 // new-card: house imports
 import type { HaTransport, HassEntities } from "../ha/types";
 
@@ -47,6 +48,7 @@ export function createDemoHouseTransport(): HaTransport {
     createDemoCalendarHaTransport(),
     createDemoSunHaTransport(),
     createDemoDysonHaTransport(),
+    createDemoValveHaTransport(),
     // new-card: house parts
   ];
   const latest: HassEntities[] = parts.map(() => ({}));

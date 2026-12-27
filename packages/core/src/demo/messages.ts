@@ -52,7 +52,7 @@ function synthesizeHistory(entity: HassEntity): DemoHistoryRow[] {
       historyRecord(entity, "on", morningEpoch(9, 30), { brightness: 96 }),
     ];
   }
-  if (domain === "cover") {
+  if (domain === "cover" || domain === "valve") {
     return [
       historyRecord(entity, "closed", morningEpoch(6, 30), { current_position: 0 }),
       historyRecord(entity, "opening", morningEpoch(8), { current_position: 45 }),

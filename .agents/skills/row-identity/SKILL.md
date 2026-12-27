@@ -18,6 +18,7 @@ The rules are `spec/orb.md`'s and it wins: ORB-D11 (icon, identity, one cue, the
    | --- | --- | --- | --- | --- |
    | Climate | thermostat | room/control name | current temperature + action ("21.5° · Heating") | mode + setpoint in the stepper or range slot |
    | Cover | window/curtain | room/cover name | room or cover class | position/travel in the slot; open / closed / travelling |
+   | Valve | ball valve, its lever along or across the pipe | valve name | room or valve class | position/travel in the slot; open / closed / travelling |
    | Light | bulb | room/light name | room | on/off + brightness in the bar slot |
 
 3. **Remove what repeats:** a badge that restates the row's colour, or a state said twice.

@@ -227,13 +227,13 @@ export function inspectDesign(root, patterns = []) {
           }
         };
         if (card.matches('[data-state="off"], [data-state="idle"]')) checkSize(".hd-metric-w", "--type-resting");
-        if (box(card).width >= 260) checkSize(".cv-oc-v, .cv-bar > .hd-level-value, .hd-action .hd-pill-w, .hd-pill[data-switch] .hd-pill-w, .al-st:not(.al-st--open)", "--type-state");
+        if (box(card).width >= 260) checkSize(".hd-oc-v, .hd-pos > .hd-level-value, .hd-action .hd-pill-w, .hd-pill[data-switch] .hd-pill-w, .al-st:not(.al-st--open)", "--type-state");
       }
     },
 
     "orb-function-tone"(rule) {
-      for (const card of drawn(".hd.cv, .hd.tw")) {
-        const role = card.matches(".cv") ? "cover" : card.matches('[data-icon="moon"]') ? "sleep"
+      for (const card of drawn(".hd.cv, .hd.vl, .hd.tw")) {
+        const role = card.matches(".cv, .vl") ? "cover" : card.matches('[data-icon="moon"]') ? "sleep"
           : card.matches('[data-icon="volume-off"], [data-icon="waves"]') ? "sound" : "switch";
         const tone = css(card).getPropertyValue("--tone").trim();
         const expected = css(card).getPropertyValue("--tone-" + role).trim();
@@ -304,7 +304,7 @@ export function inspectDesign(root, patterns = []) {
     },
 
     // ORB-D08 (spec/orb.md): the value between the buttons, or left of both on the right, 6px apart
-    // (card.css .hd-step: two columns of the slot's height + 6px; CoverCard.css: gap 6px where no word is left to say).
+    // (card.css .hd-step: two columns of the slot's height + 6px; .hd-oc: gap 6px where no word is left to say).
     "orb-stepper-alignment"(rule) {
       for (const step of drawn(".hd-step")) {
         const buttons = [...step.querySelectorAll(".hd-step-b")].filter(shown);
@@ -319,7 +319,7 @@ export function inspectDesign(root, patterns = []) {
         }
         const [a, b] = buttons.map(box);
         level(rule, buttons[1], "one step beside the other", b.y, a.y);
-        const value = [...step.querySelectorAll(".hd-step-v, .cv-oc-v, .cv-oc-stop")].find(shown);
+        const value = [...step.querySelectorAll(".hd-step-v, .hd-oc-v, .hd-oc-stop")].find(shown);
         if (value) level(rule, value, "the value beside its steps", box(value).y, a.y);
         if (value && box(value).x > a.x) level(rule, value, "the value between its steps", content(value).x, (a.x + b.x) / 2, "x");
         else if (off(b.left - a.right - 6)) report(rule, step, `the two steps are ${px(b.left - a.right)} apart, with no value between them`, px(b.left - a.right), "6px");
@@ -434,7 +434,7 @@ export function inspectDesign(root, patterns = []) {
         const places = [
           ["the header figure", ".hd-head .hd-num"],
           ["the status line", ".hd-head .hd-area"],
-          ["the control", ".hd-slot :is(.hd-pill-w, .hd-st, .hd-unav > span, .cv-oc-v, .hd-level-value, .al-st-l)"],
+          ["the control", ".hd-slot :is(.hd-pill-w, .hd-st, .hd-unav > span, .hd-oc-v, .hd-level-value, .al-st-l)"],
         ];
         for (const [place, selector] of places) {
           for (const el of read(selector)) {

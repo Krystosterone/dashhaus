@@ -12,6 +12,7 @@ import vacuum from "../fixtures/vacuum.json";
 import calendar from "../fixtures/calendar.json";
 import sun from "../fixtures/sun.json";
 import dyson from "../fixtures/dyson.json";
+import valve from "../fixtures/valve.json";
 // new-card: fixture imports
 import alarm from "../fixtures/alarm.json";
 import climate from "../fixtures/climate.json";
@@ -34,6 +35,7 @@ import { vacuumFromHass } from "./vacuum";
 import { calendarFromHass } from "./calendar";
 import { sunFromHass } from "./sun";
 import { dysonFromHass } from "./dyson";
+import { valveFromHass } from "./valve";
 // new-card: mapper imports
 import { alarmFromHass } from "./alarm";
 import { climateFromHass } from "./climate";
@@ -84,6 +86,7 @@ const domains: Array<{
   { domain: "calendar", fixture: calendar, map: calendarFromHass, keepsState: false, seenByHost: true },
   { domain: "sun", fixture: sun, map: sunFromHass, keepsState: false, seenByHost: true },
   { domain: "dyson", fixture: dyson, map: dysonFromHass, keepsState: true },
+  { domain: "valve", fixture: valve, map: valveFromHass, keepsState: true, keepsUnknown: true },
   // new-card: fixtures
 ];
 

@@ -182,6 +182,14 @@ export type { DysonTileProps } from "./cards/dyson/DysonTile";
 export { HaDysonTile } from "./ha/HaDysonTile";
 export type { HaDysonTileProps } from "./ha/HaDysonTile";
 
+// Valve
+export { ValveCard, ValveSheet } from "./cards/valve/ValveCard";
+export type { ValveCardProps, ValveSheetProps } from "./cards/valve/ValveCard";
+export { ValveTile } from "./cards/valve/ValveTile";
+export type { ValveTileProps } from "./cards/valve/ValveTile";
+export { HaValveTile } from "./ha/HaValveTile";
+export type { HaValveTileProps } from "./ha/HaValveTile";
+
 // new-card: card exports
 export { JoinedBundle, LeadBundle, TitledBundle } from "./bundles/Bundle";
 export { SheetExtra } from "./shared/ui";

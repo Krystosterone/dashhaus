@@ -6,6 +6,7 @@ import {
   alarmHistoryFromHass,
   climateHistoryFromHass,
   coverHistoryFromHass,
+  valveHistoryFromHass,
   historyRecords,
   lightHistoryFromHass,
   mediaPlayerHistoryFromHass,
@@ -240,6 +241,22 @@ describe("coverHistoryFromHass", () => {
     );
     expect(result.samples[4]).toBe("unavailable");
     expect(result.samples.slice(13)).toEqual(Array(11).fill(null));
+  });
+});
+
+describe("valveHistoryFromHass", () => {
+  it("reads a valve's position, else its state", () => {
+    const { samples } = valveHistoryFromHass(
+      single([
+        record("valve.garden", "closed", iso(0)),
+        record("valve.garden", "open", iso(5)),
+        record("valve.garden", "open", iso(8), { current_position: 40 }),
+        record("valve.garden", "unknown", iso(11), {}),
+      ]),
+      "valve.garden",
+      now(),
+    );
+    expect(samples.slice(4, 13)).toEqual([0, 1, 1, 1, 0.4, 0.4, 0.4, "unavailable", "unavailable"]);
   });
 });
 

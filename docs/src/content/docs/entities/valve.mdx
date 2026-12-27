@@ -1,0 +1,104 @@
+---
+title: Valve
+description: "One valve.* entity: a water shut-off, an irrigation valve or a gas valve."
+kind:
+  group: Controls
+  order: 7
+  summary: "Water shut-offs, irrigation and gas valves."
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import ApiMembers from "../../../components/ApiMembers.astro";
+import ApiSignature from "../../../components/ApiSignature.astro";
+import Example from "../../../components/Example.astro";
+import StoryLinks from "../../../components/StoryLinks.astro";
+
+One `valve.*` entity: a water shut-off, an irrigation valve or a gas valve.
+
+## Quick example
+
+<Example file="entities/valve/ValveButtons.tsx" />
+
+Opening, closing, stopping and setting a position each depend on what the valve declares, and both skins offer only
+those. A valve with nothing to press is drawn as a reading.
+
+Opening a gas valve asks first: a press opens the details on the question (`Open Gas main?`, what it means, then
+Cancel and `Open valve`), and so does setting its position. Closing or stopping any valve is always one press.
+`valveAsksFirst` says which valves ask, and the question's words are core's, so your own controls can ask the same
+way, as the example does.
+
+A water valve opens and closes on one press, because Home Assistant can't say whether it shuts off the house or waters
+the garden. A gas valve with no `device_class` acts on one press too. Give it its class, `gas`, under `customize` in
+Home Assistant, and it asks first.
+
+## Component
+
+`<HaValve>` is `useHaValve` as a component that draws nothing of its own. It takes every option of the hook as a
+prop, and hands the hook's result to its child function. Use it where hooks can't go, such as one per item of a list.
+
+<ApiMembers from="@dashhaus/core" name="HaValve" only={["entityId", "children"]} />
+
+## Hook
+
+<ApiSignature from="@dashhaus/core" name="useHaValve" />
+
+It reads the valve, its area and today's history. `position` is there whenever the valve reports one, and `supportsPosition` says whether you can set it.
+
+### Options
+
+<ApiMembers from="@dashhaus/core" name="HaValveOptions" />
+
+### Returns
+
+<ApiMembers from="@dashhaus/core" name="HaValveResult" />
+
+#### `entity`: ValveEntity
+
+<ApiMembers from="@dashhaus/core/entities/valve/types" name="ValveEntity" />
+
+#### `history`: ValveHistory
+
+Today, from Home Assistant's recorder, kept up to date by every change since. Pass `history` to supply your own, or
+`loadHistory={false}` to skip the read.
+
+<ApiMembers from="@dashhaus/core/entities/valve/types" name="ValveHistory" />
+
+#### `actions`: ValveHandlers
+
+<ApiMembers from="@dashhaus/core" name="ValveHandlers" />
+
+Every action on an unavailable entity is reported to `onActionError` as `unsupported` and never sent. A valve Home Assistant reports as `unknown` is not unavailable: its state is `"unknown"`, and every action is sent.
+
+## Every valve
+
+Hooks can't be called in a loop, so a list renders one headless component per entity. The selector returns a string: `useHaSelector` re-renders only when its value changes, and a string of ids changes only when an entity comes or goes. Lists skip each item's history read with `loadHistory={false}`.
+
+<Example file="entities/valve/AllValves.tsx" />
+
+## Tasks
+
+### Set how open it is
+
+<Example file="entities/valve/Position.tsx" />
+
+`onSetPosition` is absent for a valve that takes no position. Some of those still report how far open they are: show the figure, not a slider.
+
+`useValvePosition` is what both skins use: it holds the thumb where you leave it until Home Assistant reports the move, and puts it back if the command fails. For a gas valve, pass your own question as its third argument.
+
+## In a skin
+
+Orb's `HaValveTile` and Field's `HaValveModule` are `useHaValve` above each skin's card. They take the hook's
+options as props, plus their own:
+
+<Example file="entities/valve/Skins.tsx" />
+
+<Tabs syncKey="skin">
+  <TabItem label="Orb">
+    <ApiMembers from="@dashhaus/orb" name="HaValveTileProps" except={{ from: "@dashhaus/core", name: "HaValveOptions" }} />
+  </TabItem>
+  <TabItem label="Field">
+    <ApiMembers from="@dashhaus/field" name="HaValveModuleProps" except={{ from: "@dashhaus/core", name: "HaValveOptions" }} />
+  </TabItem>
+</Tabs>
+
+<StoryLinks kind="valve" />

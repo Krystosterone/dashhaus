@@ -76,6 +76,7 @@ export {
   lightHistoryFromHass,
   climateHistoryFromHass,
   coverHistoryFromHass,
+  valveHistoryFromHass,
   toggleHistoryFromHass,
   onOffHistoryFromHass,
   alarmHistoryFromHass,
@@ -185,4 +186,11 @@ export type { DysonHandlers, DysonHandlerOptions } from "./ha/actions/dyson";
 export { useHaDyson } from "./ha/hooks/dyson";
 export type { HaDysonOptions, HaDysonResult } from "./ha/hooks/dyson";
 export { HaDyson } from "./ha/headless";
+export { valveFromHass } from "./ha/mappers/valve";
+export type { ValveMapOptions } from "./ha/mappers/valve";
+export { createValveHandlers, VALVE_ACTIONS } from "./ha/actions/valve";
+export type { ValveHandlers, ValveHandlerOptions } from "./ha/actions/valve";
+export { useHaValve } from "./ha/hooks/valve";
+export type { HaValveOptions, HaValveResult } from "./ha/hooks/valve";
+export { HaValve } from "./ha/headless";
 // new-card: exports

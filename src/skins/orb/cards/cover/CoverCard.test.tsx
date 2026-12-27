@@ -18,7 +18,7 @@ const frontGate = COVER_SEEDS.frontGate.entity;
 
 /** A 100 px rail between two 12 px handle insets. A blind's x is its position. */
 const onBar = (container: HTMLElement) => {
-  const bar = container.querySelector<HTMLElement>(".cv-bar")!;
+  const bar = container.querySelector<HTMLElement>(".hd-pos")!;
   Object.defineProperty(bar, "getBoundingClientRect", { value: () => ({ left: -12, width: 124 }) });
   Object.defineProperty(Element.prototype, "setPointerCapture", { value: vi.fn(), configurable: true });
   const hit = bar.querySelector(".hd-track-hit")!;
@@ -69,9 +69,9 @@ describe("CoverCard", () => {
   it("shows the open warning once and keeps both direction buttons in Details", () => {
     const { container } = render(<CoverCard entity={garage} variant="sheet" onStopCover={vi.fn()} onCloseCover={vi.fn()} onOpenCover={vi.fn()} />);
     expect(container.querySelector(".hd-warn")?.textContent).toMatch(/^Open/);
-    expect(container.querySelector(".cv-oc-v")?.textContent).toBe(garage.area);
+    expect(container.querySelector(".hd-oc-v")?.textContent).toBe(garage.area);
     expect(container.querySelector(".hd-num")).toBeNull();
-    expect(container.querySelectorAll(".cv-oc-b")).toHaveLength(2);
+    expect(container.querySelectorAll(".hd-oc-b")).toHaveLength(2);
   });
 
   it("keeps the direction visible beside Stop in a compact row", () => {
@@ -164,7 +164,7 @@ describe("CoverCard", () => {
     const onCloseCover = vi.fn();
     const { container } = render(<CoverCard entity={garage} variant="sheet" action="close" onOpenCover={() => {}} onCloseCover={onCloseCover} onStopCover={() => {}} />);
     // One yes answers: with no bar to lie flat, both of the groove's ends do.
-    expect([...container.querySelectorAll<HTMLButtonElement>(".cv-oc-b")].map((end) => end.disabled)).toEqual([true, true]);
+    expect([...container.querySelectorAll<HTMLButtonElement>(".hd-oc-b")].map((end) => end.disabled)).toEqual([true, true]);
     fireEvent.click(button("Cancel"));
     expect(onCloseCover).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Close garage door" })).toBeNull();
@@ -198,7 +198,7 @@ describe("CoverCard", () => {
     const { onOpenCover, onCloseCover, onOpenDetails } = draw({ ...stuckGate, state: "closing" });
     fireEvent.click(button("Gate: Closing"));
     const ends = screen.getByRole("group", { name: "Gate" });
-    expect([...ends.querySelectorAll<HTMLButtonElement>(".cv-oc-b")].every((end) => end.disabled)).toBe(true);
+    expect([...ends.querySelectorAll<HTMLButtonElement>(".hd-oc-b")].every((end) => end.disabled)).toBe(true);
     expect(ends.textContent).toContain("Closing");
     expect(ends.textContent).not.toContain("…");
     expect(onOpenDetails).not.toHaveBeenCalled();
@@ -291,7 +291,7 @@ describe("CoverCard", () => {
 
   it("asks before either end moves a garage door whose place isn't known", () => {
     const { onOpenCover, onCloseCover, onOpenDetails } = draw({ ...garage, state: "unknown" });
-    const ends = [...screen.getByRole("group", { name: "Garage door" }).querySelectorAll<HTMLButtonElement>(".cv-oc-b")];
+    const ends = [...screen.getByRole("group", { name: "Garage door" }).querySelectorAll<HTMLButtonElement>(".hd-oc-b")];
     expect(ends.map((end) => [end.getAttribute("aria-label"), end.disabled])).toEqual([["Close Garage door…", false], ["Open Garage door…", false]]);
     for (const end of ends) fireEvent.click(end);
     // The orb opens it, as Home Assistant's own toggle does, and asks first too.

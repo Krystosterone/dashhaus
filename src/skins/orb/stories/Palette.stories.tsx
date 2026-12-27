@@ -45,7 +45,7 @@ export const Roles: Story = {
       <Role title="Accent: levels and choices" rule="The dashboard accent marks the selected mode, the level and the current hour.">
         <div style={{ ...pill, background: "oklch(var(--accent-l) var(--brand-c) var(--brand-h))", color: "var(--on-accent)" }}>Selected</div>
       </Role>
-      <Role title="Active controls" rule="Heat and light use amber, air uses blue, sound uses pink and sleep uses violet. Security uses green, covers use teal and other switches use slate.">
+      <Role title="Active controls" rule="Heat and light use amber, air uses blue, sound uses pink and sleep uses violet. Security uses green, covers and valves use teal and other switches use slate.">
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {["warm", "air", "sound", "sleep", "connected", "cover", "switch"].map((tone) => (
             <span key={tone} style={{ background: "var(--tone-" + tone + ")", borderRadius: "50%", width: 28, height: 28 }} />

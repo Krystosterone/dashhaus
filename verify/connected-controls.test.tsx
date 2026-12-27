@@ -21,7 +21,7 @@ const entity = (entity_id: string, state: string, attributes: Record<string, unk
 
 /** Each skin's connected cards, and its cover groove: where it is on the page, and what of it takes the pointer. */
 const SKINS = [
-  { skin: "orb", entry: orb as object, noun: "Tile", groove: ".cv-bar", hit: ".hd-track-hit", left: -12, width: 124 },
+  { skin: "orb", entry: orb as object, noun: "Tile", groove: ".hd-pos", hit: ".hd-track-hit", left: -12, width: 124 },
   { skin: "field", entry: field as object, noun: "Module", groove: ".fd-fader", hit: ".fd-hit", left: -9, width: 118 },
 ];
 

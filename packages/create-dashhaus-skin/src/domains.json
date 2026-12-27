@@ -1333,6 +1333,81 @@
     "companions": [],
     "fixtureId": "vacuum.downstairs"
   },
+  "valve": {
+    "name": "valve",
+    "Name": "Valve",
+    "CONST": "VALVE",
+    "words": "valve",
+    "Label": "Valve",
+    "domains": [
+      "valve"
+    ],
+    "kind": "control",
+    "actions": [
+      "onCloseValve",
+      "onStopValve"
+    ],
+    "guarded": [
+      {
+        "action": "onOpenValve",
+        "asks": true,
+        "code": false,
+        "when": {
+          "deviceClass": [
+            "gas"
+          ]
+        }
+      }
+    ],
+    "leftOut": [
+      "onSetPosition"
+    ],
+    "levels": [
+      {
+        "action": "onSetPosition",
+        "field": "position",
+        "min": 0,
+        "max": 100,
+        "wakes": false,
+        "asks": true,
+        "when": {
+          "deviceClass": [
+            "gas"
+          ]
+        }
+      }
+    ],
+    "choices": [],
+    "switches": [],
+    "history": true,
+    "code": false,
+    "fields": [
+      "entityId",
+      "name",
+      "area",
+      "state",
+      "deviceClass",
+      "position",
+      "supportsOpen",
+      "supportsClose",
+      "supportsStop",
+      "supportsPosition",
+      "assumedState",
+      "lastChanged",
+      "lastSeen"
+    ],
+    "onOff": false,
+    "minutes": null,
+    "samples": true,
+    "summary": "e.position == null ? stateWords(e.state) : `${e.position}%`",
+    "options": [
+      "name",
+      "area",
+      "loadHistory"
+    ],
+    "companions": [],
+    "fixtureId": "valve.water_main"
+  },
   "weather": {
     "name": "weather",
     "Name": "Weather",

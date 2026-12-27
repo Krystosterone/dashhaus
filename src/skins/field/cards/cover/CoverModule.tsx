@@ -8,9 +8,9 @@ import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
 import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { useGuardedAction } from "@dashhaus/core/primitives";
-import { Blank, Confirm, Digits, Fader, Key, ModuleFrame, Pictogram, Today, Warn, WarnWords, useDetails, KeyGroup, controlRow, Channel, changeTime } from "../../shared/ui";
+import { Blank, Confirm, Fader, IconDown, IconStop, IconUp, Key, ModuleFrame, Pictogram, Today, Warn, WarnWords, useDetails, KeyGroup, Percent, TravelKeys, controlRow, Channel, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
-import { IconCover, IconDown, IconStop, IconUp, SLATS, WINDOW } from "./icons";
+import { IconCover, SLATS, WINDOW } from "./icons";
 import "./CoverModule.css";
 
 export interface CoverModuleProps {
@@ -39,9 +39,6 @@ export interface CoverModuleProps {
 
 /** A pointer value onto whole percent, with magnetic ends: a tap near an end closes or opens it fully. */
 const snap = (raw: number) => snapEnds(Math.round(raw));
-
-/** A percentage in its three fixed places: the leading digits unlit, read as the bare number. */
-const Percent = ({ value }: { value: number }) => <><Digits value={value} /><small>%</small></>;
 
 /**
  * One cover (curtains, blinds, shades, a garage door) as a field module. Position follows Home Assistant: 0 closed,
@@ -155,11 +152,10 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
   // The panel's own groups, under the key: quick positions, or close, stop and open for a cover with no position or
   // whose position isn't set here; the slats fader; today.
   const move = (
-    <KeyGroup legend="Move">
-      <Key label={`${e.name}, close${asks ? ": asks first" : ""}`} wide caption="Close" unavailable={adrift || (!open && !moving && !either)} onPress={asks ? () => ask("close") : onCloseCover}><IconDown /></Key>
-      {e.supportsStop && <Key label={`${e.name}, stop`} wide caption="Stop" unavailable={!moving && !either} onPress={onStopCover}><IconStop /></Key>}
-      <Key label={`${e.name}, open${asks ? ": asks first" : ""}`} wide caption="Open" unavailable={adrift || (open && !moving && !either)} onPress={asks ? () => ask("open") : onOpenCover}><IconUp /></Key>
-    </KeyGroup>
+    <TravelKeys name={e.name}
+      close={{ onPress: asks ? () => ask("close") : onCloseCover, unavailable: adrift || (!open && !moving && !either), asks }}
+      stop={e.supportsStop ? { onPress: onStopCover, unavailable: !moving && !either } : undefined}
+      open={{ onPress: asks ? () => ask("open") : onOpenCover, unavailable: adrift || (open && !moving && !either), asks }} />
   );
   const panel = (
     <>

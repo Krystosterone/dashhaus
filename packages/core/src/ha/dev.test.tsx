@@ -4,6 +4,7 @@ import { checkEntityId } from "./dev";
 import { useHaAlarm } from "./hooks/alarm";
 import { useHaClimate } from "./hooks/climate";
 import { useHaCover } from "./hooks/cover";
+import { useHaValve } from "./hooks/valve";
 import { useHaHumidifier } from "./hooks/humidifier";
 import { useHaLight } from "./hooks/light";
 import { useHaOwlet } from "./hooks/owlet";
@@ -104,6 +105,7 @@ describe("useHa hook entity checks", () => {
     ["useHaWeather", "sensor.home", (entityId) => useHaWeather(entityId, { loadHistory: false, loadForecasts: false })],
     ["useHaSensor", "light.temperature", (entityId) => useHaSensor(entityId, { loadHistory: false })],
     ["useHaCover", "light.blind", (entityId) => useHaCover(entityId, { loadHistory: false })],
+    ["useHaValve", "switch.water_main", (entityId) => useHaValve(entityId, { loadHistory: false })],
     ["useHaToggle", "light.contract_toggle", (entityId) => useHaToggle(entityId, { loadHistory: false })],
     ["useHaAlarm", "sensor.panel", (entityId) => useHaAlarm(entityId, { loadHistory: false })],
     ["useHaOwlet", "light.sock", (entityId) => useHaOwlet(entityId, { loadHistory: false })],

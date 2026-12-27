@@ -5,7 +5,7 @@ import { LOCK_WAITING, lockAskAction, lockAskDetail, lockCodeFor, lockQuestion }
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { HourSample } from "@dashhaus/core/entities/history";
-import { Blank, controlRow, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, useDetails, Warn, WarnWords, Word } from "../shared/ui";
+import { Blank, controlRow, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, TravelKeys, useDetails, Warn, WarnWords, Word } from "../shared/ui";
 import type { FieldFootprint, ModuleFrameProps } from "../shared/ui";
 import { usePicture } from "@dashhaus/core/hooks";
 import type { PictureStatus } from "@dashhaus/core/hooks";
@@ -283,6 +283,12 @@ function AllParts() {
             <KeyGroup legend="Colour" value={LAMP_COLORS[1].name} columns={7} narrow={4} narrowAt={420}>{LAMP_COLORS.map((c, i) => <Key key={c.name} label={c.name} pressed={i === 1} wide onPress={() => {}}><Swatch lamp={c.name} /></Key>)}</KeyGroup>
           </div>
         </State>
+      </Part>
+
+      <Part name="Travel keys" rule="Close, stop where it stops, and open, in the panel of what has no position to set: a garage door, a shut-off valve. Each acts once; the one that can't act lies flat, and one that asks first says so in its name.">
+        <State label="Open" width={300}><TravelKeys name="Water main" close={{ onPress: () => {} }} open={{ onPress: () => {}, unavailable: true }} /></State>
+        <State label="On its way, with a stop" width={300}><TravelKeys name="Pool fill" close={{ onPress: () => {}, unavailable: true }} stop={{ onPress: () => {} }} open={{ onPress: () => {} }} /></State>
+        <State label="Opening asks first" width={300}><TravelKeys name="Gas main" close={{ onPress: () => {}, unavailable: true }} open={{ onPress: () => {}, asks: true }} /></State>
       </Part>
 
       <Part name="Facts" rule="The panel's small print: a fact at its start and, where there is one, its end, in the words @dashhaus/core/entities/facts gives every module.">

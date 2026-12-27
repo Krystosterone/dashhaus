@@ -239,3 +239,8 @@ One section per module, for what only Field does and nothing else holds: a decis
 ## Dyson
 
 - **The heater's target is set in steps, not on a fader:** the second parameter's colour is the dial's.
+
+## Valve
+
+- **The pictogram is the valve symbol of a plumbing drawing,** two cones on a stem, since a tap would be wrong for gas. The key shows the lever instead, along the pipe or across it, as the valve on the wall does.
+- **A reported position with no fader is neutral,** as a cover with none is: the parameter's colour belongs to what a fader sets.
