@@ -21,4 +21,4 @@ export function IconCamera({ state = "idle" }: { state?: CameraState }) {
 }
 
 /** A camera on its mount as a solid shape, for the screen's pictogram (20 x 26), lit while it records or streams. */
-export const CAMERA_PICT = <path d="M1 8.5A1.5 1.5 0 0 1 2.5 7h10A1.5 1.5 0 0 1 14 8.5v1.2l5-2.7v10l-5-2.7v1.2a1.5 1.5 0 0 1-1.5 1.5h-4v3.5h3V22H3.5v-1.5h3V17h-4A1.5 1.5 0 0 1 1 15.5Zm6.5 1.3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Z" fillRule="evenodd" />;
+export const CAMERA_PICT = <path d="M1 7A1.5 1.5 0 0 1 2.5 5.5h10A1.5 1.5 0 0 1 14 7v1.2l5-2.7v10l-5-2.7v1.2a1.5 1.5 0 0 1-1.5 1.5h-4v3.5h3v1.5H3.5v-1.5h3v-3.5h-4A1.5 1.5 0 0 1 1 14Zm6.5 1.3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Z" fillRule="evenodd" />;

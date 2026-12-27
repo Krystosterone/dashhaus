@@ -5,7 +5,7 @@ import { ALERT_SAID, ALERT_SHORT, ALERT_WORD, CHARGING, SLEEP_UNKNOWN, SLEEP_WOR
 import { URGENT_PROBLEMS, owletSeverity } from "@dashhaus/core/entities/owlet/severity";
 import { NO_READING_YET, lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { rangeSummary, todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Glyph, Key, Legend, ModuleFrame, Pictogram, Today, Warn, WarnWords, timed, useDetails, ModuleRow, Notices } from "../../shared/ui";
+import { Blank, Digits, Glyph, Key, Legend, ModuleFrame, Pictogram, Today, Warn, WarnWords, timed, useDetails, ModuleRow, Notices, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { HEART, IconBase, IconSock, O2 } from "./icons";
 import "./OwletModule.css";
@@ -62,7 +62,7 @@ export function OwletModule({ entity: e, footprint = "standard", history, onBase
   );
   // On its charger is a known resting state, so the screen names it in the dim ink (`DOCK`), never blank segments; out
   // of reach it can't, so they are blank. Before a first reading the segments are blank and say so in core's words.
-  const heartRead: ReactNode = offline ? (e.charging ? <><span aria-hidden="true">DOCK</span><span className="fd-sr">{CHARGING}</span></> : <Blank label="Unavailable" />)
+  const heartRead: ReactNode = offline ? (e.charging ? <Word said={CHARGING}>DOCK</Word> : <Blank label="Unavailable" />)
     : hr != null ? <><Digits value={hr} /><small>bpm</small></>
     : <Blank label={NO_READING_YET} />;
   // The reading as it is, alarm or not: the panel's screen, under which every alert is listed.

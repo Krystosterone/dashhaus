@@ -67,7 +67,7 @@ describe("CalendarModule", () => {
     const lists = screen.getAllByRole("list");
     expect(lists[0].textContent).toContain("14:00–15:00DentistMain St Dental");
     expect(lists[1].textContent).toContain("Tomorrow 18:00Parents' evening");
-    expect(screen.getAllByText("Busy 2h 30m").length).toBeGreaterThan(0);
+    expect([...document.querySelectorAll(".fd-today .fd-legend-v")].map((v) => v.textContent)).toEqual(["Busy 2h 30m", "Busy 2h 30m"]);
     // The plan's hours after this one are known ahead, on the row's meter and the panel's.
     const { currentHour } = CALENDAR_SEEDS.normal.history;
     for (const meter of document.querySelectorAll(".fd-meter")) {

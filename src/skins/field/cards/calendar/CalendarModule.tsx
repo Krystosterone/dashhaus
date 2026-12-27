@@ -7,7 +7,7 @@ import { calendarAgenda } from "@dashhaus/core/entities/calendar/agenda";
 import { CALENDAR_WORDS, clockFigure, dayWord, daysBetween, eventDay, eventDetail, eventSpan, eventWhen, freeFor, horizonFact, isActive, isOver, isUnderWay, leftToday } from "@dashhaus/core/entities/calendar/words";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Glyph, Legend, ModuleFrame, ModuleRow, Pictogram, Today, useDetails } from "../../shared/ui";
+import { Blank, Digits, Glyph, Legend, ModuleFrame, ModuleRow, Pictogram, Today, useDetails, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { CALENDAR_PICT, IconCalendar } from "./icons";
 import "./CalendarModule.css";
@@ -79,7 +79,7 @@ export function CalendarModule({ entity: e, history, footprint = "standard", def
   const read: ReactNode = unav ? <Blank places={4} label="Unavailable" />
     : waiting ? <Blank places={4} label={CALENDAR_WORDS.noReading} />
     : next ? <><span aria-hidden="true">{figureOf(next, e.now, hourCycle)}</span><span className="fd-sr">{`${next.title}, ${when!.line}`}</span></>
-    : <><span aria-hidden="true">{CALENDAR_WORDS.free.toUpperCase()}</span><span className="fd-sr">{free.line}</span></>;
+    : <Word said={free.line}>{CALENDAR_WORDS.free.toUpperCase()}</Word>;
   // A timed event on another day: on 24 hours the figure already says its clock, so the words say its day alone; on
   // 12 the screen's four places can't hold the period, so the words say the day and the time whole (Tomorrow 2:00 PM).
   // Today's countdown (In 2h 6m) already places its clock, on either cycle.

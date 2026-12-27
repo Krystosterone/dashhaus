@@ -5,7 +5,7 @@ import { FAN_SPEED, LOCATE_WORD, RETURN_WORDS, TO_THE_DOCK, VACUUM_TODAY, VACUUM
 import type { VacuumPress } from "@dashhaus/core/entities/vacuum/words";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, choices, Key, KeyGroup, ModuleFrame, Pictogram, Today, Warn, useDetails } from "../../shared/ui";
+import { Blank, choices, Key, KeyGroup, ModuleFrame, Pictogram, Today, Warn, useDetails, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconDock, IconLocate, IconVacuum, VACUUM_PICT } from "./icons";
 import "./VacuumModule.css";
@@ -61,7 +61,7 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
   const pict = <Pictogram param="neutral" lit={active}>{VACUUM_PICT}</Pictogram>;
   const figure = FIGURE[e.state];
   const read: ReactNode = unav ? <Blank places={4} label="Unavailable" />
-    : figure ? <><span aria-hidden="true">{figure}</span><span className="fd-sr">{word}</span></>
+    : figure ? <Word said={word}>{figure}</Word>
     : <Blank places={4} label={word} />;
   const second = statusDetail(e) ?? sinceFact(e.lastChanged);
   // Standing still in a state it names (docked, idle, paused) rests: its figure in the dim ink, never blank segments.

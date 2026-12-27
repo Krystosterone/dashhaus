@@ -3,15 +3,3 @@
 
 /* Standing still is a state, not a blank: DOCK, IDLE and HOLD keep their places in the dim ink, through the module's
    one rest hook (`rest`, module.css). */
-
-/* Narrow modules keep one meta line on the screen. */
-@container (max-width: 239px) {
-  .fd-vc .fd-meta-2 { display: none; }
-  .fd-vc .fd-read { font-size: 24px; }
-}
-
-/* A narrow row keeps the figure and lets the pictogram go. */
-@container (max-width: 279px) {
-  .fd-vc[data-footprint="compact"] .fd-pict { display: none; }
-  .fd-vc[data-footprint="compact"] .fd-screen { width: 80px; }
-}

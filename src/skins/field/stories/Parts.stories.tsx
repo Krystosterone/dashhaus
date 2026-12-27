@@ -4,7 +4,7 @@ import { LOCK_WAITING, lockAskAction, lockAskDetail, lockCodeFor, lockQuestion }
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { HourSample } from "@dashhaus/core/entities/history";
-import { Blank, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, useDetails, Warn, WarnWords } from "../shared/ui";
+import { Blank, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, useDetails, Warn, WarnWords, Word } from "../shared/ui";
 import type { ModuleFrameProps } from "../shared/ui";
 import { usePicture } from "@dashhaus/core/hooks";
 import type { PictureStatus } from "@dashhaus/core/hooks";
@@ -13,7 +13,7 @@ import { LAMP_COLORS } from "@dashhaus/core/entities/light/color";
 import { BULB, IconBulb } from "../cards/light/icons";
 import { IconThermo, THERMO } from "../cards/sensor/icons";
 import { ModeIcon } from "../cards/climate/icons";
-import { IconLock } from "../cards/lock/icons";
+import { IconLock, LOCK_PICT } from "../cards/lock/icons";
 import { DROP, IconHumidifier } from "../cards/humidifier/icons";
 
 const meta = {
@@ -165,7 +165,7 @@ function AllParts() {
         <State label="Nothing to step now" width={300}><Steps group="Living room TV, volume" label="Volume" downLabel="Living room TV: volume down" upLabel="Living room TV: volume up" atMin={false} atMax={false} unavailable onDown={() => {}} onUp={() => {}} /></State>
       </Part>
 
-      <Part name="Screen" rule="Always dark, in both finishes: a pictogram and a figure, then up to two meta lines. Numbers keep their digit count; a missing reading is blank segments. Never pressed.">
+      <Part name="Screen" rule="Always dark, in both finishes: a pictogram and a figure, then up to two meta lines. Numbers keep their digit count; a state is a word of four places at most, heard in full (Word); a missing reading is blank segments (Blank), whose reason a compact row prints in place of its area. Never pressed.">
         <State label="A figure" width={300}>
           <ScreenAt><Screen pict={<Pictogram level={level / 100} lit>{BULB}</Pictogram>} meta={["2700K", "Since 10:31"]}><Digits value={level} /><small>%</small></Screen></ScreenAt>
         </State>
@@ -174,6 +174,9 @@ function AllParts() {
         </State>
         <State label="A reading" width={300}>
           <ScreenAt><Screen pict={<Pictogram lit param="neutral">{THERMO}</Pictogram>} meta={["48% RH"]}><Digits text="21.4" places={4} /><small>°</small></Screen></ScreenAt>
+        </State>
+        <State label="A state in a word" width={300}>
+          <ScreenAt><Screen pict={<Pictogram lit param="neutral">{LOCK_PICT}</Pictogram>} meta={["Locked", "Since 10:31"]}><Word said="Locked">LOCK</Word></Screen></ScreenAt>
         </State>
         <State label="Unavailable" width={300}>
           <ScreenAt><Screen pict={<Pictogram lit={false}>{BULB}</Pictogram>} meta={["Unavailable", "Last seen 10:42"]}><Blank label="Unavailable" /></Screen></ScreenAt>

@@ -212,6 +212,17 @@ describe("viewing distance: type for the room, never a height", () => {
     expect(shared.some((r) => r.selector === ".fd-fader > .fd-legend > .fd-legend-n" && /text-overflow: ellipsis/.test(r.body))).toBe(true);
   });
 
+  it("a fader's legend brings no margin of its own, so it stays clear of the thumb under it", () => {
+    expect(rules(`${SKIN}/shared/module.css`).some((r) => r.selector === ".fd-legend" && /(?:^|;)\s*margin: 0/.test(r.body))).toBe(true);
+  });
+
+  it("no card repeats what a narrow module or row lets go: the pictogram, the second line and the screen's width are shared", () => {
+    const own = cssFiles.filter((f) => f.startsWith(`${SKIN}/cards/`)).flatMap((f) => rules(f)
+      .filter((r) => (/\.fd-pict\b/.test(r.selector) && /display: none/.test(r.body)) || (/\.fd-meta-2$/.test(r.selector) && /display: none/.test(r.body)) || (/compact"\] \.fd-screen$/.test(r.selector) && /(?:^|;)\s*width:/.test(r.body)))
+      .map((r) => `${f}: ${r.selector}`));
+    expect(own, "shared/module.css decides it for every card").toEqual([]);
+  });
+
   it("the screen's figure never steps its type down to fit its word: a word fits four places or is another word", () => {
     const bad = cssFiles.flatMap((f) => rules(f)
       .filter((r) => /\[data-(?:places|len|length|chars|long)\b/.test(r.selector) && /(?:^|;)\s*font-size\s*:/.test(r.body))

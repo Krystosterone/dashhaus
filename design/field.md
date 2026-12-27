@@ -66,7 +66,7 @@ This order is a proposal for review. The skin spec remains authoritative.
 | A flash that stops after ten seconds | Constant movement for an alarm | The inversion holds, and endless flashing in a nursery harms more than it helps |
 | Upper-case print | Some reading speed in long names | It matches printed labels on hardware; the accessible name keeps its own case. A very long name still clips, in the panel too |
 
-The first and second rows ask a new person to learn something. They are acceptable while the meta line and the legend explain the short form in words on a standard module. A compact row has no meta line, so its spoken label and its panel hold the full word.
+The first and second rows ask a new person to learn something. They are acceptable while the meta line and the legend explain the short form in words on a standard module. A compact row has no meta line. Its spoken label and its panel hold the full word, and when its screen is blank its plate prints the reason in place of the area.
 
 ## Decisions
 

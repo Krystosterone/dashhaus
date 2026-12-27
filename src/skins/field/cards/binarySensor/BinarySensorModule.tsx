@@ -8,7 +8,7 @@ import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entitie
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { fmtAgo } from "@dashhaus/core/entities/format";
 import { useNow } from "@dashhaus/core/hooks";
-import { Blank, Glyph, ModuleFrame, ModuleRow, Pictogram, Today, Warn, WarnWords, useDetails } from "../../shared/ui";
+import { Blank, Glyph, ModuleFrame, ModuleRow, Pictogram, Today, Warn, WarnWords, useDetails, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { BINARY_SENSOR_PICT, IconBinarySensor } from "./icons";
 import "./BinarySensorModule.css";
@@ -79,7 +79,7 @@ export function BinarySensorModule({ entity: e, history, footprint = "standard",
   const ago = e.changedAt != null ? Math.floor((now.getTime() - e.changedAt) / 60_000) : undefined;
   const read: ReactNode = unav ? <Blank places={4} label="Unavailable" />
     : stateLevel === "alarm" && compact ? (ago != null ? <><span className="fd-sr">{word}, </span>{ago < 1 ? "NOW" : fmtAgo(ago)}</> : <Blank places={4} label={word} />)
-    : <><span aria-hidden="true">{figureOf(e.deviceClass, on)}</span><span className="fd-sr">{word}</span></>;
+    : <Word said={word}>{figureOf(e.deviceClass, on)}</Word>;
   const meta: [ReactNode, ReactNode?] = unav ? ["Unavailable", e.lastSeen ? lastSeenFact(e.lastSeen) : undefined]
     // The figure is the alarm (SMOKE, GAS, CO): its first line says it was detected, as the alarm's names its cause.
     : stateLevel === "alarm" ? [`${words.today.charAt(0).toUpperCase()}${words.today.slice(1)}`, since]

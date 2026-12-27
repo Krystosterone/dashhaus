@@ -5,7 +5,7 @@ import { NEW_PASSWORD_ACTION, NEW_PASSWORD_HINT, NEW_PASSWORD_WAITING, NONE_HINT
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { useGuardedAction } from "@dashhaus/core/primitives";
-import { Blank, Confirm, Glyph, Key, KeyGroup, Legend, ModuleFrame, ModuleRow, Pictogram, useDetails } from "../../shared/ui";
+import { Blank, Confirm, Glyph, Key, KeyGroup, Legend, ModuleFrame, ModuleRow, Pictogram, useDetails, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { GUEST_WIFI_PICT, IconGuestWifi, IconNewCode, IconRefresh } from "./icons";
 import "./GuestWifiModule.css";
@@ -61,7 +61,7 @@ export function GuestWifiModule({ entity: e, footprint = "standard", onRefresh, 
   // Nothing to give is a known resting state, so the screen names it in the dim ink (`NONE`), never blank segments;
   // unavailable it can't say, so they are blank.
   const read: ReactNode = ready ? figure(e.code!) : unav ? <Blank places={4} label="Unavailable" />
-    : <><span aria-hidden="true">NONE</span><span className="fd-sr">{noneWord(e)}</span></>;
+    : <Word said={noneWord(e)}>NONE</Word>;
   // The screen's room is short: "3 of 5 left", "18 h left"; the panel's words say them in full.
   const [first = capital(secret), second] = ready ? shortTerms(e) : [];
   const meta: [ReactNode, ReactNode?] = unav ? ["Unavailable", e.lastSeen ? lastSeenFact(e.lastSeen) : undefined]

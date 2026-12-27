@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Key, ModuleFrame, Picture, Today, useDetails } from "./ui";
+import { Blank, Fader, Key, ModuleFrame, Picture, Screen, Today, timed, useDetails, Word } from "./ui";
 import type { FieldFootprint } from "./ui";
+import type { ReactNode } from "react";
 import { PICTURE_WORDS } from "@dashhaus/core/entities/picture";
 
-function Probe({ footprint, defaultOpen, warning, note }: { footprint?: FieldFootprint; defaultOpen?: boolean; warning?: string; note?: string }) {
+function Probe({ footprint, defaultOpen, warning, note, line, read = "ON" }: { footprint?: FieldFootprint; defaultOpen?: boolean; warning?: string; note?: string; line?: string; read?: ReactNode }) {
   const details = useDetails(defaultOpen);
   return (
     <ModuleFrame
@@ -15,9 +16,10 @@ function Probe({ footprint, defaultOpen, warning, note }: { footprint?: FieldFoo
       state="on"
       warning={warning}
       note={note}
+      line={line}
       details={details}
       pict={<i data-testid="pict" />}
-      read="ON"
+      read={read}
       meta={["Since 10:31"]}
       lead={<b data-testid="lead" />}
       row={<b data-testid="row" />}
@@ -66,9 +68,86 @@ describe("ModuleFrame", () => {
     expect(container.querySelector(".fd-module .fd-area")?.textContent).toBe("Warning: Sock off");
   });
 
+  it("says why a row's screen is blank in place of the area: a warning, a note and the card's own line come before", () => {
+    const blank = <Blank label="No reading yet" />;
+    const { container, rerender } = render(<Probe footprint="compact" read={blank} defaultOpen />);
+    const line = () => container.querySelector(".fd-module .fd-area");
+    expect(line()?.textContent).toBe("No reading yet");
+    expect(line()?.getAttribute("data-line")).toBe("said");
+    expect(screen.getByRole("dialog", { name: "Probe details" }).querySelector(".fd-area")?.textContent).toBe("Hall");
+    rerender(<Probe footprint="compact" read={blank} line="Weightless" />);
+    expect(line()?.textContent).toBe("Weightless");
+    rerender(<Probe footprint="compact" read={blank} line="Weightless" note="Base off" />);
+    expect(line()?.textContent).toBe("Base off");
+    rerender(<Probe footprint="compact" read={blank} note="Base off" warning="Sock off" />);
+    expect(line()?.textContent).toBe("Warning: Sock off");
+    // A row with a reading, and a module, whose meta line says why, keep the area.
+    rerender(<Probe footprint="compact" />);
+    expect(line()?.textContent).toBe("Hall");
+    expect(line()?.getAttribute("data-line")).toBe("area");
+    rerender(<Probe read={blank} />);
+    expect(line()?.textContent).toBe("Hall");
+  });
+
   it("opens on first render with defaultOpen", () => {
     render(<Probe defaultOpen />);
     expect(screen.getByText("Inside")).toBeTruthy();
+  });
+});
+
+describe("timed", () => {
+  const whole = (line: string) => {
+    const { container, unmount } = render(<p>{timed(line)}</p>);
+    expect(container.textContent).toBe(line);
+    const pieces = [...container.querySelectorAll(".fd-whole")].map((piece) => piece.textContent);
+    unmount();
+    return pieces;
+  };
+  it("keeps each figure with its unit, and each time, in one piece a clip can only drop whole", () => {
+    expect(whole("Battery 12%")).toEqual([" 12%"]);
+    expect(whole("Sets in 5h 14m")).toEqual([" 5h 14m"]);
+    expect(whole("Heat to -4.5°")).toEqual([" -4.5°"]);
+    expect(whole("Keep 44.6–95°")).toEqual([" 44.6–95°"]);
+    expect(whole("Detected 3 times")).toEqual([" 3 times"]);
+    expect(whole("Last seen 10:42")).toEqual(["10:42"]);
+    expect(whole("In 3h 51m · Dentist until 14:00")).toEqual([" 3h 51m", "14:00"]);
+  });
+  it("leaves words, a figure that opens the line and a number inside a name alone", () => {
+    expect(whole("Living room")).toEqual([]);
+    expect(whole("70% rain")).toEqual([]);
+    expect(whole("Network 5G")).toEqual([]);
+  });
+});
+
+describe("Fader", () => {
+  const legend = (words: string) => {
+    const { container, unmount } = render(<Fader id="f" label="Probe" legend={words} value={45} min={0} max={100} lit valueText="45" onChange={() => {}} />);
+    const el = container.querySelector(".fd-legend")!;
+    const parts = [el.textContent, el.querySelector(".fd-lead-f")?.textContent];
+    unmount();
+    return parts;
+  };
+  it("parts its legend's closing figure from its words, which give way first", () => {
+    expect(legend("Humidify to 45%")).toEqual(["Humidify to 45%", " 45%"]);
+    expect(legend("Heat to -4.5°")).toEqual(["Heat to -4.5°", " -4.5°"]);
+    expect(legend("Off · 62%")).toEqual(["Off · 62%", " 62%"]);
+    expect(legend("Brightness")).toEqual(["Brightness", undefined]);
+  });
+});
+
+describe("Screen", () => {
+  const echo = (read: ReactNode, meta: [ReactNode, ReactNode?]) => {
+    const { container, unmount } = render(<Screen meta={meta}>{read}</Screen>);
+    const said = container.querySelector(".fd-meta")!.hasAttribute("data-echo");
+    unmount();
+    return said;
+  };
+  it("marks a first line that only repeats the figure's word, so a narrow module keeps the second", () => {
+    expect(echo("OFF", ["Off", "17.8° now"])).toBe(true);
+    expect(echo(<Word said="Idle">IDLE</Word>, ["Idle", "Since 10:31"])).toBe(true);
+    expect(echo(<Word said="Paused">HOLD</Word>, ["Paused", "Since 10:31"])).toBe(false);
+    expect(echo("OFF", ["Off"])).toBe(false);
+    expect(echo(<Blank label="Unavailable" />, ["Unavailable", "Last seen 10:42"])).toBe(false);
   });
 });
 

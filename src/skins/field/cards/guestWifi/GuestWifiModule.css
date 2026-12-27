@@ -41,8 +41,6 @@ span.fd-gw-qr { box-shadow: inset 0 0 0 1px var(--fd-hairline); }
 /* Narrow modules: the code keeps the screen to itself, as the pictogram yields. */
 @container (max-width: 279px) {
   .fd-gw[data-footprint="standard"] .fd-meta { display: none; }
-  .fd-gw[data-footprint="compact"] .fd-pict { display: none; }
-  .fd-gw[data-footprint="compact"] .fd-screen { width: 80px; }
 }
 @container (max-width: 239px) {
   .fd-gw[data-state="ready"][data-footprint="standard"] .fd-read { font-size: 20px; }

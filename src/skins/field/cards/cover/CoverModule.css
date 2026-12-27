@@ -1,7 +1,4 @@
 /* Cover module (fd-cv): the key, then the position fader across the rest of the row. */
 
-/* OPEN and SHUT fill a row's screen, so a cover with no position lets the window go there; its key names it. */
-.fd-cv[data-footprint="compact"]:not(:has(.fd-read .fd-digits)) .fd-pict { display: none; }
-
 /* Quick positions, four in a row, two on a narrow panel; a cover with no position's close, stop and open in one
    row. Both are KeyGroups. */

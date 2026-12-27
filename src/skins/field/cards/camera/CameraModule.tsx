@@ -4,7 +4,7 @@ import type { CameraEntity, CameraState } from "@dashhaus/core/entities/camera/t
 import { cameraKind, cameraWord, liveViewSaid, openStillWord, STILL_REFRESH, stillNote } from "@dashhaus/core/entities/camera/words";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { pictureTime } from "@dashhaus/core/entities/picture";
-import { Blank, Glyph, Key, KeyGroup, ModuleFrame, Pictogram, Picture, Screen, useDetails } from "../../shared/ui";
+import { Blank, Glyph, Key, KeyGroup, ModuleFrame, Pictogram, Picture, Screen, useDetails, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { CAMERA_PICT, IconCamera } from "./icons";
 import "./CameraModule.css";
@@ -83,7 +83,7 @@ export function CameraModule({ entity: e, footprint = "standard", still = true, 
   const pict = <Pictogram param="neutral" lit={lit}>{CAMERA_PICT}</Pictogram>;
   const figure = FIGURE[e.state];
   const read: ReactNode = unav ? <Blank places={4} label="Unavailable" />
-    : figure ? <><span aria-hidden="true">{figure}</span><span className="fd-sr">{word}</span></>
+    : figure ? <Word said={word}>{figure}</Word>
     : <Blank places={4} label={word} />;
   const since = sinceFact(e.lastChanged);
   // Unavailable says when it was last seen in core's words ("Last seen 08:20"), as every module does.
