@@ -34,7 +34,7 @@ These are not tradeable for seconds.
   coverage-only command. Every check stays inside the gate that requires it.
   One exception, the operator's (2026-12-27): `npm run check` leaves a slow suite out
   while a branch changes nothing it tests (`scripts/check-tests.js`). CI runs every
-  suite on every push, so a miss shows there, after a push straight to main. Don't add another.
+  suite, and `main` takes only a commit that passed it. Don't add another.
 - **No new runner, framework, or linter.** Optimize the one you have. A different
   pool or mode of the same runner is fine.
 - **One change at a time.** Re-measure after each change. Revert anything whose

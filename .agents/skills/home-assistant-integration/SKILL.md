@@ -66,7 +66,7 @@ The weather/home container owns hourly/daily `weather.get_forecasts` request/res
 
 ### Adding a domain or skin surface
 
-When a domain joins the shared connected boundary, start from `npm run new-card -- <name> --code <xx> --domain <domain>`. The current generator writes the shared mapper, actions, fixture and demo transport plus Orb's initial connected tile, tests, story and registrations. Then:
+When a domain joins the shared connected boundary, start from `npm run new-card -- <name> --code <xx> --domain <domain>`. The current generator writes the shared mapper, actions, fixture and demo transport with the tests special to them, plus Orb's initial connected tile, story and registrations; the tables in `verify/every-card.test.tsx` and core's `src/demo/transports.test.ts` and `src/ha/actions/actions.test.ts` test the rest of it. Then:
 
 - Add its canonical raw fixture to `packages/core/src/ha/fixtures/` and register it in `packages/core/src/ha/mappers/fixtures.test.ts`, which runs every fixture entity through the real mapper. Include representative states plus `unknown`/`unavailable`; toggle fixtures span both `input_boolean` and `switch` ID prefixes. Forecast and history response fixtures stay in their parser tests because they are request/response data rather than entity snapshots.
 - Ship a Storybook demo transport that exercises the real store, mapper, action and history path, and a story for that generated Orb tile. The demo transport answers `history/history_during_period` in the compressed wire shape and the three registry lists, so the story shows the Today strip and a registry-resolved area.
