@@ -97,6 +97,23 @@ describe("CoverModule", () => {
     expect(onOpenCover).toHaveBeenCalledOnce();
   });
 
+  it("adds five quick position steps even when the first report arrives during the last press", () => {
+    const entity = COVER_SEEDS.curtains.entity;
+    const start = entity.position!;
+    const move = vi.fn();
+    const cover = (position: number) => <CoverModule entity={{ ...entity, position }} onOpenCover={vi.fn()} onCloseCover={vi.fn()} onStopCover={vi.fn()} onSetPosition={move} />;
+    const { rerender } = render(cover(start));
+    const press = () => {
+      const input = screen.getByRole("slider", { name: "Curtains position" });
+      fireEvent.keyDown(input, { key: "ArrowRight" });
+      fireEvent.keyUp(input, { key: "ArrowRight" });
+    };
+    for (let i = 0; i < 4; i++) press();
+    rerender(cover(start + 1));
+    press();
+    expect(move.mock.calls).toEqual([1, 2, 3, 4, 5].map((n) => [start + n]));
+  });
+
   it("moves it on its fader, with magnetic ends and its position in words", () => {
     const { onSetPosition } = draw("curtains");
     const fader = screen.getByRole("slider", { name: "Curtains position" }) as HTMLInputElement;

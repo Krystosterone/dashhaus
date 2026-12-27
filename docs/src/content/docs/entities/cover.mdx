@@ -21,6 +21,9 @@ One `cover.*` entity: curtains, blinds, shades, shutters, awnings, windows, gara
 
 Open and close work on every cover. Stop, a position and a tilt depend on what the cover reports.
 
+Both skins use `useCoverPosition` from `@dashhaus/core/hooks`. For blinds and curtains, the bar follows your finger and sends one command when you release it.
+Quick arrow presses add up even if Home Assistant reports an earlier step late. If the latest command fails, the bar returns to the reported position.
+
 A garage door, a door or a gate lets a person in, so it must never move on one stray press: a tap brushed across a
 wall panel could open the house, or close a door on someone. Both skins ask first for these three, as they do before
 unlocking a lock: a press opens the details on the question (`Close Garage door?`, what it means, then Cancel and

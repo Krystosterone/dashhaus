@@ -1,11 +1,11 @@
-import { useRef, useState } from "react";
+import { useCoverPosition } from "@dashhaus/core/hooks";
 import type { CoverAction, CoverAsk, CoverEntity, CoverHistory, CoverResult } from "@dashhaus/core/entities/cover/types";
-import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskPosition, coverAskSettled, coverAskTo, coverAsksFirst, hasPosition, isAccess, isMoving, openness, slatsBy } from "@dashhaus/core/entities/cover/position";
+import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskSettled, coverAsksFirst, hasPosition, isAccess, isMoving, openness, slatsBy } from "@dashhaus/core/entities/cover/position";
 import { COVER_ASKS_HINT, SLAT_ENDS, SLAT_POSITIONS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText } from "@dashhaus/core/entities/cover/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
 import { lastChangedFact, lastSeenFact } from "@dashhaus/core/entities/facts";
-import { guardedOutcome, useGuardedAction } from "@dashhaus/core/primitives";
+import { useGuardedAction } from "@dashhaus/core/primitives";
 import { CoverIcon } from "./icons";
 import { PositionBar, OpenCloseControl } from "./parts";
 import { AlertStatus, CardFrame, ChoiceChips, Confirm, SheetBlock, Today, detailsSheet, paint, useCard } from "../../shared/ui";
@@ -99,33 +99,13 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
   // of a double tap can't ask again, and on Cancel it is back where the cover is.
   const settable = withPos && onSetPosition != null;
   const stateInWarning = warned && !moving && !withPos;
-  const [draft, setDraft] = useState<number | null>(null);
-  // The position a released gesture asked for, held while Home Assistant catches up, so the bar never snaps back to
-  // where the cover was. The next report (a new position) takes over.
-  const [released, setReleased] = useState<{ at: number; from: number } | null>(null);
-  // Whether this gesture picked a value at all: a tap where the bar already is reports nothing.
-  const picked = useRef(false);
-  const draftTo = (v: number) => { picked.current = true; setDraft(v); };
-  const askTo = (v: number) => { picked.current = false; setDraft(null); if (v !== pos) guard.ask(coverAskTo(v)); };
-  const setTo = (v: number) => {
-    const changed = picked.current;
-    picked.current = false;
-    if (!changed) return;
-    setDraft(null);
-    if (v === pos) { setReleased(null); return; }
-    const asked = { at: v, from: pos };
-    setReleased(asked);
-    // Refused, it goes back to where the cover is, unless another position has been asked for since.
-    void guardedOutcome(() => onSetPosition?.(v)).then((result) => { if (result === "failed") setReleased((now) => (now === asked ? null : now)); });
-  };
-  const held = released == null || released.from !== pos ? null : released.at;
-  const shown = draft ?? (pending != null ? coverAskPosition(pending) : held ?? pos);
+  const { shown, draft, held, draftTo, askTo, setTo } = useCoverPosition(e, onSetPosition, guard.ask, pending);
   const shownText = pending ? `Target ${shown}%` : shown === pos ? text : shown === 0 ? "Closed" : shown === 100 ? "Open" : `Open · ${shown}%`;
   let slot;
   if (settable && asks) {
     slot = (
       <PositionBar id={`${uid}-p`} label={`${e.name} position…`} kind={e.deviceClass === "curtain" ? "curtain" : "shade"} position={shown} moving={moving && draft == null} text={shownText}
-        disabled={adrift || pending != null} onChange={draftTo} onCommit={askTo} />
+        disabled={adrift || pending != null} onChange={draftTo} onCommit={setTo} />
     );
   } else if (settable) {
     slot = <PositionBar id={`${uid}-p`} label={`${e.name} position`} kind={e.deviceClass === "curtain" ? "curtain" : "shade"} position={shown} moving={moving && draft == null && held == null} text={shownText} onChange={draftTo} onCommit={setTo} />;

@@ -52,6 +52,31 @@ describe("useSeek", () => {
     expect(result.current?.head).toBe(reported);
   });
 
+  it("keeps a running seek through an earlier report and counts elapsed time only once", () => {
+    const onSeek = vi.fn();
+    const { result, rerender } = mount({ head: playing, onSeek });
+    act(() => result.current?.slider.onCommit(88));
+    act(() => result.current?.slider.onCommit(93));
+    vi.setSystemTime(T + 1000);
+    rerender({ head: { ...playing, at: 89, key: "earlier" }, onSeek });
+    expect(result.current?.slider.current()).toBe(94);
+    const reported = { ...playing, at: 94, key: "latest" };
+    rerender({ head: reported, onSeek });
+    expect(result.current?.head).toBe(reported);
+  });
+
+  it("accepts the last report if only an earlier seek came back", () => {
+    const onSeek = vi.fn();
+    const { result, rerender } = mount({ head: playing, onSeek });
+    act(() => result.current?.slider.onCommit(88));
+    act(() => result.current?.slider.onCommit(93));
+    const earlier = { ...playing, at: 88, key: "earlier" };
+    rerender({ head: earlier, onSeek });
+    expect(result.current?.head.at).toBe(93);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(result.current?.head).toBe(earlier);
+  });
+
   it("drops the seek, with no snap of its own, when it is refused", async () => {
     const { result } = mount({ head: playing, onSeek: vi.fn(async () => false) });
     await act(async () => result.current?.slider.onCommit(200));
