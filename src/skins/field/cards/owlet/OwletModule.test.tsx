@@ -114,10 +114,10 @@ describe("OwletModule", () => {
     expect(draw("lowBattery", "standard", { entity: { ...OWLET_SEEDS.lowBattery.entity, baseOn: false } }).line).toBe("Warning: Battery low");
   });
 
-  it("says the sleep state on a row's line, and Charging rather than the area while it charges", () => {
+  it("says the sleep state on a row's line, and Charging or Unavailable rather than the area while it has none", () => {
     expect(draw("light", "compact").line).toBe("Light sleep");
     expect(draw("charging", "compact").line).toBe("Charging");
-    expect(draw("unavailable", "compact").line).toBe("Nursery");
+    expect(draw("unavailable", "compact").line).toBe("Unavailable");
   });
 
   it("names its charger in the dim ink, blanks the screen out of reach, and says why and when it was last seen", () => {

@@ -8,7 +8,7 @@ import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entitie
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { VOLUME, volumeSaid, volumeText } from "@dashhaus/core/entities/volume";
 import { usePicture, usePlayhead, useSeek } from "@dashhaus/core/hooks";
-import { Blank, choices, Fader, Key, KeyGroup, ModuleFrame, Picture, Pictogram, Steps, Today, useDetails } from "../../shared/ui";
+import { Blank, choices, Fader, Key, KeyGroup, ModuleFrame, Picture, Pictogram, Steps, Today, useDetails, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWay, eitherWayHint } from "@dashhaus/core/entities/assumed";
 import { IconMediaPlayer, IconMute, IconNext, IconOpenOut, IconPower, IconPrevious, MEDIA_PLAYER_PICT } from "./icons";
@@ -120,7 +120,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
   const held = !!seek?.held;
   const figure = FIGURE[e.state];
   const read: ReactNode = unav ? <Blank places={4} label={word} />
-    : figure ? <><span aria-hidden="true">{figure}</span><span className="fd-sr">{word}</span></>
+    : figure ? <Word said={word}>{figure}</Word>
     : <Blank places={4} label={word} />;
   const progress = head && <ScreenProgress head={head} held={held} />;
 
@@ -172,10 +172,12 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
   const power = (e.supportsTurnOn && onTurnOn) || (e.supportsTurnOff && onTurnOff);
   const on = !unav && !isOff(e);
 
+  // The artwork, and the rule along the screen's foot; a row's screen has neither.
+  const face = <>{artwork}{progress}</>;
   // The panel's screen: the artwork, the time played as a running clock where the track has a length, what is playing.
   const panelScreen = {
-    pict: artwork,
-    read: head ? <><ScreenClock head={head} held={held} /><small>{fmtPlayTime(head.duration)}</small>{progress}</> : <>{read}{progress}</>,
+    pict: face,
+    read: head ? <><ScreenClock head={head} held={held} /><small>{fmtPlayTime(head.duration)}</small></> : read,
     meta: head && title ? [title, [word, muted ? MUTED : undefined, artist].filter(Boolean).join(" · ")] as [ReactNode, ReactNode?] : meta,
   };
 
@@ -190,8 +192,8 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       // too. PLAY and ON stay bright, and buffering's blank segments are on their way.
       rest={e.state === "paused" || e.state === "idle" || e.state === "standby" || e.state === "other"}
       details={details}
-      pict={footprint === "compact" ? glyph : artwork}
-      read={<>{read}{progress}</>}
+      pict={footprint === "compact" ? glyph : face}
+      read={read}
       meta={meta}
       line={footprint === "compact" && loaded ? (title ?? undefined) : undefined}
       lead={primary(false)}

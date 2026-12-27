@@ -144,8 +144,9 @@
 .fd-warn svg { flex: none; width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
 .fd-screen .fd-warn { color: var(--fd-screen-ink); }
 
-/* A time in a line of words (`timed`): one piece, so a clip's ellipsis drops it whole rather than cutting it. */
-.fd-time { display: inline-block; white-space: pre; }
+/* A time or a figure in a line of words (`timed`): one piece, so a clip's ellipsis drops it whole rather than cutting it
+   to another value. */
+.fd-whole { display: inline-block; white-space: pre; }
 
 /* LED: grey, or lit. The one sign that something is on. */
 .fd-led {
@@ -217,6 +218,9 @@
   .fd-module[data-footprint="standard"] .fd-meta-2 { display: none; }
   .fd-module[data-footprint="standard"] .fd-read { font-size: 22px; }
   .fd-module[data-footprint="standard"] .fd-screen .fd-pict { display: none; }
+  /* A first line that only repeats the figure's word (`Screen`'s echo) gives its place to the second. */
+  .fd-module[data-footprint="standard"] .fd-meta[data-echo] > span:first-child { display: none; }
+  .fd-module[data-footprint="standard"] .fd-meta[data-echo] > .fd-meta-2 { display: block; }
 }
 /* A narrow row, under 300 px, keeps the figure on a narrower screen and lets the pictogram go. */
 @container (max-width: 279px) {
@@ -242,14 +246,18 @@
   .fd-module[data-footprint="compact"] .fd-area .fd-warn[data-block] svg { display: none; }
   .fd-module[data-footprint="compact"]:has(> .fd-head .fd-area .fd-warn) .fd-pict { display: none; }
   .fd-module[data-footprint="compact"]:has(> .fd-head .fd-area .fd-warn) .fd-screen { width: 80px; }
+  /* What a row says in place of its area (why its screen is blank, a title) closes its tracking, so `No reading yet`
+     is whole on a 300 px row and `Unavailable` at every width. */
+  .fd-module[data-footprint="compact"] .fd-area[data-line="said"] { letter-spacing: 0; }
 }
 
 /* Severity (src/domains/severity.ts): how much of the always-dark screen inverts. Advisory is the marker and its
    words; urgent turns the warning into an inverted block; alarm inverts the whole screen. Never a colour: field has
    none to raise, and inversion reads with colour removed. */
 
-/* Urgent: the warning's words in an inverted block, against the screen, or a row's plate. */
-.fd-warn[data-block] { box-sizing: border-box; min-width: 0; padding: 1px 5px; border-radius: 1px; font-weight: 700; }
+/* Urgent: the warning's words in an inverted block, against the screen, or a row's plate. Its padding comes out of its
+   line, so the block is as tall as the line it replaces and nothing beside it moves. */
+.fd-warn[data-block] { box-sizing: border-box; min-width: 0; padding: 1px 5px; line-height: calc(1lh - 2px); border-radius: 1px; font-weight: 700; }
 .fd-screen .fd-warn[data-block] { background: var(--fd-screen-ink); color: var(--fd-screen); }
 .fd-area .fd-warn[data-block] { background: var(--fd-ink); color: var(--fd-module); }
 
@@ -288,6 +296,7 @@
   left: 0;
   right: 0;
   top: 0;
+  margin: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -299,11 +308,15 @@
   color: var(--fd-print);
 }
 /* A legend over a group of keys or a meter: in the flow, with a value at its end. */
-.fd-legend--block { position: static; margin: 0; }
+.fd-legend--block { position: static; }
 .fd-legend-v { order: 2; color: var(--fd-ink-2); }
 .fd-legend::after { content: ""; flex: 1; height: 5px; border-top: 1px solid var(--fd-print); border-right: 1px solid var(--fd-print); align-self: flex-end; margin-bottom: -1px; }
-/* A fader's legend sits over its slot, so it keeps to one line at every width: its rule gives way first, down to its
-   end, then its words end in an ellipsis (`HUMIDIFY TO 4…`), the slider's label and the screen saying the value whole. */
+/* A legend that ends in its figure (`figured`): its words give way, to an ellipsis, and the figure stays whole. */
+.fd-lead { display: inline-flex; max-width: 100%; vertical-align: top; }
+.fd-lead-w { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+.fd-lead-f { flex: none; white-space: pre; }
+/* A fader's legend sits over its slot, so it keeps to one line at every width, clear of the thumb: its rule gives way
+   first, down to its end, then its words end in an ellipsis before its figure (`HUMIDI… 45%`). */
 .fd-fader > .fd-legend { white-space: nowrap; }
 .fd-fader > .fd-legend::after { min-width: 6px; }
 .fd-fader > .fd-legend > .fd-legend-n { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }

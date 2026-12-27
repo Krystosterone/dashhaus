@@ -46,7 +46,7 @@ const SKY_PICT: Record<Sky, ReactNode> = {
   fog: <>{HIGH_CLOUD}<rect x="3" y="17.5" width="14" height="2" rx="1" /><rect x="5" y="21" width="10" height="2" rx="1" /></>,
   rain: <>{HIGH_CLOUD}{[6.5, 10, 13.5].map((x) => <rect key={x} x={x} y="17" width="1.8" height="5" rx="0.9" transform={`rotate(20 ${x + 0.9} 19.5)`} />)}</>,
   snow: <>{HIGH_CLOUD}<circle cx="6.8" cy="18.8" r="1.3" /><circle cx="10" cy="21.8" r="1.3" /><circle cx="13.2" cy="18.8" r="1.3" /></>,
-  storm: <>{HIGH_CLOUD}<path d="M11 16.2 7.8 20.8h2.5l-1.3 4.2 4.3-5.8h-2.6l1.4-3Z" /></>,
+  storm: <g transform="translate(0 -1.5)">{HIGH_CLOUD}<path d="M11 16.2 7.8 20.8h2.5l-1.3 4.2 4.3-5.8h-2.6l1.4-3Z" /></g>,
   wind: <><rect x="2" y="8" width="11" height="2" rx="1" /><rect x="2" y="12.5" width="16" height="2" rx="1" /><rect x="2" y="17" width="8" height="2" rx="1" /></>,
 };
 

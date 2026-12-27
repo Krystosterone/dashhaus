@@ -25,6 +25,11 @@ export const GEOMETRY_RULES = [
   "orb-alarm-timer-alignment",
   "orb-details-state-once",
   "field-warning-alignment",
+  "field-legend-clearance",
+  "field-figure-axis",
+  "field-whole-figure",
+  "field-blank-reason",
+  "field-pictogram-centring",
   "field-key-centring",
   "field-action-present",
   "field-disabled-treatment",
@@ -465,6 +470,87 @@ export function inspectDesign(root, patterns = []) {
         level(rule, icon, "the warning marker", box(icon).y, t.top + parseFloat(css(text).lineHeight) / 2);
         const gap = t.left - box(icon).right;
         if (off(gap - 4)) report(rule, icon, `the warning marker is ${px(gap)} before its words`, px(gap), "4px");
+      }
+      // spec/field.md → Severity: an urgent block is as tall as the line it replaces, so nothing beside it moves.
+      for (const block of drawn(".fd-warn[data-block]")) {
+        const line = parseFloat(css(block.parentElement).lineHeight);
+        const height = box(block).height;
+        if (off(height - line)) report(rule, block, `the urgent block is ${px(height)} tall in a ${px(line)} line`, px(height), px(line));
+      }
+    },
+
+    // module.css .fd-legend: a fader's printed legend ends over its thumb, which passes under it at every value.
+    "field-legend-clearance"(rule) {
+      for (const fader of drawn(".fd-fader")) {
+        const legend = fader.querySelector(":scope > .fd-legend");
+        if (!shown(legend)) continue;
+        for (const thumb of fader.querySelectorAll(".fd-thumb")) {
+          const gap = box(thumb).top - box(legend).bottom;
+          if (shown(thumb) && gap < -TOLERANCE) report(rule, legend, `the legend "${words(legend)}" runs ${px(-gap)} into its thumb`, px(gap), "0px or more");
+        }
+      }
+    },
+
+    // spec/field.md → Footprints: figures start on one line down a column, past a pictogram's place, whatever stands in it.
+    // Narrow modules and rows let the pictogram go, and their figure starts at the screen's inset.
+    "field-figure-axis"(rule) {
+      for (const module of drawn(".fd-module")) {
+        const screen = module.querySelector(".fd-screen");
+        const figure = screen?.querySelector(".fd-read-fig");
+        // A camera's screen stands beside its still and stacks its words: no pictogram, one inset.
+        if (!shown(figure) || screen.closest("[data-still]")) continue;
+        const compact = module.getAttribute("data-footprint") === "compact";
+        const { width } = box(module);
+        const picture = [...figure.parentElement.querySelectorAll(".fd-pict, .fd-pic")].some(shown);
+        // The widest a warning's word may ask the pictogram to go: 340 px for a row, 326 px for a module.
+        if (!picture && width >= (compact ? 340 : 326)) { report(rule, screen, "the screen has room for its pictogram and draws none", "no pictogram", "a pictogram"); continue; }
+        const inset = parseFloat(css(screen).paddingLeft) + (picture ? (compact ? 20 : 28) : 0);
+        const at = box(figure).left - box(screen).left;
+        if (off(at - inset)) report(rule, figure, `the figure "${words(figure)}" starts ${px(at)} into its screen`, px(at), px(inset));
+      }
+    },
+
+    // spec/field.md → Type: a clip drops a figure whole, with its unit, or keeps it, never cuts it to another value.
+    "field-whole-figure"(rule) {
+      for (const line of drawn(":is(.fd-module, .fd-panel) :is(.fd-area, .fd-meta > span, .fd-warn-t, .fd-warn-d, .fd-legend-n, .fd-legend-v, .fd-lead-w)")) {
+        if (line.scrollWidth <= line.clientWidth + 1) continue;
+        const style = css(line);
+        const pen = doc.createElement("canvas").getContext("2d");
+        pen.font = style.font;
+        const end = box(line).right - pen.measureText("…").width - (parseFloat(style.letterSpacing) || 0);
+        const walker = doc.createTreeWalker(line, view.NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!shown(node.parentElement) || node.parentElement.closest(".fd-whole, .fd-lead-f, .fd-sr")) continue;
+          // A figure that opens the line stays in its words: a browser clips a piece there with no ellipsis at all.
+          for (const match of node.data.matchAll(/ [-+−]?\d[\d.,:–-]*/g)) {
+            const range = doc.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            const rects = [...range.getClientRects()];
+            const left = Math.min(...rects.map((r) => r.left)), right = Math.max(...rects.map((r) => r.right));
+            if (rects.length && left < end - 1 && right > end + 1) report(rule, line, `"${words(line)}" is cut inside its figure "${match[0].trim()}"`, px(right - end), "a whole figure or none");
+          }
+        }
+      }
+    },
+
+    // spec/field.md → The screen speaks in fixed places: a row has no meta line, so over blank segments its plate says why.
+    "field-blank-reason"(rule) {
+      for (const blank of drawn('.fd-module[data-footprint="compact"] .fd-read .fd-digits[data-pad^="-"]')) {
+        const line = blank.closest(".fd-module").querySelector(".fd-area");
+        if (!shown(line)) report(rule, blank, "the screen is blank and nothing says why", "no line", "the reason in words");
+        else if (line.getAttribute("data-line") === "area") report(rule, line, `the screen is blank and its line says only "${words(line)}"`, "the area", "the reason in words");
+      }
+    },
+
+    // module.css .fd-pict: a pictogram stands on the figure's centre line, so its drawing is centred in its 20 × 26 box.
+    "field-pictogram-centring"(rule) {
+      const BY = 1.5;
+      for (const drawing of drawn('.fd-module[data-footprint="standard"] .fd-pict-unlit')) {
+        const boxes = [...drawing.querySelectorAll("path, circle, rect")].map(box);
+        if (!boxes.length) continue;
+        const by = (Math.min(...boxes.map((b) => b.top)) + Math.max(...boxes.map((b) => b.bottom))) / 2 - box(drawing).y;
+        if (off(by, BY)) report(rule, drawing, `the pictogram is drawn ${px(Math.abs(by))} ${by < 0 ? "high" : "low"} in its box`, px(by), `0px ± ${BY}px`);
       }
     },
 

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useRef } from "react";
+import { createContext, isValidElement, useContext, useEffect, useId, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useKeypad, usePress } from "@dashhaus/core/primitives";
 import { useSettled } from "@dashhaus/core/hooks";
@@ -43,6 +43,8 @@ export interface ModuleProps {
   kind: string;
   name: string;
   area?: string;
+  /** What the plate says in place of the area (a row's own line); a note, then a warning, take its place. */
+  line?: string;
   footprint?: FieldFootprint;
   /** The entity's state, for styling hooks only. */
   state: string;
@@ -90,11 +92,12 @@ const sameArea = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
  * The module every field card sits in: a plate with a name and area in its header. The footprint sets the
  * height; container queries simplify the inside at narrow widths. With `onOpen`, the name opens the details.
  */
-export function Module({ kind, name, area, footprint = "standard", state, rest, onOpen, warning, note, level, say, since, children }: ModuleProps) {
+export function Module({ kind, name, area, line: says, footprint = "standard", state, rest, onOpen, warning, note, level, say, since, children }: ModuleProps) {
   const frame = useCardFrame({ footprint });
   const delay = useAlarmPhase(level === "alarm", since);
   const legend = useContext(AreaLegend);
-  const line = note ?? (area != null && legend != null && sameArea(area, legend) ? undefined : area);
+  const said = note ?? says;
+  const line = said ?? (area != null && legend != null && sameArea(area, legend) ? undefined : area);
   return (
     <article className={`fd-module ${kind}`} data-footprint={frame.footprint} data-state={state} data-rest={resting(state, rest)} data-level={level} {...frame.article} style={delay ? ({ "--fd-alarm-delay": delay } as Vars) : undefined}>
       <header className="fd-head">
@@ -107,7 +110,7 @@ export function Module({ kind, name, area, footprint = "standard", state, rest, 
           ) : <span id={frame.nameId}>{name}</span>}
         </h3>
         {warning ? <p className="fd-area" title={typeof warning === "string" ? warning : undefined}><Warn block={level != null}>{warning}</Warn></p>
-          : line && <p className="fd-area" title={line}>{timed(line)}</p>}
+          : line && <p className="fd-area" data-line={said == null ? "area" : "said"} title={line}>{timed(line)}</p>}
       </header>
       {children}
       {level === "alarm" && say && <p className="fd-sr" role="alert">{say}</p>}
@@ -307,16 +310,39 @@ export function Warn({ block, children }: { block?: boolean; children: ReactNode
   return <span className="fd-warn" data-block={block || undefined}><IconWarn /><span className="fd-warn-t"><span className="fd-sr">Warning: </span>{timed(children)}</span></span>;
 }
 
+/** A figure after other words, with its unit: "12%", "44.6–95°", "5h 14m", "3 times". */
+const FIGURE = / [-+−]?\d[\d.,]*(?:[–-][-+−]?\d[\d.,]*)?(?:h(?: \d+m)?|m|K|%|°[CF]?|[ \u00a0](?:min|bpm|ppm|kWh|W|days?|times?))?(?![\w%°])/g;
+
 /**
- * A line of words with each time in it drawn as one piece (core's `lineParts`), so where the line clips its ellipsis
- * drops a time whole, with its period, and never cuts it (`Last seen …`, never `Last seen 11:4…`; spec/cards.md →
- * Clock words follow the dashboard's hour cycle). Anything but a string is drawn as it is.
+ * A line of words with each time (core's `lineParts`) and each figure in it drawn as one piece, so where the line clips
+ * its ellipsis drops the piece whole, with its period or unit, and never cuts it to another value (`Last seen …`, never
+ * `Last seen 11:4…`; `Battery …`, never `Battery 1…` at 12%; spec/field.md → Type). A figure that opens the line stays in
+ * its words, since a browser clips a piece there with no ellipsis. Anything but a string is drawn as it is.
  */
 export function timed(line: ReactNode): ReactNode {
   if (typeof line !== "string") return line;
-  const parts = lineParts(line);
+  const parts = lineParts(line).flatMap((part) => {
+    if (part.time) return [part];
+    const pieces: { text: string; time?: true }[] = [];
+    let at = 0;
+    for (const match of part.text.matchAll(FIGURE)) {
+      pieces.push({ text: part.text.slice(at, match.index) }, { text: match[0], time: true });
+      at = match.index + match[0].length;
+    }
+    return [...pieces, { text: part.text.slice(at) }].filter((piece) => piece.text);
+  });
   if (!parts.some((part) => part.time)) return line;
-  return parts.map((part, index) => (part.time ? <span key={index} className="fd-time">{part.text}</span> : part.text));
+  return parts.map((part, index) => (part.time ? <span key={index} className="fd-whole">{part.text}</span> : part.text));
+}
+
+/**
+ * A printed legend that ends in its figure ("Humidify to 45%", "Daylight 10h 46m"): the words give way and the figure
+ * stays whole (`Humidi… 45%`), since the figure is what the line is there to say. Any other legend is `timed`.
+ */
+function figured(line: string): ReactNode {
+  const [, words, figure] = line.match(/^(\D*[^\s\d−-])( [-−]?\d\S*(?: \S+)?)$/) ?? [];
+  if (!figure) return timed(line);
+  return <span className="fd-lead"><span className="fd-lead-w">{words}</span><span className="fd-lead-f">{figure}</span></span>;
 }
 
 /**
@@ -330,14 +356,19 @@ export function WarnWords({ word, detail }: { word: ReactNode; detail?: ReactNod
   return <><span className="fd-warn-w">{word}</span><span className="fd-warn-d">{timed(detail)}</span></>;
 }
 
-/** The dark display: a pictogram and a figure, then up to two meta lines, or another channel (`aside`). Never pressable. */
+/**
+ * The dark display: a pictogram and a figure, then up to two meta lines, or another channel (`aside`). Never pressable.
+ * A first line that only repeats the figure's word (`OFF` beside `Off`) is an echo: a narrow module, with room for one
+ * line, keeps the second (module.css).
+ */
 export function Screen({ pict, children, meta, aside }: { pict?: ReactNode; children: ReactNode; meta?: [ReactNode, ReactNode?]; aside?: ReactNode }) {
+  const echo = typeof meta?.[0] === "string" && meta[1] != null && wordOf(children)?.toLowerCase() === meta[0].toLowerCase();
   return (
     <div className="fd-screen">
       <p className="fd-read">{pict}<span className="fd-read-fig">{children}</span></p>
       {aside}
       {!aside && meta && (
-        <p className="fd-meta">
+        <p className="fd-meta" data-echo={echo || undefined}>
           <span>{timed(meta[0])}</span>
           {meta[1] && <span className="fd-meta-2">{timed(meta[1])}</span>}
         </p>
@@ -448,8 +479,25 @@ export function Swatch({ lamp }: { lamp: string }) {
   return <span className="fd-swatch" style={{ "--fd-lamp": lampToken(lamp) } as Vars} aria-hidden="true" />;
 }
 
+/**
+ * A state as the screen's figure, in four places at most ("LOCK", "IDLE"), heard as the model's own words ("Locked").
+ */
+export function Word({ said, children }: { said?: string; children: string }) {
+  return <><span aria-hidden="true">{children}</span><span className="fd-sr">{said}</span></>;
+}
+
+/** The word a figure prints, where it is one. */
+const wordOf = (figure: ReactNode) => (typeof figure === "string" ? figure : isValidElement<{ children: string }>(figure) && figure.type === Word ? figure.props.children : undefined);
+
+export interface BlankProps {
+  /** Default 3. */
+  places?: number;
+  /** Why there is no reading ("Unavailable", "No reading yet"): spoken on the screen, printed on a compact row's plate. */
+  label: string;
+}
+
 /** Unlit segments for a reading the screen doesn't have, with its meaning for screen readers. */
-export function Blank({ places = 3, label }: { places?: number; label: string }) {
+export function Blank({ places = 3, label }: BlankProps) {
   return <span className="fd-digits" data-pad={"-".repeat(places)}><span className="fd-sr">{label}</span></span>;
 }
 
@@ -523,7 +571,7 @@ export function Fader({ id, label, legend, value, min, max, step = 1, lit, empty
   const run = runs && thumb ? { "--fd-run-len": `${Math.max(1, max - min)}s`, "--fd-run-at": `${-(slider.value - min)}s`, animationPlayState: runs.running ? "running" : "paused" } as Vars : undefined;
   return (
     <div className="fd-fader" {...slider.rootProps} data-lit={lit} data-param={param} data-disabled={inactive || undefined} data-empty={!thumb || undefined} data-runs={run ? "" : undefined} data-held={held || undefined} style={style}>
-      <p className="fd-legend" aria-hidden="true"><span className="fd-legend-n">{legend}</span></p>
+      <p className="fd-legend" aria-hidden="true"><span className="fd-legend-n">{figured(legend)}</span></p>
       <div className="fd-slot" aria-hidden="true" />
       <div className="fd-scale" aria-hidden="true" />
       {thumb && <div key={runs?.key} className="fd-rail" aria-hidden="true" style={run}><div className="fd-thumb" /></div>}
@@ -644,7 +692,7 @@ export function RangeFader({ id, name, legend, low, high, min, max, step = 1, di
       data-disabled={disabled || undefined}
       style={{ "--fd-lo": range.fraction(lo).toFixed(4), "--fd-hi": range.fraction(hi).toFixed(4), "--fd-steps": scaleSteps(min, max, step) } as Vars}
     >
-      <p className="fd-legend" aria-hidden="true"><span className="fd-legend-n">{legend}</span></p>
+      <p className="fd-legend" aria-hidden="true"><span className="fd-legend-n">{figured(legend)}</span></p>
       <div className="fd-slot" aria-hidden="true" />
       <div className="fd-scale" aria-hidden="true" />
       <div className="fd-rail fd-range-rail fd-range-rail--low" data-param="a" aria-hidden="true"><div className="fd-thumb" /></div>
@@ -734,8 +782,8 @@ const NO_HOURS: HourSample[] = Array(24).fill(null);
 export function Today({ legend = "Today", summary, label, samples = NO_HOURS, currentHour = -1, tone, aheadFrom }: TodayProps) {
   const short = summary && shortTodaySummary(summary);
   const value = summary && short !== summary
-    ? <><span className="fd-today-whole">{summary}</span><span className="fd-today-short">{short}</span></>
-    : summary;
+    ? <><span className="fd-today-whole">{summary}</span><span className="fd-today-short">{figured(short!)}</span></>
+    : summary && figured(summary);
   return (
     <div className="fd-block fd-today">
       <Legend value={value}>{legend}</Legend>
@@ -890,7 +938,7 @@ export interface ModuleFrameProps extends Omit<ModuleProps, "onOpen" | "children
   meta?: [ReactNode, ReactNode?];
   /**
    * A compact row's line in place of the area, for what its screen can't hold (an alarm's mode); the panel keeps the
-   * area. A row has no meta lines.
+   * area. A row has no meta lines, so over blank segments (`Blank`) its line says why without being asked.
    */
   line?: string;
   /** First in a compact row: the key, or a reading's glyph. */
@@ -936,9 +984,11 @@ export function ModuleFrame({ details, pict, read, meta, line, lead, controls, r
   const { compact } = cardShape({ footprint: module.footprint });
   useReportAlert(alert && { level: alert.level, name: module.name, what: alert.what, startedAt: alert.startedAt }, details.openDetails);
   const screen = panelScreen ?? { pict, read, meta };
+  // Blank segments never stand alone: a module's meta line says why, and a row's plate does.
+  const why = isValidElement<BlankProps>(read) && read.type === Blank ? read.props.label : undefined;
   return (
     <>
-      <Module {...module} area={compact ? line ?? module.area : module.area} onOpen={details.openDetails} level={alert?.level} say={alert?.say} since={alert?.startedAt}>
+      <Module {...module} line={compact ? line ?? why : undefined} onOpen={details.openDetails} level={alert?.level} say={alert?.say} since={alert?.startedAt}>
         {compact ? (
           <>
             {lead}

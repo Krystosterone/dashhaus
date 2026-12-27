@@ -88,7 +88,7 @@ export function WeatherModule({ entity: e, footprint = "standard", history, hour
 
   // A compact row has no meta lines: the first takes the area's line, a warning behind its marker.
   const compact = footprint === "compact";
-  const line = compact ? (unav ? "Unavailable" : sky ?? undefined) : undefined;
+  const line = compact && !unav ? sky ?? undefined : undefined;
   // On a row's line, the same: the most urgent and a count, or the count alone where even the word clips.
   const plateWarning = compact && level ? (several ?? warnings[0]) : undefined;
 
@@ -98,7 +98,7 @@ export function WeatherModule({ entity: e, footprint = "standard", history, hour
   const words = cond ? [precip && isWet(cond) ? null : conditionLabel(cond, night), precip].filter(Boolean).join(" · ") : "";
 
   const aside = feels != null ? (
-    <Channel sub="Feels like"><Digits value={Math.round(feels) || 0} places={2} /><small>°</small></Channel>
+    <Channel sub="Feels like"><Digits value={Math.round(feels) || 0} places={2} />°</Channel>
   ) : undefined;
 
   const hours = (hourly ?? []).filter((h) => h.hour > hour).slice(0, HOURS);

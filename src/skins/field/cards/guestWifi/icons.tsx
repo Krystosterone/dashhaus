@@ -31,5 +31,5 @@ export function IconNewCode() {
 
 /** The glyph as solid bands for the screen's pictogram (20 x 26): the dot and three arcs, lit while there is a code. */
 export const GUEST_WIFI_PICT = (
-  <path d="M10 20a2 2 0 1 1 0 4a2 2 0 1 1 0-4Z M5.62 17.62A6.2 6.2 0 0 1 14.38 17.62L12.83 19.17A4 4 0 0 0 7.17 19.17Z M2.79 14.79A10.2 10.2 0 0 1 17.21 14.79L15.66 16.34A8 8 0 0 0 4.34 16.34Z M0 11.96A14.2 14.2 0 0 1 20 11.96L18.49 13.51A12 12 0 0 0 1.51 13.51Z" />
+  <path d="M10 17a2 2 0 1 1 0 4a2 2 0 1 1 0-4Z M5.62 14.62A6.2 6.2 0 0 1 14.38 14.62L12.83 16.17A4 4 0 0 0 7.17 16.17Z M2.79 11.79A10.2 10.2 0 0 1 17.21 11.79L15.66 13.34A8 8 0 0 0 4.34 13.34Z M0 8.96A14.2 14.2 0 0 1 20 8.96L18.49 10.51A12 12 0 0 0 1.51 10.51Z" />
 );

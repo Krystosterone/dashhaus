@@ -4,7 +4,7 @@ import { useHourCycle } from "@dashhaus/core/hooks";
 import { clockFigure } from "@dashhaus/core/entities/calendar/words";
 import { SUN_WORDS, daylightSummary, degrees, isActive, minutesUntil, positionFact, scheduleTime, sunAllDay, sunEventName, sunIn, sunNext, sunSaid, sunSchedule, sunTime, sunWhen } from "@dashhaus/core/entities/sun/words";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
-import { Blank, Channel, Digits, Glyph, Legend, ModuleFrame, ModuleRow, Pictogram, Today, useDetails } from "../../shared/ui";
+import { Blank, Channel, Digits, Glyph, Legend, ModuleFrame, ModuleRow, Pictogram, Today, useDetails, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconSun, SUN_PICT } from "./icons";
 import "./SunModule.css";
@@ -49,7 +49,7 @@ export function SunModule({ entity: e, history, footprint = "standard", defaultO
   const read: ReactNode = unav ? <Blank places={4} label="Unavailable" />
     : waiting ? <Blank places={4} label={SUN_WORDS.noReading} />
     : next ? <><span aria-hidden="true"><Digits text={clockFigure(next.at, hourCycle).time} places={5} /></span><span className="fd-sr">{sunSaid(next, e.now, hourCycle)}</span></>
-    : <><span aria-hidden="true">{e.up ? "UP" : "SET"}</span><span className="fd-sr">{allDay}</span></>;
+    : <Word said={allDay}>{e.up ? "UP" : "SET"}</Word>;
   // Within a day the countdown places the figure's clock, on either cycle (In 4h 35m). Further off, on 24 hours its
   // day alone, the figure saying its clock (Thu); on 12 the screen's four places can't hold the period, so the words
   // say the day and the time whole (Thu 9:30 AM), and so does a row's line (Rises Thu 9:30 AM).

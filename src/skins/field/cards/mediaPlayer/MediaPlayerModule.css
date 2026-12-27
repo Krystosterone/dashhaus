@@ -1,13 +1,16 @@
 /* Media player module (fd-mp). Its own layout goes here; the plate, key, screen, picture, fader, meter, row (ModuleRow)
    and panel body (PanelBody) are shared. */
 
-/* The artwork: a window in the screen, square at its height, in the pictogram's place */
-.fd-mp-art { display: block; flex: none; width: 26px; }
-.fd-mp-panel .fd-mp-art { width: 52px; }
+/* The artwork: a window in the screen, square at its height, in the pictogram's place. In a module it takes the
+   pictogram's 20 px and hangs 3 px past it either side, so the figure stands where it does on a track with none. */
+.fd-mp-art { display: block; flex: none; width: 26px; margin-inline: -3px; }
+.fd-mp-panel .fd-mp-art { width: 52px; margin-inline: 0; }
 
 /* How far in: a rule along the screen's foot, unlit, lighting from the left as it plays. Never in a row. */
 :is(.fd-mp, .fd-mp-panel) .fd-screen { position: relative; }
 .fd-mp-prog { position: absolute; right: 10px; bottom: 3px; left: 10px; height: 2px; overflow: hidden; border-radius: 1px; background: var(--fd-screen-unlit); }
+/* Under artwork it starts at the artwork's edge. */
+.fd-mp .fd-mp-art ~ .fd-mp-prog { left: 7px; }
 .fd-mp-panel .fd-mp-prog { right: 14px; bottom: 6px; left: 14px; }
 .fd-mp-fill {
   position: absolute; inset: 0; background: var(--fd-screen-ink-2); clip-path: inset(0 100% 0 0);
@@ -17,7 +20,6 @@
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
 }
-.fd-mp[data-footprint="compact"] .fd-mp-prog { display: none; }
 /* Seeking, under a finger: the rule and the clock hold at the target, drawn under their animations. */
 :is(.fd-mp-prog, .fd-mp-clock)[data-held] :is(.fd-mp-fill, .fd-mp-reel) { animation: none; }
 
@@ -55,4 +57,5 @@
 /* Narrow modules keep the figure and one meta line; the artwork goes, as every pictogram does. */
 @container (max-width: 239px) {
   .fd-mp[data-footprint="standard"] .fd-mp-art { display: none; }
+  .fd-mp .fd-mp-art ~ .fd-mp-prog { left: 10px; }
 }

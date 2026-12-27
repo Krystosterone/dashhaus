@@ -25,4 +25,4 @@ export function IconLocate() {
 }
 
 /** The vacuum as a solid shape for the screen's pictogram (20 x 26): its round body and its button, lit while it cleans. */
-export const VACUUM_PICT = <path d="M10 6.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17Zm0 6.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2Z" fillRule="evenodd" />;
+export const VACUUM_PICT = <path d="M10 4.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17Zm0 6.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2Z" fillRule="evenodd" />;

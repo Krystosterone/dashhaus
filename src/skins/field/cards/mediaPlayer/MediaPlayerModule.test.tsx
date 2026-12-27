@@ -54,7 +54,7 @@ describe("MediaPlayerModule", () => {
   it("lights the volume fader only while it plays and is not muted, saying why it doesn't", () => {
     draw(S.paused.entity, "standard", true);
     const panel = screen.getByRole("dialog");
-    expect(within(panel).getByText("Paused · 30%")).toBeTruthy();
+    expect(panel.querySelector(".fd-fader > .fd-legend")?.textContent).toBe("Paused · 30%");
     expect(panel.querySelector(".fd-fader")?.getAttribute("data-lit")).toBe("false");
     expect(within(panel).getByRole("slider", { hidden: true }).getAttribute("aria-valuetext")).toBe("30 percent, paused");
   });
@@ -62,7 +62,7 @@ describe("MediaPlayerModule", () => {
   it("says Muted before the volume while muted, and lights it again only while it sounds", () => {
     draw(S.muted.entity, "standard", true);
     const panel = screen.getByRole("dialog");
-    expect(within(panel).getByText(`Muted · ${S.muted.entity.volume}%`)).toBeTruthy();
+    expect(panel.querySelector(".fd-fader > .fd-legend")?.textContent).toBe(`Muted · ${S.muted.entity.volume}%`);
     expect(panel.querySelector(".fd-fader")?.getAttribute("data-lit")).toBe("false");
   });
 

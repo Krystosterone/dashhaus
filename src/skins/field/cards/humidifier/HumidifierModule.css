@@ -4,11 +4,11 @@
 
 /*
  * Narrow modules keep one meta line (module.css): the one the module doesn't already say. The fader's legend prints
- * the target, so its action stays; the screen says OFF, so the room's humidity stays.
+ * the target, so its action stays.
  */
 @container (max-width: 239px) {
-  .fd-hu.fd-module:is([data-state="off"], :has(.fd-fader)) .fd-meta:has(.fd-meta-2) > span:first-child { display: none; }
-  .fd-hu.fd-module:is([data-state="off"], :has(.fd-fader)) .fd-meta-2 { display: block; }
+  .fd-hu.fd-module:has(.fd-fader) .fd-meta:has(.fd-meta-2) > span:first-child { display: none; }
+  .fd-hu.fd-module:has(.fd-fader) .fd-meta-2 { display: block; }
 }
 
 /* Modes put their full word on the key, a KeyGroup: three in a row, four rather than three and an orphan, two on a

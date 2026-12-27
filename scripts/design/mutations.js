@@ -334,4 +334,88 @@ export const mutations = [
       return !!key;
     },
   },
+  {
+    // An urgent block's padding made its line taller, so the name over it moved.
+    id: "field-urgent-block-tall",
+    story: "field-cards-lock--jammed",
+    rule: "field-warning-alignment",
+    inject(root) {
+      const block = root.querySelector(".fd-warn[data-block]");
+      block?.style.setProperty("line-height", "inherit");
+      return !!block;
+    },
+  },
+  {
+    // The browser's own paragraph margin pushed a fader's legend down onto its thumb.
+    id: "field-legend-on-thumb",
+    story: "field-cards-light--dimmable",
+    rule: "field-legend-clearance",
+    inject(root) {
+      const legend = root.querySelector(".fd-fader > .fd-legend");
+      legend?.style.setProperty("margin", "10px 0");
+      return !!legend;
+    },
+  },
+  {
+    // Artwork wider than a pictogram pushed the figure off the column's line.
+    id: "field-artwork-moves-figure",
+    story: "field-cards-mediaplayer--playing",
+    rule: "field-figure-axis",
+    inject(root) {
+      const art = root.querySelector(".fd-mp-art");
+      art?.style.setProperty("margin-inline", "0");
+      return !!art;
+    },
+  },
+  {
+    // A word on a row's screen dropped the pictogram, so its figure left the column's line.
+    id: "field-row-without-pictogram",
+    story: "field-cards-cover--compact",
+    rule: "field-figure-axis",
+    inject(root) {
+      const pict = [...root.querySelectorAll('.fd-module[data-footprint="compact"]')].find((module) => module.getBoundingClientRect().width >= 340)?.querySelector(".fd-pict");
+      pict?.style.setProperty("display", "none");
+      return !!pict;
+    },
+  },
+  {
+    // An ellipsis cut a battery at 12% to 1.
+    id: "field-figure-cut",
+    story: "field-cards-sensor--low-battery",
+    rule: "field-whole-figure",
+    inject(root) {
+      const figure = root.querySelector(".fd-warn-t .fd-whole");
+      const line = figure?.closest(".fd-warn-t");
+      if (!line) return false;
+      figure.replaceWith(figure.textContent);
+      const text = [...line.childNodes].filter((node) => node.nodeType === 3);
+      const range = root.ownerDocument.createRange();
+      range.setStart(text.at(-1), text.at(-1).data.length - 2);
+      range.setEnd(text.at(-1), text.at(-1).data.length - 1);
+      line.style.setProperty("max-width", `${range.getBoundingClientRect().right - line.getBoundingClientRect().left + 9}px`);
+      return true;
+    },
+  },
+  {
+    // A row went blank and still said only where it is.
+    id: "field-blank-row-says-area",
+    story: "field-cards-lock--compact",
+    rule: "field-blank-reason",
+    inject(root) {
+      const line = root.querySelector('.fd-module[data-footprint="compact"]:has(.fd-digits[data-pad^="-"]) .fd-area');
+      line?.setAttribute("data-line", "area");
+      return !!line;
+    },
+  },
+  {
+    // A pictogram was drawn low in its box, under the figure's centre line.
+    id: "field-pictogram-low",
+    story: "field-cards-vacuum--cleaning",
+    rule: "field-pictogram-centring",
+    inject(root) {
+      const drawing = root.querySelector(".fd-pict-unlit > *");
+      drawing?.setAttribute("transform", "translate(0 2)");
+      return !!drawing;
+    },
+  },
 ];

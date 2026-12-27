@@ -6,7 +6,7 @@ import { JAMMED_MEANING, LOCK_WAITING, LOCK_WORD, lockAskAction, lockAskDetail, 
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { useGuardedAction } from "@dashhaus/core/primitives";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
-import { Blank, Confirm, Key, Keypad, ModuleFrame, Pictogram, Warn, useDetails, KeyGroup } from "../../shared/ui";
+import { Blank, Confirm, Key, Keypad, ModuleFrame, Pictogram, Warn, useDetails, KeyGroup, Word } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconDoor, IconLock, LOCK_PICT } from "./icons";
 import "./LockModule.css";
@@ -73,7 +73,7 @@ export function LockModule({ entity: e, footprint = "standard", onLock, onUnlock
   const pict = <Pictogram param="neutral" lit={locked}>{LOCK_PICT}</Pictogram>;
   const figure = FIGURE[e.state];
   const read: ReactNode = unav ? <Blank places={4} label="Unavailable" />
-    : figure ? <><span aria-hidden="true">{figure}</span><span className="fd-sr">{word}</span></>
+    : figure ? <Word said={word}>{figure}</Word>
     : <Blank places={4} label={word} />;
   const meta: [ReactNode, ReactNode?] = unav ? ["Unavailable", e.lastSeen ? lastSeenFact(e.lastSeen) : undefined]
     : jammed ? [<Warn key="w" block>{LOCK_WORD.jammed}</Warn>, JAMMED_MEANING]

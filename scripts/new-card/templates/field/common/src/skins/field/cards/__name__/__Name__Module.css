@@ -1,14 +1,2 @@
 /* __Label__ module (fd-__code__). Its own layout goes here; the plate, key, screen, fader, meter, row (ModuleRow) and
-   panel body (PanelBody) are shared. */
-
-/* Narrow modules keep one meta line on the screen. */
-@container (max-width: 239px) {
-  .fd-__code__ .fd-meta-2 { display: none; }
-  .fd-__code__ .fd-read { font-size: 24px; }
-}
-
-/* A narrow row keeps the figure and lets the pictogram go. */
-@container (max-width: 279px) {
-  .fd-__code__[data-footprint="compact"] .fd-pict { display: none; }
-  .fd-__code__[data-footprint="compact"] .fd-screen { width: 80px; }
-}
+   panel body (PanelBody) are shared, as is what gives way on a narrow module or row (shared/module.css). */
