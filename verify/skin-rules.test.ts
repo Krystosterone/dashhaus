@@ -1,6 +1,6 @@
 /**
  * The rules every skin keeps have one home, spec/skins.md → Rules every skin keeps. Two readers carry them elsewhere:
- * this repo's AGENTS.md points there, and the scaffold's AGENTS.md repeats each one, under the same bold title, for an
+ * this repo's AGENTS.md points there (verify/agents-guide.test.ts), and the scaffold's AGENTS.md repeats each one, under the same bold title, for an
  * agent that has only the package. A rule added to, renamed in or dropped from the spec fails here until both follow.
  */
 import { readFileSync } from "node:fs";
@@ -33,10 +33,5 @@ describe("rules every skin keeps", () => {
   it("each appear in the scaffold's AGENTS.md under the same title", () => {
     const guide = titles(section(read("packages/create-dashhaus-skin/src/templates/standalone/AGENTS.md"), "## Rules"));
     expect(rules.filter((rule) => !guide.includes(rule))).toEqual([]);
-  });
-
-  it("are what this repo's AGENTS.md points every skin at", () => {
-    const hard = section(read("AGENTS.md"), "## Hard rules");
-    expect(hard).toContain("spec/skins.md → Rules every skin keeps");
   });
 });

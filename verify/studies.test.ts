@@ -147,11 +147,10 @@ describe("a study run", () => {
     ].join("\n"));
   });
 
-  it("is how AGENTS.md and spec/skins.md say to start one", () => {
+  it("is how spec/skins.md says to start one", () => {
     const root = JSON.parse(read("package.json"));
     expect(root.scripts.study).toBe("node scripts/study/run.js");
     expect(root.scripts["study:keep"]).toBe("node scripts/study/keep.js");
-    expect(read("AGENTS.md")).toContain("npm run study -- <name>");
     const skins = read("spec/skins.md");
     expect(skins).toContain("### Running a study");
     for (const command of ["npm run study --", "npm run study:keep --"]) expect(skins).toContain(command);

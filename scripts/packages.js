@@ -115,6 +115,9 @@ export const generated = {
   },
 };
 
+/** Orb's class codes that belong to no card: the shared card system, the bundles and the dashboard header (spec/vocabulary.md → Card code). */
+export const orbSharedCodes = ["hd", "hb", "hh"];
+
 /** A skin's folder, whichever kind it is. */
 export function skinDir(skin) {
   return referenceSkins[skin]?.dir ?? generated.dir(skin);
@@ -176,7 +179,6 @@ export function generatedManifest(skin, { study, Section, theme } = {}) {
 export const seams = {
   preview: ".storybook/preview.tsx",
   generatedSkins: "scripts/generated-skins.js",
-  agents: "AGENTS.md",
   cardsDoc: "spec/cards.md",
   deployDoc: "spec/deploy.md",
   fieldDoc: "spec/field.md",
@@ -246,6 +248,4 @@ export const markers = {
   cardsDoc: "<!-- new-card: cards -->",
   deployDomains: "<!-- new-card: domains -->",
   deployOptions: "<!-- new-card: options -->",
-  orbCodes: "<!-- new-card: orb codes -->",
-  fieldCodes: "<!-- new-card: field codes -->",
 };

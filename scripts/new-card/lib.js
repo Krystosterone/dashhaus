@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { markers, root, packageFile, packageSpecifier, seams, skinDir, skinTemplates } from "../packages.js";
+import { markers, orbSharedCodes, root, packageFile, packageSpecifier, seams, skinDir, skinTemplates } from "../packages.js";
 
 export { root, packageFile, packageSpecifier, seams, skinDir };
 export const templates = fileURLToPath(new URL("./templates/", import.meta.url));
@@ -23,7 +23,7 @@ export const { filler } = card;
 
 /**
  * A seed's key as a story's name, the same in every skin's generated stories, so a state both skins draw has one name
- * (AGENTS.md → Storybook): `on` is "On", `dimmableOff` "Dimmable off".
+ * (spec/storybook.md): `on` is "On", `dimmableOff` "Dimmable off".
  */
 export const seedWords = (key) => {
   const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
@@ -105,6 +105,17 @@ const walk = (dir, out = []) => {
   }
   return out;
 };
+
+/** Stop when an Orb card or Orb's shared CSS already uses this class code: each is read from the card that takes it. */
+export function refuseTakenOrbCode(code) {
+  const cards = join(skinDir("orb"), "cards");
+  const taken = new Set(orbSharedCodes);
+  for (const path of walk(join(root, cards)).filter((file) => file.endsWith("Card.tsx"))) {
+    const used = readFileSync(path, "utf8").match(/useCard\("([a-z]+)"/)?.[1];
+    if (used) taken.add(used);
+  }
+  if (taken.has(code)) fail(`code "${code}" is taken; in use: ${[...taken].sort().join(", ")}`);
+}
 
 /** Insert text before the first match of an anchor (a string or a RegExp). */
 export const before = (anchor, text) => (s) => {

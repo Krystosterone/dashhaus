@@ -9,9 +9,9 @@ house and saying how it went is worth as much as a pull request: open a **Test r
 1. **Open an issue first** for anything beyond a typo: a bug, a new card, a change to a skin's look. Agree the change
    there; a pull request nobody asked for may be declined however good it is.
 2. **Read how the repository works.** The [Contribute](https://krystosterone.github.io/dashhaus/develop/monorepo/)
-   section of the docs is the guide for people. `AGENTS.md` is the full set of rules (vocabulary, layout, boundaries,
-   generators, the Storybook tree), written for coding agents and maintainers alike, and `spec/` holds each skin's
-   design rules and each card's behaviour.
+   section of the docs is the guide for people. `AGENTS.md` is the map for coding agents and maintainers alike: which
+   file owns what, and what no check can see. `spec/` holds the rules: the vocabulary, the Storybook tree, each skin's
+   design and each card's behaviour.
 3. **Set up** with Node 22.23.4 (`.nvmrc`, `nvm install`) and npm 11.18 (`corepack enable npm`), then `npm install`. Another npm version
    rewrites `package-lock.json`, so the install refuses to run with one.
 4. **Start from the generators** when adding a card or a skin (`npm run new-card`, `npm run new-skin`) rather than

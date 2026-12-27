@@ -15,7 +15,7 @@ contributor. The order follows how many people take each path and how little the
 | User, from the command line | Scripts the same install, deploys from CI, keeps resources in YAML, or writes a dashboard from scratch | `start/deploy` | `@dashhaus/orb` or `@dashhaus/field`, with `@dashhaus/deploy` | `verify/dx/user.js` | The same, plus the CLI's options and `.env` keys ([deploy.md](deploy.md)) |
 | Author | Builds a skin of their own, from the scaffolder and its domain generator, often by asking an agent to | `start/build-a-skin` | `create-dashhaus-skin`, which writes a project on `@dashhaus/core` and `@dashhaus/deploy` | `verify/dx/author.js` | The skin-author contract and its conformance check ([contract.md](contract.md)) |
 | Developer | Uses the entity models and hooks in a React app of their own, with no skin and no generator | `start/getting-started` | `@dashhaus/core` | `verify/dx/developer.js` | The core contract ([core.md](core.md)) |
-| Contributor | Changes Dashhaus itself: Orb or Field, a domain for both, an in-repository skin, the packages | `develop/monorepo` | A clone of the repository | `npm run check` | The rules in `AGENTS.md` and this spec |
+| Contributor | Changes Dashhaus itself: Orb or Field, a domain for both, an in-repository skin, the packages | `develop/monorepo` | A clone of the repository | `npm run check` | This spec, which `AGENTS.md` maps |
 
 ## The user
 

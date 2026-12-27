@@ -74,7 +74,6 @@ export function generatedManifest(skin: string, options?: { study?: boolean; Sec
 export const seams: {
   preview: string;
   generatedSkins: string;
-  agents: string;
   cardsDoc: string;
   deployDoc: string;
   fieldDoc: string;
@@ -84,3 +83,6 @@ export const seams: {
 };
 
 export const markers: Record<string, string>;
+
+/** Orb's class codes that belong to no card. */
+export const orbSharedCodes: string[];

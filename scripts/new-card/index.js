@@ -14,10 +14,10 @@
  *   - reading: a read-only number with a bare icon and a readout, no services.
  * Nothing is written unless every file and every registration can be made.
  */
-import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { generated as generatedSkin, markers, packageFile, packageSpecifier } from "../packages.js";
-import { after, before, changes, exists, fail, filler, names, orbKinds, read, registerOrbStories, root, seams, skinDir } from "./lib.js";
+import { after, before, changes, exists, fail, filler, names, orbKinds, refuseTakenOrbCode, registerOrbStories, root, seams, skinDir } from "./lib.js";
 import { newFieldCard } from "./field.js";
 import { newOrbCard } from "./orb.js";
 import { newGeneratedCard } from "./generated.js";
@@ -78,15 +78,7 @@ if (["cell", "columns", "section", "device", "bundle", "dashboardPage", "cardGri
 if (!/^[a-z]{2}$/.test(code)) fail(`code "${code}" must be two lower-case letters: the card's CSS class prefix`);
 if (!/^[a-z][a-z0-9_]*$/.test(domain)) fail(`domain "${domain}" must be a Home Assistant domain, like "fan" or "input_boolean"`);
 
-const agents = read(seams.agents);
-const taken = new Set([...agents.matchAll(/`([a-z]{2})-`/g)].map((m) => m[1]));
-for (const dir of readdirSync(join(root, SKIN, "cards")).filter((d) => statSync(join(root, SKIN, "cards", d)).isDirectory())) {
-  for (const file of readdirSync(join(root, SKIN, "cards", dir)).filter((f) => f.endsWith("Card.tsx"))) {
-    const used = read(`${SKIN}/cards/${dir}/${file}`).match(/useCard\("([a-z]+)"/)?.[1];
-    if (used) taken.add(used);
-  }
-}
-if (taken.has(code)) fail(`code "${code}" is taken; in use: ${[...taken].sort().join(", ")}`);
+refuseTakenOrbCode(code);
 
 // ---------- Names ----------
 const tokens = {
@@ -183,9 +175,6 @@ One \`__domain__.*\` entity, switched on and off:
 
 `)));
 
-// The class prefix joins the hard rules.
-edit(seams.agents, before(markers.orbCodes, `, \`${code}-\` ${words}`));
-
 registerOrbStories(edit, fill, reading ? "normal" : "on", packageSpecifier("core", `seeds/${name}`));
 
 // A card on the Lovelace dashboard. The domain picks it; when the domain already has a card, `card:` does.
@@ -222,12 +211,17 @@ console.log(`Created the ${words} ${kind} card (${code}-, ${domain}.*): ${create
 
 Next:
   1. npm run storybook  →  Orb/Cards/${Name} and Orb/Connected/${Name}
-  2. Make it the ${words}: fields in ${packageFile("core", `src/entities/${name}/types.ts`)}, the card in ${Name}Card.tsx,
+  2. Make it the ${words}: fields in ${packageFile("core", `src/entities/${name}/types.ts`)}, the card in ${Name}Card.tsx, from CardFrame
+     and the parts in ${SKIN}/shared/ui.tsx and the classes in shared/card.css before any of its own,
      attributes in ${packageFile("core", `src/ha/mappers/${name}.ts`)}${reading ? "" : `, services in ${packageFile("core", `src/ha/actions/${name}.ts`)}`}
   3. Draw its icon in ${SKIN}/cards/${name}/icons.tsx
-  4. Finish "Using the ${words} card" in ${seams.cardsDoc}
-  5. Its Lovelace card: its YAML keys in ${seams.orb.config} and ${seams.deployDoc}${placed ? "" : `,
+  4. Its seeds in ${packageFile("core", `src/seeds/${name}.ts`)}: a seed for every state the card draws. Keep \`unavailable\` and the
+     worst case, and the fixture's unknown and unavailable entities
+  5. Finish "Using the ${words} card" in ${seams.cardsDoc}, add it to the slices in spec/home-assistant.md, and write its site
+     page, docs/src/content/docs/entities/${name}.mdx (npm run build:docs fails without it)
+  6. Its Lovelace card: its YAML keys in ${seams.orb.config} and ${seams.deployDoc}${placed ? "" : `,
      and its place in the automatic layout, ${seams.orb.auto}`}${sharesDomain ? `
      (${domain}.* already has a card, so a card picks this one with \`card: ${name}\`, or without it
-     once its SHARED_KINDS entry has an \`id\` pattern for its entity ids, as owlet's does)` : ""}
-  6. npm run check && npm run test-storybook`);
+     once its SHARED_KINDS entry has an \`id\` pattern for its entity ids, as owlet's does)` : ""}${reading ? `
+     Its band on the wall layout is WALL_BANDS in ${packageFile("core", "src/lovelace/layout.ts")}; in no band, it goes last in its column` : ""}
+  7. npm run check && npm run test-storybook`);

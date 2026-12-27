@@ -4,8 +4,8 @@
  *   npm run new-card -- <name> --skin field [--kind control|reading] [--code <xx>] [--dry-run]
  *   npm run new-card -- owlet --skin field --kind reading
  *
- * The domain, its `useHa<Name>` hook and its orb card come first; this reads them and draws only field's side
- * (AGENTS.md → Adding an existing domain to another skin). It copies ./templates/field/common plus
+ * The domain, its `useHa<Name>` hook and its orb card come first; this reads them and draws only field's side. A skin
+ * never forks the domain's model, mapper, actions, history or demo. It copies ./templates/field/common plus
  * ./templates/field/<kind>, draws its stories from the domain's seeds in @dashhaus/core (every skin's, never a copy), and
  * registers the module everywhere verify/field-conformance.test.ts looks, the Lovelace card included:
  *   - control: one key per action the domain declares a press can give (`<NAME>_ACTIONS` beside its handlers): a tap
@@ -20,7 +20,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { markers, packageFile, packageSpecifier } from "../packages.js";
-import { after, before, card, changes, exists, fail, filler, keypadWord, names, read, root, seams, skinDir, smallPrint, seedWords } from "./lib.js";
+import { after, card, changes, exists, fail, filler, keypadWord, names, read, root, seams, skinDir, smallPrint, seedWords } from "./lib.js";
 import { describeDomain } from "../domains.js";
 
 const SKIN = skinDir("field");
@@ -42,7 +42,7 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
   try {
     domain = describeDomain(name);
   } catch (error) {
-    fail(`${error.message}. Draw ${words} in field by hand, from ${SKIN}/cards/light/ (AGENTS.md → Adding an existing domain to another skin)`);
+    fail(`${error.message}. Draw ${words} in field by hand, from ${SKIN}/cards/light/ (a control) or cards/sensor/ (a reading); verify/field-conformance.test.ts says what is missing`);
   }
   // What each action is, as the domain declares it beside its handlers: never guessed from a signature.
   const taps = domain.actions.map((action) => ({ action, takes: "nothing", asks: false }));
@@ -431,7 +431,6 @@ function __Name__({ seed, footprint }: { seed: __Name__Seed; footprint: FieldFoo
     const end = next === -1 ? s.length : next + 1;
     return `${s.slice(0, end).trimEnd()}\n\n### Field ${words} module\n\n\`${Name}Module\` is the same normalized ${words} entity in the Field skin; \`Ha${Name}Module\` is its connected container, on the same \`useHa${Name}\` hook as \`Ha${Name}Tile\`. See [field.md](field.md#${words.replace(/ /g, "-")}).\n\n${s.slice(end)}`;
   });
-  edit(seams.agents, before(markers.fieldCodes, `, \`fd-${code}-\` for ${words}`));
 
   // The Lovelace card: its domains, and its connected module.
   const config = seams.field.config;
@@ -455,7 +454,8 @@ function __Name__({ seed, footprint }: { seed: __Name__Seed; footprint: FieldFoo
 
 Next:
   1. npm run storybook  →  Field/Cards/${Name} and Field/Connected/${Name}
-  2. Make it the ${words}: its screen and ${kind === "control" ? "panel controls" : "figure"} in ${SKIN}/cards/${name}/${Name}Module.tsx (spec/field.md → Design rules)
+  2. Make it the ${words}: its screen and ${kind === "control" ? "panel controls" : "figure"} in ${SKIN}/cards/${name}/${Name}Module.tsx (spec/field.md → Design rules),
+     from the parts in ${SKIN}/shared/. An example it needs goes in the domain's seeds, never a copy
   3. Draw its glyph and pictogram in ${SKIN}/cards/${name}/icons.tsx
   4. Finish "## ${Label}" in spec/field.md and "### Field ${words} module" in spec/cards.md,
      and name ${words} where spec/deploy.md lists what field draws${domain.shared ? `

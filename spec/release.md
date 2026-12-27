@@ -22,6 +22,7 @@ The workspace resolves package **source**; a packed install resolves built **ESM
 
 - `source` is the workspace-only condition. `config/tsconfig.base.json` (`customConditions`, inherited by the root and each package's `tsconfig.json`), Vite, Vitest, Storybook's `viteFinal` and the deploy config's esbuild loader all ask for it, so tests, stories and `build:ha` keep reading source.
 - `types`/`import`/`default` are what an installed consumer gets. Node ignores `source`; a packed manifest drops it entirely.
+- A check that runs a package's binary resolves it from that package's `package.json` (`bin`, `exports`), never from a module filename, so a rename can't leave it pointing at a missing entry.
 
 Fixtures, demo transports and `testing` are shipped because they are declared public subpaths; they contain only demo data, Storybook transports and the Vitest testing helper, never repository material. `./testing` needs `vitest` and `@testing-library/react`; both are optional peers, so a consumer that does not use that subpath does not install them. `home-assistant-js-websocket` stays an optional peer too; only `@dashhaus/core/websocket` reaches it.
 
@@ -399,6 +400,16 @@ The documentation site (`docs/`, with Storybook under `/storybook`) has two home
   root redirects there, so the same build serves both. It needs the `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit)
   and `CLOUDFLARE_ACCOUNT_ID` secrets; the first upload creates the `dashhaus` project. Without them, on a fork's pull
   request or before they are set, the site is still built, which is the check, and nothing is uploaded.
+
+Writing for it:
+
+- It is for people: no repository paths and no rules for agents, except in the **Contribute** section. A change that a
+  person choosing or deploying a skin would notice (a deploy step, a new card, a skin's look) updates the site too.
+- Every code sample is a file in `docs/examples/`, shown with `Example.astro` (`verify/docs.test.ts`).
+- The author guide is one page, `docs/src/content/docs/start/build-a-skin.mdx`. Extend it rather than adding a second.
+- Rerun `npm run screenshots -w docs` when a skin's phone example or a kind's first card story changes. Two runs on the
+  same tree and machine write the same files, so a picture it changes is one the branch changed. Where two branches both
+  change a picture, rerun it on the later one once it sits on the earlier: a picture's conflict keeps only one side.
 
 Decided, and why:
 

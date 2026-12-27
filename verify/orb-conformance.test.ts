@@ -1,12 +1,13 @@
 /**
  * Every card is built the same way and registered in the same places. `npm run new-card`
  * produces a card that passes all of this; a hand-built one fails here with what is missing.
- * The steps are in AGENTS.md → Adding a card. Its stories are held to the shared set in verify/storybook.test.ts.
+ * Its stories are held to the shared set in verify/storybook.test.ts.
  */
 import { describe, expect, it } from "vitest";
 import * as core from "@dashhaus/core";
 import { cardFolders, checkCards } from "@dashhaus/core/lovelace/conformance";
-import { exists, object, optionalProps, read, reachesHa, undrawnProps } from "./conformance";
+import { orbSharedCodes } from "../scripts/packages.js";
+import { exists, object, optionalProps, read, reachesHa, sharedCodes, undrawnProps } from "./conformance";
 
 /** The skin these cards belong to; a card's logic lives outside it, in @dashhaus/core. */
 const SKIN = "src/skins/orb";
@@ -38,12 +39,16 @@ describe("the generic card checks", () => {
   it("pass for every card", () => {
     expect(checkCards(CHECKS), "@dashhaus/core/lovelace/conformance").toEqual([]);
   });
+
+  it("give every card a class code of its own", () => {
+    expect(sharedCodes(cards, orbSharedCodes), 'pick another two letters for its useCard("<code>") and CSS classes').toEqual([]);
+  });
 });
 
 describe.each(cards)("$name card", ({ name, Name, dir, cardFile, source, code, words }) => {
   it("has the standard files", () => {
     const missing = [cardFile, `${dir}/${Name}Card.css`, `${dir}/${Name}Tile.tsx`, `packages/core/src/entities/${name}/types.ts`, `${dir}/demo/Demo${Name}Tile.tsx`, `${dir}/${Name}.stories.tsx`].filter((p) => !exists(p));
-    expect(missing, "AGENTS.md → Adding a card, step 1").toEqual([]);
+    expect(missing, "create each file; npm run new-card writes them all").toEqual([]);
   });
 
   it("says its small print in core's words", () => {
@@ -62,14 +67,10 @@ describe.each(cards)("$name card", ({ name, Name, dir, cardFile, source, code, w
     expect(read(`${SKIN}/stories/CompactRows.stories.tsx`)).toContain(`<${Name} `);
   });
 
-  it("lists its class prefix in AGENTS.md", () => {
-    expect(read("AGENTS.md"), "AGENTS.md → Hard rules: add it to the prefix list").toContain(`\`${code}-\``);
-  });
-
   it("is exported from the orb skin's entry, its shared hook and headless component from @dashhaus/core", () => {
     const entry = read("src/skins/orb/index.ts");
     const missing = [`${Name}Card`, `${Name}Sheet`, `${Name}Tile`, `Ha${Name}Tile`].filter((n) => !new RegExp(`\\b${n}\\b`).test(entry));
-    expect(missing, "AGENTS.md → Adding a card, step 3: export it from src/skins/orb/index.ts").toEqual([]);
+    expect(missing, "export it from src/skins/orb/index.ts").toEqual([]);
     const shared = [`useHa${Name}`, `Ha${Name}`].filter((n) => !(n in core));
     expect(shared, "export the shared hook and headless component from @dashhaus/core").toEqual([]);
   });
@@ -86,12 +87,11 @@ describe.each(cards)("$name card", ({ name, Name, dir, cardFile, source, code, w
   });
 
   it("is a card on the Lovelace dashboard", () => {
-    const step = "AGENTS.md → Adding a card, step 6";
     const config = read(`${SKIN}/lovelace/config.ts`);
     const picked = object(config, "DOMAIN_KIND").includes(`: "${name}",`) || new RegExp(`^\\s*${name}:`, "m").test(object(config, "SHARED_KINDS"));
-    expect(picked, `${step}: give it its domain in DOMAIN_KIND, or list it in SHARED_KINDS (${SKIN}/lovelace/config.ts)`).toBe(true);
-    expect(read(`${SKIN}/lovelace/ConfigDashboard.tsx`), `${step}: render it in tile() (${SKIN}/lovelace/ConfigDashboard.tsx)`).toMatch(new RegExp(`<Ha${Name}Tile\\b`));
-    expect(read("spec/deploy.md"), `${step}: list its domain in spec/deploy.md`).toMatch(new RegExp(`^- \`.*\`: ${words}\\b`, "m"));
+    expect(picked, `give it its domain in DOMAIN_KIND, or list it in SHARED_KINDS (${SKIN}/lovelace/config.ts)`).toBe(true);
+    expect(read(`${SKIN}/lovelace/ConfigDashboard.tsx`), `render it in tile() (${SKIN}/lovelace/ConfigDashboard.tsx)`).toMatch(new RegExp(`<Ha${Name}Tile\\b`));
+    expect(read("spec/deploy.md"), `list its domain in spec/deploy.md`).toMatch(new RegExp(`^- \`.*\`: ${words}\\b`, "m"));
   });
 });
 
