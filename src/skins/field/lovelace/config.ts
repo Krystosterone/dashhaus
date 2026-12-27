@@ -216,7 +216,9 @@ export const FIELD_KINDS: Record<FieldKind, KindSpec> = {
 
 const FINISHES: readonly FinishSetting[] = ["home-assistant", "auto", "alloy", "black"];
 const FOOTPRINTS: readonly FieldFootprint[] = ["standard", "compact"];
-const TOP_KEYS = ["type", "title", "subtitle", "show_time", "hour_cycle", "viewing", "layout", "finish", "footprint", "quiet", "stills", ...BODY_KEYS, "pages", "nav", "view_layout", "grid_options", "visibility"];
+/** A page's keys: the shared body's, and the room it is about. */
+const PAGE_BODY_KEYS = [...BODY_KEYS, "area"];
+const TOP_KEYS = ["type", "title", "subtitle", "show_time", "hour_cycle", "viewing", "layout", "finish", "footprint", "quiet", "stills", ...PAGE_BODY_KEYS, "pages", "nav", "view_layout", "grid_options", "visibility"];
 const MODULE_KEYS = ["entity", "card", "name", "area", "footprint", ...PLACEMENT_KEYS, "history"];
 /** A field page is at most 1240 px wide: four modules across. */
 const MAX_ACROSS = 4;
@@ -294,10 +296,10 @@ const ORB_ONLY = {
  * refuses with a reason, for YAML copied from Orb.
  */
 export const YAML_KEYS = {
-  card: TOP_KEYS.filter((key) => !BODY_KEYS.includes(key) && !LOVELACE_KEYS.includes(key)),
-  page: PAGE_KEYS,
+  card: TOP_KEYS.filter((key) => !PAGE_BODY_KEYS.includes(key) && !LOVELACE_KEYS.includes(key)),
+  page: [...PAGE_KEYS, "area"],
   maxColumns: MAX_ACROSS,
-  row: ROW_KEYS,
+  row: [...ROW_KEYS, "area"],
   anyCard: MODULE_KEYS,
   kinds: Object.fromEntries((Object.keys(FIELD_KINDS) as FieldKind[]).map((kind) => [kind, KIND_KEYS[kind] ?? []])) as Record<FieldKind, readonly string[]>,
   bundles: {} as Record<string, { keys: readonly string[] }>,
@@ -342,6 +344,7 @@ class FieldReader extends Reader {
       maxColumns: MAX_ACROSS,
       readItem: (_read, value, path) => this.module(value, path),
       footprints: { mix: "stacks", of: (module) => module.footprint ?? footprint() },
+      areas: true,
     };
   }
 
@@ -375,7 +378,7 @@ export function parseFieldConfig(raw: unknown): FieldConfig {
     stills: read.boolean(top, "stills", "") ?? true,
   };
   config.rows = read.body(top);
-  config.pages = read.pages(top, (body, path) => read.body(body, path))?.map(({ id, title, body }) => ({ id, title, rows: body }));
+  config.pages = read.pages(top, (body, path) => read.body(body, path), PAGE_BODY_KEYS)?.map(({ id, title, body }) => ({ id, title, rows: body }));
   // Areas come from Home Assistant's registries, so only rows the YAML titles can be checked.
   config.nav = read.nav(top, config.pages ?? [], config.rows && rowTitles(config.rows));
   if (read.problems.length) throw new DashboardConfigError(read.problems);

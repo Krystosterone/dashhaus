@@ -311,7 +311,9 @@ const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {
   noKind: (entity, domain) => `${entity}: ${domain}.* entities have no card yet (supported: ${Object.keys(DOMAIN_KIND).join(", ")})`,
 };
 
-const TOP_KEYS = ["type", "title", "subtitle", "show_time", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
+/** A page's keys: the shared body's, and the room it is about. */
+const PAGE_BODY_KEYS = [...BODY_KEYS, "area"];
+const TOP_KEYS = ["type", "title", "subtitle", "show_time", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
 const BUNDLES = ["joined", "lead", "titled"] as const;
 type BundleKind = (typeof BUNDLES)[number];
 /** Each bundle's keys, and the fewest cards it takes. */
@@ -326,10 +328,10 @@ const BUNDLE_SPECS: Record<BundleKind, { keys: string[]; fewest: number; what: s
  * keys Home Assistant reads itself and the ones read only to say what to write instead.
  */
 export const YAML_KEYS = {
-  card: TOP_KEYS.filter((key) => !BODY_KEYS.includes(key) && !LOVELACE_KEYS.includes(key)),
-  page: PAGE_KEYS,
+  card: TOP_KEYS.filter((key) => !PAGE_BODY_KEYS.includes(key) && !LOVELACE_KEYS.includes(key)),
+  page: [...PAGE_KEYS, "area"],
   maxColumns: MAX_COLUMNS,
-  row: ROW_KEYS,
+  row: [...ROW_KEYS, "area"],
   anyCard: COMMON_KEYS,
   kinds: Object.fromEntries((Object.keys(KIND_SPECS) as Kind[]).map((kind) => [kind, KIND_SPECS[kind].keys ?? []])) as Record<Kind, readonly string[]>,
   bundles: BUNDLE_SPECS as Record<string, { keys: readonly string[] }>,
@@ -339,7 +341,7 @@ export { DashboardConfigError, suggest };
 
 class Reader extends YamlReader {
   /** The shared layout, with orb's cards and bundles and its twelve columns. */
-  readonly layout: LayoutSchema<ItemConfig> = { noun: "card", maxColumns: MAX_COLUMNS, readItem: (_read, value, path) => this.item(value, path) };
+  readonly layout: LayoutSchema<ItemConfig> = { noun: "card", maxColumns: MAX_COLUMNS, readItem: (_read, value, path) => this.item(value, path), areas: true };
 
   card(value: unknown, path: string): CardConfig | undefined {
     return readCard(this, CARD_SCHEMA, value, path);
@@ -429,7 +431,7 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
   }
 
   const rows = read.body(value);
-  const pages: PageConfig[] | undefined = read.pages(value, (raw, path) => read.body(raw, path))?.map(({ id, title, body }) => ({ id, title, rows: body }));
+  const pages: PageConfig[] | undefined = read.pages(value, (raw, path) => read.body(raw, path), PAGE_BODY_KEYS)?.map(({ id, title, body }) => ({ id, title, rows: body }));
   // An automatic layout's rows can't be named ahead; authored ones can.
   const nav = read.nav(value, pages ?? [], rows ? rowTitles(rows) : undefined);
 

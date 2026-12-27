@@ -181,3 +181,15 @@ describe("FieldDashboard wall", () => {
     expect(wall).toHaveBeenLastCalledWith(3);
   });
 });
+
+describe("FieldDashboard area", () => {
+  const lamp = { "light.a": { entity_id: "light.a", state: "on", attributes: { friendly_name: "Desk", supported_color_modes: ["onoff"] } } } as HassEntities;
+  const card = { entity: "light.a", area: "Nursery" };
+
+  it("leaves the page's or the row's room off its plates, and keeps another room's name", async () => {
+    const config = parseFieldConfig({ area: "Nursery", rows: [{ title: "Bedtime", cards: [card] }, { cards: [card] }, { title: "Next door", area: "Office", cards: [card] }] });
+    renderConnected(<FieldDashboard rows={config.rows ?? []} footprint={config.footprint} nav={false} />, lamp);
+    await waitFor(() => expect(screen.getAllByRole("heading", { name: "Desk" })).toHaveLength(3));
+    expect([...document.querySelectorAll(".fd-module")].map((module) => module.querySelector(".fd-area")?.textContent)).toEqual([undefined, undefined, "Nursery"]);
+  });
+});

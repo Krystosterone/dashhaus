@@ -247,6 +247,22 @@ describe("readBody", () => {
     expect(rowTitles(rows)).toEqual(["A", "B"]);
   });
 
+  it("reads the room a page and its rows are about only for a skin that leaves it off its cards", () => {
+    const read = (raw: Record<string, unknown>, areas?: boolean) => {
+      const reader = new Reader();
+      return { rows: readBody(reader, { ...layout(), areas }, raw), problems: reader.problems };
+    };
+    const rows = [{ title: "Bedtime", cards: ["light.a"] }, { title: "Next door", area: "Office", cards: ["light.b"] }];
+    const nursery = read({ area: "Nursery", rows }, true);
+    expect(nursery.problems).toEqual([]);
+    expect(nursery.rows!.map((r) => [r.title, r.area])).toEqual([["Bedtime", "Nursery"], ["Next door", "Office"]]);
+    expect(read({ area: "Nursery", cards: ["light.a"] }, true).rows![0].area).toBe("Nursery");
+    expect(read({ rows }, true).rows![0]).not.toHaveProperty("area");
+    // The automatic layout has every room, so a page that lists nothing is about none.
+    expect(read({ area: "Nursery" }, true).problems).toEqual(['area: names the room of the cards a page lists: add "cards" or "rows", or leave it out']);
+    expect(read({ rows }).problems).toEqual(['rows[1]: unknown key "area"']);
+  });
+
   it("names every layout mistake at its path with the fix, all at once", () => {
     expect(body({ cards: ["light.a"], rows: [{ cards: ["light.b"] }] }).problems).toEqual([
       '"cards" and "rows" both lay out this page: keep "cards" for one plain grid, or move those cards into a row under "rows"',

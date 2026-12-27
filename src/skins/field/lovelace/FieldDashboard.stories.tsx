@@ -247,7 +247,7 @@ const PAGES_YAML = {
     { title: "Rooms", cards: [{ entity: "sensor.nursery_temperature", humidity: "sensor.nursery_humidity", battery: "sensor.nursery_battery" }, { entity: "sensor.outside_temperature", battery: "sensor.outside_battery", outdoor: true }] },
   ],
   pages: [
-    { id: "living", title: "Living room", rows: [{ title: "Comfort", cards: ["climate.living_room"] }, { title: "Lights and curtains", cards: ["light.ceiling", "light.reading_lamp", "cover.living_room_curtains"] }] },
+    { id: "living", title: "Living room", area: "Living room", rows: [{ title: "Comfort", cards: ["climate.living_room"] }, { title: "Lights and curtains", cards: ["light.ceiling", "light.reading_lamp", "cover.living_room_curtains"] }] },
     { id: "nursery", title: "Nursery", cards: [{ entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova" }, "light.night_light", { entity: "switch.white_noise", card: "sound" }, "humidifier.nursery"] },
   ],
   nav: [{ page: "home" }, { page: "living" }, { page: "nursery" }, { navigate: "/baby-view/0", label: "Baby view" }],
