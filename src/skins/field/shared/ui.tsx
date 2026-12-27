@@ -136,7 +136,8 @@ export interface KeyProps {
   disabled?: boolean;
   /**
    * The entity can't act, or a step is at its bound: the key lies flat and a tap does nothing, but it stays focusable
-   * and says so (`aria-disabled`), and a hold still opens the details.
+   * and says so (`aria-disabled`), and a hold still opens the details. Its LED still says what is on: a thermostat no
+   * press can switch off is on all the same.
    */
   unavailable?: boolean;
   onPress: () => void;
@@ -155,7 +156,7 @@ export function Key({ label, pressed, led, chosen, disabled, unavailable, onPres
   const lit = pressed ?? led;
   return (
     <button className="fd-key" aria-label={label} data-wide={wide || caption ? "" : undefined} data-chosen={chosen || undefined} {...press}>
-      {lit !== undefined && <span className="fd-led" data-lit={lit && !disabled && !unavailable} aria-hidden="true" />}
+      {lit !== undefined && <span className="fd-led" data-lit={lit} aria-hidden="true" />}
       {caption ? (
         <span className="fd-key-in">
           <span className="fd-key-glyph" aria-hidden="true">{children}</span>
@@ -349,11 +350,11 @@ function figured(line: string): ReactNode {
  * A warning's word and what follows it on its line (what set it off, a count of the rest), for `Warn`'s words and a
  * module's `warning`: the word stays whole while what follows gives way, down to nothing, so a clip never cuts a word
  * that fits its line alone (spec/cards.md → A warning's words fit a row). A word too long for it still ends in an
- * ellipsis.
+ * ellipsis. Since when goes whole, since `Open since…` says nothing.
  */
 export function WarnWords({ word, detail }: { word: ReactNode; detail?: ReactNode }) {
   if (detail == null || detail === "") return <>{word}</>;
-  return <><span className="fd-warn-w">{word}</span><span className="fd-warn-d">{timed(detail)}</span></>;
+  return <><span className="fd-warn-w">{word}</span><span className="fd-warn-d" data-since={(typeof detail === "string" && detail.startsWith(" since ")) || undefined}>{timed(detail)}</span></>;
 }
 
 /**
