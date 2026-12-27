@@ -12,12 +12,8 @@ const raw = {
 };
 
 describe("vacuumFromHass", () => {
-  it("maps identity, state, battery, fan speed and what it can do", () => {
-    expect(vacuumFromHass(raw, raw.entity_id, { area: "Hall" })).toMatchObject({
-      entityId: "vacuum.downstairs",
-      name: "Robot vacuum",
-      area: "Hall",
-      state: "cleaning",
+  it("maps battery, fan speed and what it can do", () => {
+    expect(vacuumFromHass(raw, raw.entity_id)).toMatchObject({
       battery: 72,
       charging: false,
       fanSpeed: "standard",
@@ -29,7 +25,6 @@ describe("vacuumFromHass", () => {
       supportsFanSpeed: true,
     });
     const mapped = vacuumFromHass(raw, raw.entity_id);
-    expect(mapped.lastChanged).toBeDefined();
     expect(mapped.changedAt).toBe(Date.parse("2026-10-19T10:00:00Z"));
     // A status that only repeats the state is kept, and the card leaves it out.
     expect(mapped.status).toBe("Cleaning");
@@ -75,26 +70,7 @@ describe("vacuumFromHass", () => {
     expect(vacuumFromHass({ ...raw, attributes: { ...raw.attributes, battery_level: 140 } }, raw.entity_id).battery).toBeUndefined();
   });
 
-  it("keeps unknown, unavailable, and missing entities unavailable", () => {
-    expect(vacuumFromHass({ ...raw, state: "unknown" }, raw.entity_id).state).toBe("unavailable");
-    expect(vacuumFromHass({ ...raw, state: "unavailable" }, raw.entity_id)).toMatchObject({ state: "unavailable", battery: undefined, fanSpeed: undefined });
-    const missing = vacuumFromHass(undefined, "vacuum.missing");
-    expect(missing).toMatchObject({ entityId: "vacuum.missing", name: "vacuum.missing", state: "unavailable" });
-    expect(missing.lastSeen).toBeUndefined();
-  });
-
-  it("falls back from an empty friendly name to the entity id", () => {
-    expect(vacuumFromHass({ ...raw, attributes: { friendly_name: "" } }, raw.entity_id).name).toBe("vacuum.downstairs");
-  });
-
-  it("sets lastSeen only when unavailable, preferring the explicit option", () => {
-    const attributes = { ...raw.attributes, last_seen: "2026-10-19T08:20:00Z" };
-    expect(vacuumFromHass({ ...raw, attributes }, raw.entity_id).lastSeen).toBeUndefined();
-    expect(vacuumFromHass({ ...raw, state: "unavailable", attributes }, raw.entity_id).lastSeen).toBeDefined();
-    expect(vacuumFromHass({ ...raw, state: "unavailable", attributes }, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBe("07:00");
-  });
-
-  it("rejects impossible state timestamps", () => {
-    expect(vacuumFromHass({ ...raw, last_changed: "2026-02-31T10:00:00Z" }, raw.entity_id).lastChanged).toBeUndefined();
+  it("says no battery or fan speed while unavailable", () => {
+    expect(vacuumFromHass({ ...raw, state: "unavailable" }, raw.entity_id)).toMatchObject({ battery: undefined, fanSpeed: undefined });
   });
 });

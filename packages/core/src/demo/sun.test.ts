@@ -25,10 +25,6 @@ describe("createDemoSunHaTransport", () => {
     expect(sun.elevation).toBeLessThan(0);
   });
 
-  it("refuses every service: the sun is read-only", async () => {
-    await expect(createDemoSunHaTransport().callService("sun", "toggle", { entity_id: "sun.sun" })).rejects.toThrow(/read-only/);
-  });
-
   it("answers the home's location, which the path is drawn from", async () => {
     const config = await createDemoSunHaTransport().sendMessage?.("get_config") as { latitude: number; longitude: number };
     expect(config.latitude).toBe(45.5);

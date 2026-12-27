@@ -18,11 +18,8 @@ const raw: HassEntity = {
 };
 
 describe("coverFromHass", () => {
-  it("maps identity, device class, position, tilt, and capability flags", () => {
-    expect(coverFromHass(raw, raw.entity_id, { area: "Living room" })).toMatchObject({
-      entityId: "cover.living_room",
-      name: "Living room blinds",
-      area: "Living room",
+  it("maps device class, position, tilt, and capability flags", () => {
+    expect(coverFromHass(raw, raw.entity_id)).toMatchObject({
       state: "open",
       deviceClass: "blind",
       position: 100,
@@ -34,7 +31,6 @@ describe("coverFromHass", () => {
       supportsClose: true,
       supportsTiltOpen: false,
     });
-    expect(coverFromHass(raw, raw.entity_id).lastChanged).toBeDefined();
   });
 
   it("says when Home Assistant only assumes where it is, and nothing otherwise", () => {
@@ -49,24 +45,10 @@ describe("coverFromHass", () => {
     expect(coverFromHass({ ...raw, attributes: { ...raw.attributes, supported_features: 1 | 2 | 64 } }, raw.entity_id).supportsStop).toBe(false);
   });
 
-  it("maps open, opening, closed, and closing states through", () => {
-    for (const state of ["open", "opening", "closed", "closing"] as const) {
-      expect(coverFromHass({ ...raw, state }, raw.entity_id).state).toBe(state);
-    }
-  });
-
   it("keeps unknown apart from closed and unavailable, with its stale position and tilt dropped", () => {
     // An RF blind or a sensorless garage door: Home Assistant drives it on an assumed state it never reports.
     const unknown = coverFromHass({ ...raw, state: "unknown", attributes: { ...raw.attributes, assumed_state: true } }, raw.entity_id);
-    expect(unknown).toMatchObject({ state: "unknown", supportsPosition: true, supportsStop: true, supportsTilt: true, position: undefined, tilt: undefined, lastSeen: undefined });
-  });
-
-  it("keeps unavailable and missing entities unavailable", () => {
-    const unavailable = coverFromHass({ ...raw, state: "unavailable" }, raw.entity_id);
-    const missing = coverFromHass(undefined, "cover.missing", { name: "Missing" });
-
-    expect(unavailable.state).toBe("unavailable");
-    expect(missing).toMatchObject({ entityId: "cover.missing", name: "Missing", state: "unavailable" });
+    expect(unknown).toMatchObject({ state: "unknown", supportsPosition: true, supportsStop: true, supportsTilt: true, position: undefined, tilt: undefined });
   });
 
   it("reads each feature bit independently", () => {
@@ -108,15 +90,5 @@ describe("coverFromHass", () => {
 
     const nonFinite = coverFromHass({ ...raw, attributes: { ...raw.attributes, current_position: Number.NaN } }, raw.entity_id);
     expect(nonFinite.position).toBeUndefined();
-  });
-
-  it("reports last seen only when unavailable", () => {
-    expect(coverFromHass(raw, raw.entity_id).lastSeen).toBeUndefined();
-
-    const unavailable = coverFromHass(
-      { ...raw, state: "unavailable", attributes: { ...raw.attributes, last_seen: "2026-10-19T08:20:00Z" } },
-      raw.entity_id,
-    );
-    expect(unavailable.lastSeen).toBeDefined();
   });
 });

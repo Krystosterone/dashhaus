@@ -9,8 +9,6 @@ const now = new Date("2026-10-19T12:00:00Z");
 describe("lockFromHass", () => {
   it("maps a lock that asks for a code and can open the door", () => {
     expect(lockFromHass(entities["lock.front_door"], "lock.front_door", { now })).toMatchObject({
-      entityId: "lock.front_door",
-      name: "Front door",
       state: "locked",
       supportsOpen: true,
       codeFormat: "number",
@@ -34,16 +32,9 @@ describe("lockFromHass", () => {
     }
   });
 
-  it("never shows unknown, unavailable, an undefined state or a missing entity as locked", () => {
-    expect(lockFromHass(entities["lock.porch"], "lock.porch").state).toBe("unavailable");
+  it("never shows an undefined state as locked, nor says anything of an unavailable or missing one", () => {
     expect(lockFromHass({ ...entities["lock.back_door"], state: "secured" }, "lock.back_door").state).toBe("unavailable");
-    expect(lockFromHass(undefined, "lock.gone")).toMatchObject({ name: "lock.gone", state: "unavailable", supportsOpen: false });
-    const shed = lockFromHass(entities["lock.shed"], "lock.shed", { now });
-    expect(shed).toMatchObject({ state: "unavailable", changedBy: undefined, battery: undefined });
-    expect(shed.lastSeen).toBeDefined();
-  });
-
-  it("takes a name and area from the host", () => {
-    expect(lockFromHass(entities["lock.back_door"], "lock.back_door", { name: "Kitchen door", area: "Kitchen" })).toMatchObject({ name: "Kitchen door", area: "Kitchen" });
+    expect(lockFromHass(undefined, "lock.gone")).toMatchObject({ supportsOpen: false });
+    expect(lockFromHass(entities["lock.shed"], "lock.shed", { now })).toMatchObject({ changedBy: undefined, battery: undefined });
   });
 });

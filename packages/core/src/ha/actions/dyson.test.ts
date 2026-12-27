@@ -111,7 +111,7 @@ describe("createDysonHandlers", () => {
     ]);
   });
 
-  it("reports what the device doesn't have, and sends nothing while unavailable", () => {
+  it("reports what the device doesn't have", () => {
     const plain = setup({ supportsHeat: false, supportsNightMode: false, supportsAuto: false });
     plain.handlers.onHeatChange(true);
     plain.handlers.onNightModeChange(true);
@@ -119,16 +119,5 @@ describe("createDysonHandlers", () => {
     expect(plain.callService).not.toHaveBeenCalled();
     expect(plain.onError).toHaveBeenCalledTimes(3);
     expect(plain.onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported" }));
-    const away = setup({ state: "unavailable" });
-    away.handlers.onToggle();
-    away.handlers.onHeatTargetChange(20);
-    expect(away.callService).not.toHaveBeenCalled();
-  });
-
-  it("reports rejected actions", async () => {
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw new Error("denied"); });
-    createDysonHandlers({ callService }, entity, { ...ids, onError }).onNightModeChange(true);
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "switch", service: "turn_on" })));
   });
 });

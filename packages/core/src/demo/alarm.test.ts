@@ -1,50 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { createDemoAlarmHaTransport } from "./alarm";
 import type { HassEntities } from "../ha/types";
 
-describe("createDemoAlarmHaTransport", () => {
-  it("publishes the initial alarm entity", async () => {
-    const transport = createDemoAlarmHaTransport();
-    let latest: HassEntities | undefined;
-    transport.subscribeEntities((entities) => { latest = entities; });
+const id = "alarm_control_panel.house";
 
-    await new Promise<void>((resolve) => queueMicrotask(resolve));
+it("refuses a wrong code as Home Assistant does, with translation_key invalid_code", async () => {
+  await expect(createDemoAlarmHaTransport().callService("alarm_control_panel", "alarm_disarm", { entity_id: id, code: "9999" })).rejects.toEqual({ translation_key: "invalid_code" });
+});
 
-    expect(latest).toMatchObject({
-      "alarm_control_panel.house": { state: "disarmed" },
-    });
-  });
-
-  it("arms with code 1234 and mutates state", async () => {
-    const transport = createDemoAlarmHaTransport();
-    let latest: HassEntities | undefined;
-    transport.subscribeEntities((entities) => { latest = entities; });
-
-    await transport.callService("alarm_control_panel", "alarm_arm_away", {
-      entity_id: "alarm_control_panel.house",
-      code: "1234",
-    });
-
-    expect(latest?.["alarm_control_panel.house"]).toMatchObject({ state: "armed_away" });
-  });
-
-  it("rejects a wrong code with translation_key invalid_code", async () => {
-    const transport = createDemoAlarmHaTransport();
-
-    await expect(transport.callService("alarm_control_panel", "alarm_disarm", {
-      entity_id: "alarm_control_panel.house",
-      code: "9999",
-    })).rejects.toMatchObject({ translation_key: "invalid_code" });
-  });
-
-  it("returns alarm history and resolves the entity registry", async () => {
-    const transport = createDemoAlarmHaTransport();
-
-    const result = await transport.sendMessage?.("history/history_during_period", { entity_ids: ["alarm_control_panel.house"] });
-
-    expect(Object.keys(result as object)).toEqual(["alarm_control_panel.house"]);
-
-    const registry = await transport.sendMessage?.("config/entity_registry/list_for_display") as { entities: unknown[] };
-    expect(registry.entities).toContainEqual(expect.objectContaining({ ei: "alarm_control_panel.house" }));
-  });
+it("arms with no code where the panel asks for one only to disarm", async () => {
+  const stamp = "2026-10-19T11:20:00Z";
+  const transport = createDemoAlarmHaTransport({ [id]: { entity_id: id, state: "disarmed", attributes: { code_format: "number", code_arm_required: false }, last_changed: stamp, last_updated: stamp } });
+  let latest: HassEntities = {};
+  transport.subscribeEntities((entities) => { latest = entities; });
+  await transport.callService("alarm_control_panel", "alarm_arm_away", { entity_id: id });
+  expect(latest[id].state).toBe("armed_away");
+  await expect(transport.callService("alarm_control_panel", "alarm_disarm", { entity_id: id })).rejects.toEqual({ translation_key: "invalid_code" });
 });

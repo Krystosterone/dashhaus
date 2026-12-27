@@ -18,12 +18,8 @@ const raw = {
 };
 
 describe("lightFromHass", () => {
-  it("maps brightness, color-temperature capability, identity, and timestamps", () => {
-    expect(lightFromHass(raw, raw.entity_id, { area: "Living room" })).toMatchObject({
-      entityId: "light.living_room",
-      name: "Living room",
-      area: "Living room",
-      state: "on",
+  it("maps brightness and color-temperature capability", () => {
+    expect(lightFromHass(raw, raw.entity_id)).toMatchObject({
       supportsBrightness: true,
       brightness: 50,
       supportsColorTemp: true,
@@ -31,7 +27,6 @@ describe("lightFromHass", () => {
       minKelvin: 2000,
       maxKelvin: 5000,
     });
-    expect(lightFromHass(raw, raw.entity_id).lastChanged).toBeDefined();
   });
 
   it("maps an hs-only lamp's colour, and no colour temperature", () => {
@@ -53,23 +48,11 @@ describe("lightFromHass", () => {
     expect(lightFromHass({ ...both, attributes: { ...both.attributes, color_mode: "hs", hs_color: ["red", 50] } }, raw.entity_id).hs).toBeUndefined();
   });
 
-  it("keeps unknown apart from off and unavailable, with no reading", () => {
+  it("has no reading while unknown", () => {
     // A light group before its first state, or an optimistic light before its first command.
     const unknown = lightFromHass({ ...raw, state: "unknown", attributes: { ...raw.attributes, brightness: 128, color_temp_kelvin: 3000 } }, raw.entity_id);
-    expect(unknown.state).toBe("unknown");
     expect(unknown.brightness).toBeUndefined();
     expect(unknown.kelvin).toBeUndefined();
-    expect(unknown.lastSeen).toBeUndefined();
-  });
-
-  it("keeps unavailable and missing entities unavailable", () => {
-    const unavailable = lightFromHass({ ...raw, state: "unavailable" }, raw.entity_id);
-    const missing = lightFromHass(undefined, "light.missing", { name: "Missing" });
-
-    expect(unavailable.state).toBe("unavailable");
-    expect(missing).toMatchObject({ entityId: "light.missing", name: "Missing", state: "unavailable" });
-    expect(missing.brightness).toBeUndefined();
-    expect(unavailable.lastSeen).toBeUndefined();
   });
 
   it("suppresses stale measurements while an unavailable light retains its capabilities", () => {
@@ -116,11 +99,6 @@ describe("lightFromHass", () => {
 
     expect(mapped.supportsBrightness).toBe(true);
     expect(mapped.brightness).toBeUndefined();
-  });
-  it("rejects impossible state timestamps instead of accepting normalized dates", () => {
-    const mapped = lightFromHass({ ...raw, last_changed: "2026-02-31T10:00:00Z" }, raw.entity_id);
-
-    expect(mapped.lastChanged).toBeUndefined();
   });
 
   it("rejects unknown color modes instead of exposing a brightness control", () => {

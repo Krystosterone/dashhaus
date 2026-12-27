@@ -10,15 +10,12 @@ const raw = {
 };
 
 describe("numericFromHass", () => {
-  it("maps identity, the reading, its unit and when it came in", () => {
-    const mapped = numericFromHass(raw, raw.entity_id, { area: "Ground floor" });
-    expect(mapped).toMatchObject({ entityId: "sensor.living_room", name: "Living room", area: "Ground floor", state: "ok", value: 42.5, unit: "ppm" });
-    expect(mapped.lastUpdated).toBeDefined();
+  it("maps the reading and its unit", () => {
+    expect(numericFromHass(raw, raw.entity_id)).toMatchObject({ state: "ok", value: 42.5, unit: "ppm" });
   });
 
-  it("keeps unknown, unavailable, and missing entities unavailable, with no value", () => {
+  it("has no value while unknown or unavailable", () => {
     for (const state of ["unknown", "unavailable"]) expect(numericFromHass({ ...raw, state }, raw.entity_id)).toMatchObject({ state: "unavailable", value: undefined });
-    expect(numericFromHass(undefined, "sensor.missing")).toMatchObject({ name: "sensor.missing", state: "unavailable" });
   });
 
   it("is no reading, not a value, when the state isn't a finite number", () => {
@@ -40,18 +37,9 @@ describe("numericFromHass", () => {
     expect(numericFromHass(raw, raw.entity_id, { unit: "%" }).unit).toBe("%");
   });
 
-  it("sets lastSeen only when unavailable", () => {
-    expect(numericFromHass(raw, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBeUndefined();
-    expect(numericFromHass({ ...raw, state: "unavailable" }, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBe("07:00");
-  });
-
   it("copies the limits it warns past as given, computing nothing, unavailable too", () => {
     expect(numericFromHass(raw, raw.entity_id, { warnAbove: 1200, warnBelow: 400 })).toMatchObject({ warnAbove: 1200, warnBelow: 400 });
     expect(numericFromHass(undefined, raw.entity_id, { warnBelow: -25 })).toMatchObject({ state: "unavailable", warnBelow: -25 });
     expect(numericFromHass(raw, raw.entity_id).warnAbove).toBeUndefined();
-  });
-
-  it("rejects impossible state timestamps", () => {
-    expect(numericFromHass({ ...raw, last_updated: "2026-02-31T10:00:00Z" }, raw.entity_id).lastUpdated).toBeUndefined();
   });
 });

@@ -87,25 +87,6 @@ describe("createFanHandlers", () => {
     expect(onError.mock.calls.map(([error]) => error.code)).toEqual(["invalid_input", "invalid_input", "invalid_input"]);
   });
 
-  it("does not call any service for an unavailable entity and reports unsupported", () => {
-    const { callService, onError, handlers } = setup({ ...entity, state: "unavailable" });
-    handlers.onToggle();
-    handlers.onPercentageChange(50);
-    handlers.onPresetChange("sleep");
-    handlers.onOscillateChange(true);
-    handlers.onDirectionChange("reverse");
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledTimes(5);
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported", domain: "fan", entityId: "fan.bedroom" }));
-  });
-
-  it("reports rejected actions", async () => {
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw new Error("denied"); });
-    createFanHandlers({ callService }, entity, { onError }).onPercentageChange(50);
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "fan", service: "set_percentage" })));
-  });
-
   it("turns on and off apart only a fan whose state is assumed or unknown, and that declares both", () => {
     expect(setup().handlers.onTurnOn).toBeUndefined();
     const rf = setup({ ...onOff, state: "unknown", supportsTurnOn: true, supportsTurnOff: true });

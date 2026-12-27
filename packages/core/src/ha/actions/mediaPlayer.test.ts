@@ -69,21 +69,6 @@ describe("createMediaPlayerHandlers", () => {
     expect(callService).not.toHaveBeenCalled();
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "invalid_input" }));
   });
-
-  it("does not call the service for an unavailable entity and reports unsupported", () => {
-    const callService = vi.fn(async () => undefined);
-    const onError = vi.fn();
-    createMediaPlayerHandlers({ callService }, { ...entity, state: "unavailable" }, { onError }).onPlay();
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported", domain: "media_player", entityId: "media_player.kitchen" }));
-  });
-
-  it("reports rejected actions", async () => {
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw new Error("denied"); });
-    createMediaPlayerHandlers({ callService }, entity, { onError }).onPause();
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "media_player", service: "media_pause" })));
-  });
 });
 
 describe("onVolumeUp and onVolumeDown", () => {
@@ -127,7 +112,7 @@ describe("onSeek", () => {
     ]);
   });
 
-  it("answers false, reporting why, for a player without SEEK, seconds that aren't a number, or a refused call", async () => {
+  it("answers false, reporting why, for a player without SEEK or seconds that aren't a number", async () => {
     const onError = vi.fn();
     const callService = vi.fn(async () => undefined);
     await expect(createMediaPlayerHandlers({ callService }, entity, { onError }).onSeek(10)).resolves.toBe(false);
@@ -135,10 +120,6 @@ describe("onSeek", () => {
     await expect(createMediaPlayerHandlers({ callService }, seekable, { onError }).onSeek(Number.NaN)).resolves.toBe(false);
     expect(onError).toHaveBeenLastCalledWith(expect.objectContaining({ code: "invalid_input" }));
     expect(callService).not.toHaveBeenCalled();
-
-    const refused = vi.fn(async () => { throw new Error("denied"); });
-    await expect(createMediaPlayerHandlers({ callService: refused }, seekable, { onError }).onSeek(10)).resolves.toBe(false);
-    expect(onError).toHaveBeenLastCalledWith(expect.objectContaining({ code: "service_failed", service: "media_seek" }));
   });
 
   it("declares the seek a level over the track that runs on by itself", () => {

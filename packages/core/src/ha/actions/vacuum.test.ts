@@ -58,20 +58,6 @@ describe("createVacuumHandlers", () => {
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "invalid_input" }));
   });
 
-  it("does nothing while unavailable", () => {
-    const { callService, onError, handlers } = setup({ ...entity, state: "unavailable" });
-    handlers.onStart();
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported" }));
-  });
-
-  it("reports rejected actions", async () => {
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw new Error("denied"); });
-    createVacuumHandlers({ callService }, entity, { onError }).onLocate();
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "vacuum", service: "locate" })));
-  });
-
   it("declares every action: four presses and a choice of fan speed", () => {
     expect(VACUUM_ACTIONS.onFanSpeedChange).toEqual({ takes: "choice", field: "fanSpeed", options: "fanSpeeds" });
     expect([VACUUM_ACTIONS.onStart, VACUUM_ACTIONS.onPause, VACUUM_ACTIONS.onReturnToBase, VACUUM_ACTIONS.onLocate].every((a) => a.takes === "nothing")).toBe(true);

@@ -29,28 +29,6 @@ describe("createToggleHandlers", () => {
     expect(callService).toHaveBeenCalledWith("switch", "toggle", { entity_id: "switch.porch" });
   });
 
-  it("does not call the service for an unavailable entity and reports unsupported", () => {
-    const callService = vi.fn(async () => undefined);
-    const onError = vi.fn();
-    const handlers = createToggleHandlers({ callService }, { ...entity, state: "unavailable" }, { onError });
-
-    handlers.onToggle();
-
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported", domain: "input_boolean", entityId: "input_boolean.guest_mode" }));
-  });
-
-  it("reports rejected actions without swallowing the error at the boundary", async () => {
-    const failure = new Error("denied");
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw failure; });
-    const handlers = createToggleHandlers({ callService }, entity, { onError });
-
-    handlers.onToggle();
-    await Promise.resolve();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "input_boolean", service: "toggle" }));
-  });
-
   it("reports an entity of another domain as unsupported, without calling a service", () => {
     const callService = vi.fn(async () => undefined);
     const onError = vi.fn();

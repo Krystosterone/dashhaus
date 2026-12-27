@@ -63,17 +63,6 @@ describe("createAlarmHandlers", () => {
     await expect(handlers.onDisarm("9999")).rejects.toBeInstanceOf(HaActionError);
   });
 
-  it("rejects any other rejection with the sanitized error, never the raw cause", async () => {
-    const callService = vi.fn(async () => { throw new Error("offline"); });
-    const onError = vi.fn();
-    const handlers = createAlarmHandlers(caller(callService), entity, { onError });
-
-    const rejection = handlers.onDisarm("1234");
-    await expect(rejection).rejects.toBeInstanceOf(HaActionError);
-    await expect(rejection).rejects.toThrow("Home Assistant rejected alarm_control_panel.alarm_disarm");
-    expect(onError).toHaveBeenCalledWith(await rejection.catch((error: unknown) => error));
-  });
-
   it("rejects an unsupported arm mode before transport", async () => {
     const callService = vi.fn(async () => undefined);
     const onError = vi.fn();

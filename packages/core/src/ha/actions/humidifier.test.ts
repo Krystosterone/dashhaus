@@ -43,19 +43,4 @@ describe("createHumidifierHandlers", () => {
     expect(handlers.onTargetChange).toBeUndefined();
     expect(handlers.onModeChange).toBeUndefined();
   });
-
-  it("does not call the service for an unavailable entity and reports unsupported", () => {
-    const callService = vi.fn(async () => undefined);
-    const onError = vi.fn();
-    createHumidifierHandlers({ callService }, { ...entity, state: "unavailable" }, { onError }).onToggle();
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported", domain: "humidifier", entityId: "humidifier.bedroom" }));
-  });
-
-  it("reports rejected actions", async () => {
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw new Error("denied"); });
-    createHumidifierHandlers({ callService }, entity, { onError }).onToggle();
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "humidifier", service: "toggle" })));
-  });
 });

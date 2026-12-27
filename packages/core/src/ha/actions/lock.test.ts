@@ -50,23 +50,6 @@ describe("createLockHandlers", () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it("answers failed and reports a call that didn't go through, never rejecting", async () => {
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw new Error("socket closed"); });
-    await expect(createLockHandlers({ callService }, entity, { onError }).onUnlock()).resolves.toBe("failed");
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "lock", service: "unlock", entityId: "lock.front_door" }));
-  });
-
-  it("sends nothing while unavailable, and reports it", async () => {
-    const callService = vi.fn(async () => undefined);
-    const onError = vi.fn();
-    const handlers = createLockHandlers({ callService }, { ...entity, state: "unavailable" }, { onError });
-    await expect(handlers.onLock()).resolves.toBe("failed");
-    await expect(handlers.onUnlock()).resolves.toBe("failed");
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported", domain: "lock" }));
-  });
-
   it("refuses to open a lock that can't", async () => {
     const callService = vi.fn(async () => undefined);
     const onError = vi.fn();

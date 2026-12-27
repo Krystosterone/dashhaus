@@ -16,24 +16,15 @@ const oxygen = sensor("sensor.owlet_sock_ac0_o2_saturation", "98");
 
 describe("owletFromHass", () => {
   it("maps the sleep state and both readings", () => {
-    expect(owletFromHass(sleep, sleep.entity_id, { heartRateEntity: heartRate, oxygenEntity: oxygen, area: "Nursery" })).toMatchObject({
-      entityId: "sensor.owlet_sock_ac0_sleep_state",
-      name: "Owlet Sock AC0",
-      area: "Nursery",
+    expect(owletFromHass(sleep, sleep.entity_id, { heartRateEntity: heartRate, oxygenEntity: oxygen })).toMatchObject({
       state: "deep_sleep",
       heartRate: 121,
       oxygen: 98,
     });
   });
 
-  it("maps light sleep and awake", () => {
-    expect(owletFromHass({ ...sleep, state: "light_sleep" }, sleep.entity_id).state).toBe("light_sleep");
-    expect(owletFromHass({ ...sleep, state: "awake" }, sleep.entity_id).state).toBe("awake");
-  });
-
-  it("keeps unknown, unavailable, missing and unrecognized sleep states unavailable", () => {
-    for (const state of ["unknown", "unavailable", "rem_sleep"]) expect(owletFromHass({ ...sleep, state }, sleep.entity_id).state).toBe("unavailable");
-    expect(owletFromHass(undefined, "sensor.missing_sleep_state")).toMatchObject({ name: "sensor.missing_sleep_state", state: "unavailable" });
+  it("keeps a sleep state it doesn't know unavailable", () => {
+    expect(owletFromHass({ ...sleep, state: "rem_sleep" }, sleep.entity_id).state).toBe("unavailable");
   });
 
   it("keeps the readings when only the sleep state is unknown", () => {
@@ -71,10 +62,6 @@ describe("owletFromHass", () => {
   it("can't tell whether an offline or timestamp-less sock is live", () => {
     expect(owletFromHass({ ...sleep, state: "unavailable" }, sleep.entity_id).live).toBeUndefined();
     expect(owletFromHass({ ...sleep, last_updated: undefined }, sleep.entity_id).live).toBeUndefined();
-  });
-
-  it("sets lastSeen only while the sock reports nothing", () => {
-    expect(owletFromHass(sleep, sleep.entity_id, { lastSeen: "07:12" }).lastSeen).toBeUndefined();
   });
 });
 

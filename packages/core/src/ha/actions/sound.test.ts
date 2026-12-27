@@ -12,21 +12,6 @@ describe("createSoundHandlers", () => {
     expect(callService).toHaveBeenCalledWith("switch", "toggle", { entity_id: "switch.bedroom" });
   });
 
-  it("does not call the service for an unavailable entity and reports unsupported", () => {
-    const callService = vi.fn(async () => undefined);
-    const onError = vi.fn();
-    createSoundHandlers({ callService }, { ...entity, state: "unavailable" }, { onError }).onToggle();
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported", domain: "switch", entityId: "switch.bedroom" }));
-  });
-
-  it("reports rejected actions", async () => {
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw new Error("denied"); });
-    createSoundHandlers({ callService }, entity, { onError }).onToggle();
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "switch", service: "toggle" })));
-  });
-
   it("sets the volume in the number's own range and step, without switching the sound", async () => {
     const callService = vi.fn(async () => undefined);
     const percent = createSoundHandlers({ callService }, entity, { volume: { entityId: "number.nursery_volume", min: 0, max: 100, step: 1 } }).onVolumeChange;
@@ -46,10 +31,7 @@ describe("createSoundHandlers", () => {
     ]);
   });
 
-  it("has no volume to set without a volume entity, and sets none while the sound is unavailable", () => {
-    const callService = vi.fn(async () => undefined);
-    expect(createSoundHandlers({ callService }, entity).onVolumeChange).toBeUndefined();
-    createSoundHandlers({ callService }, { ...entity, state: "unavailable" }, { volume: { entityId: "number.v", min: 0, max: 100, step: 1 } }).onVolumeChange?.(50);
-    expect(callService).not.toHaveBeenCalled();
+  it("has no volume to set without a volume entity", () => {
+    expect(createSoundHandlers({ callService: vi.fn() }, entity).onVolumeChange).toBeUndefined();
   });
 });

@@ -32,10 +32,7 @@ describe("guestWifiCompanions", () => {
 
 describe("guestWifiFromHass", () => {
   it("maps the code, its network, uses and length", () => {
-    expect(guestWifiFromHass(raw, raw.entity_id, { now, area: "Hall", qrEntity })).toMatchObject({
-      entityId: "sensor.maple_voucher",
-      name: "Guest Wi-Fi",
-      area: "Hall",
+    expect(guestWifiFromHass(raw, raw.entity_id, { now, qrEntity })).toMatchObject({
       state: "ready",
       network: "Maple Guests",
       code: "98668-49366",
@@ -57,11 +54,6 @@ describe("guestWifiFromHass", () => {
 
   it("takes the network's name from the option before the integration's", () => {
     expect(guestWifiFromHass(raw, raw.entity_id, { network: "Visitors" }).network).toBe("Visitors");
-  });
-
-  it("names it Guest Wi-Fi, not the integration's friendly name, unless told", () => {
-    expect(guestWifiFromHass(raw, raw.entity_id).name).toBe("Guest Wi-Fi");
-    expect(guestWifiFromHass(raw, raw.entity_id, { name: "Visitors" }).name).toBe("Visitors");
   });
 
   it("reads a code in use: its uses so far and the time it has left", () => {
@@ -101,8 +93,7 @@ describe("guestWifiFromHass", () => {
       expect(guestWifiFromHass(entity, id, { qrEntity }).state).toBe("unavailable");
       expect(guestWifiFromHass(entity, id, { qrEntity, newCodeEntity: { ...newCodeEntity, state: "unavailable" } }).state).toBe("unavailable");
     }
-    const gone = guestWifiFromHass(undefined, "sensor.missing", { qrEntity, lastSeen: "08:20" });
-    expect(gone).toMatchObject({ state: "unavailable", lastSeen: "08:20" });
+    const gone = guestWifiFromHass(undefined, "sensor.missing", { qrEntity });
     expect(gone.network).toBeUndefined();
     expect(gone.qr).toBeUndefined();
   });
@@ -113,9 +104,5 @@ describe("guestWifiFromHass", () => {
     expect(named.network).toBe("Maple Guests");
     expect(named.qr).toBeUndefined();
     expect(guestWifiFromHass(unnamed, raw.entity_id, { qrEntity: { ...qrEntity, state: "unavailable" } }).network).toBeUndefined();
-  });
-
-  it("sets lastSeen only while unavailable", () => {
-    expect(guestWifiFromHass(raw, raw.entity_id, { lastSeen: "08:20" }).lastSeen).toBeUndefined();
   });
 });

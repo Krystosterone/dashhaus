@@ -9,16 +9,14 @@ const raw = {
   last_updated: "2026-10-19T10:00:00Z",
 };
 
+// Its name, area, times and unavailable states are held for every domain in `fixtures.test.ts`: add its own attributes here.
 describe("__name__FromHass", () => {
-  it("maps identity, the reading, its unit and when it came in", () => {
-    const mapped = __name__FromHass(raw, raw.entity_id, { area: "Ground floor" });
-    expect(mapped).toMatchObject({ entityId: "__domain__.living_room", name: "Living room", area: "Ground floor", state: "ok", value: 42.5, unit: "ppm" });
-    expect(mapped.lastUpdated).toBeDefined();
+  it("maps the reading and its unit", () => {
+    expect(__name__FromHass(raw, raw.entity_id)).toMatchObject({ state: "ok", value: 42.5, unit: "ppm" });
   });
 
-  it("keeps unknown, unavailable, and missing entities unavailable, with no value", () => {
+  it("has no value while unknown or unavailable", () => {
     for (const state of ["unknown", "unavailable"]) expect(__name__FromHass({ ...raw, state }, raw.entity_id)).toMatchObject({ state: "unavailable", value: undefined });
-    expect(__name__FromHass(undefined, "__domain__.missing")).toMatchObject({ name: "__domain__.missing", state: "unavailable" });
   });
 
   it("is no reading, not a value, when the state isn't a finite number", () => {
@@ -27,14 +25,5 @@ describe("__name__FromHass", () => {
 
   it("lets the host's unit win over the raw one", () => {
     expect(__name__FromHass(raw, raw.entity_id, { unit: "%" }).unit).toBe("%");
-  });
-
-  it("sets lastSeen only when unavailable", () => {
-    expect(__name__FromHass(raw, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBeUndefined();
-    expect(__name__FromHass({ ...raw, state: "unavailable" }, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBe("07:00");
-  });
-
-  it("rejects impossible state timestamps", () => {
-    expect(__name__FromHass({ ...raw, last_updated: "2026-02-31T10:00:00Z" }, raw.entity_id).lastUpdated).toBeUndefined();
   });
 });

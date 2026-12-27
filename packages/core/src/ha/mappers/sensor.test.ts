@@ -38,35 +38,27 @@ const battery = {
 };
 
 describe("sensorFromHass", () => {
-  it("composes temperature, humidity, battery, identity, and timestamps", () => {
+  it("composes temperature, humidity and battery", () => {
     expect(sensorFromHass(temperature, temperature.entity_id, {
-      area: "Living room",
       humidityEntity: humidity,
       batteryEntity: battery,
     })).toMatchObject({
-      entityId: "sensor.living_room_temperature",
-      name: "Living room temperature",
-      area: "Living room",
       state: "ok",
       temperature: 21.4,
       humidity: 44,
       battery: 82,
       unit: "°C",
     });
-    expect(sensorFromHass(temperature, temperature.entity_id).lastUpdated).toBeDefined();
   });
 
   it("maps Fahrenheit and outdoor metadata without converting the card reading", () => {
     const mapped = sensorFromHass({
       ...temperature,
       state: "70",
-      attributes: { ...temperature.attributes, friendly_name: "Outside", unit_of_measurement: "°F" },
-    }, "sensor.outside", { outdoor: true, name: "Outside", area: "Backyard" });
+      attributes: { ...temperature.attributes, unit_of_measurement: "°F" },
+    }, "sensor.outside", { outdoor: true });
 
     expect(mapped).toMatchObject({
-      entityId: "sensor.outside",
-      name: "Outside",
-      area: "Backyard",
       state: "ok",
       temperature: 70,
       unit: "°F",
@@ -74,32 +66,28 @@ describe("sensorFromHass", () => {
     });
   });
 
-  it("keeps unknown and unavailable primary entities unavailable without stale readings", () => {
+  it("drops stale readings while unknown, unavailable or missing", () => {
     const staleAttributes = {
       ...temperature.attributes,
       current_temperature: 19,
       current_humidity: 55,
       battery_level: 4,
-      last_seen: "2026-10-19T08:20:00Z",
     };
     const unknown = sensorFromHass({ ...temperature, state: "unknown", attributes: staleAttributes }, temperature.entity_id, {
       humidityEntity: humidity,
       batteryEntity: battery,
     });
     const unavailable = sensorFromHass({ ...temperature, state: "unavailable", attributes: staleAttributes }, temperature.entity_id, {
-      lastSeen: "08:20",
       humidityEntity: humidity,
       batteryEntity: battery,
     });
-    const missing = sensorFromHass(undefined, "sensor.missing", { name: "Missing" });
+    const missing = sensorFromHass(undefined, "sensor.missing");
 
     for (const mapped of [unknown, unavailable, missing]) {
-      expect(mapped.state).toBe("unavailable");
       expect(mapped.temperature).toBeUndefined();
       expect(mapped.humidity).toBeUndefined();
       expect(mapped.battery).toBeUndefined();
     }
-    expect(unavailable.lastSeen).toBe("08:20");
   });
 
   it("preserves a valid temperature-only reading and drops invalid companion values", () => {
@@ -114,11 +102,9 @@ describe("sensorFromHass", () => {
   });
 
   it("maps a humidity-only primary sensor when the explicit companion is valid", () => {
-    const mapped = sensorFromHass(humidity, humidity.entity_id, { name: "Bathroom" });
+    const mapped = sensorFromHass(humidity, humidity.entity_id);
 
     expect(mapped).toMatchObject({
-      entityId: "sensor.living_room_humidity",
-      name: "Bathroom",
       state: "ok",
       humidity: 44,
     });

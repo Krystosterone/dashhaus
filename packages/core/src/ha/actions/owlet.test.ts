@@ -22,11 +22,4 @@ describe("createOwletHandlers", () => {
     expect(createOwletHandlers({ callService }, sock).onBaseToggle).toBeUndefined();
     expect(createOwletHandlers({ callService }, { ...sock, baseOn: undefined }, { baseEntityId }).onBaseToggle).toBeUndefined();
   });
-
-  it("reports rejected actions", async () => {
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw new Error("denied"); });
-    createOwletHandlers({ callService }, sock, { baseEntityId, onError }).onBaseToggle?.();
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "switch", service: "turn_off", entityId: baseEntityId })));
-  });
 });

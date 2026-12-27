@@ -71,13 +71,12 @@ describe("calendarEventsFromHass", () => {
 });
 
 describe("calendarFromHass", () => {
-  it("maps identity, the horizon and the events read beside it, from today's start to the horizon", () => {
+  it("maps the horizon and the events read beside it, from today's start to the horizon", () => {
     const events = calendarEventsFromHass(response, [{ entityId: "calendar.family" }]);
     const far = { title: "Far", start: at(30, 9), end: at(30, 10), allDay: false };
-    const mapped = calendarFromHass(raw, raw.entity_id, { area: "Kitchen", now, events: [...events, far], days: 7, calendars: 2 });
-    expect(mapped).toMatchObject({ entityId: "calendar.family", name: "Family", area: "Kitchen", state: "ok", now: now.getTime(), days: 7, calendars: 2 });
+    const mapped = calendarFromHass(raw, raw.entity_id, { now, events: [...events, far], days: 7, calendars: 2 });
+    expect(mapped).toMatchObject({ state: "ok", now: now.getTime(), days: 7, calendars: 2 });
     expect(mapped.events?.map((e) => e.title)).toEqual(["Bin day", "Busy", "Dentist"]);
-    expect(mapped.lastUpdated).toBeDefined();
   });
 
   it("stands in the entity's own event while its events are unread", () => {
@@ -86,22 +85,12 @@ describe("calendarFromHass", () => {
     expect(calendarFromHass({ ...raw, attributes: { friendly_name: "Family" } }, raw.entity_id, { now }).events).toBeUndefined();
   });
 
-  it("keeps unknown, unavailable, and missing calendars unavailable, with no events", () => {
+  it("has no events while unknown or unavailable", () => {
     for (const state of ["unknown", "unavailable"]) expect(calendarFromHass({ ...raw, state }, raw.entity_id, { now, events: [] })).toMatchObject({ state: "unavailable", events: undefined });
-    expect(calendarFromHass(undefined, "calendar.missing")).toMatchObject({ name: "calendar.missing", state: "unavailable" });
-  });
-
-  it("reads on and off as available", () => {
-    expect(calendarFromHass({ ...raw, state: "on" }, raw.entity_id).state).toBe("ok");
   });
 
   it("looks a week ahead by default, never less than today", () => {
     expect(calendarFromHass(raw, raw.entity_id).days).toBe(7);
     expect(calendarFromHass(raw, raw.entity_id, { days: 0 }).days).toBe(1);
-  });
-
-  it("sets lastSeen only when unavailable", () => {
-    expect(calendarFromHass(raw, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBeUndefined();
-    expect(calendarFromHass({ ...raw, state: "unavailable" }, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBe("07:00");
   });
 });

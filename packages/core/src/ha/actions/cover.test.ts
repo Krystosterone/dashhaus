@@ -137,22 +137,6 @@ describe("createCoverHandlers", () => {
     ]);
   });
 
-  it("reports unavailable covers as unsupported without calling services", () => {
-    const callService = vi.fn(async () => undefined);
-    const onError = vi.fn();
-    const handlers = createCoverHandlers({ callService }, { ...entity, state: "unavailable" }, { onError });
-
-    handlers.onOpenCover();
-    handlers.onCloseCover();
-    handlers.onStopCover();
-    handlers.onSetPosition?.(50);
-    handlers.onSetTilt?.(50);
-
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledTimes(5);
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported" }));
-  });
-
   it("clamps bounded percentages and rejects non-finite inputs before transport", async () => {
     const callService = vi.fn(async () => undefined);
     const onError = vi.fn();
@@ -171,17 +155,6 @@ describe("createCoverHandlers", () => {
     expect(callService).toHaveBeenNthCalledWith(1, "cover", "set_cover_position", { entity_id: "cover.living_room", position: 0 });
     expect(callService).toHaveBeenNthCalledWith(2, "cover", "set_cover_position", { entity_id: "cover.living_room", position: 100 });
     expect(callService).toHaveBeenNthCalledWith(3, "cover", "set_cover_tilt_position", { entity_id: "cover.living_room", tilt_position: 100 });
-  });
-
-  it("reports rejected actions without swallowing the error at the boundary", async () => {
-    const failure = new Error("denied");
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw failure; });
-    const handlers = createCoverHandlers({ callService }, entity, { onError });
-
-    handlers.onOpenCover();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed" }));
   });
 });
 

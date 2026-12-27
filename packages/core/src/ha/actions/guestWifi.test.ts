@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { GUEST_WIFI_ACTIONS, createGuestWifiHandlers } from "./guestWifi";
-import { HaActionError } from "../types";
 
 const caller = () => ({ callService: vi.fn().mockResolvedValue({ success: true }) });
 const refresh = { entityId: "button.maple_update", state: "unknown" };
@@ -39,14 +38,6 @@ describe("createGuestWifiHandlers", () => {
     const handlers = createGuestWifiHandlers(caller(), { refresh: { ...refresh, state: "unavailable" } });
     expect(handlers.onRefresh).toBeUndefined();
     expect(handlers.onNewCode).toBeUndefined();
-  });
-
-  it("reports a rejection, sanitized, and never throws", async () => {
-    const onError = vi.fn();
-    const store = { callService: vi.fn().mockRejectedValue(new Error("secret detail")) };
-    await expect(createGuestWifiHandlers(store, { newCode, onError }).onNewCode!()).resolves.toBe("failed");
-    expect(onError).toHaveBeenCalledWith(expect.any(HaActionError));
-    expect(onError.mock.calls[0][0].message).not.toContain("secret");
   });
 
   it("declares both actions as a press, a new password asked first", () => {

@@ -39,8 +39,6 @@ const sun = {
 describe("weatherFromHass", () => {
   it("maps current weather readings and explicit AQI/day companions", () => {
     expect(weatherFromHass(weather, weather.entity_id, { aqiEntity: aqi, aqiScale: "US", sunEntity: sun })).toMatchObject({
-      entityId: "weather.home",
-      name: "Home",
       state: "partlycloudy",
       temperature: 21.5,
       apparentTemperature: 20.1,
@@ -57,7 +55,6 @@ describe("weatherFromHass", () => {
       aqi: 42,
       isDay: true,
     });
-    expect(weatherFromHass(weather, weather.entity_id).lastUpdated).toBeDefined();
   });
 
   it("reads a temperature unit written out or in lower case, as the other mappers do", () => {
@@ -82,7 +79,7 @@ describe("weatherFromHass", () => {
       state: "unavailable",
       attributes: { ...weather.attributes, temperature: 99, humidity: 1, wind_speed: 80, pressure: 900 },
     };
-    const mapped = weatherFromHass(stale, weather.entity_id, { lastSeen: "08:20", aqiEntity: aqi, sunEntity: sun });
+    const mapped = weatherFromHass(stale, weather.entity_id, { aqiEntity: aqi, sunEntity: sun });
 
     expect(mapped.state).toBe("unavailable");
     expect(mapped.temperature).toBeUndefined();
@@ -91,7 +88,6 @@ describe("weatherFromHass", () => {
     expect(mapped.pressure).toBeUndefined();
     expect(mapped.aqi).toBeUndefined();
     expect(mapped.isDay).toBeUndefined();
-    expect(mapped.lastSeen).toBe("08:20");
   });
 
   it("rejects unsupported conditions and invalid companion values", () => {

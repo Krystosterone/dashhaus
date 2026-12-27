@@ -77,26 +77,8 @@ describe("createClimateHandlers", () => {
     expect(onError.mock.calls[0][0]).toMatchObject({ code: "unsupported" });
   });
 
-  it("gates unsupported capabilities and unavailable entities", () => {
-    const callService = vi.fn(async () => undefined);
-    const onError = vi.fn();
-    const handlers = createClimateHandlers({ callService }, {
-      ...entity,
-      state: "unavailable",
-      hvacModes: ["off", "heat"],
-      presetModes: undefined,
-      fanModes: undefined,
-    }, { onError });
-
-    handlers.onToggle();
-    handlers.onTargetChange(22);
-    handlers.onRangeChange?.(19, 24);
-    handlers.onModeChange?.("cool");
-    handlers.onPresetChange?.("away");
-    handlers.onFanChange?.("low");
-
-    expect(callService).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalled();
+  it("offers no range, preset or fan speed a unit doesn't have", () => {
+    const handlers = createClimateHandlers({ callService: vi.fn() }, { ...entity, hvacModes: ["off", "heat"], presetModes: undefined, fanModes: undefined });
     expect(handlers.onRangeChange).toBeUndefined();
     expect(handlers.onPresetChange).toBeUndefined();
     expect(handlers.onFanChange).toBeUndefined();
@@ -128,17 +110,5 @@ describe("createClimateHandlers", () => {
 
     expect(callService).not.toHaveBeenCalled();
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "invalid_input" }));
-  });
-
-  it("normalizes service failures for the connected container", async () => {
-    const failure = new Error("denied");
-    const onError = vi.fn();
-    const callService = vi.fn(async () => { throw failure; });
-    const handlers = createClimateHandlers({ callService }, entity, { onError });
-
-    handlers.onToggle();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "service_failed", domain: "climate" }));
   });
 });

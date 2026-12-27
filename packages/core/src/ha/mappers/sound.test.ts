@@ -10,43 +10,6 @@ const raw = {
 };
 
 describe("soundFromHass", () => {
-  it("maps identity, state, and timestamps", () => {
-    expect(soundFromHass(raw, raw.entity_id, { area: "Upstairs" })).toMatchObject({
-      entityId: "switch.bedroom",
-      name: "Bedroom",
-      area: "Upstairs",
-      state: "on",
-    });
-    expect(soundFromHass(raw, raw.entity_id).lastChanged).toBeDefined();
-  });
-
-  it("maps off to off", () => {
-    expect(soundFromHass({ ...raw, state: "off" }, raw.entity_id).state).toBe("off");
-  });
-
-  it("keeps unknown, unavailable, and missing entities unavailable", () => {
-    expect(soundFromHass({ ...raw, state: "unknown" }, raw.entity_id).state).toBe("unavailable");
-    expect(soundFromHass({ ...raw, state: "unavailable" }, raw.entity_id).state).toBe("unavailable");
-    const missing = soundFromHass(undefined, "switch.missing");
-    expect(missing).toMatchObject({ entityId: "switch.missing", name: "switch.missing", state: "unavailable" });
-    expect(missing.lastSeen).toBeUndefined();
-  });
-
-  it("falls back from an empty friendly name to the entity id", () => {
-    expect(soundFromHass({ ...raw, attributes: { friendly_name: "" } }, raw.entity_id).name).toBe("switch.bedroom");
-  });
-
-  it("sets lastSeen only when unavailable, preferring the explicit option", () => {
-    const attributes = { ...raw.attributes, last_seen: "2026-10-19T08:20:00Z" };
-    expect(soundFromHass({ ...raw, attributes }, raw.entity_id).lastSeen).toBeUndefined();
-    expect(soundFromHass({ ...raw, state: "unavailable", attributes }, raw.entity_id).lastSeen).toBeDefined();
-    expect(soundFromHass({ ...raw, state: "unavailable", attributes }, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBe("07:00");
-  });
-
-  it("rejects impossible state timestamps", () => {
-    expect(soundFromHass({ ...raw, last_changed: "2026-02-31T10:00:00Z" }, raw.entity_id).lastChanged).toBeUndefined();
-  });
-
   // The nursery sound machine's volume, as the Tuya integration reports it.
   const volume = {
     entity_id: "number.nursery_volume",

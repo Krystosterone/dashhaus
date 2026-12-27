@@ -17,27 +17,19 @@ const raw: HassEntity = {
 };
 
 describe("alarmFromHass", () => {
-  it("maps identity, state, modes, code metadata, and timestamps", () => {
-    const entity = alarmFromHass(raw, raw.entity_id, { area: "Whole home" });
+  it("maps its modes, its code and who changed it, and when", () => {
+    const entity = alarmFromHass(raw, raw.entity_id);
     expect(entity).toMatchObject({
-      entityId: "alarm_control_panel.main",
-      name: "Main alarm",
-      area: "Whole home",
-      state: "disarmed",
       modes: ["home", "away", "night"],
       codeFormat: "number",
       codeArmRequired: true,
       changedBy: "Alex",
     });
     expect(entity.changedAt).toBe(Date.parse("2026-10-19T08:00:00Z"));
-    expect(entity.lastChanged).toBeDefined();
   });
 
-  it("maps unknown and unavailable states to unavailable", () => {
-    expect(alarmFromHass({ ...raw, state: "unknown" }, raw.entity_id).state).toBe("unavailable");
-    expect(alarmFromHass({ ...raw, state: "unavailable" }, raw.entity_id).state).toBe("unavailable");
+  it("keeps a state Home Assistant doesn't name unavailable", () => {
     expect(alarmFromHass({ ...raw, state: "weird" }, raw.entity_id).state).toBe("unavailable");
-    expect(alarmFromHass(undefined, raw.entity_id).state).toBe("unavailable");
   });
 
   it("derives modes in the card's order from the supported_features bitmask", () => {
@@ -97,16 +89,9 @@ describe("alarmFromHass", () => {
     expect(alarmFromHass(raw, raw.entity_id).openSensors).toBeUndefined();
   });
 
-  it("takes triggeredBy from host metadata and lastSeen from reachability metadata", () => {
+  it("takes triggeredBy from host metadata", () => {
     const triggered = alarmFromHass({ ...raw, state: "triggered", attributes: { ...raw.attributes, changed_by: "Back door" } }, raw.entity_id, { triggeredBy: "Back door" });
     expect(triggered.triggeredBy).toBe("Back door");
     expect(alarmFromHass({ ...raw, state: "triggered" }, raw.entity_id).triggeredBy).toBeUndefined();
-
-    const unavailable = alarmFromHass(
-      { ...raw, state: "unavailable", attributes: { ...raw.attributes, last_seen: "2026-10-19T08:20:00Z" } },
-      raw.entity_id,
-    );
-    expect(unavailable.lastSeen).toBeDefined();
-    expect(alarmFromHass({ ...raw, state: "unavailable" }, raw.entity_id, { lastSeen: "08:20" }).lastSeen).toBe("08:20");
   });
 });

@@ -26,11 +26,8 @@ const raw = {
 };
 
 describe("climateFromHass", () => {
-  it("maps HVAC state, readings, limits, capabilities, and timestamps", () => {
-    expect(climateFromHass(raw, raw.entity_id, { area: "Living room" })).toMatchObject({
-      entityId: "climate.living_room",
-      name: "Thermostat",
-      area: "Living room",
+  it("maps HVAC state, readings, limits and capabilities", () => {
+    expect(climateFromHass(raw, raw.entity_id)).toMatchObject({
       state: "heat",
       hvacModes: ["off", "heat", "cool", "heat_cool"],
       hvacAction: "heating",
@@ -46,7 +43,6 @@ describe("climateFromHass", () => {
       fanMode: "auto",
       fanModes: ["auto", "low", "high"],
     });
-    expect(climateFromHass(raw, raw.entity_id).lastChanged).toBeDefined();
   });
 
   it("reads whether it declares climate.turn_on and climate.turn_off", () => {
@@ -84,16 +80,13 @@ describe("climateFromHass", () => {
     expect(mapped.targetTemperature).toBeUndefined();
   });
 
-  it("preserves explicit unknown/unavailable semantics without fabricating readings", () => {
+  it("has no modes, action or readings to say while unknown or missing", () => {
     const unknown = climateFromHass({ ...raw, state: "unknown", attributes: { friendly_name: "Starting" } }, "climate.starting");
-    const unavailable = climateFromHass({ ...raw, state: "unavailable", attributes: { friendly_name: "Garage", last_seen: "2026-10-19T08:20:00Z" } }, "climate.garage");
-    const missing = climateFromHass(undefined, "climate.missing", { name: "Missing" });
+    const missing = climateFromHass(undefined, "climate.missing");
 
-    expect(unknown).toMatchObject({ state: "unavailable", name: "Starting", hvacModes: [] });
+    expect(unknown).toMatchObject({ state: "unavailable", hvacModes: [] });
     expect(unknown.hvacAction).toBeUndefined();
-    expect(unavailable).toMatchObject({ state: "unavailable", name: "Garage" });
-    expect(unavailable.lastSeen).toBeDefined();
-    expect(missing).toMatchObject({ state: "unavailable", name: "Missing", hvacModes: [] });
+    expect(missing).toMatchObject({ state: "unavailable", hvacModes: [] });
     expect(missing.currentTemperature).toBeUndefined();
     expect(missing.targetTemperature).toBeUndefined();
   });

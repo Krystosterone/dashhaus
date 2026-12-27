@@ -39,8 +39,7 @@ describe("dysonCompanionIds", () => {
 
 describe("dysonFromHass", () => {
   it("maps the fan as the fan card does, its presets read as Auto or not", () => {
-    expect(dysonFromHass(pureCool, pureCool.entity_id, { area: "Bedroom" })).toMatchObject({
-      entityId: "fan.bedroom_purifier", name: "Bedroom Purifier", area: "Bedroom", state: "on",
+    expect(dysonFromHass(pureCool, pureCool.entity_id)).toMatchObject({
       supportsSpeed: true, speedCount: 10, percentage: 40, supportsOscillate: true, oscillating: true, supportsDirection: true, direction: "forward",
       supportsAuto: true, auto: false, autoPreset: "Auto", manualPreset: "Normal",
     });
@@ -142,14 +141,11 @@ describe("dysonFromHass", () => {
     expect(unit("K").temperatureUnit).toBeUndefined();
   });
 
-  it("draws no companion while the fan is unavailable, and keeps unknown and missing unavailable", () => {
+  it("draws no companion while the fan is unavailable or missing", () => {
     const garage = fixture["fan.garage_purifier"] as HassEntity;
     const mapped = dysonFromHass(garage, garage.entity_id, { companions: { pm25: state("p", "4"), hepaFilter: state("h", "50", { unit_of_measurement: "%" }), nightMode: state("n", "on") } });
     expect(mapped).toMatchObject({ state: "unavailable", air: [], filters: [], supportsNightMode: true });
     expect(mapped.nightMode).toBeUndefined();
-    expect(mapped.lastSeen).toBeDefined();
-    const porch = fixture["fan.porch_purifier"] as HassEntity;
-    expect(dysonFromHass(porch, porch.entity_id).state).toBe("unavailable");
-    expect(dysonFromHass(undefined, "fan.missing")).toMatchObject({ entityId: "fan.missing", name: "fan.missing", state: "unavailable", air: [], filters: [] });
+    expect(dysonFromHass(undefined, "fan.missing")).toMatchObject({ air: [], filters: [] });
   });
 });

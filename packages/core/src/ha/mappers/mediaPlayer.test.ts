@@ -26,10 +26,7 @@ const raw = {
 
 describe("mediaPlayerFromHass", () => {
   it("maps what is playing, how far in, the volume, the source and what it can do", () => {
-    expect(mediaPlayerFromHass(raw, raw.entity_id, { area: "Kitchen" })).toMatchObject({
-      entityId: "media_player.kitchen",
-      name: "Kitchen speaker",
-      area: "Kitchen",
+    expect(mediaPlayerFromHass(raw, raw.entity_id)).toMatchObject({
       state: "playing",
       title: "Sunday Morning",
       artist: "Maroon 5",
@@ -103,29 +100,9 @@ describe("mediaPlayerFromHass", () => {
     expect(mediaPlayerFromHass({ ...raw, state: "updating_firmware" }, raw.entity_id)).toMatchObject({ state: "other", stateText: "Updating firmware" });
   });
 
-  it("keeps unknown, unavailable and missing entities unavailable, saying nothing of what was playing", () => {
+  it("says nothing of what was playing while unknown", () => {
     const unknown = mediaPlayerFromHass({ ...raw, state: "unknown" }, raw.entity_id);
-    expect(unknown.state).toBe("unavailable");
     expect(unknown.title).toBeUndefined();
     expect(unknown.volume).toBeUndefined();
-    expect(mediaPlayerFromHass({ ...raw, state: "unavailable" }, raw.entity_id).state).toBe("unavailable");
-    const missing = mediaPlayerFromHass(undefined, "media_player.missing");
-    expect(missing).toMatchObject({ entityId: "media_player.missing", name: "media_player.missing", state: "unavailable" });
-    expect(missing.lastSeen).toBeUndefined();
-  });
-
-  it("falls back from an empty friendly name to the entity id", () => {
-    expect(mediaPlayerFromHass({ ...raw, attributes: { friendly_name: "" } }, raw.entity_id).name).toBe("media_player.kitchen");
-  });
-
-  it("sets lastSeen only when unavailable, preferring the explicit option", () => {
-    const attributes = { ...raw.attributes, last_seen: "2026-10-19T08:20:00Z" };
-    expect(mediaPlayerFromHass({ ...raw, attributes }, raw.entity_id).lastSeen).toBeUndefined();
-    expect(mediaPlayerFromHass({ ...raw, state: "unavailable", attributes }, raw.entity_id).lastSeen).toBeDefined();
-    expect(mediaPlayerFromHass({ ...raw, state: "unavailable", attributes }, raw.entity_id, { lastSeen: "07:00" }).lastSeen).toBe("07:00");
-  });
-
-  it("rejects impossible state timestamps", () => {
-    expect(mediaPlayerFromHass({ ...raw, last_changed: "2026-02-31T10:00:00Z" }, raw.entity_id).lastChanged).toBeUndefined();
   });
 });
