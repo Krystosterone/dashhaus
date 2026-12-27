@@ -10,8 +10,8 @@
  * - a control's switch sends one toggle per press, and Field's latching key is pressed and lit while it is on;
  * - a compact row leads with its key or its glyph (Field), and carries one state cue (Orb);
  * - while Home Assistant only assumes a state, on and off are two controls in the details;
- * - no two buttons in the details share an accessible name: a cover's sheet and the cover itself both close, so a
- *   sheet's X that said only `Close Gas main` would sound like the control that shuts the gas.
+ * - no two buttons in the details that do different things share an accessible name: a cover's sheet and the cover
+ *   itself both close, so a sheet's X that said only `Close Gas main` would sound like the control that shuts the gas.
  *
  * Connected, on the domain's fixture in core (`packages/core/src/ha/fixtures`), a skin's `Ha<Name>Tile` or
  * `Ha<Name>Module` maps every entity and draws all its hook makes of the host's options, sends what its presses say to
@@ -93,15 +93,10 @@ const buttons = (root: HTMLElement) => controls(root).filter((el) => el.matches(
 const times = (root: Element, words: string) => (root.textContent ?? "").split(words).length - 1;
 
 /**
- * Cards whose details still name two buttons alike, each with the names it repeats: chips of two groups that say the
- * same word (a mode's Auto and a fan's), and the orb of a cover that asks first, which its groove's end repeats.
+ * Buttons in one card's details that share a name because they are one action: the orb of a cover that asks first and
+ * the end of the control under it ask the same question.
  */
-const SAME_NAME: Record<string, string[]> = {
-  "orb climate": ["Auto"],
-  "orb cover": ["Close Garage door…", "Close Gate…", "Closed", "Open"],
-  "orb dyson": ["Off", "On"],
-  "orb mediaPlayer": ["Off", "On"],
-};
+const SAME_NAME: Record<string, string[]> = { "orb cover": ["Close Garage door…", "Close Gate…"] };
 
 beforeAll(() => {
   // jsdom has no modal dialog; these do what a browser's do to the `open` attribute.
@@ -179,7 +174,7 @@ describe.each(cards)("$skin $name", ({ skin, name }) => {
       for (const said of names) if (names.indexOf(said) !== names.lastIndexOf(said)) alike.add(said);
       cleanup();
     }
-    expect([...alike].sort(), "two buttons sound the same: give one a name of its own (the sheet's X takes CardFrame's `closeLabel`)").toEqual(SAME_NAME[`${skin} ${name}`] ?? []);
+    expect([...alike].sort(), "two buttons sound the same: give one a name of its own (the sheet's X takes CardFrame's `closeLabel`, a group of chips `sayLabel`)").toEqual(SAME_NAME[`${skin} ${name}`] ?? []);
   });
 });
 

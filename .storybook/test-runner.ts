@@ -304,6 +304,10 @@ const config: TestRunnerConfig = {
       return [...new Set(text.match(/(?<![\d:.])(?:0\d|1[3-9]|2[0-3]):[0-5]\d(?![\d:])/g) ?? [])];
     });
     if (clocks.length) throw new Error(`A story on two clocks: 12-hour times beside ${clocks.join(", ")}`);
+    // iOS zooms the page when a finger enters a field whose type is under 16 px (spec/skins.md → Rules every skin keeps).
+    const smallFields = await page.locator("#storybook-root :is(input:not([type=range], [type=checkbox], [type=radio]), textarea, select)").evaluateAll((fields) =>
+      fields.map((field) => `${field.className || field.tagName} ${getComputedStyle(field).fontSize}`).filter((said) => parseFloat(said.split(" ").at(-1)!) < 16));
+    if (smallFields.length) throw new Error(`A field's type is at least 16px: ${smallFields.join(", ")}`);
     // A story may draw the budget at other values than layout.css's (Orb → Foundations → Scan task), and says which.
     const glows = await page.evaluate(glowCensus, { ...GLOW_BUDGET, ...parameters.glowBudget });
     if (glows.length) throw new Error(`Orb's attention budget\n  ${glows.join("\n  ")}`);

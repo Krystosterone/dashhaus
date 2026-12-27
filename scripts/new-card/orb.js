@@ -120,8 +120,8 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
     const chips = `<ChoiceChips id={\`\${card.uid}-${field}\`} label="${fieldWords(field)}" options={${list}.map((o) => ({ value: o, label: optionWords(o) }))} value={e.${field} ?? null} onChange={(v) => ${action}?.(v)} />`;
     return Array.isArray(options) ? chips : `{${list}.length > 0 && ${chips}}`;
   };
-  /** A switch as two chips, On and Off. */
-  const switchChips = ({ action, field }) => `<ChoiceChips id={\`\${card.uid}-${field}\`} label="${fieldWords(field)}" options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]} value={e.${field} == null ? null : e.${field} ? "on" : "off"} onChange={(v) => ${action}?.(v === "on")} />`;
+  /** A switch as two chips, On and Off, each said with its name: a card can have several. */
+  const switchChips = ({ action, field }) => `<ChoiceChips id={\`\${card.uid}-${field}\`} label="${fieldWords(field)}" sayLabel options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]} value={e.${field} == null ? null : e.${field} ? "on" : "off"} onChange={(v) => ${action}?.(v === "on")} />`;
   const [slotLevel, ...sheetLevels] = values.levels;
   const control = kind === "reading"
     ? null

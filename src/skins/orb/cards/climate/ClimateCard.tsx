@@ -122,7 +122,7 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
             <ChoiceChips id={`${uid}-p`} label="Preset" options={e.presetModes.map((p) => ({ value: p, label: titleCase(p) }))} value={e.presetMode} onChange={onPresetChange} />
           )}
           {onFanChange && e.fanModes && e.fanModes.length > 0 && (
-            <ChoiceChips id={`${uid}-f`} label="Fan" options={e.fanModes.map((f) => ({ value: f, label: titleCase(f) }))} value={e.fanMode} onChange={onFanChange} />
+            <ChoiceChips id={`${uid}-f`} label="Fan" sayLabel options={e.fanModes.map((f) => ({ value: f, label: titleCase(f) }))} value={e.fanMode} onChange={onFanChange} />
           )}
         </SheetBlock>
       )}

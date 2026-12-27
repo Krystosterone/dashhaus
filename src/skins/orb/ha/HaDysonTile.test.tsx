@@ -28,7 +28,7 @@ describe("HaDysonTile", () => {
     const fake = renderConnected(<HaDysonTile entityId="fan.bedroom" defaultOpen />, raw);
     const night = await screen.findByRole("group", { name: "Night mode" });
     await act(async () => {
-      fireEvent.click(within(night).getByRole("button", { name: "On" }));
+      fireEvent.click(within(night).getByRole("button", { name: "Night mode On" }));
       await Promise.resolve();
     });
     expect(fake.callService).toHaveBeenCalledWith("switch", "turn_on", { entity_id: "switch.bedroom_night_mode" });

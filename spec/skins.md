@@ -66,7 +66,9 @@ package; `verify/skin-rules.test.ts` holds it to that.
   toolbar sets it on `<html>`. Every token block sits on `:root` alone: a token set again on an element inside the page
   would override the dark values it inherits.
 - **Controls feel like controls:** no text selection or tap highlight, `touch-action: manipulation`, press feedback
-  on `:active`, built on the `@dashhaus/core/primitives` hooks rather than hand-written ARIA.
+  on `:active`, built on the `@dashhaus/core/primitives` hooks rather than hand-written ARIA. A field a person types
+  in has type of at least 16 px, or iOS zooms the page when it is tapped. Check a touch change on a real phone: a
+  desktop browser's phone view shows no such zoom, no callout and no native scroll.
 - **An action that asks first is never one press.** An action its domain declares `asks` for this entity
   (`<NAME>_ACTIONS`, with its `when`) never runs on a press: the press opens the details on the skin's question, or on
   its keypad where the entity wants a code, and a press and hold opens them bare. A declared level that asks is set, then

@@ -7,6 +7,9 @@ const jestPlaywright = config.testEnvironmentOptions?.["jest-playwright"] ?? {};
 /** @type {import("@jest/types").Config.InitialOptions} */
 export default {
   ...config,
+  // An allowance for a busy machine, not a target: a Worst case page draws every card, 5 s alone and over the runner's
+  // 15 s with every worker busy. A real hang still fails.
+  testTimeout: 30_000,
   // DASHHAUS_CHROMIUM points the runner at an existing Chromium; unset, it launches the pinned Playwright's build.
   testEnvironmentOptions: {
     ...config.testEnvironmentOptions,

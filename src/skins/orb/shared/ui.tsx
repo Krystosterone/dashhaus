@@ -706,19 +706,20 @@ export { fmt1, fmtDuration };
 /* ---------- Choice chips: one of several, the selected one in the accent ---------- */
 export interface ChoiceOption<T extends string | number> { value: T; label: string; sub?: string }
 
-/** One chip: pressed while its option is the chosen one. `className` adds to `hd-chip`. */
-export function Chip({ selected, className, onPick, children }: { selected: boolean; className?: string; onPick: () => void; children: ReactNode }) {
+/** One chip: pressed while its option is the chosen one. `className` adds to `hd-chip`; `said` names it aloud in place of its words. */
+export function Chip({ selected, className, said, onPick, children }: { selected: boolean; className?: string; said?: string; onPick: () => void; children: ReactNode }) {
   const press = usePress({ onPress: onPick, pressed: selected });
-  return <button className={className ? `hd-chip ${className}` : "hd-chip"} {...press}>{children}</button>;
+  return <button className={className ? `hd-chip ${className}` : "hd-chip"} aria-label={said} {...press}>{children}</button>;
 }
 
-export function ChoiceChips<T extends string | number>({ id, label, options, value, onChange }: { id: string; label: string; options: ChoiceOption<T>[]; value: T | null | undefined; onChange: (v: T) => void }) {
+/** `sayLabel`: each chip says its group's name first ("Fan Auto"), where another group in the same details has the same words. */
+export function ChoiceChips<T extends string | number>({ id, label, sayLabel, options, value, onChange }: { id: string; label: string; sayLabel?: boolean; options: ChoiceOption<T>[]; value: T | null | undefined; onChange: (v: T) => void }) {
   return (
     <div className="hd-blk">
       <p className="hd-blk-h"><span id={id}>{label}</span></p>
       <div className="hd-chips" role="group" aria-labelledby={id} style={{ "--n": options.length } as Vars}>
         {options.map((o) => (
-          <Chip key={String(o.value)} selected={value === o.value} onPick={() => onChange(o.value)}>
+          <Chip key={String(o.value)} selected={value === o.value} said={sayLabel ? [label, o.label, o.sub].filter(Boolean).join(" ") : undefined} onPick={() => onChange(o.value)}>
             <span>{o.label}</span>
             {o.sub && <small>{o.sub}</small>}
           </Chip>

@@ -157,7 +157,7 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
             <ChoiceChips id={`${uid}-q`} label="Quick positions" options={QUICK_ENDS.map((q) => ({ ...q, label: `${q.label}…` }))} value={moving ? null : pos} onChange={askTo} />
           )}
           {/* Slats set to an angle, or only opened and closed; none chosen while their tilt isn't known (unknown). */}
-          {!pending && slats && onSetTilt && <ChoiceChips id={`${uid}-t`} label="Slats" options={slats === "ends" ? SLAT_ENDS : SLAT_POSITIONS} value={e.tilt ?? null} onChange={onSetTilt} />}
+          {!pending && slats && onSetTilt && <ChoiceChips id={`${uid}-t`} label="Slats" sayLabel options={slats === "ends" ? SLAT_ENDS : SLAT_POSITIONS} value={e.tilt ?? null} onChange={onSetTilt} />}
         </SheetBlock>
       )}
       {history && !pending && <Today samples={history.samples} currentHour={history.currentHour} summary={!warned && e.lastChanged ? `${moving ? (open ? "Open" : "Closed") : word} since ${e.lastChanged}` : ""} />}

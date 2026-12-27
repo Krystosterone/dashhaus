@@ -73,11 +73,11 @@ describe("DysonCard", () => {
     const { rerender } = render(<DysonCard entity={heater} variant="sheet" onToggle={() => {}} {...handlers} />);
     const pick = (group: string, option: string) => fireEvent.click(within(screen.getByRole("group", { name: group })).getByRole("button", { name: option }));
     pick("Mode", "Manual");
-    pick("Oscillation", "180°");
-    pick("Oscillation", "Off");
+    pick("Oscillation", "Oscillation 180°");
+    pick("Oscillation", "Oscillation Off");
     pick("Airflow", "Back");
-    pick("Night mode", "On");
-    pick("Heat", "Off");
+    pick("Night mode", "Night mode On");
+    pick("Heat", "Heat Off");
     fireEvent.click(screen.getByRole("button", { name: "Raise to 24°" }));
     expect(handlers.onAutoChange).toHaveBeenCalledWith(false);
     expect(handlers.onOscillationModeChange).toHaveBeenCalledWith("180°");
@@ -97,8 +97,8 @@ describe("DysonCard", () => {
     const sheet = (entity: DysonEntity) => <DysonCard entity={entity} variant="sheet" onToggle={() => {}} onOscillateChange={() => {}} onAimChange={onAimChange} onSpreadChange={onSpreadChange} />;
     const { container, rerender } = render(sheet(DYSON_SEEDS.pointing.entity));
     const chips = screen.getByRole("group", { name: "Oscillation" });
-    expect(within(chips).getByRole("button", { name: "Still" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(within(chips).getByRole("button", { name: "90°" }));
+    expect(within(chips).getByRole("button", { name: "Oscillation Still" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(chips).getByRole("button", { name: "Oscillation 90°" }));
     expect(onSpreadChange).toHaveBeenLastCalledWith(90);
     const dial = screen.getByRole("slider", { name: "Purifier aims" });
     expect(dial.getAttribute("aria-valuetext")).toBe("Points 58° right");

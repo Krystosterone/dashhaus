@@ -213,7 +213,7 @@ export function MediaPlayerCard({ entity: e, history, variant, footprint, showCo
             </div>
           )}
           {can.mute && (
-            <ChoiceChips id={`${uid}-m`} label="Mute" options={[...ON_OFF]} value={e.muted == null ? null : e.muted ? "on" : "off"} onChange={(v) => onMuteChange!(v === "on")} />
+            <ChoiceChips id={`${uid}-m`} label="Mute" sayLabel options={[...ON_OFF]} value={e.muted == null ? null : e.muted ? "on" : "off"} onChange={(v) => onMuteChange!(v === "on")} />
           )}
           {can.source && (
             <ChoiceChips id={`${uid}-s`} label="Source" options={e.sources!.map((s) => ({ value: s, label: s }))} value={e.source} onChange={onSourceChange!} />

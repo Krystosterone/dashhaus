@@ -160,7 +160,7 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
             <ChoiceChips id={`${uid}-m`} label="Mode" options={[...MODES]} value={choice(e.auto, "auto", "manual")} onChange={(v) => onAutoChange(v === "auto")} />
           )}
           {e.supportsOscillate && onOscillateChange && (
-            <ChoiceChips id={`${uid}-o`} label="Oscillation" options={oscillation} value={oscillationValue} onChange={pickOscillation} />
+            <ChoiceChips id={`${uid}-o`} label="Oscillation" sayLabel options={oscillation} value={oscillationValue} onChange={pickOscillation} />
           )}
           {angles && e.oscillating && (
             <Dial
@@ -189,10 +189,10 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
             <ChoiceChips id={`${uid}-d`} label="Airflow" options={AIRFLOWS} value={e.direction} onChange={onDirectionChange} />
           )}
           {e.supportsNightMode && onNightModeChange && (
-            <ChoiceChips id={`${uid}-night`} label="Night mode" options={[...OFF_ON]} value={choice(e.nightMode)} onChange={(v) => onNightModeChange(v === "on")} />
+            <ChoiceChips id={`${uid}-night`} label="Night mode" sayLabel options={[...OFF_ON]} value={choice(e.nightMode)} onChange={(v) => onNightModeChange(v === "on")} />
           )}
           {e.supportsHeat && onHeatChange && (
-            <ChoiceChips id={`${uid}-heat`} label="Heat" options={[...OFF_ON]} value={choice(e.heatOn)} onChange={(v) => onHeatChange(v === "on")} />
+            <ChoiceChips id={`${uid}-heat`} label="Heat" sayLabel options={[...OFF_ON]} value={choice(e.heatOn)} onChange={(v) => onHeatChange(v === "on")} />
           )}
           {e.supportsHeat && e.heatOn && e.heatTarget != null && onHeatTargetChange && (
             <Stepper label={`${e.name} heat target`} kicker="Heat to" value={e.heatTarget} unit={e.heatUnit === "°F" ? "°F" : "°"} format={(e.heatStep ?? 1) % 1 === 0 ? String : fmt1} min={e.heatMin ?? 1} max={e.heatMax ?? 37} step={e.heatStep ?? 1} onChange={onHeatTargetChange} />

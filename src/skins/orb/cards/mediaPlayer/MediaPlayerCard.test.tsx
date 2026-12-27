@@ -158,7 +158,7 @@ describe("MediaPlayerCard", () => {
     render(<MediaPlayerCard entity={playing} variant="sheet" {...h} />);
     fireEvent.click(screen.getByRole("button", { name: "Kitchen speaker: next track" }));
     fireEvent.click(screen.getByRole("button", { name: "Kitchen speaker: previous track" }));
-    fireEvent.click(screen.getByRole("button", { name: "On" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mute On" }));
     fireEvent.click(screen.getByRole("button", { name: "Radio" }));
     fireEvent.click(screen.getByRole("button", { name: "Turn Kitchen speaker off" }));
     expect(h.onNext).toHaveBeenCalled();

@@ -108,7 +108,8 @@ the outside in, snapshotting after each step and comparing with the reference:
 - **A card's height never changes with its state**: turning a light on must not move the page.
 - **Unavailable reads as unavailable** without colour: a dash, a word or a dashed outline.
 - **Controls feel like controls:** `touch-action: manipulation`, no text selection or tap highlight, press feedback on
-  `:active`.
+  `:active`, and type of at least 16 px in a field a person types in, or iOS zooms the page. Check a touch change on a
+  real phone: a desktop browser's phone view shows no such zoom.
   `__Skin__Action` already does this; build new controls on `usePress` from `@dashhaus/core/primitives`.
 - **An action that asks first is never one press.** An action its domain declares `asks` for this entity (Data,
   below: `LOCK_ACTIONS`, with its `when`) never runs on a press: the press opens the details on the question, or on the
