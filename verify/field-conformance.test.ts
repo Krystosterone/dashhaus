@@ -72,8 +72,13 @@ describe.each(cards)("field $name card", ({ name, Name, dir, moduleFile, code, w
     expect(code, `${moduleFile}: draw it in <ModuleFrame kind="fd-<code>" …>, which opens its details in a panel`).toBeDefined();
   });
 
-  it("says its small print in core's words", () => {
-    expect(read(moduleFile), `${moduleFile}: its facts come from @dashhaus/core/entities/facts, when first (spec/cards.md → What every card says → Small print)`).toContain('"@dashhaus/core/entities/facts"');
+  it("uses one shared time in the panel and one definition per repeated control or reading", () => {
+    const source = uncomment(read(moduleFile));
+    expect(source, moduleFile).toMatch(/\b(?:changeTime|reportTime)\(e[,)]/);
+    expect(read(`${dir}/${Name}Module.stories.tsx`), "Show both sizes together for Studio").toContain("<FootprintPair");
+    expect(source, "Use PowerChoices for explicit on and off").not.toContain("EITHER_WAY.map");
+    expect(source, "Use controlRow for one primary key and its optional fader").not.toMatch(/lead=\{\s*\(?\s*<Key\b/);
+    expect(source, "Use readingRow for a glyph and its companion").not.toMatch(/<ModuleRow[^>]*>\s*\{glyph\}/);
   });
 
   it("lists its class prefix in AGENTS.md", () => {

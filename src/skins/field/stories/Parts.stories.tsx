@@ -1,11 +1,12 @@
+import { FootprintPair } from "./FootprintPair";
 import type { Meta, StoryObj } from "@storybook/react";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { LOCK_WAITING, lockAskAction, lockAskDetail, lockCodeFor, lockQuestion } from "@dashhaus/core/entities/lock/words";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { HourSample } from "@dashhaus/core/entities/history";
-import { Blank, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, useDetails, Warn, WarnWords, Word } from "../shared/ui";
-import type { ModuleFrameProps } from "../shared/ui";
+import { Blank, controlRow, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, useDetails, Warn, WarnWords, Word } from "../shared/ui";
+import type { FieldFootprint, ModuleFrameProps } from "../shared/ui";
 import { usePicture } from "@dashhaus/core/hooks";
 import type { PictureStatus } from "@dashhaus/core/hooks";
 import { ARTWORK_TALL, ARTWORK_TIDES, PICTURE_DOORSTEP, PICTURE_NURSERY, PICTURE_WIDE } from "@dashhaus/core/seeds/pictures";
@@ -84,6 +85,19 @@ function Frame(props: Omit<ModuleFrameProps, "details" | "kind" | "pict" | "lead
     <ModuleFrame kind="fd-parts" details={details} pict={<Pictogram lit param="neutral">{THERMO}</Pictogram>} lead={<Glyph><IconThermo /></Glyph>}
       row={<ModuleRow><Glyph><IconThermo /></Glyph><Today summary="19.5°–21.4°" label="Temperature by hour today." samples={DAY} currentHour={18} tone="neutral" /></ModuleRow>}
       facts={{ start: "Updated 10:42", end: "Battery 80%" }} {...props} />
+  );
+}
+
+/** Pressing either key updates both examples, so the comparison stays on the same state. */
+function PowerExample({ footprint, on, toggle }: { footprint: FieldFootprint; on: boolean; toggle: () => void }) {
+  const details = useDetails(false);
+  const power = controlRow(
+    <Key label="Porch light" pressed={on} caption={on ? "On" : "Off"} onPress={toggle} onHold={details.openDetails}><IconBulb /></Key>,
+  );
+  return (
+    <ModuleFrame kind="fd-parts" footprint={footprint} name="Porch light" state={on ? "on" : "off"}
+      details={details} pict={<Pictogram lit={on}>{BULB}</Pictogram>} read={on ? "ON" : "OFF"}
+      lead={power.lead} controls={power.controls} />
   );
 }
 
@@ -222,6 +236,11 @@ function AllParts() {
         </State>
       </Part>
 
+      <Part name="Primary key" rule="The compact key, the standard key and the panel share one action, name and LED. Hold either key to open its panel.">
+        <State label="Compact and standard" width={340}>
+          <FootprintPair>{(footprint) => <PowerExample footprint={footprint} on={on} toggle={() => setOn(!on)} />}</FootprintPair>
+        </State>
+      </Part>
       <Part name="Module frame" rule="Every module's frame (ModuleFrame): its header, then the screen and the row under it, or a compact row's lead and screen; its name opens the panel, the screen again, the controls and the small print. What a card hands it is generic: rest, a known resting state, its figure dim here and in the panel; a note in place of the area; its own body in place of the screen and the row; a picture over the panel's screen. Tap a name for its panel.">
         <State label="A screen and its row" width={300}><Frame name="Hall" area="Downstairs" state="ok" read={<Temperature value={21.4} unit="°" />} meta={["48% RH", "Since 10:31"]} /></State>
         <State label="A row" width={340}><Frame name="Hall" area="Downstairs" state="ok" footprint="compact" read={<Temperature value={21.4} unit="°" />} /></State>

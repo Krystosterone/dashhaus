@@ -4,9 +4,9 @@ import type { ClimateEntity, ClimateHistory, HvacMode } from "@dashhaus/core/ent
 import { ACTION_LABEL, MODE_META, fmtCurrent, fmtTarget, orderedRange, titleCase } from "@dashhaus/core/entities/climate/modes";
 import { TARGET_WORD, climateFacts, roomTemperatureBlank } from "@dashhaus/core/entities/climate/words";
 import { canSwitch, onMode } from "@dashhaus/core/entities/climate/power";
-import { lastChangedFact, lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Fader, Key, Legend, ModuleFrame, Option, Pictogram, RangeFader, Steps, Today, useDetails, KeyGroup, choices, Temperature, ModuleRow, Channel } from "../../shared/ui";
+import { Blank, Fader, Key, Legend, ModuleFrame, Option, Pictogram, RangeFader, Steps, Today, useDetails, KeyGroup, choices, Temperature, Channel, controlRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { ModeIcon, ModeShape, ThermostatIcon } from "./icons";
 import "./ClimateModule.css";
@@ -83,55 +83,47 @@ export function ClimateModule({ entity: e, footprint = "standard", history, onTo
   } : undefined;
   const unitWord = e.unit === "°F" ? "degrees Fahrenheit" : "degrees Celsius";
 
-  const controls = (where: "m" | "p") => {
-    const adjustable = hasSingle || hasRange;
-    // The key says what pressing it does; the screen says the mode it runs in.
-    const caption = unavailable ? undefined : !switchable ? MODE_META[mode].label : on ? "Turn off" : "Turn on";
-    return (
-      <ModuleRow className="fd-cl-row" solo={!adjustable}>
-        <Key
-          label={`${e.name}, ${unavailable ? "unavailable" : !switchable ? MODE_META[mode].label : on ? "turn off" : "turn on"}`}
-          led={on}
-          unavailable={unavailable || !switchable}
-          onPress={onToggle}
-          onHold={openPanel}
-          wide={!adjustable}
-          caption={!adjustable ? caption : undefined}
-        >
-          <ThermostatIcon />
-        </Key>
-        {hasSingle && (
-          <Fader
-            id={`${uid}-${where}-target`}
-            label={`${e.name} target temperature`}
-            legend={`${target?.label ?? TARGET_WORD[mode] ?? ""} ${target?.value ?? ""}`.trim()}
-            value={e.targetTemperature}
-            min={e.minTemp}
-            max={e.maxTemp}
-            step={e.step}
-            lit={on}
-            valueText={`${fmtTarget(e.targetTemperature!)} ${unitWord}`}
-            onChange={onTargetChange}
-          />
-        )}
-        {hasRange && setRange && (
-          <RangeFader
-            id={`${uid}-${where}-range`}
-            name={e.name}
-            legend={`${TARGET_WORD.heat_cool} ${target?.value ?? ""}`.trim()}
-            low={e.targetLow!}
-            high={e.targetHigh!}
-            min={e.minTemp}
-            max={e.maxTemp}
-            step={e.step}
-            lowValueText={`Heat below ${fmtTarget(e.targetLow!)} ${unitWord}`}
-            highValueText={`Cool above ${fmtTarget(e.targetHigh!)} ${unitWord}`}
-            onChange={setRange}
-          />
-        )}
-      </ModuleRow>
-    );
-  };
+  const caption = unavailable ? undefined : !switchable ? MODE_META[mode].label : on ? "Turn off" : "Turn on";
+  const controls = controlRow(
+    <Key
+      label={`${e.name}, ${unavailable ? "unavailable" : !switchable ? MODE_META[mode].label : on ? "turn off" : "turn on"}`}
+      led={on}
+      unavailable={unavailable || !switchable}
+      onPress={onToggle}
+      onHold={openPanel}
+      caption={caption}
+    >
+      <ThermostatIcon />
+    </Key>,
+    (where) => hasSingle ? (
+      <Fader
+        id={`${uid}-${where}-target`}
+        label={`${e.name} target temperature`}
+        legend={`${target?.label ?? TARGET_WORD[mode] ?? ""} ${target?.value ?? ""}`.trim()}
+        value={e.targetTemperature}
+        min={e.minTemp}
+        max={e.maxTemp}
+        step={e.step}
+        lit={on}
+        valueText={`${fmtTarget(e.targetTemperature!)} ${unitWord}`}
+        onChange={onTargetChange}
+      />
+    ) : hasRange && setRange ? (
+      <RangeFader
+        id={`${uid}-${where}-range`}
+        name={e.name}
+        legend={`${TARGET_WORD.heat_cool} ${target?.value ?? ""}`.trim()}
+        low={e.targetLow!}
+        high={e.targetHigh!}
+        min={e.minTemp}
+        max={e.maxTemp}
+        step={e.step}
+        lowValueText={`Heat below ${fmtTarget(e.targetLow!)} ${unitWord}`}
+        highValueText={`Cool above ${fmtTarget(e.targetHigh!)} ${unitWord}`}
+        onChange={setRange}
+      />
+    ) : null,
+  );
 
   const targetPictMode = on ? mode : lastMode;
   const aside = unavailable ? (
@@ -166,14 +158,10 @@ export function ClimateModule({ entity: e, footprint = "standard", history, onTo
       pict={pict}
       read={read}
       meta={meta}
-      lead={(
-        <Key label={`${e.name}, ${unavailable ? "unavailable" : on ? "turn off" : "turn on"}`} led={on} unavailable={unavailable} onPress={onToggle} onHold={openPanel}>
-          <ThermostatIcon />
-        </Key>
-      )}
-      controls={controls}
+      repeatedTarget={hasSingle || hasRange}
+      {...controls}
       aside={aside}
-      facts={{ start: unavailable ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: unavailable ? "" : climateFacts(e) }}
+      facts={{ start: changeTime(e), end: unavailable ? "" : climateFacts(e) }}
     >
       {hasSingle && onTargetChange && target && e.targetTemperature != null && (
         <TargetFine name={e.name} label={target.label} value={e.targetTemperature} min={e.minTemp} max={e.maxTemp} step={e.step} onChange={onTargetChange} />

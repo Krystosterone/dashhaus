@@ -1,3 +1,4 @@
+import { FootprintPair } from "../../stories/FootprintPair";
 import type { Meta, StoryObj } from "@storybook/react";
 import { AlarmModule } from "./AlarmModule";
 import type { AlarmAction } from "@dashhaus/core/entities/alarm/types";
@@ -124,9 +125,7 @@ export const Sizes: Story = {
 export const Footprints: Story = {
   parameters: { layout: "padded", controls: { include: ["alarm", "width"] } },
   render: ({ alarm, width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {(["compact", "standard"] as const).map((footprint) => <StoryAlarm key={footprint} alarm={alarm} footprint={footprint} />)}
-    </div>
+    <FootprintPair width={width}>{(footprint) => <StoryAlarm alarm={alarm} footprint={footprint} />}</FootprintPair>
   ),
 };
 

@@ -19,8 +19,8 @@
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
-.fd-module[data-footprint="standard"] { height: 160px; grid-template-rows: auto 1fr 44px; }
-.fd-module[data-footprint="compact"] { height: 64px; padding: 9px; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.fd-module[data-footprint="standard"] { height: var(--fd-standard-height); grid-template-rows: auto 1fr var(--fd-control-size); }
+.fd-module[data-footprint="compact"] { height: var(--fd-compact-height); padding: 9px; grid-template-columns: var(--fd-control-size) minmax(0, 1fr) auto; align-items: center; gap: var(--fd-row-gap); }
 
 .fd-head { min-width: 0; display: grid; gap: 1px; }
 /* A standard module's header keeps the area's line when it has none, so every screen in a grid is one height. */
@@ -81,8 +81,8 @@
   justify-content: center;
   gap: 8px;
   box-sizing: border-box;
-  width: 44px;
-  height: 44px;
+  width: var(--fd-control-size);
+  height: var(--fd-control-size);
   padding: 0;
   border: 1px solid var(--fd-key-edge);
   border-radius: var(--fd-r-key);
@@ -112,7 +112,7 @@
 /* A colour on a key: a small square of it, edged so white still shows on a light key. */
 .fd-swatch { display: block; width: 16px; height: 16px; border-radius: 2px; background: var(--fd-lamp); box-shadow: inset 0 0 0 1px var(--fd-swatch-edge); }
 .fd-key:is(:disabled, [aria-disabled="true"]) .fd-swatch { opacity: 0.4; }
-.fd-key--close { width: 44px; height: 44px; margin: -4px 0; flex: none; }
+.fd-key--close { width: var(--fd-control-size); height: var(--fd-control-size); margin: -4px 0; flex: none; }
 .fd-key--close svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .fd-key-cap { font-size: var(--fd-type-cap); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 
@@ -122,8 +122,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--fd-control-size);
+  height: var(--fd-control-size);
   border: 1px solid var(--fd-key-edge);
   border-radius: var(--fd-r-key);
   color: var(--fd-ink-2);
@@ -211,7 +211,7 @@
 .fd-module[data-footprint="compact"] .fd-pict { width: 14px; height: 18px; }
 
 /* Narrow modules keep the figure and one meta line, and the pictogram goes: the key or glyph below names the
-   device. A card that needs another line kept (humidifier) or a smaller figure (weather) says so in its own CSS.
+   device. Keep the action when the fader already prints the target.
    Every query here, and in a card's CSS, measures the module's content box: 26 px narrower than a standard module (12 px
    padding and a 1 px border a side), 20 px narrower than a row (9 and 1). So 239px is a module under 266 px, and 279px
    a row under 300 px, the widths spec/field.md → Footprints gives; they start that wide to leave a warning's word room. */
@@ -219,7 +219,7 @@
   .fd-module[data-footprint="standard"] .fd-meta-2 { display: none; }
   .fd-module[data-footprint="standard"] .fd-read { font-size: 22px; }
   .fd-module[data-footprint="standard"] .fd-screen .fd-pict { display: none; }
-  /* A first line that only repeats the figure's word (`Screen`'s echo) gives its place to the second. */
+  /* A first line that repeats the figure or the fader target (`Screen`'s echo) gives its place to the second. */
   .fd-module[data-footprint="standard"] .fd-meta[data-echo] > span:first-child { display: none; }
   .fd-module[data-footprint="standard"] .fd-meta[data-echo] > .fd-meta-2 { display: block; }
 }
@@ -291,7 +291,7 @@
 
 /* Fader: a printed legend with its rule, a thin dark slot, a dotted scale, and a round thumb on a rail moved
    with transform. */
-.fd-fader { position: relative; height: 44px; min-width: 0; overflow: clip; }
+.fd-fader { position: relative; height: var(--fd-control-size); min-width: 0; overflow: clip; }
 .fd-legend {
   position: absolute;
   left: 0;
@@ -372,7 +372,7 @@
    the strip never moves: its rule gives way first, down to its end; the summary drops its closing "today" and, on a
    narrow module, the printed word goes, since the strip in a fader's place is always today's; and a summary still
    too long ends in an ellipsis, the meter's label saying it whole. The panel prints the summary whole. */
-.fd-module .fd-today { grid-template-columns: minmax(0, 1fr); gap: 4px; height: 44px; align-content: start; }
+.fd-module .fd-today { grid-template-columns: minmax(0, 1fr); gap: 4px; height: var(--fd-control-size); align-content: start; }
 .fd-module .fd-today .fd-legend { white-space: nowrap; }
 .fd-module .fd-today .fd-legend::after { min-width: 6px; }
 .fd-module .fd-today .fd-legend-n { flex: none; }
@@ -469,7 +469,7 @@ button.fd-pic:active .fd-pic-i { transform: scale(0.98); }
 
 /* A standard module's row (ModuleRow): the key or glyph in its 44 px column, then its fader or today; solo, the key
    spans the row. */
-.fd-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; }
+.fd-row { display: grid; grid-template-columns: var(--fd-control-size) minmax(0, 1fr); gap: var(--fd-row-gap); align-items: center; }
 .fd-row[data-solo] { grid-template-columns: minmax(0, 1fr); }
 
 /* Dial: a knob you turn (Dial). Its legend as a fader's; a printed scale round a flat-topped cap, a tick every step and

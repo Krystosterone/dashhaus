@@ -6,6 +6,12 @@
    parameter (a light's brightness), on its control and its screen pictogram alike. A lit LED says on.
    Neutrals everywhere else. The screen is always dark: it is a display, not a surface. */
 :root {
+  /* The row, square keys and reading glyphs share one pitch in either footprint. */
+  --fd-control-size: 44px;
+  --fd-row-gap: 12px;
+  --fd-compact-height: 64px;
+  --fd-standard-height: 160px;
+
   /* Body */
   --fd-page: #d6d5d1;
   --fd-module: #e4e3df;

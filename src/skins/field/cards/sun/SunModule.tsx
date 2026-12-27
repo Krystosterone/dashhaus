@@ -3,8 +3,8 @@ import type { SunEntity, SunHistory } from "@dashhaus/core/entities/sun/types";
 import { useHourCycle } from "@dashhaus/core/hooks";
 import { clockFigure } from "@dashhaus/core/entities/calendar/words";
 import { SUN_WORDS, daylightSummary, degrees, isActive, minutesUntil, positionFact, scheduleTime, sunAllDay, sunEventName, sunIn, sunNext, sunSaid, sunSchedule, sunTime, sunWhen } from "@dashhaus/core/entities/sun/words";
-import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
-import { Blank, Channel, Digits, Glyph, Legend, ModuleFrame, ModuleRow, Pictogram, Today, useDetails, Word } from "../../shared/ui";
+import { lastSeenFact } from "@dashhaus/core/entities/facts";
+import { Blank, Channel, Digits, Glyph, Legend, ModuleFrame, Pictogram, Today, useDetails, Word, readingRow, reportTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconSun, SUN_PICT } from "./icons";
 import "./SunModule.css";
@@ -92,10 +92,9 @@ export function SunModule({ entity: e, history, footprint = "standard", defaultO
       read={read}
       meta={meta}
       line={line}
-      lead={glyph}
-      row={<ModuleRow className="fd-su-row">{glyph}{today}</ModuleRow>}
+      {...readingRow(glyph, today)}
       aside={aside}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: unav ? undefined : positionFact(e) }}
+      facts={{ start: reportTime(e), end: unav ? undefined : positionFact(e) }}
     >
       {schedule.length > 0 && (
         <div className="fd-block">

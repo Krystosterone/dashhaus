@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import type { OwletEntity, OwletHistory } from "@dashhaus/core/entities/owlet/types";
 import { ALERT_SAID, ALERT_SHORT, ALERT_WORD, CHARGING, SLEEP_UNKNOWN, SLEEP_WORD, fmtOxygen, normalize, rankAlerts, staleSaid, staleText, staleWarning } from "@dashhaus/core/entities/owlet/readings";
 import { URGENT_PROBLEMS, owletSeverity } from "@dashhaus/core/entities/owlet/severity";
-import { NO_READING_YET, lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
+import { NO_READING_YET, lastSeenFact } from "@dashhaus/core/entities/facts";
 import { rangeSummary, todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Glyph, Key, Legend, ModuleFrame, Pictogram, Today, Warn, WarnWords, timed, useDetails, ModuleRow, Notices, Word } from "../../shared/ui";
+import { Blank, Digits, Glyph, Key, Legend, ModuleFrame, Pictogram, Today, Warn, WarnWords, timed, useDetails, Notices, Word, readingRow, reportTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { HEART, IconBase, IconSock, O2 } from "./icons";
 import "./OwletModule.css";
@@ -136,15 +136,11 @@ export function OwletModule({ entity: e, footprint = "standard", history, onBase
       pict={pict}
       read={read}
       meta={meta}
-      lead={glyph}
-      row={(
-        <ModuleRow className="fd-ow-row">
-          {glyph}
-          <Today summary={asleep} label="Sleep by hour today." tone="neutral" samples={history?.sleep} currentHour={history?.currentHour} />
-        </ModuleRow>
+      {...readingRow(glyph,
+        <Today summary={asleep} label="Sleep by hour today." tone="neutral" samples={history?.sleep} currentHour={history?.currentHour} />
       )}
       panelScreen={{ pict: heart, read: heartRead, meta: reading }}
-      facts={{ start: offline ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated, e.live), end: offline && e.charging ? CHARGING : "" }}
+      facts={{ start: reportTime(e, offline), end: offline && e.charging ? CHARGING : "" }}
     >
       {said.length > 0 && <Notices className="fd-ow-say" warnings={said} />}
 

@@ -4,11 +4,11 @@ import type { BinarySensorClass } from "@dashhaus/core/entities/binarySensor/typ
 import { ALERT_SPOKEN, alertText, alertWord, pictureOf, stateWord, wordsOf } from "@dashhaus/core/entities/binarySensor/words";
 import { stateSeverity } from "@dashhaus/core/entities/binarySensor/severity";
 import { batteryAdvice, batteryText, isLowBattery } from "@dashhaus/core/entities/battery";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { fmtAgo } from "@dashhaus/core/entities/format";
 import { useNow } from "@dashhaus/core/hooks";
-import { Blank, Glyph, ModuleFrame, ModuleRow, Pictogram, Today, Warn, WarnWords, useDetails, Word } from "../../shared/ui";
+import { Blank, Glyph, ModuleFrame, Pictogram, Today, Warn, WarnWords, useDetails, Word, readingRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { BINARY_SENSOR_PICT, IconBinarySensor } from "./icons";
 import "./BinarySensorModule.css";
@@ -114,14 +114,10 @@ export function BinarySensorModule({ entity: e, history, footprint = "standard",
       pict={pict}
       read={read}
       meta={meta}
-      lead={glyph}
-      row={(
-        <ModuleRow className="fd-bs-row">
-          {glyph}
-          <Today summary={summary} label={label} tone="neutral" samples={history?.samples} currentHour={history?.currentHour} />
-        </ModuleRow>
+      {...readingRow(glyph,
+        <Today summary={summary} label={label} tone="neutral" samples={history?.samples} currentHour={history?.currentHour} />
       )}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: e.battery != null && !unav ? batteryText(e.battery) : "" }}
+      facts={{ start: changeTime(e), end: e.battery != null && !unav ? batteryText(e.battery) : "" }}
     >
       {history && <Today summary={summary} label={label} tone="neutral" samples={history.samples} currentHour={history.currentHour} />}
       {lowBattery && <p className="fd-hint"><Warn>{batteryAdvice(e.battery!)}</Warn></p>}

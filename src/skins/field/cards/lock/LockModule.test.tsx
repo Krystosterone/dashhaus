@@ -59,7 +59,7 @@ describe("LockModule", () => {
 
   it("offers Open door in the panel only where the lock can", () => {
     draw(LOCK_SEEDS.locked.entity, { defaultOpen: true });
-    expect(screen.getByRole("button", { name: "Open Front door: asks first", hidden: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open door, Front door: asks first", hidden: true })).toBeTruthy();
   });
 
   it("is urgent while jammed, and its key locks again", () => {
@@ -104,7 +104,8 @@ describe("LockModule", () => {
   });
 
   it("blanks the screen while unavailable and lays its key flat, still focusable", () => {
-    const { container, keys, onLock } = draw(LOCK_SEEDS.unavailable.entity);
+    const { container, keys, onLock } = draw(LOCK_SEEDS.unavailable.entity, { defaultOpen: true });
+    expect(screen.getByRole("dialog", { hidden: true }).textContent).not.toContain("Locking takes one press");
     expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("----");
     const [key] = keys();
     expect(key.getAttribute("aria-disabled")).toBe("true");

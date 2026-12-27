@@ -1,5 +1,8 @@
-import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef } from "react";
-import type { CSSProperties, ReactNode, RefObject } from "react";
+import { cloneElement, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef } from "react";
+import type { CSSProperties, ReactElement, ReactNode, RefObject } from "react";
+import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWayHint } from "@dashhaus/core/entities/assumed";
+import type { Unsure } from "@dashhaus/core/entities/assumed";
+import { lastChangedFact, lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { useKeypad, usePress } from "@dashhaus/core/primitives";
 import { useSettled } from "@dashhaus/core/hooks";
 import type { Picture as PictureLifecycle } from "@dashhaus/core/hooks";
@@ -189,11 +192,61 @@ export interface KeyGroupProps {
 
 /**
  * A standard module's row under its screen: the key, or a reading's glyph, in its 44 px column, then its fader or
- * today. `solo` when there is nothing beside the key (no level to set): the key spans the row. The card's own class
- * goes beside the row's, for what only it does there.
+ * today. `solo` when there is nothing beside the key (no level to set): the key spans the row.
  */
-export function ModuleRow({ solo, className, children, ...data }: { solo?: boolean; className?: string; children: ReactNode; [data: `data-${string}`]: string | number | boolean | undefined }) {
-  return <div className={className ? `fd-row ${className}` : "fd-row"} data-solo={solo || undefined} {...data}>{children}</div>;
+export function ModuleRow({ solo, children, ...data }: { solo?: boolean; children: ReactNode; [data: `data-${string}`]: string | number | boolean | undefined }) {
+  return <div className="fd-row" data-solo={solo || undefined} {...data}>{children}</div>;
+}
+
+/** The same action in a compact row and a bank of keys. Only its width and print change. */
+export function primaryKey(key: ReactElement<KeyProps, typeof Key>) {
+  return {
+    lead: cloneElement(key, { wide: false, caption: undefined }),
+    wide: cloneElement(key, { wide: true }),
+  };
+}
+
+/** A single key with an optional fader. The module and panel need distinct fader ids. */
+export function controlRow(primary: ReactElement<KeyProps, typeof Key>, fader?: (where: "m" | "p") => ReactElement | false | null) {
+  const { lead, wide } = primaryKey(primary);
+  return {
+    lead,
+    controls(where: "m" | "p") {
+      if (!fader) return wide;
+      const level = fader(where);
+      return <ModuleRow solo={!level}>{level ? lead : wide}{level}</ModuleRow>;
+    },
+  };
+}
+
+/** A reading keeps its glyph in compact. Its companion can be today's meter or another reading. */
+export function readingRow(glyph: ReactNode, companion?: ReactNode) {
+  return { lead: glyph, row: <ModuleRow>{glyph}{companion}</ModuleRow> };
+}
+
+/** Explicit commands for an assumed or unknown state. The caller checks both capabilities. */
+export function PowerChoices({ entity, onTurnOn, onTurnOff }: { entity: Unsure & { name: string }; onTurnOn: () => void; onTurnOff: () => void }) {
+  return (
+    <div className="fd-block">
+      <KeyGroup legend={EITHER_WAY_LEGEND} columns={2}>
+        {EITHER_WAY.map(({ value, label }) => (
+          <Key key={value} label={`${entity.name}, turn ${label.toLowerCase()}`} wide caption={label} onPress={value === "on" ? onTurnOn : onTurnOff}>{null}</Key>
+        ))}
+      </KeyGroup>
+      <p className="fd-hint">{eitherWayHint(entity)}</p>
+    </div>
+  );
+}
+
+type Contact = { state: string; lastSeen?: string };
+
+/** Small print starts with one timestamp. A composed reading can still be live after its primary goes offline. */
+export function changeTime(e: Contact & { lastChanged?: string; changedBy?: string }) {
+  return e.state === "unavailable" ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged, e.changedBy);
+}
+
+export function reportTime(e: Contact & { lastUpdated?: string; live?: boolean }, offline = e.state === "unavailable") {
+  return offline ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated, e.live);
 }
 
 /** `data-rest` while the module rests (`Module`'s `rest`), as off always does. */
@@ -364,8 +417,8 @@ export function WarnWords({ word, detail }: { word: ReactNode; detail?: ReactNod
  * A first line that only repeats the figure's word (`OFF` beside `Off`) is an echo: a narrow module, with room for one
  * line, keeps the second (module.css).
  */
-export function Screen({ pict, children, meta, aside }: { pict?: ReactNode; children: ReactNode; meta?: [ReactNode, ReactNode?]; aside?: ReactNode }) {
-  const echo = typeof meta?.[0] === "string" && meta[1] != null && wordOf(children)?.toLowerCase() === meta[0].toLowerCase();
+export function Screen({ pict, children, meta, aside, repeatedTarget }: { repeatedTarget?: boolean; pict?: ReactNode; children: ReactNode; meta?: [ReactNode, ReactNode?]; aside?: ReactNode }) {
+  const echo = meta?.[1] != null && (repeatedTarget || (typeof meta[0] === "string" && wordOf(children)?.toLowerCase() === meta[0].toLowerCase()));
   return (
     <div className="fd-screen">
       <p className="fd-read">{pict}<span className="fd-read-fig">{children}</span></p>
@@ -963,6 +1016,8 @@ export interface ModuleFrameProps extends Omit<ModuleProps, "onOpen" | "children
    * area. A row has no meta lines, so over blank segments (`Blank`) its line says why without being asked.
    */
   line?: string;
+  /** The fader already prints the first meta line. Give the action priority on narrow modules. */
+  repeatedTarget?: boolean;
   /** First in a compact row: the key, or a reading's glyph. */
   lead: ReactNode;
   /**
@@ -1002,7 +1057,7 @@ export interface ModuleFrameProps extends Omit<ModuleProps, "onOpen" | "children
  * and controls, and the detail panel its name opens: the screen again with its second channel, the controls again,
  * the card's own blocks, and its facts. A card brings what goes in it.
  */
-export function ModuleFrame({ details, pict, read, meta, line, lead, controls, row = controls?.("m"), body, panelPicture, aside, panelScreen, facts, panelFocus, alert, children, ...module }: ModuleFrameProps) {
+export function ModuleFrame({ details, pict, read, meta, line, repeatedTarget, lead, controls, row = controls?.("m"), body, panelPicture, aside, panelScreen, facts, panelFocus, alert, children, ...module }: ModuleFrameProps) {
   const { compact } = cardShape({ footprint: module.footprint });
   useReportAlert(alert && { level: alert.level, name: module.name, what: alert.what, startedAt: alert.startedAt }, details.openDetails);
   const screen = panelScreen ?? { pict, read, meta };
@@ -1018,7 +1073,7 @@ export function ModuleFrame({ details, pict, read, meta, line, lead, controls, r
           </>
         ) : body ?? (
           <>
-            <Screen pict={pict} meta={meta}>{read}</Screen>
+            <Screen pict={pict} meta={meta} repeatedTarget={repeatedTarget}>{read}</Screen>
             {row}
           </>
         )}

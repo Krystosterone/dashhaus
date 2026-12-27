@@ -4,7 +4,7 @@ import { FIGURE_PLACES, fmtNumeric, numericFigure, numericToday, withUnit } from
 import { numericFact, numericLimitFact, numericTodaySaid, numericWords } from "@dashhaus/core/entities/numeric/words";
 import { numericWarning } from "@dashhaus/core/entities/numeric/severity";
 import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
-import { Blank, Digits, Glyph, ModuleFrame, ModuleRow, Pictogram, Today, Warn, useDetails } from "../../shared/ui";
+import { Blank, Digits, Glyph, ModuleFrame, Pictogram, Today, Warn, useDetails, readingRow, reportTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconNumeric, NUMERIC_PICT } from "./icons";
 import "./NumericModule.css";
@@ -70,15 +70,11 @@ export function NumericModule({ entity: e, history, footprint = "standard", defa
       pict={pict}
       read={read}
       meta={meta}
-      lead={glyph}
-      row={(
-        <ModuleRow className="fd-nm-row">
-          {glyph}
-          <Today summary={today?.short} label={label} tone="neutral" samples={today?.samples} currentHour={history?.currentHour} />
-        </ModuleRow>
+      {...readingRow(glyph,
+        <Today summary={today?.short} label={label} tone="neutral" samples={today?.samples} currentHour={history?.currentHour} />
       )}
       // When first, then what it is and the limits it warns past.
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: [numericFact(e), numericLimitFact(e)].filter(Boolean).join(" · ") }}
+      facts={{ start: reportTime(e), end: [numericFact(e), numericLimitFact(e)].filter(Boolean).join(" · ") }}
     >
       {history && today && (
         <Today

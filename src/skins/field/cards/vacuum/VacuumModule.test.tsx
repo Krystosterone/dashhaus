@@ -21,6 +21,7 @@ describe("VacuumModule", () => {
     const { container, keys, handlers: h } = draw("cleaning");
     expect(container.querySelector(".fd-read")?.textContent).toContain("RUN");
     expect(keys.map((k) => k.textContent)).toEqual(["Pause", "Return"]);
+    expect(keys[1].getAttribute("aria-label")).toContain("Return");
     expect(keys[0].querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
     for (const key of keys) fireEvent.click(key);
     expect(h.onPause).toHaveBeenCalledOnce();

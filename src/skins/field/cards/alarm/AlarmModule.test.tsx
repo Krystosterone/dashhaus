@@ -29,8 +29,8 @@ describe("AlarmModule", () => {
     expect(read(container)).toBe("OFF");
     expect(meta(container)).toBe("DisarmedSince 07:02");
     const bank = container.querySelector(".fd-module .fd-al-bank")!;
-    expect([...bank.querySelectorAll(".fd-key")].map((k) => k.getAttribute("aria-label"))).toEqual(["Disarm", "Arm home", "Arm away", "Arm night"]);
-    expect(bank.querySelector('[aria-pressed="true"]')?.getAttribute("aria-label")).toBe("Disarm");
+    expect([...bank.querySelectorAll(".fd-key")].map((k) => k.getAttribute("aria-label"))).toEqual(["Off, disarm", "Arm home", "Arm away", "Arm night"]);
+    expect(bank.querySelector('[aria-pressed="true"]')?.getAttribute("aria-label")).toBe("Off, disarm");
   });
 
   it("says ON and the mode while armed, its LED lit and the mode chosen", () => {

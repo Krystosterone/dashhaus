@@ -5,8 +5,8 @@ import { batteryAdvice, batteryText, isLowBattery } from "@dashhaus/core/entitie
 import { JAMMED_MEANING, LOCK_WAITING, LOCK_WORD, lockAskAction, lockAskDetail, lockAsksHint, lockCodeFor, lockQuestion } from "@dashhaus/core/entities/lock/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { useGuardedAction } from "@dashhaus/core/primitives";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
-import { Blank, Confirm, Key, Keypad, ModuleFrame, Pictogram, Warn, useDetails, KeyGroup, Word } from "../../shared/ui";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { Blank, Confirm, Key, Keypad, ModuleFrame, primaryKey, Pictogram, Warn, useDetails, KeyGroup, Word, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconDoor, IconLock, LOCK_PICT } from "./icons";
 import "./LockModule.css";
@@ -86,24 +86,22 @@ export function LockModule({ entity: e, footprint = "standard", onLock, onUnlock
 
   const verb = locked ? "Unlock" : jammed ? "Lock again" : moving ? undefined : "Lock";
   const icon = <IconLock open={!unav && !locked && e.state !== "locking"} alert={jammed} />;
-  const key = (wide: boolean) => (
+  const key = primaryKey(
     <Key
       label={unav ? `${e.name}, unavailable` : moving ? `${e.name}, ${word.toLowerCase()}` : ro ? `${e.name}, ${word.toLowerCase()}` : locked ? `Unlock ${e.name}: asks first` : jammed ? `${verb}, ${e.name}` : `Lock ${e.name}`}
       led={!unav && locked}
       unavailable={unav || moving || ro}
       onPress={press}
       onHold={openPanel}
-      wide={wide}
-      caption={wide && verb && !unav && !ro ? verb : undefined}
+      caption={verb && !unav && !ro ? verb : undefined}
     >
       {icon}
     </Key>
   );
 
   const canOpen = e.supportsOpen && !!onOpenDoor && !ro && !unav && !moving && e.state !== "open";
-  const openKey = <Key label={`Open ${e.name}: asks first`} wide caption="Open door" onPress={() => guard.ask("open")}><IconDoor /></Key>;
+  const openKey = <Key label={`Open door, ${e.name}: asks first`} wide caption="Open door" onPress={() => guard.ask("open")}><IconDoor /></Key>;
   const needsCode = guard.code || pending === "lock";
-  const changed = lastChangedFact(e.lastChanged, e.changedBy);
 
   return (
     <ModuleFrame
@@ -117,13 +115,13 @@ export function LockModule({ entity: e, footprint = "standard", onLock, onUnlock
       warning={footprint === "compact" ? warning : battery}
       alert={level === "urgent" ? { level, what: "Jammed", startedAt: undefined } : undefined}
       panelFocus={pending ? "content" : undefined}
-      facts={pending ? undefined : { start: unav ? lastSeenFact(e.lastSeen) : changed, end: <>{ro ? "View only" : e.codeFormat ? "Code to unlock" : "No code"}{e.battery != null && !unav ? ` · ${batteryText(e.battery)}` : ""}</> }}
+      facts={pending ? undefined : { start: changeTime(e), end: <>{ro ? "View only" : e.codeFormat ? "Code to unlock" : "No code"}{e.battery != null && !unav ? ` · ${batteryText(e.battery)}` : ""}</> }}
       details={{ ...details, openDetails: openPanel }}
       pict={pict}
       read={read}
       meta={meta}
-      lead={key(false)}
-      row={key(true)}
+      lead={key.lead}
+      row={key.wide}
     >
       {pending ? (needsCode
         ? <Keypad key={pending} prompt={`Code to ${lockCodeFor(pending)}`} text={e.codeFormat === "text"} onSubmit={guard.submit} onCancel={guard.close} />
@@ -139,11 +137,11 @@ export function LockModule({ entity: e, footprint = "standard", onLock, onUnlock
             <div className="fd-block">
               {/* Jammed, Lock again is the one key for securing the door: Open door steps out of its row, to a group of its own. */}
               <KeyGroup legend="Lock" columns={canOpen && !jammed ? 2 : 1}>
-                {key(true)}
+                {key.wide}
                 {canOpen && !jammed && openKey}
               </KeyGroup>
-              <p className="fd-hint">{jammed ? "The bolt stopped part way: lock again, or check the door." : moving ? `${LOCK_WAITING}.`
-                : locked ? lockAsksHint(true, canOpen) : ["Locking takes one press.", lockAsksHint(false, canOpen)].filter(Boolean).join(" ")}</p>
+              {!unav && <p className="fd-hint">{jammed ? "The bolt stopped part way: lock again, or check the door." : moving ? `${LOCK_WAITING}.`
+                : locked ? lockAsksHint(true, canOpen) : ["Locking takes one press.", lockAsksHint(false, canOpen)].filter(Boolean).join(" ")}</p>}
             </div>
           )}
           {!ro && canOpen && jammed && (

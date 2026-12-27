@@ -1,3 +1,4 @@
+import { FootprintPair } from "../../stories/FootprintPair";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { OwletModule } from "./OwletModule";
@@ -135,9 +136,7 @@ export const Sizes: Story = {
 export const Footprints: Story = {
   parameters: { layout: "padded", controls: { include: ["owlet", "width"] } },
   render: ({ owlet, width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {(["compact", "standard"] as const).map((footprint) => <StoryOwlet key={footprint} owlet={owlet} footprint={footprint} />)}
-    </div>
+    <FootprintPair width={width}>{(footprint) => <StoryOwlet owlet={owlet} footprint={footprint} />}</FootprintPair>
   ),
 };
 

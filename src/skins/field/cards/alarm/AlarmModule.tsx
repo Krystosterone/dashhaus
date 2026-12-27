@@ -8,9 +8,9 @@ import { fmtAgo } from "@dashhaus/core/entities/format";
 import { useDelayLeft } from "@dashhaus/core/hooks";
 import { useNow } from "@dashhaus/core/hooks";
 import { useGuardedAction } from "@dashhaus/core/primitives";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, Pictogram, Today, Warn, WarnWords, useDetails, ModuleRow } from "../../shared/ui";
+import { Blank, Digits, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, primaryKey, Pictogram, Today, Warn, WarnWords, useDetails, ModuleRow, readingRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconMode, IconShield, SHIELD_PICT } from "./icons";
 import "./AlarmModule.css";
@@ -109,29 +109,26 @@ export function AlarmModule({ entity: e, footprint = "standard", history, onArm,
   const shield = <IconShield kind={!unav && (e.state === "pending" || e.state === "triggered") ? "alert" : on ? "armed" : "off"} />;
 
   // The one key: what pressing it does, from the state. Disarmed with more than one mode, Arm opens the panel's mode keys.
-  const key = (wide: boolean) => {
-    const only = e.modes.length === 1 ? e.modes[0] : undefined;
-    const press = e.state === "disarmed"
-      ? (only ? { does: `Arm ${MODE_LABEL[only].toLowerCase()}`, label: `Arm ${e.name}, ${MODE_LABEL[only].toLowerCase()}`, run: () => act({ kind: "arm", mode: only }) }
-        : e.modes.length ? { does: "Arm", label: `Arm ${e.name}: choose a mode`, run: openPanel } : undefined)
-      : e.state === "arming" ? { does: "Cancel", label: `Cancel arming ${e.name}`, run: () => act({ kind: "disarm" }) }
-      : e.state === "disarming" ? undefined
-      : { does: "Disarm", label: `Disarm ${e.name}`, run: () => act({ kind: "disarm" }) };
-    const flat = unav || !press;
-    return (
-      <Key
-        label={unav ? `${e.name}, unavailable` : press ? press.label : `${e.name}, ${word.toLowerCase()}`}
-        led={on}
-        unavailable={flat}
-        onPress={press?.run ?? (() => {})}
-        onHold={details.openDetails}
-        wide={wide}
-        caption={wide && press && !unav ? press.does : undefined}
-      >
-        {shield}
-      </Key>
-    );
-  };
+  const only = e.modes.length === 1 ? e.modes[0] : undefined;
+  const press = e.state === "disarmed"
+    ? (only ? { does: `Arm ${MODE_LABEL[only].toLowerCase()}`, label: `Arm ${e.name}, ${MODE_LABEL[only].toLowerCase()}`, run: () => act({ kind: "arm", mode: only }) }
+      : e.modes.length ? { does: "Arm", label: `Arm ${e.name}: choose a mode`, run: openPanel } : undefined)
+    : e.state === "arming" ? { does: "Cancel", label: `Cancel arming ${e.name}`, run: () => act({ kind: "disarm" }) }
+    : e.state === "disarming" ? undefined
+    : { does: "Disarm", label: `Disarm ${e.name}`, run: () => act({ kind: "disarm" }) };
+  const flat = unav || !press;
+  const key = primaryKey(
+    <Key
+      label={unav ? `${e.name}, unavailable` : press ? press.label : `${e.name}, ${word.toLowerCase()}`}
+      led={on}
+      unavailable={flat}
+      onPress={press?.run ?? (() => {})}
+      onHold={details.openDetails}
+      caption={press && !unav ? press.does : undefined}
+    >
+      {shield}
+    </Key>
+  );
 
   const choices = modeChoices(e.modes, current);
   // Off and each mode, the current one chosen. Captions where every one fits, glyphs below; where even the glyphs
@@ -139,7 +136,7 @@ export function AlarmModule({ entity: e, footprint = "standard", history, onArm,
   const bank = (where: "m" | "p") => (
     <KeyGroup className="fd-al-bank" label={`${e.name} mode`} data-n={choices.length} data-where={where}>
       {choices.map((m) => (
-        <Key key={m} label={m === "off" ? "Disarm" : `Arm ${MODE_LABEL[m].toLowerCase()}`} chosen={m === current} onPress={() => pick(m)} onHold={where === "m" ? details.openDetails : undefined} wide caption={MODE_LABEL[m]}>
+        <Key key={m} label={m === "off" ? "Off, disarm" : `Arm ${MODE_LABEL[m].toLowerCase()}`} chosen={m === current} onPress={() => pick(m)} onHold={where === "m" ? details.openDetails : undefined} wide caption={MODE_LABEL[m]}>
           <IconMode mode={m} />
         </Key>
       ))}
@@ -148,17 +145,12 @@ export function AlarmModule({ entity: e, footprint = "standard", history, onArm,
 
   const glyph = <Glyph unavailable={unav}>{shield}</Glyph>;
   const today = history && (unav ? "Unavailable" : todaySummary("armed", history.armedMinutes));
-  const row = ro ? (
-    <ModuleRow className="fd-al-row">
-      {glyph}
-      <Today summary={today} label="Armed by hour today." tone="neutral" samples={history?.samples} currentHour={history?.currentHour} />
-    </ModuleRow>
-  ) : steady && !unav ? (
-    <ModuleRow className="fd-al-row" solo data-n={choices.length}>
+  const row = steady && !unav ? (
+    <ModuleRow solo data-n={choices.length}>
       {bank("m")}
-      <div className="fd-al-alt">{key(true)}</div>
+      <div className="fd-al-alt">{key.wide}</div>
     </ModuleRow>
-  ) : key(true);
+  ) : key.wide;
 
   return (
     <ModuleFrame
@@ -176,15 +168,16 @@ export function AlarmModule({ entity: e, footprint = "standard", history, onArm,
         : level === "urgent" ? { level, what: warning!, startedAt: e.changedAt } : undefined}
       panelFocus={pending ? "content" : undefined}
       facts={pending ? undefined : {
-        start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged, e.changedBy),
+        start: changeTime(e),
         end: ro ? "View only" : !e.codeFormat ? "No code" : e.codeArmRequired ?? true ? "Code to arm and disarm" : "Code to disarm",
       }}
       details={{ ...details, openDetails: openPanel }}
       pict={pict}
       read={read}
       meta={meta}
-      lead={ro ? glyph : key(false)}
-      row={row}
+      {...(ro ? readingRow(glyph,
+        <Today summary={today} label="Armed by hour today." tone="neutral" samples={history?.samples} currentHour={history?.currentHour} />
+      ) : { lead: key.lead, row })}
     >
       {pending ? (<>
         {/* Arming with something open: the warning stays while the code is entered, the moment it matters. */}
@@ -199,7 +192,7 @@ export function AlarmModule({ entity: e, footprint = "standard", history, onArm,
           onCancel={guard.close}
         />
       </>) : (
-        <AlarmDetails e={e} ro={ro} history={history} today={today} control={ro ? null : steady && !unav ? bank("p") : key(true)} />
+        <AlarmDetails e={e} ro={ro} history={history} today={today} control={ro ? null : steady && !unav ? bank("p") : key.wide} />
       )}
     </ModuleFrame>
   );

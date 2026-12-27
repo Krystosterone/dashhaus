@@ -141,8 +141,14 @@ describe("the screen speaks in fixed places", () => {
 describe("footprint: height from the footprint, never from state or the viewport", () => {
   it("each footprint fixes the module's height", () => {
     const c = css(`${SKIN}/shared/module.css`);
-    expect(c).toMatch(/\.fd-module\[data-footprint="standard"\]\s*\{[^}]*height: 160px/);
-    expect(c).toMatch(/\.fd-module\[data-footprint="compact"\]\s*\{[^}]*height: 64px/);
+    expect(c).toMatch(/\.fd-module\[data-footprint="standard"\]\s*\{[^}]*height: var\(--fd-standard-height\)/);
+    expect(c).toMatch(/\.fd-module\[data-footprint="compact"\]\s*\{[^}]*height: var\(--fd-compact-height\)/);
+    const tokens = css(`${SKIN}/styles/tokens.css`);
+    expect(tokens).toContain("--fd-standard-height: 160px");
+    expect(tokens).toContain("--fd-compact-height: 64px");
+    expect(tokens).toContain("--fd-control-size: 44px");
+    expect(tokens).toContain("--fd-row-gap: 12px");
+    expect(c).not.toMatch(/\b44px\b/);
   });
 
   // The detail panel is a dialog, not a card: it sizes to the screen and becomes a bottom sheet on phones.

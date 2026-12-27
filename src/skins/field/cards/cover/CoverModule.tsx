@@ -5,9 +5,9 @@ import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskOpens, coverAskPositi
 import { COVER_ASKS_HINT, LEFT_OPEN_WORD, SLAT_ENDS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText, positionText } from "@dashhaus/core/entities/cover/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { guardedOutcome, useGuardedAction } from "@dashhaus/core/primitives";
-import { Blank, Confirm, Digits, Fader, Key, ModuleFrame, Pictogram, Today, Warn, WarnWords, useDetails, KeyGroup, ModuleRow, Channel } from "../../shared/ui";
+import { Blank, Confirm, Digits, Fader, Key, ModuleFrame, Pictogram, Today, Warn, WarnWords, useDetails, KeyGroup, controlRow, Channel, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconCover, IconDown, IconStop, IconUp, SLATS, WINDOW } from "./icons";
 import "./CoverModule.css";
@@ -131,41 +131,33 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
   const press = stopping ? onStopCover : asks ? () => { if (!adrift) ask(toward); } : open ? onCloseCover : onOpenCover;
   // The key says what pressing it does; its LED says it's open, and the screen says where it is.
   const verb = stopping ? "Stop" : open ? "Close" : "Open";
-  const key = (wide: boolean) => (
+  const position = controlRow(
     <Key
       label={unav ? `${e.name}, unavailable` : adrift ? `${e.name}, ${word.toLowerCase()}` : `${verb} ${e.name}${asks && !stopping ? ": asks first" : ""}`}
       led={open}
       unavailable={unav || adrift}
       onPress={press}
       onHold={openPanel}
-      wide={wide}
-      caption={wide && !unav && !adrift ? verb : undefined}
+      caption={!unav && !adrift ? verb : undefined}
     >
       {stopping ? <IconStop /> : <IconCover kind={e.deviceClass} open={open} />}
-    </Key>
-  );
-  // The key and the position fader, the same in the module and the panel. Without a position to set, the key spans the row
-  // with what it does.
-  const controls = (where: "m" | "p") => (
-    <ModuleRow className="fd-cv-row" solo={!settable}>
-      {key(!settable)}
-      {settable && (
-        <Fader
-          id={`${uid}-${where}`}
-          label={`${e.name} position${asks ? ": asks first" : ""}`}
-          legend={moving ? word : "Position"}
-          value={shown}
-          min={0}
-          max={100}
-          lit={open}
-          disabled={asks && (adrift || pending != null)}
-          valueText={positionText(shown)}
-          snap={snap}
-          onChange={draftTo}
-          onCommit={asks ? askTo : setTo}
-        />
-      )}
-    </ModuleRow>
+    </Key>,
+    (where) => settable && (
+      <Fader
+        id={`${uid}-${where}`}
+        label={`${e.name} position${asks ? ": asks first" : ""}`}
+        legend={moving ? word : "Position"}
+        value={shown}
+        min={0}
+        max={100}
+        lit={open}
+        disabled={asks && (adrift || pending != null)}
+        valueText={positionText(shown)}
+        snap={snap}
+        onChange={draftTo}
+        onCommit={asks ? askTo : setTo}
+      />
+    ),
   );
 
   // The panel's content: the screen, with a blind's slats on its second channel; the controls; quick positions, or
@@ -259,12 +251,12 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
       pict={pict}
       read={read}
       meta={meta}
-      lead={key(false)}
+      lead={position.lead}
       // While the question stands it is the panel's one control: the key, the fader and the facts make way for it.
-      row={controls("m")}
-      controls={pending ? undefined : controls}
+      row={position.controls("m")}
+      controls={pending ? undefined : position.controls}
       aside={aside}
-      facts={pending ? undefined : { start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: unav ? CLASS_LABEL[e.deviceClass] : `${CLASS_LABEL[e.deviceClass]} · ${[withPos ? "position" : "open / close", slats ? "tilt" : null].filter(Boolean).join(", ")}` }}
+      facts={pending ? undefined : { start: changeTime(e), end: unav ? CLASS_LABEL[e.deviceClass] : `${CLASS_LABEL[e.deviceClass]} · ${[withPos ? "position" : "open / close", slats ? "tilt" : null].filter(Boolean).join(", ")}` }}
     >
       {pending ? (
         <Confirm key={guard.pendingKey}

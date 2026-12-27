@@ -133,11 +133,11 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     const label = labelOf(action);
     if (asks && when) {
       const ifAsks = card.whenExpr(when);
-      return `    <Key key="${action}" label={\`${label} \${e.name}\${${ifAsks} ? ": asks first" : ""}\`} unavailable={unav} onPress={() => (${ifAsks} ? ask("${keyOf(action)}") : void guard.attempt("${keyOf(action)}"))} onHold={${hold}} wide={wide} caption={wide && !unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
+      return `    <Key key="${action}" label={\`${label} \${e.name}\${${ifAsks} ? ": asks first" : ""}\`} unavailable={unav} onPress={() => (${ifAsks} ? ask("${keyOf(action)}") : void guard.attempt("${keyOf(action)}"))} onHold={${hold}} wide caption={!unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
     }
-    if (action === "onToggle" && toggle) return `    <Key key="${action}" label={unav ? \`\${e.name}, unavailable\` : e.name} pressed={on} unavailable={unav} onPress={() => ${action}?.()} onHold={${hold}} wide={wide} caption={wide && !unav ? (on ? "On" : "Off") : undefined}><Icon${Name} /></Key>,`;
-    if (asks || takes === "code") return `    <Key key="${action}" label={\`${label} \${e.name}${asks ? ": asks first" : ""}\`} unavailable={unav} onPress={() => ${asks ? "ask" : "attempt"}("${keyOf(action)}")} onHold={${hold}} wide={wide} caption={wide && !unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
-    return `    <Key key="${action}" label={\`${label} \${e.name}\`} unavailable={unav} onPress={() => ${action}?.()} onHold={${hold}} wide={wide} caption={wide && !unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
+    if (action === "onToggle" && toggle) return `    <Key key="${action}" label={unav ? \`\${e.name}, unavailable\` : e.name} pressed={on} unavailable={unav} onPress={() => ${action}?.()} onHold={${hold}} wide caption={!unav ? (on ? "On" : "Off") : undefined}><Icon${Name} /></Key>,`;
+    if (asks || takes === "code") return `    <Key key="${action}" label={\`${label} \${e.name}${asks ? ": asks first" : ""}\`} unavailable={unav} onPress={() => ${asks ? "ask" : "attempt"}("${keyOf(action)}")} onHold={${hold}} wide caption={!unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
+    return `    <Key key="${action}" label={\`${label} \${e.name}\`} unavailable={unav} onPress={() => ${action}?.()} onHold={${hold}} wide caption={!unav ? "${label}" : undefined}><Icon${Name} /></Key>,`;
   });
   const askedKeys = asked.map(({ action }) => `"${keyOf(action)}"`);
   // What the guard holds: a press's key, or a level that asks with the value it would be set to.
@@ -145,6 +145,7 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
   const codeKeys = asked.filter(({ takes }) => takes === "code").map(({ action }) => `"${keyOf(action)}"`);
   const since = has("lastChanged") ? "sinceFact(e.lastChanged)" : "undefined";
   const small = smallPrint(has);
+  const timePart = has("lastUpdated") ? "reportTime" : "changeTime";
   // Today's summary in words, where the history counts the minutes in a state (`onMinutes`): "On 2h 36m", "Not on today".
   const minutesIn = domain.minutes;
   /** Today's meter at an indent, or nothing for a domain without history. */
@@ -179,7 +180,7 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     return `<Fader id={${id}} label={\`\${e.name} ${fieldWords(field).toLowerCase()}${asks ? `\${levels.${field}.asks ? ": asks first" : ""}` : ""}\`} legend="${fieldWords(field)}" value={unav ? undefined : ${at}} min={${bound(min)}} max={${bound(max)}} lit={${toggle ? "on" : "!unav"}} ${set} />`;
   };
   // The first level beside the one key, in the module's row and again in the panel; with more keys, in the panel.
-  const [rowLevel, ...panelLevels] = pressed.length <= 1 ? values.levels : [undefined, ...values.levels];
+  const [rowLevel, ...panelLevels] = pressed.length === 1 ? values.levels : [undefined, ...values.levels];
   const choiceKeys = ({ action, field, options }) => {
     const list = Array.isArray(options) ? `([${options.map((o) => `"${o}"`).join(", ")}] as const)` : `(e.${options.field} ?? [])`;
     const group = [
@@ -206,7 +207,15 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     if (choice) return Array.isArray(choice.options) ? `value: ${choice.options.map((o) => `"${o}"`).join(" | ")}` : "value: string";
     return "value: boolean";
   };
-  const valueParts = [values.choices.length && "choices", (rowLevel || panelLevels.length) && "Fader", rowLevel && "ModuleRow"].filter(Boolean);
+  // A level-only entity has no key to clone. Its flat glyph opens no action and Details carries its levels.
+  const bank = pressed.length > 1;
+  const single = pressed.length === 1;
+  const grouped = bank || values.choices.length || values.switches.length;
+  const valueParts = [
+    values.choices.length && "choices", (rowLevel || panelLevels.length) && "Fader",
+    single ? "controlRow" : bank ? "primaryKey" : "Glyph, readingRow",
+    (grouped || single) && "Key", grouped && "KeyGroup",
+  ].filter(Boolean);
 
   // A control's presses, in its stories and from its hook's actions. A demo that names a handler its own way leaves
   // that key unpressed.
@@ -225,12 +234,12 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     // Since when it has been as it is, on the screen and in the panel's facts, where the entity says.
     __meta__: toggle ? (has("lastChanged") ? "e.lastChanged ? [sinceFact(e.lastChanged)] : undefined" : "undefined") : `[words(e.state), ${since}]`,
     // The panel's small print: when first, then what the device is where the entity says (spec/cards.md).
-    __factsStart__: small.start,
+    __timePart__: timePart,
+    __factsStart__: `${timePart}(e)`,
     __factsEnd__: small.end ? `, end: ${small.end}` : "",
     __batteryImport__: small.battery ? `\nimport { batteryText } from "${packageSpecifier("core", "entities/battery")}";` : "",
     // The facts' words, from core: what this module prints, and a control's since when on its screen.
-    __factsImport__: [...new Set([...small.facts, ...(has("lastChanged") ? ["sinceFact"] : [])])].sort().join(", "),
-    __readingFactsImport__: [...small.facts].sort().join(", "),
+    __factsImport__: has("lastChanged") ? "lastSeenFact, sinceFact" : "lastSeenFact",
     // Today's meter, from the history's hourly samples where it has them; dark until the author wires it otherwise.
     __samplesProp__: domain.samples ? "samples={history?.samples}" : "",
     __historyType__: history ? `, ${Name}History` : "",
@@ -244,11 +253,12 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     __todaySummaryImport__: minutesIn ? `\nimport { todaySummary } from "${packageSpecifier("core", "entities/today")}";` : "",
     __todayBlock__: today,
     __readingToday__: history ? "{today}" : "",
+    __companion__: history ? ", today" : "",
     __readingTodayConst__: history ? ["  const today = (", todayAt("    "), "  );"].join("\n") : "",
     __onConst__: toggle ? '  const on = e.state === "on";' : "",
     __lit__: toggle ? "on" : "!unav",
     __read__: toggle ? 'on ? "ON" : "OFF"' : "<Blank label={words(e.state)} />",
-    __keys__: keyLines.join("\n"),
+    __keys__: pressed.length ? ["  const keys = [", ...keyLines, "  ];"].join("\n") : "",
     __actionProps__: pressed.map(({ action, takes, asks }) => `  /** ${asks ? "Asks first: the panel's question, or its keypad where the entity wants a code. Never one press." : takes === "code" ? "A press does it, asking for the code where the entity wants one." : "A press does it."} */\n  ${action}?: (${takes === "code" ? "code?: string" : ""}) => ${asks || takes === "code" ? "GuardedResult" : "void"};`).join("\n"),
     __actionArgs__: [...pressed.map(({ action }) => action), ...drawnValues].map((action) => `, ${action}`).join(""),
     __partsImport__: guards ? `Confirm, ${codeWord ? "Keypad, " : ""}` : "",
@@ -257,17 +267,15 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
     __reactImport__: rowLevel || panelLevels.length ? `import { ${askLevels.length ? "useId, useState" : "useId"} } from "react";` : "",
     __uidConst__: rowLevel || panelLevels.length ? "  const uid = useId();" : "",
     __controlsConst__: rowLevel ? [
-      `  // The key and its ${fieldWords(rowLevel.field).toLowerCase()} fader, the same in the module and the panel. Unavailable, the fader goes and the key`,
-      "  // spans the row, as every field control's does.",
-      "  const controls = (where: \"m\" | \"p\") => (",
-      `    <ModuleRow className="fd-${code}-row" solo={unav}>`,
-      "      {keys(unav)[0]}",
-      `      {!unav && ${fader(rowLevel, "`${uid}-${where}`")}}`,
-      "    </ModuleRow>",
-      "  );",
-    ].join("\n") : "",
-    __rowProp__: rowLevel ? "controls={controls}" : "row={<KeyGroup label={e.name}>{keys(true)}</KeyGroup>}",
-    __panelKeys__: [rowLevel ? "" : '      <KeyGroup legend="__Label__">{keys(true)}</KeyGroup>',
+      "  const controls = controlRow(keys[0], (where) => !unav && (",
+      `    ${fader(rowLevel, "`${uid}-${where}`")}`,
+      "  ));",
+    ].join("\n") : single ? "  const controls = controlRow(keys[0]);" : "",
+    __rowProp__: single
+      ? guards ? 'lead={controls.lead} row={controls.controls("m")} controls={guard.pending ? undefined : controls.controls}' : "{...controls}"
+      : bank ? 'lead={primaryKey(keys[0]).lead}\n      row={<KeyGroup label={e.name}>{keys}</KeyGroup>}'
+      : `{...readingRow(<Glyph unavailable={unav}><Icon${Name} /></Glyph>)}`,
+    __panelKeys__: [bank ? '      <KeyGroup legend="__Label__">{keys}</KeyGroup>' : "",
       // What asks first, said once in the panel while no question stands, in core's words (spec/cards.md → What every card says).
       asked.some(({ asks }) => asks) || askLevels.length ? "      {!unav && hint && <p className=\"fd-hint\">{hint}</p>}" : ""].filter(Boolean).join("\n"),
     __valueBlocks__: valueBlocks,
