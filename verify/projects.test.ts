@@ -13,7 +13,7 @@ const read = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8")
 const packages = ["core", "deploy", "fake-home-assistant"];
 
 /** A Vitest project as the root config writes it. */
-type Project = { test?: { name?: string; include?: string[]; exclude?: string[]; environment?: string; testTimeout?: number } };
+type Project = { test?: { name?: string; include?: string[]; environment?: string; testTimeout?: number } };
 
 const project = (name: string) => (projects as Project[]).find((entry) => entry.test?.name === name)?.test;
 
@@ -52,9 +52,10 @@ describe("workspace projects", () => {
       "verify/connected-controls.test.tsx",
       "docs/examples/**/*.test.{ts,tsx}",
     ]);
-    expect(project("checks")?.include, "the other repo checks read the repo, no DOM").toEqual(["verify/**/*.test.{ts,tsx}"]);
-    expect((projects as Project[]).find((entry) => entry.test?.name === "checks")?.test?.exclude, "the checks that need a DOM run with the app, once")
-      .toEqual(project("root")?.include?.filter((path) => path.startsWith("verify/")));
+    expect(project("checks")?.include, "the other repo checks read the repo, no DOM; the ones that need it run with the app, once").toEqual([
+      "verify/**/*.test.{ts,tsx}",
+      ...(project("root")?.include ?? []).filter((path) => path.startsWith("verify/")).map((path) => `!${path}`),
+    ]);
     expect(project("generators")?.include, "the generators are Node-only, in their own project").toEqual(["scripts/*/*.test.ts"]);
     // jsdom loads once per worker, not once per file; the generators spawn the repo's tools and keep plain forks.
     expect(Object.fromEntries((projects as { test: { name: string; pool?: string } }[]).map(({ test }) => [test.name, test.pool]))).toEqual({

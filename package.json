@@ -37,7 +37,7 @@
     "test:generators": "vitest run --config config/vitest.config.ts scripts",
     "test-storybook": "storybook build --test --quiet && node scripts/test-storybook.js",
     "perf:collect": "node scripts/perf/collect.js",
-    "check": "npm run typecheck && npm run lint && npm run test",
+    "check": "npm run typecheck && npm run lint && node scripts/check-tests.js",
     "new-card": "node scripts/new-card/index.js",
     "new-skin": "node scripts/new-skin/index.js",
     "domains": "node scripts/domains.js",

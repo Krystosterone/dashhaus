@@ -20,6 +20,8 @@
  * (4.7×) on another, which timed out the slowest files (guarded-actions, the lovelace contract) though they pass in
  * under a second to two locally. The deadline is a slow-runner allowance, not a performance target; a check that
  * packs the workspace sets its own.
+ *
+ * No project sets `exclude`: it would replace the command line's `--exclude`, which `npm run check` leaves suites out with.
  */
 /**
  * The repo checks that need a DOM, run with the app: the tokens load the custom-element entry, and the cross-skin checks
@@ -36,7 +38,7 @@ const project = (name: string, include: string[], environment: "jsdom" | "node" 
 
 export const projects = [
   project("root", ["src/**/*.test.{ts,tsx}", ...DOM_CHECKS, "docs/examples/**/*.test.{ts,tsx}"]),
-  project("checks", ["verify/**/*.test.{ts,tsx}"], "node", { exclude: DOM_CHECKS }),
+  project("checks", ["verify/**/*.test.{ts,tsx}", ...DOM_CHECKS.map((file) => `!${file}`)], "node"),
   project("generators", ["scripts/*/*.test.ts"], "node", { pool: "forks" }),
   project("core", ["packages/core/src/**/*.test.{ts,tsx}"]),
   project("deploy", ["packages/deploy/src/**/*.test.ts"], "node"),
