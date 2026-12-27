@@ -33,8 +33,8 @@ export function mediaPlayerWord(e: Pick<MediaPlayerEntity, "state" | "stateText"
 export const isPlaying = (e: Pick<MediaPlayerEntity, "state">) => e.state === "playing" || e.state === "buffering";
 
 /**
- * It is active, the accent's "on", the LED and a bright figure: playing, buffering between tracks (so the accent
- * doesn't flicker), or on with nothing to play (a TV showing an input, whose press turns it off, as a light's does).
+ * It is active, Orb's tint, Field's LED and a bright figure: playing, buffering between tracks (so neither
+ * flickers), or on with nothing to play (a TV showing an input, whose press turns it off, as a light's does).
  * Paused, idle, standby, off and an integration's own state rest.
  */
 export const isActive = (e: Pick<MediaPlayerEntity, "state">) => isPlaying(e) || e.state === "on";

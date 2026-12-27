@@ -3,7 +3,8 @@ import type { StorybookConfig } from "@storybook/react-vite";
 // Only Studio's loopback dev server exposes agent tools. Published docs and CI need no component manifest.
 const studio = process.env.DASHHAUS_STUDIO === "1";
 const config: StorybookConfig = {
-  staticDirs: [{ from: "../design", to: "/design" }],
+  // Studio reads each skin's rules from its spec, so both are served where their relative links expect them.
+  staticDirs: [{ from: "../design", to: "/design" }, { from: "../spec", to: "/spec" }],
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
   // The axe gate is the test runner's own pass over axe-playwright (.storybook/test-runner.ts), so the a11y addon
   // would only add its panel and a 650 kB axe bundle to every build.

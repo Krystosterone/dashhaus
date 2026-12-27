@@ -3,6 +3,7 @@ import { canvasStories, decisions, reviewTasks } from "./studio.js";
 import { catalog, storyUrl } from "./catalog.js";
 import { overlay } from "./overlay.js";
 import { inspectDesign } from "./geometry.js";
+import { withRules } from "./rules.js";
 
 const get = selector => document.querySelector(selector);
 const settings = get("form");
@@ -22,14 +23,18 @@ const descriptions = {
   pattern:"Outlines mark elements using this pattern.",
   surfaces:"Labels distinguish raised surfaces, insets and flat surfaces."
 };
-const json = async path => {
+const load = async path => {
   const response = await fetch(path);
   if (!response.ok) throw new Error("Cannot load " + path);
-  return response.json();
+  return response;
 };
+const json = async path => (await load(path)).json();
+const text = async path => (await load(path)).text();
 
 async function start() {
-  const [{entries}, patterns, references] = await Promise.all([json("../index.json"), json("patterns.json"), json("references.json")]);
+  const [{entries}, evidence, references, orb, field] = await Promise.all([json("../index.json"), json("patterns.json"), json("references.json"),
+    text("../spec/orb.md"), text("../spec/field.md")]);
+  const patterns = withRules(evidence,{orb,field});
   function restore(field) {
     const value = query.get(field.name);
     if ([...field.options].some(option => option.value === value)) field.value = value;
@@ -226,7 +231,7 @@ async function start() {
       get("#rule").textContent = current.rule;
       get("#why").textContent = current.decision + " · " + current.reference;
       get("#avoid").textContent = "Avoid — " + current.counterexample;
-      get("#spec").href = skin + ".md";
+      get("#spec").href = skin === "orb" ? "../spec/orb.md" : skin + ".md";
     }
     const related = get("#related");
     related.replaceChildren();

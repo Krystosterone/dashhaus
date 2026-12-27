@@ -263,7 +263,7 @@ export function inspectDesign(root, patterns = []) {
       }
     },
 
-    // spec/orb.md → Warning colour: a warning starts on the name's text axis, its marker trailing the words.
+    // ORB-D04 (spec/orb.md): a warning starts on the name's text axis, its marker trailing the words.
     // card.css .hd-warning: centred on them, 5px after.
     "orb-warning-alignment"(rule) {
       for (const warning of drawn(".hd-warning")) {
@@ -286,7 +286,7 @@ export function inspectDesign(root, patterns = []) {
       }
     },
 
-    // spec/orb.md → Warning colour: urgent is drawn apart from advisory by shape: solid, where every other is outlined.
+    // ORB-D04 (spec/orb.md): urgent is drawn apart from advisory by shape: solid, where every other is outlined.
     "orb-warning-shape"(rule) {
       for (const cue of drawn(".hd-alert-cue")) {
         const solid = css(cue.querySelector("circle")).fill !== "none";
@@ -295,7 +295,7 @@ export function inspectDesign(root, patterns = []) {
       }
     },
 
-    // spec/orb.md → Values sit on their control: the value between the buttons, or left of both on the right, 6px apart
+    // ORB-D08 (spec/orb.md): the value between the buttons, or left of both on the right, 6px apart
     // (card.css .hd-step: two columns of the slot's height + 6px; CoverCard.css: gap 6px where no word is left to say).
     "orb-stepper-alignment"(rule) {
       for (const step of drawn(".hd-step")) {
@@ -332,7 +332,7 @@ export function inspectDesign(root, patterns = []) {
       for (const toggle of drawn(".hd-switch")) level(rule, toggle, "the switch", box(toggle).y, box(toggle.closest(".hd-pill")).y);
     },
 
-    // spec/orb.md → A pill says what a press does, Warning colour and Compact cards: a control keeps what to do about it.
+    // ORB-D01, ORB-D04 and ORB-D11 (spec/orb.md): a control keeps what to do about it.
     "orb-action-present"(rule) {
       const groups = [
         [".hd-action", ":scope > button", 1, "a state with an action"],
@@ -383,7 +383,7 @@ export function inspectDesign(root, patterns = []) {
       }
     },
 
-    // spec/orb.md → One UI language: a dashed outline is unavailable, and nothing else.
+    // ORB-D05 (spec/orb.md): a dashed outline is unavailable, and nothing else.
     "orb-unavailable-treatment"(rule) {
       for (const face of drawn(".hd-orb-i, .hd-pic-i, .hd-btn")) {
         const holder = face.parentElement;

@@ -21,7 +21,7 @@ export function __Name__Card({ entity: e, history, variant, footprint, showContr
   const card = useCard("__code__", { variant, footprint, showControl });
   const unav = e.state === "unavailable";
   const on = e.state === "on";
-  // A state: on is the accent, with no glow. "energy" (bloom and glow) is for light, heat or daylight; see the attention-budget skill.
+  // A state: on is the card's tint (--tone), with no glow. "energy" (bloom and glow) is for light, heat or daylight; see the attention-budget skill.
   const colors = paint("state", 0);
   // The control carries the state word; the status line never repeats it.
   const word = unav ? "Unavailable" : on ? "On" : "Off";

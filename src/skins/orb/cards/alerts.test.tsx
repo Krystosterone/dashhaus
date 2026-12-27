@@ -1,5 +1,5 @@
 /**
- * An Orb warning names its card first (spec/orb.md → One palette, Warning colour): every warn marker a card draws
+ * An Orb warning names its card first (spec/orb.md, ORB-D04): every warn marker a card draws
  * (`AlertStatus`, whose cue is `.hd-alert-cue`) is labelled `Warning: <name>: <what>`, or `Alert: <name>: <what>` for an
  * alarm, so a screen reader moving through a page of cards hears whose warning it is before what it says.
  *
@@ -12,7 +12,7 @@
  * (`dashboards/layout.css`) counts a glow and a level apart. A card folder that passes `CardFrame` a `level` is listed
  * here too.
  *
- * And they hold how the level is drawn (spec/orb.md → One palette, Warning colour): urgent apart from advisory by shape,
+ * And they hold how the level is drawn (spec/orb.md, ORB-D04): urgent apart from advisory by shape,
  * never by ink. An urgent card's status-line marker is solid (`data-level="urgent"`), an advisory card draws none solid,
  * and in a compact row whose one cue is its value (no control, or a reading's figures) an urgent warning takes that
  * cue with a trailing solid marker and its spoken label; a control's row keeps its control.

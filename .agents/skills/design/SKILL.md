@@ -6,7 +6,7 @@ description: "Coordinates visual changes and reviews across Dashhaus skins. Use 
 # Design
 
 Read Hard rules and Design review in the full AGENTS.md. Use the specialist skills there.
-Read the skin spec and its design/<skin>.md when available. Identify the primary task and the shared pattern.
+Read the skin spec: it owns the rules, and its IDs (`ORB-D01`) name the decisions. Field's decisions are still in `design/field.md`. Identify the primary task and the shared pattern.
 
 ## Workflow
 

@@ -30,7 +30,7 @@ export interface LockCardProps extends ActionCardProps<LockAction> {
 /**
  * A door lock (one `lock.*`, with its device's battery). Locking is one tap on the orb or the pill. Unlocking never
  * is: a tap on a locked lock opens the sheet on its confirmation, or on the keypad when the lock asks for a code, and
- * a press and hold opens the sheet as on every card. Locked is the accent, as armed is; unlocked is the plain
+ * a press and hold opens the sheet as on every card. Locked takes the security tint, as armed does; unlocked is the plain
  * surface. A jam or a low battery is a warn marker on the status line, never glow; a lock is a state, so it never
  * glows at all. It shows its last change, not a day's history.
  */

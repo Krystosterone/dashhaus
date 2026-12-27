@@ -62,7 +62,7 @@ const ON_OFF = [{ value: "off", label: "Off" }, { value: "on", label: "On" }] as
 
 /**
  * A media player (one `media_player.*`): what is playing, and the one press that plays, pauses or turns it on, gated
- * on what it supports; the pill says which. Playing (or buffering, or on) is the accent; a state, so it never glows. The status line
+ * on what it supports; the pill says which. Playing (or buffering, or on) takes the sound tint; a state, so it never glows. The status line
  * says what is playing, the title first. Featured, it shows the artwork, the title and artist, and how far in, a line
  * and a clock that run on by themselves with no re-render; with nothing it names, one quiet line says so ("Nothing
  * playing", "No title"). The name, or a press and hold, opens the sheet: the same,
@@ -75,9 +75,9 @@ export function MediaPlayerCard({ entity: e, history, variant, footprint, showCo
   const card = useCard("mp", { variant, footprint, showControl, area: e.area });
   const { uid, sheet, featured, area } = card;
   const unav = e.state === "unavailable";
-  // Playing, buffering between tracks, or on with nothing to play: the accent's "on" (spec/cards.md → Media player).
+  // Playing, buffering between tracks, or on with nothing to play: the tinted "on" (spec/cards.md → Media player).
   const active = isActive(e);
-  // A state: being active is the accent, with no glow. A player is not light, heat or daylight (attention-budget skill).
+  // A state: being active is a tint, with no glow. A player is not light, heat or daylight (attention-budget skill).
   const colors = paint("state", 0);
   const word = mediaPlayerWord(e);
 

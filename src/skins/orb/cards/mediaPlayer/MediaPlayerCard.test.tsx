@@ -15,7 +15,7 @@ const statusLine = (container: HTMLElement) => {
 };
 
 describe("MediaPlayerCard", () => {
-  it("is a state: the accent while playing, never a glow", () => {
+  it("is a state: tinted while playing, never a glow", () => {
     const { container } = render(<MediaPlayerCard entity={playing} {...press()} />);
     const card = container.querySelector("article");
     expect(card?.getAttribute("data-role")).toBe("state");
@@ -24,14 +24,14 @@ describe("MediaPlayerCard", () => {
     expect(screen.getByRole("button", { name: /^Kitchen speaker: Playing · Pause/ }).getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("is the accent while on with nothing to play (a TV showing an input), as a light that is on", () => {
+  it("is tinted while on with nothing to play (a TV showing an input), as a light that is on", () => {
     const { container } = render(<MediaPlayerCard entity={MEDIA_PLAYER_SEEDS.on.entity} {...press()} onTurnOff={vi.fn()} />);
     expect(screen.getByRole("button", { name: /^Den TV: On · Turn off/ }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "Turn off Den TV" }).getAttribute("aria-pressed")).toBe("true");
     expect(container.querySelector("article")?.getAttribute("data-state")).toBe("on");
   });
 
-  it("rests while paused: the pill is raised, not the accent", () => {
+  it("rests while paused: the pill is raised, not tinted", () => {
     render(<MediaPlayerCard entity={MEDIA_PLAYER_SEEDS.paused.entity} {...press()} />);
     expect(screen.getByRole("button", { name: /^Living room: Paused · Play/ }).getAttribute("aria-pressed")).toBe("false");
   });

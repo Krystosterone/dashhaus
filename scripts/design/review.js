@@ -6,6 +6,7 @@ import { pinFonts } from "../../docs/scripts/pin-fonts.js";
 import { catalog, storyUrl } from "../../design/catalog.js";
 import { inspectDesign } from "../../design/geometry.js";
 import { mutations } from "./mutations.js";
+import { loadPatterns } from "./patterns.js";
 import { benchmark } from "./benchmark.js";
 import { checkBoard } from "./board.js";
 import { report } from "./report.js";
@@ -35,7 +36,7 @@ export async function load(page, base, story, theme, cardWidth, size) {
 export async function review(browser) {
   const start = Date.now();
   const { entries } = await json("storybook-static/index.json");
-  const patterns = await json("design/patterns.json");
+  const patterns = await loadPatterns();
   const refs = await json("design/references.json");
   const stories = new Set(patterns.flatMap(p => p.examples));
   const snapshots = new Set(stories);

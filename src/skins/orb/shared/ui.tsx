@@ -186,7 +186,7 @@ function AlertCue({ label, level }: { label?: string; level?: Severity }) {
 
 /**
  * A warning behind the warn marker, in warn ink. The marker is drawn by shape, never by a second ink: outlined, and
- * solid for urgent warnings and alarms (spec/orb.md → Warning colour). Its level is the card's (`CardFrame`'s `level`) unless
+ * solid for urgent warnings and alarms (spec/orb.md, ORB-D04). Its level is the card's (`CardFrame`'s `level`) unless
  * given, for a list of warnings each at its own (an owlet sheet's alerts).
  */
 export function AlertStatus({ label, level, children }: { label: string; level?: Severity; children: ReactNode }) {

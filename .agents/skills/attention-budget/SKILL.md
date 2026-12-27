@@ -7,13 +7,13 @@ description: Decide how much attention each card on a dashboard may claim — wh
 
 One dashboard screen, one attention budget. A glanceable dashboard fails when everything glows: if all states look the same, none is seen. This skill is the contract for spending that budget.
 
-The spec wording is `spec/orb.md` → Dashboards → "Composing for a glance"; this skill is its operational form, and the glow hard rule in `AGENTS.md` points here. The contract is the doc plus this skill — there is no separate research note.
+The spec wording is `spec/orb.md` → Dashboards → "Composing for a glance"; this skill is its operational form, and the glow hard rule in `AGENTS.md` points here. The spec owns the rules and wins where this skill's wording differs; there is no separate research note.
 
 ## The Contract
 
 1. **One primary claim per screen.** The hero card owns the full glow. In a one-column section the first glowing card is the primary attention claim — not merely the first card rendered.
 2. **Glow follows semantic urgency, not position.** Later active cards are subordinate by default, but how subordinate is an urgency decision, not a fixed ratio. In a one-column grid, a one-track Lovelace row or a wall's column (each a one-track stack), `layout.css` sets `--glow-damp` as two factors multiplied: position (`--glow-later`, a later glowing cell at `--glow-damp-later`, 0.5) and urgency (`--glow-yield`, every glow in a container that holds an urgent or alarm card anywhere at `--glow-damp-under-alert`, 1). Both are local heuristics, not a law and not an Apple standard; urgency's 1 is a no-op until the scan-task comparison sets it.
-3. **Compact stays quiet.** Compact cards never glow and never bloom; their on-state is the solid accent, the same fill as every other on. `.hd--compact` in `card.css` enforces it; do not re-add density subtraction as a card-by-card rule.
+3. **Compact stays quiet.** Compact cards never glow and never bloom; their on-state is the tint of their function, the same as on every other footprint. `.hd--compact` in `card.css` enforces it; do not re-add density subtraction as a card-by-card rule.
 4. **Urgent and problem states get a marker, not more brightness.** Low battery, a door left open, an alarm: a distinct warn treatment. Never make every active state brighter to express importance.
 5. **Never glow alone.** Every important state has a non-colour cue: text, icon, position, or meaningful state motion. Colour and glow are never the only channel.
 
@@ -26,7 +26,7 @@ The spec wording is `spec/orb.md` → Dashboards → "Composing for a glance"; t
 | Any glowing card in a container with an urgent or alarm card | `--glow-yield` (`--glow-damp-under-alert`, 1 today: no change until the scan-task comparison) |
 | Card with a level (advisory, urgent, alarm), anywhere | Warn marker (status line first, warn colour), or the alarm's fill — never a glow; `data-level` on its article |
 | Urgent against advisory | By shape, never a second ink: the advisory marker outlined, the urgent marker solid; in a compact row whose cue is its value, the urgent warning takes that cue |
-| Compact card, any state | No glow, no bloom; the solid accent for on |
+| Compact card, any state | No glow, no bloom; its function's tint for on |
 | Important state change | Non-colour cue required: text, icon, position, or state motion |
 
 ## Rules

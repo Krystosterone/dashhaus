@@ -17,7 +17,7 @@ const statusLine = (container: HTMLElement) => {
 };
 
 describe("VacuumCard", () => {
-  it("is a state: no glow, and cleaning is the accent", () => {
+  it("is a state: no glow, and cleaning is tinted", () => {
     const { container } = render(<VacuumCard entity={cleaning} {...handlers()} />);
     const card = container.querySelector("article");
     expect(card?.getAttribute("data-role")).toBe("state");
@@ -131,7 +131,7 @@ describe("VacuumCard", () => {
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Docked");
   });
 
-  it("keeps the accent on its way home, its active set (isActive), and rests once it stands", () => {
+  it("keeps the tint on its way home, its active set (isActive), and rests once it stands", () => {
     render(<VacuumCard entity={{ ...cleaning, state: "returning" }} {...handlers()} />);
     expect(screen.getByRole("button", { name: /^Robot vacuum: Returning · Pause/ }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "Pause Robot vacuum" }).getAttribute("aria-pressed")).toBe("true");

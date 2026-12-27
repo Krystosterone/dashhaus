@@ -52,7 +52,7 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
   const moving = isMoving(e);
   const pos = Math.round(openness(e));
   const open = pos > 0 || e.state === "open";
-  // A cover that lets a person in: open is a state (the accent orb, no glow), and reads as a warning.
+  // A cover that lets a person in: open is a state (a tinted orb, no glow), and reads as a warning.
   const access = isAccess(e.deviceClass);
   // Glow is energy flowing: daylight coming in through an open curtain. A garage door lets in no light worth showing.
   const colors = paint(access ? "state" : "energy", unav || access ? 0 : (0.6 * pos) / 100);

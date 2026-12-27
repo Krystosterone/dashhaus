@@ -28,7 +28,7 @@ export interface VacuumCardProps extends CardProps {
 /**
  * A robot vacuum (one `vacuum.*`, its battery its own). One press does what it can now, gated on what it supports: it
  * pauses a vacuum that is moving and starts (or resumes) one that stands, and the pill says which. Its active set,
- * cleaning or on its way home (`isActive`), is the accent; it is a state, so it never glows. An error leads the status
+ * cleaning or on its way home (`isActive`), takes a tint; it is a state, so it never glows. An error leads the status
  * line behind the warn marker with what went wrong, and a low battery away from the dock does too, as advisory
  * (`vacuumSeverity`); never more brightness. The name, or a press and hold, opens the sheet: the dock and locate, its
  * fan speeds, today's cleaning and its battery.
@@ -39,7 +39,7 @@ export function VacuumCard({ entity: e, history, variant, footprint, showControl
   const unav = e.state === "unavailable";
   // Its active set, the one every skin's signal follows: cleaning, or on its way home between a clean and the dock.
   const active = isActive(e);
-  // A state: active is the accent, with no glow. A vacuum is not light, heat or daylight (attention-budget skill).
+  // A state: active is a tint, with no glow. A vacuum is not light, heat or daylight (attention-budget skill).
   const colors = paint("state", 0);
   const word = vacuumWord(e);
 

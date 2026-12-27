@@ -10,7 +10,7 @@ const unlocked: LockEntity = { ...locked, state: "unlocked" };
 afterEach(() => { vi.useRealTimers(); });
 
 describe("LockCard", () => {
-  it("is a state: no glow, locked or not, and the locked orb is the accent", () => {
+  it("is a state: no glow, locked or not, and the locked orb is tinted", () => {
     for (const entity of [locked, unlocked, { ...locked, state: "jammed" as const }]) {
       const { container, unmount } = render(<LockCard entity={entity} onLock={() => {}} onUnlock={() => {}} />);
       const card = container.querySelector("article");

@@ -12,6 +12,7 @@ import { inspectDesign } from "../../design/geometry.js";
 import { storyUrl } from "../../design/catalog.js";
 import { pinFonts } from "../../docs/scripts/pin-fonts.js";
 import { load, settings } from "./review.js";
+import { loadPatterns } from "./patterns.js";
 import { plan } from "./plan.js";
 
 const help = `npm run studio                          Start the local workspace and MCP server
@@ -126,7 +127,7 @@ async function run() {
     if (combined.findings.length || combined.skipped.length) process.exitCode = 1;
     return;
   }
-  const patterns = await json("design/patterns.json");
+  const patterns = await loadPatterns();
   if (command === "impact") {
     if (targets.length !== 1) throw new Error("Choose one shared part.");
     const {impact} = await import("./impact.js");

@@ -177,7 +177,7 @@ One \`__domain__.*\` entity, switched on and off:
 <Ha__Name__Tile entityId="__domain__.bedroom" />
 \`\`\`
 
-- **Switching:** the orb and the pill both toggle it. Both are raised buttons when off and the accent when on (a state: no bloom, no glow).
+- **Switching:** the orb and the pill both toggle it. Both are raised buttons when off and take the card's tint when on (a state: no bloom, no glow).
 - **Status line:** the area. It never says On or Off; that's the pill's word.
 - **Sheet:** press and hold the orb, or tap the name, for today's history.
 

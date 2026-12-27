@@ -17,7 +17,7 @@ const meta = {
         component:
           "One media player (`media_player.*`): a control. What it is doing in words (Playing, Paused, Buffering, Idle, On, Standby, Off, or " +
           "the integration's own), what is playing on the status line, the title first, and one press for what it can do now: Pause while " +
-          "it plays, Play while it doesn't, Turn on while it is off or asleep. Playing, buffering and on are the accent, and it never glows. Featured, the " +
+          "it plays, Play while it doesn't, Turn on while it is off or asleep. Playing, buffering and on share one tint, and it never glows. Featured, the " +
           "artwork, the title and artist, and how far in: a line and a clock that run on by themselves, with no re-render. Tap the name, or " +
           "press and hold the orb, for skip, the volume, mute, the source, turning it off and today's playing; inside Home Assistant, the " +
           "sheet ends with a pill to Home Assistant's own player, for browsing media and grouping (here, none). Same sizes " +
@@ -44,7 +44,7 @@ type Story = StoryObj<typeof meta>;
 export const Playing: Story = {};
 /** Paused part way: the clock holds where it was; the pill plays it. */
 export const Paused: Story = { args: { seed: "paused" } };
-/** Buffering: the verb, never a guessed end. It is on its way to playing, so the accent stays and the pill pauses it. */
+/** Buffering: the verb, never a guessed end. It is on its way to playing, so the tint stays and the pill pauses it. */
 export const Buffering: Story = { args: { seed: "buffering" } };
 /** Muted while it plays: said after what is playing, and as the readout where the volume would be. */
 export const Muted: Story = { args: { seed: "muted" } };

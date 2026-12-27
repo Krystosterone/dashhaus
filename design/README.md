@@ -61,7 +61,9 @@ Browser failures identify the rule, story, selector, observed value and expected
 
 ## Design records
 
-[Orb](orb.md) and [Field](field.md) each have their own priorities. The skin specs own the detailed rules. The decision tables link each rule to [patterns.json](patterns.json). Its selectors connect the visible example with the browser measurements. Card folders identify consumers, including those that show the pattern only in exceptional states.
+[Orb's spec](../spec/orb.md) owns Orb's rules, priorities and trade-offs. A rule tagged with an ID, such as `(ORB-D01)`, is a decision. [patterns.json](patterns.json) holds its evidence and no rule text. Studio and the review report join the two through [rules.js](rules.js). To change a rule, edit the spec. To add one, tag its bullet with the next number and add its pattern. Field still keeps its decisions in [field.md](field.md) and its rule text in `patterns.json` until they move to [its spec](../spec/field.md).
+
+The selectors in `patterns.json` connect the visible example with the browser measurements. Card folders identify consumers, including those that show the pattern only in exceptional states.
 
 [references.json](references.json) records the source revision and review status of each capture. Orb uses the **approved** references. Field captures remain **candidates**. A check writes new captures only to the report directory. Changing a reference is a separate, deliberate review. Keep its reason and counterexample with the pattern. Preserve earlier decisions when the convention changes. A replacement gets a new ID.
 

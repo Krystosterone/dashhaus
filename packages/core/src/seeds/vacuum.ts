@@ -22,7 +22,7 @@ const full = () => ({ ...FULL, fanSpeeds: [...FULL.fanSpeeds] });
 const MORNING: HourSample[] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0.25, 0];
 
 export const VACUUM_SEEDS = {
-  /** Cleaning since 11:20: the accent, and a press pauses it. */
+  /** Cleaning since 11:20: active, and a press pauses it. */
   cleaning: {
     entity: { entityId: "vacuum.downstairs", name: "Robot vacuum", area: "Hall", state: "cleaning", ...full(), fanSpeed: "standard", battery: 72, lastChanged: "11:20" },
     past: MORNING,

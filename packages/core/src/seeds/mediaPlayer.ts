@@ -25,7 +25,7 @@ const full = () => ({ ...FULL, sources: [...SOURCES] });
 const MORNING: HourSample[] = [0, 0, 0, 0, 0, 0, 0, 1, 0.5, 0, 0.75];
 
 export const MEDIA_PLAYER_SEEDS = {
-  /** Playing, with its artwork: the accent, its position ticking, and a press pauses it. It seeks, in its details. */
+  /** Playing, with its artwork: active, its position ticking, and a press pauses it. It seeks, in its details. */
   playing: {
     entity: {
       entityId: "media_player.kitchen", name: "Kitchen speaker", area: "Kitchen", state: "playing", ...full(), supportsSeek: true,
@@ -43,7 +43,7 @@ export const MEDIA_PLAYER_SEEDS = {
     },
     past: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1],
   },
-  /** Buffering the next track: the verb, never a guessed end; it is on its way to playing, so still the accent. */
+  /** Buffering the next track: the verb, never a guessed end; it is on its way to playing, so still active. */
   buffering: {
     entity: {
       entityId: "media_player.study", name: "Study speaker", area: "Study", state: "buffering", ...full(),
