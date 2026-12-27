@@ -32,6 +32,7 @@ describe("VacuumModule", () => {
   it("starts one that stands, and resumes a paused one; Return lies flat on the dock", () => {
     const docked = draw("docked");
     expect(docked.keys.map((k) => k.textContent)).toEqual(["Start", "Return"]);
+    expect(docked.container.querySelector(".fd-meta")?.textContent).toBe("DockedCharging");
     for (const key of docked.keys) fireEvent.click(key);
     expect(docked.handlers.onStart).toHaveBeenCalledOnce();
     expect(docked.handlers.onReturnToBase).not.toHaveBeenCalled();
@@ -70,13 +71,16 @@ describe("VacuumModule", () => {
     expect(container.querySelector(".fd-key-cap")).toBeNull();
   });
 
-  it("offers Locate and the fan speeds in the panel", () => {
+  it("offers Locate and the fan speeds in the panel, and marks a low battery there", () => {
     const h = handlers();
-    render(<VacuumModule entity={VACUUM_SEEDS.cleaning.entity} {...h} defaultOpen />);
+    const { container, rerender } = render(<VacuumModule entity={VACUUM_SEEDS.cleaning.entity} {...h} defaultOpen />);
     fireEvent.click(screen.getByRole("button", { name: "Locate Robot vacuum: it plays a sound" }));
     fireEvent.click(screen.getByRole("button", { name: "Fan speed Turbo" }));
     expect(h.onLocate).toHaveBeenCalledOnce();
     expect(h.onFanSpeedChange).toHaveBeenCalledWith("turbo");
+    expect(container.querySelector(".fd-hint .fd-warn")).toBeNull();
+    rerender(<VacuumModule entity={VACUUM_SEEDS.lowBattery.entity} {...h} defaultOpen />);
+    expect(container.querySelector(".fd-hint .fd-warn")?.textContent).toContain("Battery 9%");
   });
 
   it("leads a compact row with its key", () => {

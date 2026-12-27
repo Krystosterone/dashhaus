@@ -49,11 +49,12 @@ describe("NumericModule", () => {
     expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^No reading yet/);
   });
 
-  it("blanks the screen while unavailable and says when it was last seen", () => {
+  it("blanks the screen while unavailable, says when it was last seen, and keeps the day's readings over the meter", () => {
     const container = draw("unavailable");
     expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("-----");
     expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
     expect(container.querySelector(".fd-meta")?.textContent).toContain("Last seen 08:20");
+    expect(container.querySelector(".fd-today .fd-legend-v")?.textContent).toBe("37–41");
   });
 
   it("leads a compact row with a reading's glyph and keeps its pictogram", () => {

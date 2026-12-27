@@ -115,13 +115,16 @@ describe("autoDashboard", () => {
       states: { ...states, ...Object.fromEntries([
         state("sensor.living_co2", { friendly_name: "Living room CO2", device_class: "carbon_dioxide" }),
         state("sensor.living_pm25", { friendly_name: "Living room PM2.5", device_class: "pm25" }),
+        state("sensor.office_voc", { friendly_name: "Office VOC", device_class: "volatile_organic_compounds" }),
+        state("sensor.office_pm25", { friendly_name: "Office PM2.5", device_class: "pm25" }),
       ].map((s) => [s.entity_id, s])) },
-      entities: { ...input.entities, "sensor.living_co2": { device_id: "air" }, "sensor.living_pm25": { device_id: "air" } },
+      // One reading a device: CO₂ before its particles, particles before its organic compounds.
+      entities: { ...input.entities, "sensor.living_co2": { device_id: "air" }, "sensor.living_pm25": { device_id: "air" }, "sensor.office_voc": { device_id: "desk" }, "sensor.office_pm25": { device_id: "desk" } },
     };
     const rooms = (autoDashboard(withAir).rows as { title: string; cards: unknown[] }[]).find((s) => s.title === "Rooms");
-    expect(rooms?.cards.slice(-1)).toEqual([{ entity: "sensor.living_co2", card: "numeric" }]);
+    expect(rooms?.cards.slice(-2)).toEqual([{ entity: "sensor.living_co2", card: "numeric" }, { entity: "sensor.office_pm25", card: "numeric" }]);
     const parsed = parseDashboardConfig(autoDashboard(withAir)).rows?.find((row) => row.title === "Rooms");
-    expect(parsed?.cards.map((entry) => entry.item.kind)).toEqual(["sensor", "sensor", "numeric"]);
+    expect(parsed?.cards.map((entry) => entry.item.kind)).toEqual(["sensor", "sensor", "numeric", "numeric"]);
   });
 
   it("produces a config the card accepts", () => {

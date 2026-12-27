@@ -100,9 +100,11 @@ describe("VacuumCard", () => {
     expect(statusLine(container)).toBe("Hall");
   });
 
-  it("says an integration's own state in its words", () => {
+  it("says an integration's own state in its words, and its status after the area", () => {
     render(<VacuumCard entity={{ ...cleaning, state: "other", stateText: "Emptying the bin" }} {...handlers()} footprint="compact" showControl={false} />);
     expect(screen.getAllByText("Emptying the bin").length).toBeGreaterThan(0);
+    const { container } = render(<VacuumCard entity={{ ...cleaning, state: "docked", status: "Charging" }} {...handlers()} />);
+    expect(statusLine(container)).toBe("Hall · Charging");
   });
 
   it("offers the dock, locate and its fan speeds in the sheet", () => {
@@ -142,7 +144,14 @@ describe("VacuumCard", () => {
     expect(container.querySelector(".hd-st")?.textContent).toBe("Returning");
     expect(container.querySelector(".hd-num")).toBeNull();
     expect(screen.getAllByText("Returning")).toHaveLength(1);
-    const docked = render(<VacuumCard entity={{ ...cleaning, state: "idle" }} variant="sheet" {...handlers()} />);
-    expect([...docked.container.querySelectorAll(".hd-acts button")].map((b) => b.textContent)).toEqual(["Return to dock", "Locate"]);
+    const idle = render(<VacuumCard entity={{ ...cleaning, state: "idle", battery: 9 }} variant="sheet" {...handlers()} />);
+    expect(idle.container.querySelector(".hd-info .hd-warn")?.textContent).toContain("Battery 9%");
+    const actions = () => [...idle.container.querySelectorAll(".hd-acts button")].map((b) => b.textContent);
+    expect(actions()).toEqual(["Return to dock", "Locate"]);
+    // No Return to dock where it is there, on its way, or the pill already sends it.
+    for (const entity of [{ ...cleaning, state: "docked" }, { ...cleaning, state: "returning" }, { ...cleaning, supportsPause: false }] as VacuumEntity[]) {
+      idle.rerender(<VacuumCard entity={entity} variant="sheet" {...handlers()} />);
+      expect(actions(), entity.state).toEqual(["Locate"]);
+    }
   });
 });

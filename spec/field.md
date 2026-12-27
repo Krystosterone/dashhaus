@@ -220,12 +220,12 @@ One section per module, for what only Field does and nothing else holds: a decis
 
 ## Numeric
 
-- **A row keeps its pictogram and lets the unlit places go,** so its figure lines up with the sensor, lock and binary sensor rows beside it.
+- **A row keeps its pictogram and lets the unlit places go,** so its figure lines up with the sensor, lock and binary sensor rows beside it. Under 300 px every row's pictogram goes, and this one's unit with it.
 - **A row shows the unit only where it fits whole,** measured by the screen and never counted. Otherwise it is still heard.
 
 ## Vacuum
 
-- **The panel says what a press does** under its keys (`Pause stops it where it is.`); after an error, to clear what went wrong first.
+- **The line under the panel's keys goes by the state alone,** whatever the keys can do: `Pause stops it where it is.` while it cleans, `On its way back to the dock.`, after an error to clear what went wrong and start it again, else `Start sends it out to clean.`
 
 ## Calendar
 

@@ -107,10 +107,11 @@ describe("MediaPlayerModule", () => {
     expect(h.onNext).not.toHaveBeenCalled();
   });
 
-  it("draws the artwork as a window in the screen, never in a row, and a progress rule only where the track has a length", () => {
+  it("draws the artwork as a window in the screen, never in a row nor while off or in standby, and a progress rule only where the track has a length", () => {
     expect(draw(S.playing.entity).module.querySelector(".fd-pic")).not.toBeNull();
     expect(draw(S.playing.entity).module.querySelector(".fd-mp-prog")).not.toBeNull();
     expect(draw(S.playing.entity, "compact").module.querySelector(".fd-pic")).toBeNull();
+    for (const state of ["off", "standby"] as const) expect(draw({ ...S.playing.entity, state }).module.querySelector(".fd-pic"), state).toBeNull();
     const stream = draw(S.stream.entity).module;
     expect(stream.querySelector(".fd-pic")).toBeNull();
     expect(stream.querySelector(".fd-mp-prog")).toBeNull();
@@ -267,6 +268,7 @@ describe("MediaPlayerModule", () => {
   it("offers on and off apart in the panel, in place of the Power latch, while Home Assistant only assumes its state", () => {
     const { h } = draw(S.assumed.entity, "standard", true);
     expect(screen.queryByRole("button", { name: "Power" })).toBeNull();
+    expect(screen.getByText("Home Assistant assumes its state, so both are here.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Bedroom TV, turn on" }));
     expect(h.onTurnOn).toHaveBeenCalledOnce();
   });
