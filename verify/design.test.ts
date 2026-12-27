@@ -28,6 +28,14 @@ describe("Design Observatory", () => {
     expect(() => withRules([{ skin: "orb", decision: "ORB-D01" }], { orb: "" })).toThrow("spec/orb.md");
   });
 
+  it("sends an agent only to skills that are here", () => {
+    const steps = readFileSync(".agents/skills/design/SKILL.md", "utf8").match(/^## Skills by step\n([\s\S]*?)^## /m)![1].split("\n").filter(l => l.startsWith("| ")).slice(2);
+    // Each row's skills are its second cell's code, but for a skill's own commands, in brackets.
+    const named = steps.flatMap(l => [...l.split(" | ")[1].replace(/\([^)]*\)/g, "").matchAll(/`([a-z-]+)`/g)].map(m => m[1]));
+    expect(named).toContain("attention-budget");
+    expect(named.filter(name => !existsSync(".claude/skills/" + name + "/SKILL.md"))).toEqual([]);
+  });
+
   it("gives the site Orb's table of signs, whole", () => {
     expect(signsIn(specs.orb).map(s => s.sign)).toEqual(expect.arrayContaining(["Glow", "Dashed circle"]));
     expect(() => signsIn("## What you see, what it means\n")).toThrow();

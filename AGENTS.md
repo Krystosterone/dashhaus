@@ -155,15 +155,14 @@ For the field skin:
 
 ## Design review
 
-When design or visual quality is at stake, use these authorities, all committed under `.agents/` (Claude Code sees the skills through the `.claude/skills/` symlinks):
+Start every visual change and review with the `design` skill (`.agents/skills/design/`; Claude Code sees the skills through the `.claude/skills/` symlinks). It names the skill for each step. Where guidance disagrees, the first of these wins:
 
-- **Design phase:** run design decisions through the UX Researcher and UI Designer roles in `.agents/design/`.
-- **After building:** run Impeccable's `critique`, `audit`, and `polish` on the card's story (`/impeccable …`; skill at `.agents/skills/impeccable/`).
-- **Motion and worst-case data:** apply Emil Kowalski's skills in `.agents/skills/` — `review-animations`, `animation-performance`, `mobile-native`, `break-ui`. They are the source of the motion rules in spec/orb.md.
-- **Attention and glow:** follow the repo's own `attention-budget` skill (`.agents/skills/attention-budget/`); it carries the spec/orb.md glow contract.
-- **Row identity:** apply the repo's own `row-identity` skill when building or editing compact cards or reviewing the Controls column; it carries the spec/orb.md compact-row identity rule.
+1. The skin's spec, `spec/<skin>.md`, and spec/skins.md → Rules every skin keeps. They own the rules.
+2. This repository's own skills: `design`, `attention-budget`, `row-identity`, `home-assistant-integration`. They hold steps and checks, and point to the rules.
+3. General skills: Impeccable and Emil Kowalski's. They advise, and never replace a rule.
+
 - **Not used:** taste-skill and third-party DESIGN.md files. If a DESIGN.md is ever needed, generate it from this codebase (Impeccable `document`), never import one.
-- **Updating:** `npx skills update` for Emil's skills, `npx impeccable update` for Impeccable; review the diff before committing.
+- **Updating:** `npx skills update` for Emil's skills, `npx impeccable update` for Impeccable; review the diff before committing. `.agents/skills/THIRD_PARTY.md` lists the ones left out.
 
 ## Adding a card
 

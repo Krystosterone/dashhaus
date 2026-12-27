@@ -1,7 +1,7 @@
 The skills under .agents/skills/ installed from https://github.com/emilkowalski/skills (named in skills-lock.json:
-animate, animate-expo, animation-performance, animation-vocabulary, apple-design, ask-sonner, break-ui,
-emil-design-eng, find-animation-opportunities, improve-animations, mobile-native, pick-ui-library, prototype,
-review-animations, write-swift) are used under this license:
+animate, animation-performance, animation-vocabulary, apple-design, break-ui,
+emil-design-eng, find-animation-opportunities, improve-animations, mobile-native, prototype,
+review-animations) are used under this license:
 
 MIT License
 
