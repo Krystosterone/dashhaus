@@ -128,7 +128,7 @@ export const MEDIA_PLAYER_SEEDS = {
     entity: { entityId: "media_player.garage", name: "Garage radio", area: "Garage", state: "unavailable", ...full(), lastSeen: "08:20" },
     past: [0, 0, 0, 0, 0, 0, 0, 0, "unavailable", "unavailable", "unavailable"],
   },
-  /** Worst case: a long name, area, title, artist and album on an hour-long track, its art not square (break-ui skill). */
+  /** Worst case: a long name, area, title, artist and album on an hour-long track, its art not square. */
   long: {
     entity: {
       entityId: "media_player.upstairs_landing", name: "Upstairs landing speaker by the nursery door", area: "Primary bedroom en-suite and walk-in closet", state: "playing", ...full(),

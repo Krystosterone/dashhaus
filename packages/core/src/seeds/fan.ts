@@ -49,7 +49,7 @@ export const FAN_SEEDS = {
     entity: { entityId: "fan.garage", name: "Garage fan", area: "Garage", state: "unavailable", supportsSpeed: true, speedCount: 100, lastSeen: "08:20" },
     past: [0, 0, 0, 0, 0, 0, 0, 0, "unavailable", "unavailable", "unavailable"],
   },
-  /** Worst case: long names, every control, a long preset, many presets and the top speed (break-ui skill). */
+  /** Worst case: long names, every control, a long preset, many presets and the top speed. */
   long: {
     entity: {
       entityId: "fan.landing", name: "Upstairs landing ceiling fan by the nursery door", area: "Primary bedroom en-suite and walk-in closet", state: "on",

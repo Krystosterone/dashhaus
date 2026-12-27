@@ -31,7 +31,7 @@ export const SOUND_SEEDS = {
     entity: { entityId: "switch.guest_sound_machine_music", name: "Sound machine", area: "Guest room", state: "unavailable", lastSeen: "08:20" },
     past: [0, 0, 0, 0, 0, 0, 0, 0, "unavailable", "unavailable", "unavailable"],
   },
-  /** Worst case: names and areas long enough to truncate at every width, the volume at its widest (break-ui skill). */
+  /** Worst case: names and areas long enough to truncate at every width, the volume at its widest. */
   long: {
     entity: { entityId: "switch.landing", name: "Upstairs landing sound machine by the nursery door", area: "Primary bedroom en-suite and walk-in closet", state: "on", volume: 100, lastChanged: "Fri 18:30" },
     past: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],

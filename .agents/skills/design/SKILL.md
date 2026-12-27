@@ -5,21 +5,17 @@ description: "Coordinates visual changes and reviews across Dashhaus skins. Use 
 
 # Design
 
-Read Hard rules and Design review in the full AGENTS.md. The order of authority is there: the spec, then this repository's skills, then general skills.
-Read the skin spec: it owns the rules, and its IDs (`ORB-D01`, `FIELD-D01`) name the decisions. Identify the primary task and the shared pattern.
+Where guidance disagrees, the first of these wins: the skin's spec with `spec/skins.md` → Rules every skin keeps, then this repository's skills, then `impeccable`, which advises and never replaces a rule.
+Read both specs first. The skin's owns its rules, and its IDs (`ORB-D01`, `FIELD-D01`) name the decisions. Identify the primary task and the shared pattern.
 
 ## Skills by step
 
 | Step | Skill |
 | --- | --- |
 | Shape a new surface | `impeccable` (`shape`), within the spec |
-| Compare different versions of one piece | `prototype` |
 | Glow, warnings or who leads the screen | `attention-budget` |
 | Compact rows | `row-identity` |
-| Write motion | `animate`, `apple-design` for gestures and springs |
-| Review motion | `review-animations`, `animation-performance` when frames drop |
-| Touch and phones | `mobile-native` |
-| Worst-case data | `break-ui` |
+| Motion, touch and worst-case data | No skill: `spec/orb.md` → Motion and touch rules, or `spec/field.md` → Design rules → Motion |
 | Review a finished card's story | `impeccable` (`critique`, `audit`, `polish`) |
 
 ## Workflow

@@ -44,7 +44,7 @@ export const GUEST_WIFI_SEEDS = {
   },
   /**
    * Worst case: a name, a network and an area long enough to truncate at every width, uses and a length at their
-   * limits, and a longer network's denser QR code (break-ui skill).
+   * limits, and a longer network's denser QR code.
    */
   long: {
     entity: {

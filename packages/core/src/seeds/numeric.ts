@@ -60,7 +60,7 @@ export const NUMERIC_SEEDS = {
     entity: { entityId: "sensor.workshop_power", name: "Workshop", area: "Garage", state: "unavailable", unit: "W", deviceClass: "power", stateClass: "measurement", lastSeen: "08:20" },
     history: day([40, 38, 38, 37, 38, 40, 41, 40, "unavailable", "unavailable", "unavailable"], "unavailable"),
   },
-  /** Worst case: a name and an area long enough to truncate at every width, and a huge value (break-ui skill). */
+  /** Worst case: a name and an area long enough to truncate at every width, and a huge value. */
   long: {
     entity: { entityId: "sensor.basement_bulkhead_energy", name: "Basement bulkhead door to the garden stairs heat pump", area: "Utility room behind the laundry and boiler", state: "ok", value: 12345.678, unit: "kWh", deviceClass: "energy", stateClass: "total_increasing", lastUpdated: "Fri 18:30" },
     history: day([12321.4, 12322.1, 12322.9, 12323.8, 12325.0, 12327.3, 12330.6, 12334.2, 12338.0, 12341.5, 12344.1], 12345.678),

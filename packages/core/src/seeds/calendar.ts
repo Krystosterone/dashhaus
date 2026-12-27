@@ -57,7 +57,7 @@ export const CALENDAR_SEEDS = {
   /** Reachable, but its events haven't been read yet. */
   waiting: seed({ entityId: "calendar.club", name: "Club", state: "ok" }),
   unavailable: seed({ entityId: "calendar.shared", name: "Shared", state: "unavailable", lastSeen: "08:20" }),
-  /** Worst case: a long name and area, a long title and place, three calendars over a month (break-ui skill). */
+  /** Worst case: a long name and area, a long title and place, three calendars over a month. */
   long: seed({
     entityId: "calendar.family_shared", name: "Family calendar shared with the grandparents", area: "Utility room behind the laundry and boiler",
     state: "ok", lastUpdated: "Fri 18:30", days: 31, calendars: 3,

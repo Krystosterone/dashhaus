@@ -25,7 +25,7 @@ export const __CONST___SEEDS = {
     entity: { entityId: "__domain__.garage", name: "Garage", area: "Outside", state: "unavailable", lastSeen: "08:20" },
     past: [0, 0, 0, 0, 0, 0, 0, 0, "unavailable", "unavailable", "unavailable"],
   },
-  /** Worst case: names and areas long enough to truncate at every width (break-ui skill). */
+  /** Worst case: names and areas long enough to truncate at every width. */
   long: {
     entity: { entityId: "__domain__.landing", name: "Upstairs landing by the nursery door", area: "Primary bedroom en-suite and walk-in closet", state: "on", lastChanged: "Fri 18:30" },
     past: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
