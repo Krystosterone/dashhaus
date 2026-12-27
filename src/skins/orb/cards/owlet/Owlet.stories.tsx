@@ -130,7 +130,8 @@ export const Compact: Story = {
           <figcaption style={{ font: "500 13px var(--font)", color: "var(--ink-2)" }}>
             {showControl ? "Reading button" : "Whole row"}
           </figcaption>
-          {SEEDS.map((seed) => <DemoTile key={seed} seed={seed} footprint="compact" showControl={showControl} />)}
+          {/* In a row, readings that stopped look the same with a low battery (OwletCard.test.tsx), so they are here once. */}
+          {SEEDS.filter((seed) => seed !== "staleLowBattery").map((seed) => <DemoTile key={seed} seed={seed} footprint="compact" showControl={showControl} />)}
         </figure>
       ))}
     </div>
