@@ -63,7 +63,7 @@ describe("CalendarModule", () => {
   });
 
   it("lists today's events and what's coming in the panel, with today's hours busy", () => {
-    render(<CalendarModule entity={CALENDAR_SEEDS.normal.entity} history={CALENDAR_SEEDS.normal.history} defaultOpen />);
+    const { rerender } = render(<CalendarModule entity={CALENDAR_SEEDS.normal.entity} history={CALENDAR_SEEDS.normal.history} defaultOpen />);
     const lists = screen.getAllByRole("list");
     expect(lists[0].textContent).toContain("14:00–15:00DentistMain St Dental");
     expect(lists[1].textContent).toContain("Tomorrow 18:00Parents' evening");
@@ -76,6 +76,13 @@ describe("CalendarModule", () => {
       expect(hours[currentHour + 1].hasAttribute("data-ahead")).toBe(true);
     }
     expect(screen.getByText("Next 7 days")).toBeTruthy();
+    // A finished event is lighter, Now leads the one under way, and five to come show.
+    expect([...document.querySelectorAll(".fd-ca-ev[data-when=over] .fd-ca-ev-title")].map((t) => t.textContent)).toEqual(["School run"]);
+    const { underWay } = CALENDAR_SEEDS;
+    const week = [20, 21, 22, 23, 24, 25].map((day) => ({ title: `Day ${day}`, start: new Date(2026, 9, day).getTime(), end: new Date(2026, 9, day + 1).getTime(), allDay: true }));
+    rerender(<CalendarModule entity={{ ...underWay.entity, events: [...underWay.entity.events!, ...week] }} defaultOpen />);
+    expect(document.querySelector(".fd-ca-ev[data-when=now] .fd-ca-ev-title")?.textContent).toBe("Now Team standup");
+    expect(screen.getAllByRole("list")[1].children).toHaveLength(5);
   });
 
   describe("on a 12-hour clock", () => {

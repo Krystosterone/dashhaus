@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HassEntities } from "@dashhaus/core";
 import { renderConnected } from "@dashhaus/core/testing";
 import { parseFieldConfig } from "./config";
@@ -16,12 +16,13 @@ const speaker = {
   },
 } as HassEntities;
 
-function draw(yaml: Record<string, unknown>) {
+function draw(yaml: Record<string, unknown>, entities: HassEntities = speaker) {
   const config = parseFieldConfig(yaml);
-  return renderConnected(<FieldDashboard rows={config.rows ?? []} footprint={config.footprint} quiet={config.quiet} stills={config.stills} nav={false} />, speaker);
+  return renderConnected(<FieldDashboard rows={config.rows ?? []} footprint={config.footprint} quiet={config.quiet} stills={config.stills} nav={false} />, entities);
 }
 
 beforeEach(() => { HTMLElement.prototype.scrollIntoView = vi.fn(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("FieldDashboard quiet", () => {
   it("draws a media player's progress rule, which runs on by itself", async () => {
@@ -35,6 +36,17 @@ describe("FieldDashboard quiet", () => {
     await waitFor(() => expect(screen.getByText("Sunday Morning")).toBeTruthy());
     expect(document.querySelector(".fd-mp-prog")).toBeNull();
     expect(document.querySelector(".fd-mp-clock")).toBeNull();
+  });
+
+  it.each([[false, 2], [true, 1]])("refreshes a camera's still every 10 seconds, and under quiet (%s) on no timer", async (quiet, stills) => {
+    vi.useFakeTimers();
+    const asked = vi.fn();
+    vi.stubGlobal("Image", class { set src(url: string) { if (url) asked(url); } decode() { return Promise.resolve(); } });
+    draw({ cards: ["camera.door"], quiet }, { "camera.door": { entity_id: "camera.door", state: "idle", attributes: { friendly_name: "Door", entity_picture: "/api/camera_proxy/camera.door?token=t" } } });
+    await act(() => vi.advanceTimersByTimeAsync(9_900));
+    expect(asked).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    expect(asked).toHaveBeenCalledTimes(stills);
   });
 });
 

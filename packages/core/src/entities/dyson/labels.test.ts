@@ -47,6 +47,7 @@ describe("dysonMode", () => {
     expect(dysonMode({ ...base, auto: true, nightMode: true })).toBe("Auto");
     expect(dysonMode({ ...base, nightMode: true })).toBe("Night");
     expect(dysonMode({ ...base, oscillating: true, oscillationMode: "90°" })).toBe("Sweeps 90°");
+    expect(dysonMode({ ...base, oscillating: true, oscillationLow: 233, oscillationHigh: 233, angles: HASS_DYSON_ANGLES })).toBe("Points 58° right");
     expect(dysonMode({ ...base, state: "off", auto: true })).toBeNull();
   });
 

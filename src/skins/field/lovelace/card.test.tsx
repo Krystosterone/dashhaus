@@ -84,10 +84,11 @@ describe("dashhaus-field card", () => {
     expect(document.head.querySelector("link[href*='family=Archivo']")).not.toBeNull();
   });
 
-  it("draws a clock in the header with show_time, on the hour cycle asked for", async () => {
-    const card = await mount({ title: "Home", show_time: true, hour_cycle: "h23" });
-    const clock = card.shadowRoot!.querySelector(".fd-hh-clock");
-    expect(clock?.textContent).toMatch(/^\d{2}:\d{2}$/);
+  it("draws a clock in the header with show_time, on the hour cycle asked for, its period with it on 12 hours", async () => {
+    for (const [hour_cycle, said] of [["h23", /^\d{2}:\d{2}$/], ["h12", /^\d{1,2}:\d{2}\s?[AP]M$/]] as const) {
+      const card = await mount({ title: "Home", show_time: true, hour_cycle });
+      expect(card.shadowRoot!.querySelector(".fd-hh-clock")?.textContent).toMatch(said);
+    }
   });
 
   it("draws only the configured cards when given, in YAML order, omitting an area that repeats the name", async () => {

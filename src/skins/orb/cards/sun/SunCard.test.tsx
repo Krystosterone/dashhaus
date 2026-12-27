@@ -18,6 +18,12 @@ const entity: SunEntity = {
   elevation: 46, azimuth: 250, lastUpdated: "15:51",
 };
 
+/** What its icon says: its disc filled or not, and its arrow's way, whose shaft starts at the horizon (7.5) to go up, at the top (2.8) to go down. */
+const icon = (container: HTMLElement) => {
+  const [disc, , arrow] = container.querySelectorAll(".hd-orb--static path");
+  return [disc.getAttribute("fill") === "none" ? "empty" : "filled", { "7.5": "up", "2.8": "down" }[/^M10 ([\d.]+)/.exec(arrow.getAttribute("d")!)![1]]];
+};
+
 describe("SunCard", () => {
   it("is a reading: no glow, a bare icon, its class prefix", () => {
     const { container } = render(<SunCard entity={entity} />);
@@ -34,6 +40,7 @@ describe("SunCard", () => {
     expect(container.querySelector(".su-after")?.textContent).toBe("Sunrise05:01");
     expect(container.querySelector(".hd-area")?.textContent).toBe("Sets in 4h 35m");
     expect(container.querySelector("article")?.getAttribute("data-state")).toBe("on");
+    expect(icon(container)).toEqual(["filled", "down"]);
   });
 
   it("leads with the sunrise while it is down", () => {
@@ -41,6 +48,7 @@ describe("SunCard", () => {
     expect(container.querySelector(".su-f")?.textContent).toBe("05:01");
     expect(container.querySelector(".hd-area")?.textContent).toBe("Rises in 8h 12m");
     expect(container.querySelector("article")?.getAttribute("data-state")).toBe("ok");
+    expect(icon(container)).toEqual(["empty", "up"]);
   });
 
   it("reads what comes next aloud and opens details from it", () => {
@@ -62,7 +70,8 @@ describe("SunCard", () => {
     expect(container.querySelector(".hd-area")?.textContent).toBe("No reading yet");
   });
 
-  it("says nothing it knew while unavailable", () => {
+  it("says its countdown and the time in a compact row, and nothing it knew while unavailable", () => {
+    expect(render(<SunCard entity={entity} footprint="compact" />).container.querySelector(".hd-sub")?.textContent).toBe("Sets in 4h 35m · 20:30");
     const { container } = render(<SunCard entity={{ entityId: "sun.sun", name: "Sun", state: "unavailable", now: entity.now, lastSeen: "08:20" }} footprint="compact" />);
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Unavailable");
   });
@@ -91,8 +100,10 @@ describe("SunCard", () => {
     expect(container.querySelector(".hd-info")?.textContent).toContain("08:20");
   });
 
-  it("lists every time to come in the sheet, and where the sun is", () => {
-    const { container } = render(<SunCard entity={entity} variant="sheet" />);
+  it("lists every time to come in the sheet, the one it leads with marked, and where the sun is", () => {
+    const { container } = render(<SunCard entity={{ ...entity, area: "Garden" }} variant="sheet" />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Garden · Sets in 4h 35m");
+    expect([...container.querySelectorAll(".su-ev[data-lead]")].map((li) => li.textContent)).toEqual(["Sunset20:30"]);
     expect([...container.querySelectorAll(".su-ev")].map((li) => li.textContent)).toEqual([
       "Sunset20:30", "Dusk21:04", "DawnTomorrow 04:25", "SunriseTomorrow 05:01", "NoonTomorrow 12:46",
     ]);

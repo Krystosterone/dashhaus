@@ -20,7 +20,7 @@ const nav = () => screen.queryByRole("navigation", { name: "Dashboard" });
 const rows = [{ title: "Quick actions", cards: ["light.a"] }, { title: "Home status", cards: ["light.b"] }];
 
 beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
-afterEach(() => history.replaceState(null, "", "/"));
+afterEach(() => { history.replaceState(null, "", "/"); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("ConfigDashboard nav", () => {
   it("lists the titled rows by default, and jumps to one", async () => {
@@ -174,14 +174,26 @@ describe("ConfigDashboard quiet", () => {
     await waitFor(() => expect(screen.getByText("Sunday Morning", { selector: ".mp-title" })).toBeTruthy());
     expect(document.querySelector(".mp-prog")).toBeNull();
   });
+
+  it.each([[false, 2], [true, 1]])("refreshes a camera's still every 10 seconds, and under quiet (%s) on no timer", async (quiet, stills) => {
+    vi.useFakeTimers();
+    const asked = vi.fn();
+    vi.stubGlobal("Image", class { set src(url: string) { if (url) asked(url); } decode() { return Promise.resolve(); } });
+    draw({ cards: ["camera.door"], quiet }, { "camera.door": { entity_id: "camera.door", state: "idle", attributes: { friendly_name: "Door", entity_picture: "/api/camera_proxy/camera.door?token=t" } } });
+    await act(() => vi.advanceTimersByTimeAsync(9_900));
+    expect(asked).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    expect(asked).toHaveBeenCalledTimes(stills);
+  });
 });
 
 describe("ConfigDashboard hour_cycle", () => {
   const changed = new Date(new Date().setHours(0, 5, 0, 0)).toISOString();
   const door = { "lock.front": { entity_id: "lock.front", state: "locked", last_changed: changed, last_updated: changed, attributes: { friendly_name: "Front door" } } } as HassEntities;
 
-  it.each([["h12", "12:05\u00a0AM"], ["h23", "00:05"]] as const)("says every card's times on the YAML's %s", async (cycle, said) => {
-    draw({ cards: ["lock.front"], hour_cycle: cycle }, door);
+  it.each([["h12", "12:05\u00a0AM", "11:54AM"], ["h23", "00:05", "11:54"]] as const)("says every card's times and the header's clock on the YAML's %s", async (cycle, said, clock) => {
+    draw({ title: "Home", show_time: true, cards: ["lock.front"], hour_cycle: cycle }, door);
+    expect(document.querySelector(".hh-time")?.textContent).toBe(clock);
     await waitFor(() => expect(document.querySelector(".hd-area")?.textContent).toContain(said));
   });
 });

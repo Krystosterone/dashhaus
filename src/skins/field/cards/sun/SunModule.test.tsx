@@ -23,6 +23,9 @@ const renderOn = (hourCycle: HourCycle, ui: ReactElement) => renderPlain(ui, { w
 const render = (ui: ReactElement) => renderOn("h23", ui);
 const draw = (e: SunEntity, footprint?: "compact" | "standard") => render(<SunModule entity={e} footprint={footprint} />).container;
 
+/** The way its glyph's arrow points: its shaft starts at the horizon's end (9) to go up, at the top (3.5) to go down. */
+const arrow = (container: HTMLElement) => ({ "9": "up", "3.5": "down" })[/M12 ([\d.]+)V/.exec(container.querySelector(".fd-glyph")!.innerHTML)![1]];
+
 describe("SunModule", () => {
   it("is a reading: no keys, a glyph on its plate", () => {
     const container = draw(entity);
@@ -37,6 +40,7 @@ describe("SunModule", () => {
     expect(container.querySelector(".fd-meta")?.textContent).toBe("SunsetIn 4h 35m");
     expect(container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("on");
     expect(container.querySelector(".fd-screen .fd-pict")?.getAttribute("data-lit")).toBe("true");
+    expect(arrow(container)).toBe("down");
   });
 
   it("leads with the sunrise while the sun is down, its pictogram unlit", () => {
@@ -44,6 +48,7 @@ describe("SunModule", () => {
     expect(container.querySelector(".fd-read-fig [aria-hidden]")?.textContent).toBe("05:01");
     expect(container.querySelector(".fd-meta")?.textContent).toBe("SunriseIn 8h 12m");
     expect(container.querySelector(".fd-screen .fd-pict")?.getAttribute("data-lit")).toBe("false");
+    expect(arrow(container)).toBe("up");
   });
 
   it("counts down on a row's line, which has no meta lines", () => {
@@ -104,8 +109,10 @@ describe("SunModule", () => {
       expect(draw12(far, "compact").querySelector(".fd-area")?.textContent).toBe("Rises Wed 9:30\u00a0AM");
     });
 
-    it("lists every time to come in the panel with its period", () => {
+    it("lists every time to come in the panel with its period, the one it leads with marked, the elevation beside the screen", () => {
       renderOn("h12", <SunModule entity={entity} defaultOpen />);
+      expect(document.querySelector(".fd-chan")?.textContent).toBe("46°Elevation");
+      expect([...document.querySelectorAll(".fd-su-ev[data-lead]")].map((li) => li.textContent)).toEqual(["Sunset8:30\u00a0PM"]);
       expect([...document.querySelectorAll(".fd-su-ev")].map((li) => li.textContent)).toEqual([
         "Sunset8:30\u00a0PM", "Dusk9:04\u00a0PM", "DawnTomorrow 4:25\u00a0AM", "SunriseTomorrow 5:01\u00a0AM", "NoonTomorrow 12:46\u00a0PM",
       ]);

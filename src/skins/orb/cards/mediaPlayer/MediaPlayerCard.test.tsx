@@ -94,12 +94,16 @@ describe("MediaPlayerCard", () => {
     expect(container.querySelector(".mp-st")?.textContent).toBe("Playing");
   });
 
-  it("says Muted after what is playing", () => {
-    const { container } = render(<MediaPlayerCard entity={{ ...playing, muted: true }} {...press()} />);
+  it("says Muted after what is playing, and in place of the volume in the large readout", () => {
+    const { container, rerender } = render(<MediaPlayerCard entity={{ ...playing, muted: true }} {...press()} />);
     expect(statusLine(container)).toBe("Sunday Morning · Maroon 5 · Muted");
+    rerender(<MediaPlayerCard entity={{ ...playing, volume: 45 }} footprint="featured" {...press()} />);
+    expect(container.querySelector(".hd-num")?.textContent).toBe("45%");
+    rerender(<MediaPlayerCard entity={{ ...playing, volume: 45, muted: true }} footprint="featured" {...press()} />);
+    expect(container.querySelector(".hd-num")?.textContent).toBe("Muted");
   });
 
-  it("draws the artwork and how far in when featured, and neither on a standard card", () => {
+  it("draws the artwork and how far in when featured, and neither on a standard card, nor while off or in standby", () => {
     const { container, rerender } = render(<MediaPlayerCard entity={playing} {...press()} />);
     expect(container.querySelector(".hd-pic")).toBeNull();
     expect(container.querySelector(".mp-prog")).toBeNull();
@@ -107,6 +111,10 @@ describe("MediaPlayerCard", () => {
     expect(screen.getByRole("img", { name: "Artwork for Sunday Morning" })).toBeTruthy();
     expect(screen.getByRole("img", { name: "1 minute 23 seconds of 4 minutes 5 seconds" })).toBeTruthy();
     expect(statusLine(container)).toBe("Kitchen · Spotify");
+    for (const state of ["off", "standby"] as const) {
+      rerender(<MediaPlayerCard entity={{ ...playing, state }} footprint="featured" {...press()} />);
+      expect(container.querySelector(".hd-pic, .mp-prog"), state).toBeNull();
+    }
   });
 
   it("says in one quiet line, featured only, that it names nothing: no title while it plays, nothing playing while idle", () => {
@@ -298,6 +306,7 @@ describe("MediaPlayerCard", () => {
     const onTurnOn = vi.fn();
     render(<MediaPlayerCard entity={MEDIA_PLAYER_SEEDS.assumed.entity} variant="sheet" {...press()} onTurnOn={onTurnOn} onTurnOff={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Turn Bedroom TV off" })).toBeNull();
+    expect(screen.getByText("Home Assistant assumes its state, so both are here.")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("group", { name: "Turn" })).getByRole("button", { name: "On" }));
     expect(onTurnOn).toHaveBeenCalledOnce();
   });

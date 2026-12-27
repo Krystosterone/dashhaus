@@ -45,6 +45,7 @@ describe("DysonCard", () => {
   it("says Auto on its groove while it chooses its own speed", () => {
     render(<DysonCard entity={heater} onToggle={() => {}} onPercentageChange={() => {}} />);
     expect(screen.getByRole("slider", { name: "Hot+Cool speed" }).getAttribute("aria-valuetext")).toBe("Auto, choosing its own speed");
+    expect(document.querySelector(".hd-level-value")?.textContent).toBe("Auto");
   });
 
   it("names the room and the air, or what it runs as, on the status line", () => {
@@ -69,7 +70,7 @@ describe("DysonCard", () => {
       onAutoChange: vi.fn(), onOscillateChange: vi.fn(), onOscillationModeChange: vi.fn(), onDirectionChange: vi.fn(),
       onNightModeChange: vi.fn(), onHeatChange: vi.fn(), onHeatTargetChange: vi.fn(),
     };
-    render(<DysonCard entity={{ ...heater, state: "on" }} variant="sheet" onToggle={() => {}} {...handlers} />);
+    const { rerender } = render(<DysonCard entity={heater} variant="sheet" onToggle={() => {}} {...handlers} />);
     const pick = (group: string, option: string) => fireEvent.click(within(screen.getByRole("group", { name: group })).getByRole("button", { name: option }));
     pick("Mode", "Manual");
     pick("Oscillation", "180°");
@@ -85,13 +86,16 @@ describe("DysonCard", () => {
     expect(handlers.onNightModeChange).toHaveBeenCalledWith(true);
     expect(handlers.onHeatChange).toHaveBeenCalledWith(false);
     expect(handlers.onHeatTargetChange).toHaveBeenCalledWith(24);
+    // The heat's target shows only while heat is on.
+    rerender(<DysonCard entity={{ ...heater, heatOn: false }} variant="sheet" onToggle={() => {}} {...handlers} />);
+    expect(screen.queryByRole("button", { name: "Raise to 24°" })).toBeNull();
   });
 
   it("aims a Pure Cool on its angles: still or a sweep round where it points, and the dial turns it", () => {
     const onAimChange = vi.fn();
     const onSpreadChange = vi.fn();
-    const pointing = DYSON_SEEDS.pointing.entity;
-    render(<DysonCard entity={pointing} variant="sheet" onToggle={() => {}} onOscillateChange={() => {}} onAimChange={onAimChange} onSpreadChange={onSpreadChange} />);
+    const sheet = (entity: DysonEntity) => <DysonCard entity={entity} variant="sheet" onToggle={() => {}} onOscillateChange={() => {}} onAimChange={onAimChange} onSpreadChange={onSpreadChange} />;
+    const { container, rerender } = render(sheet(DYSON_SEEDS.pointing.entity));
     const chips = screen.getByRole("group", { name: "Oscillation" });
     expect(within(chips).getByRole("button", { name: "Still" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(within(chips).getByRole("button", { name: "90°" }));
@@ -100,14 +104,23 @@ describe("DysonCard", () => {
     expect(dial.getAttribute("aria-valuetext")).toBe("Points 58° right");
     fireEvent.change(dial, { target: { value: "175" } });
     expect(onAimChange).toHaveBeenLastCalledWith(175);
+    // Ahead is at its top, and it shows only while the fan oscillates.
+    rerender(sheet({ ...DYSON_SEEDS.pointing.entity, oscillationLow: 175, oscillationHigh: 175 }));
+    expect(container.querySelector<SVGElement>(".hd-dial-turn")?.style.transform).toBe("rotate(0deg)");
+    rerender(sheet({ ...DYSON_SEEDS.pointing.entity, oscillating: false }));
+    expect(screen.queryByRole("slider", { name: "Purifier aims" })).toBeNull();
   });
 
-  it("lists every reading in Dyson's bands, and its filters, in the sheet", () => {
-    render(<DysonCard entity={heater} variant="sheet" onToggle={() => {}} />);
+  it("lists every reading in Dyson's bands, and its filters, in the sheet, marking a poor one and a worn one", () => {
+    const { container, rerender } = render(<DysonCard entity={heater} variant="sheet" onToggle={() => {}} />);
     expect(screen.getByText("Air quality").parentElement?.textContent).toBe("Air qualityFair");
     expect(screen.getByText("PM2.5").closest(".dy-row")?.textContent).toBe("PM2.541 µg/m³Fair");
     expect(screen.getByText("HCHO").closest(".dy-row")?.textContent).toBe("HCHO0.02 mg/m³Good");
     expect(screen.getByText("Filter").closest(".dy-row")?.textContent).toBe("Filter38%");
+    const warned = () => [...container.querySelectorAll(".dy-row[data-band=warn] dt")].map((dt) => dt.textContent);
+    expect(warned()).toEqual([]);
+    rerender(<DysonCard entity={{ ...DYSON_SEEDS.poorAir.entity, filters: DYSON_SEEDS.filter.entity.filters }} variant="sheet" onToggle={() => {}} />);
+    expect(warned()).toEqual(["PM2.5", "HEPA filter", "Carbon filter"]);
   });
 
   it("says Unavailable and ignores the orb while unavailable", () => {

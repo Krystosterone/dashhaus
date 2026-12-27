@@ -163,16 +163,18 @@ It gives a guest one of two things (`access`). A **code** is what an open networ
 ## Using the camera card
 
 - **A camera has no warnings:** nothing it reports is ranked.
-- **The live stream is the host's** (Home Assistant's more-info dialog); Dashhaus has no stream player of its own. A press on the still opens it, and the details carry their own way to it, so a camera with its stills off still reaches it.
+- **The live stream is the host's** (Home Assistant's more-info dialog); Dashhaus has no stream player of its own. A press on the still opens it, or the details where the host has no such dialog, and the details carry their own way to it, so a camera with its stills off still reaches it.
+- **Under 260 px a standard card drops its still,** which the details keep.
 - **With its stills off, for privacy or cost,** a featured card's space stays empty rather than hold filler.
 
 ## Using the media player card
 
 - **A player has no warnings:** nothing it does is a fault to rank, and Muted is a choice.
 - **Seek and volume are in the details only,** where a stray tap can't jump the track or the sound. A seek is sent once, when it is let go, since every `media_seek` makes most players rebuffer.
-- **A player that only steps its volume, or reports no level, gets two steps,** each press one step with no hold to repeat, and never a groove or a fader, which would claim a level it never reported.
+- **A player that can step its volume (`VOLUME_STEP`) but can't set it, or reports no level, gets two steps,** each press one step with no hold to repeat, and never a groove or a fader, which would claim a level it never reported. One that can't step it either has no volume control.
 - **Open in Home Assistant** is for what the card leaves out: browsing media, grouping players, the sound mode. It is in the details only, never on the artwork, and only where the host has the dialog, so no control opens nothing.
 - **A failed artwork leaves the player's glyph with no words,** since the title already says what is playing.
+- **Under 260 px a featured card drops its artwork** and keeps the title and how far in.
 
 ## Using the numeric card
 
@@ -180,6 +182,7 @@ It gives a guest one of two things (`access`). A **code** is what an open networ
 - **It warns only past a limit the person set:** a CO₂ or power threshold of its own would be a guess.
 - **A warning has no delay and no hysteresis.** One that must reach someone (a notification, a freezer that has failed) is Home Assistant's Threshold helper's. Its binary sensor can sit beside the reading; the card never reads one as a companion.
 - **A meter that only climbs says how far it rose since midnight,** since its low and high would only be midnight and now.
+- **A featured card's readout is the figure alone,** since the strip under it says the day.
 
 ## Using the vacuum card
 

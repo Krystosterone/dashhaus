@@ -72,13 +72,20 @@ describe("CalendarCard", () => {
   });
 
   it("lists today's events in the sheet, what's coming, and today's plan", () => {
-    render(<CalendarCard entity={normal.entity} history={normal.history} variant="sheet" />);
+    const { container, rerender } = render(<CalendarCard entity={normal.entity} history={normal.history} variant="sheet" />);
     const lists = screen.getAllByRole("list");
     expect(lists[0].textContent).toContain("08:15–08:45School run");
     expect(lists[0].textContent).toContain("14:00–15:00DentistMain St Dental");
     expect(lists[1].textContent).toContain("Tomorrow 18:00Parents' evening");
     expect(screen.getByText("Busy 2h 30m")).toBeTruthy();
     expect(screen.getByText("Next 7 days")).toBeTruthy();
+    // A finished event and the hours still to come are lighter, Now leads the one under way, and five to come show.
+    expect([...container.querySelectorAll(".ca-ev[data-when=over] .ca-ev-title")].map((t) => t.textContent)).toEqual(["School run"]);
+    expect(container.querySelector(".hd-tl-bars")?.children[normal.history.currentHour + 1].getAttribute("data-s")).toBe("fc");
+    const week = [20, 21, 22, 23, 24, 25].map((day) => ({ title: `Day ${day}`, start: new Date(2026, 9, day).getTime(), end: new Date(2026, 9, day + 1).getTime(), allDay: true }));
+    rerender(<CalendarCard entity={{ ...underWay.entity, events: [...underWay.entity.events!, ...week] }} variant="sheet" />);
+    expect(container.querySelector(".ca-ev[data-when=now] .ca-ev-title")?.textContent).toBe("Now Team standup");
+    expect(screen.getAllByRole("list")[1].children).toHaveLength(5);
   });
 
   it("fills its icon's day while an event is under way, timed or all-day (isActive), and draws on the shared pair", () => {
