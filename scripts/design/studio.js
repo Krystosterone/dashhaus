@@ -16,6 +16,7 @@ import { plan } from "./plan.js";
 
 const help = `npm run studio                          Start the local workspace and MCP server
 npm run studio -- inspect orb/lock/jammed
+npm run studio -- compare orb/shared/Stepper --matrix
 npm run studio -- compare orb/cover orb/climate --matrix
 npm run studio -- audit orb --pattern warning
 npm run studio -- impact orb/shared/Stepper
@@ -133,10 +134,16 @@ async function run() {
     console.log(JSON.stringify({...result,patterns:patterns.filter(p => p.skin === result.skin && p.consumers.some(c => result.consumers.includes(c))).map(p => p.id)},null,2));
     return;
   }
+  const shared = command === "compare" ? targets.filter(t => t.split("/")[1] === "shared") : [];
+  const impacts = [];
+  if (shared.length) {
+    const {impact} = await import("./impact.js");
+    for (const target of shared) impacts.push(impact(target));
+  }
   if (!values.built) npm(["run","build-storybook","--","--test","--quiet"]);
   const {entries} = await json("storybook-static/index.json");
   const refs = await json("design/references.json");
-  const queue = plan(entries,patterns,refs,command,targets,values);
+  const queue = plan(entries,patterns,refs,command,targets,values,impacts);
   const against = command === "review" ? baseline(values.against,refs) : null;
   const out = "dist/studio/" + command;
   await mkdir(out,{recursive:true});
@@ -145,7 +152,7 @@ async function run() {
   const stories = results.map(({story,theme,width,size,file,url}) => ({story,theme,width,size,file,url}));
   const tasks = reviewTasks(stories,randomUUID());
   for (const [i,task] of tasks.entries()) await writeFile(out + "/reviewer-" + (i+1) + ".json",JSON.stringify(task,null,2));
-  const report = {command, ...against && {against:against.sha ?? "working tree",paths:against.paths}, tasks, contracts:patterns.filter(p => contracts.has(p.id)),results};
+  const report = {command, impacts, ...against && {against:against.sha ?? "working tree",paths:against.paths}, tasks, contracts:patterns.filter(p => contracts.has(p.id)),results};
   const output = JSON.stringify(report,null,2);
   await writeFile(out + "/report.json",output);
   console.log(output);

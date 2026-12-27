@@ -14,16 +14,17 @@
 </header>
 <main>
 <aside>
-  <label>Skin<select form="settings" name="skin"><option value="orb">Orb</option><option value="field">Field</option></select></label>
+  <label id="skin">Skin<select form="settings" name="skin"><option value="orb">Orb</option><option value="field">Field</option></select></label>
   <label id="choose">Pattern<select form="settings" name="pattern"></select></label>
+  <button type="button" aria-expanded="false" aria-controls="settings" id="filters">Filters</button>
   <div id="library">
+    <h2 id="catalogue">Patterns</h2>
     <label id="lookup"><span>Find a card</span><input type="search"></label>
     <div id="items"></div><p id="empty" hidden>No matching card</p>
   </div>
 </aside>
 <section id="work">
-<form id="settings">
-<button type="button" aria-expanded="false" id="filters">Filters</button>
+<form id="settings" aria-label="Preview settings">
 <label>State<select name="state"><option value="">Examples</option><option value="unavailable">Unavailable</option><option value="details">Details</option><option value="details-unavailable">Details, unavailable</option><option value="worst-case">Worst case</option><option value="all-states">All states</option></select></label>
 <label>Width<select name="width"><option value="auto">Fit</option><option>174</option><option>200</option><option>260</option><option>280</option><option>320</option><option>358</option><option>360</option><option>400</option><option>440</option><option>464</option></select></label>
 <label>Footprint<select name="size"><option>Standard</option><option>Compact</option><option>Featured</option></select></label>
@@ -31,28 +32,37 @@
 <label>Overlay<select name="layer"><option value="">None</option><option value="pattern">Pattern</option><option value="axes">Alignment</option><option value="base">Text baselines</option><option value="type">Typography</option><option value="targets">Hit areas</option><option value="space">Padding</option><option value="surfaces">Elevation</option><option value="attention">Emphasis</option><option value="repeat">Repeated text</option></select></label>
 <button type="button" id="compare">Compare themes</button>
 </form>
+<div id="active"><span></span><button id="fit">Fit width</button></div>
 <section id="brief">
-  <div><h1 tabindex="-1">Studio</h1><p id="meaning"></p></div>
-  <details><summary>Rule and counterexample</summary><p id="rule"></p><p id="why"></p><p id="avoid"></p><a id="spec">Skin principles ↗</a></details>
+  <h1 tabindex="-1">Studio</h1>
+  <p id="meaning"></p>
+  <div class="context">
+    <details><summary>Design rule</summary><p id="rule"></p><p id="why"></p><p id="avoid"></p><a id="spec">Skin principles ↗</a></details>
+    <div id="related"></div>
+  </div>
 </section>
-<div id="related"></div>
 <div id="editor" hidden><label>Add a card<select id="add"></select></label><button id="insert">Add</button><button id="clear">Clear canvas</button></div>
 <div class="section">
   <p id="status" role="status">Loading Studio…</p>
-  <button id="reset">Reset examples</button>
+  <button id="reset">Reset<span> examples</span></button>
   <button id="export" title="Download the live measurements and independent review tasks">Export review</button>
 </div>
 <p id="legend"></p>
 <p id="notice" role="status"></p>
+<button id="starter" hidden>Compare Orb and Field locks</button>
 <div tabindex="-1" id="matrix"></div>
 </section>
 </main>
 <template id="sample"><article>
   <div class="row"><label><span></span><select aria-label="Story"></select></label><a target="_blank" rel="noopener">Inspect ↗</a></div>
-  <div class="frame" tabindex="0" role="region"><iframe></iframe></div>
-  <div class="metrics"></div>
-  <div class="actions"></div>
-  <details hidden><summary>Reference capture</summary><img alt=""></details>
+  <button class="swap" aria-pressed="false">Show reference</button>
+  <div class="comparison">
+    <div class="preview"><strong>Live</strong><div class="frame" tabindex="0" role="region"><iframe></iframe></div></div>
+    <div class="feedback"><div class="metrics"></div><button class="retry" hidden>Retry story</button>
+      <div class="actions"></div></div>
+    <details hidden><summary>Reference capture</summary><img alt=""></details>
+  </div>
+
 </article></template>
 <script type="module" src="observatory.js"></script>
 </html>

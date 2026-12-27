@@ -38,16 +38,21 @@ export async function checkBoard(browser,base,out) {
     await sample.locator("dialog[open] #design-guides > div").first().waitFor();
     await page.selectOption("[name=layer]","");
     await page.locator(".actions button").first().click();
-    await page.selectOption("#add","orb-cards-light--dimmable");
-    await page.click("#insert");
+    // Close the initially open sheet. A reloaded story would reopen it.
+    await sample.locator("dialog[open]").waitFor();
+    await sample.locator("dialog[open]").press("Escape");
+    await sample.locator("dialog[open]").waitFor({state:"detached"});
+    const live = await page.locator("iframe").first().evaluateHandle(frame => frame.contentDocument);
+    await page.locator("#items button").filter({hasText:/^Light/}).click();
     await page.locator(".actions").last().getByText("Earlier").click();
+    assert.ok(await page.locator("iframe").last().evaluate((frame,doc) => frame.contentDocument === doc,live));
+    assert.equal(await page.frameLocator("iframe").last().locator("dialog[open]").count(),0);
     await page.reload();
     assert.equal(await pick.inputValue(),"orb-cards-light--dimmable");
     assert.equal(await page.locator("article").count(),2);
     await page.selectOption("[name=skin]","field");
     assert.equal(await page.locator("article").count(),2);
-    await page.selectOption("#add","field-cards-light--dimmable");
-    await page.click("#insert");
+    await page.locator("#items button").filter({hasText:/^Light/}).click();
     assert.equal(await page.locator("article").count(),3);
     assert.equal(await page.evaluate(() => document.activeElement?.value),"field-cards-light--dimmable");
     await measure("mixed");
@@ -66,6 +71,10 @@ export async function checkBoard(browser,base,out) {
     await page.locator("nav [value=review]").click();
     await page.waitForSelector("article details[open] img");
     await measure("references");
+    const article = page.locator("article").first();
+    const frame = await article.locator("iframe").boundingBox();
+    const image = await article.locator("img").boundingBox();
+    assert.ok(image.x > frame.x && Math.abs(image.y - frame.y) < 1 && Math.abs(image.width - frame.width) < 1);
     await page.locator("nav [value=patterns]").click();
     await page.setViewportSize({width:390,height:820});
     await page.waitForSelector("article iframe[width='356']");
@@ -76,6 +85,13 @@ export async function checkBoard(browser,base,out) {
     await page.selectOption("[name=size]","Compact");
     await page.click("#filters");
     await measure("compact");
+    assert.match(await page.locator("#active").innerText(),/Compact/);
+    await page.locator("nav [value=review]").click();
+    await article.locator(".swap").click();
+    assert.ok(await article.locator("img").isVisible());
+    assert.ok(!await article.locator("iframe").isVisible());
+    await article.locator(".swap").click();
+    assert.ok(await article.locator("iframe").isVisible());
     assert.deepEqual(errors,[]);
     assert.deepEqual(external,[]);
   } finally {

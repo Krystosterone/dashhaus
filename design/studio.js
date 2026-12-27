@@ -36,11 +36,13 @@ export function reviewTasks(stories, run) {
 
 // Do not convert missing work into a clean review or let one reviewer speak for both.
 export function reconcile({tasks,results}, replies) {
-  if (tasks.length !== 2 || replies.length !== 2 || !tasks[0].run) throw new Error("Expected a report and two reviews.");
+  if (!results.length || tasks.length !== 2 || replies.length !== 2 || !tasks[0].run ||
+      tasks[0].role === tasks[1].role || tasks[0].run !== tasks[1].run) throw new Error("Expected a report and two reviews.");
   const complete = tasks.map(task => {
     const response = replies.find(r => r.role === task.role && r.run === task.run);
     if (!response || !Array.isArray(response.responses) || response.responses.length !== results.length ||
-      response.stories?.length !== results.length || task.stories.some((s,i) => s.url !== response.stories[i]?.url)) {
+      response.stories?.length !== results.length || task.stories.length !== results.length ||
+      results.some((s,i) => !s.url || s.url !== task.stories[i]?.url || s.url !== response.stories[i]?.url)) {
       throw new Error("Missing or mismatched review from " + task.role);
     }
     return response;
@@ -49,6 +51,7 @@ export function reconcile({tasks,results}, replies) {
   const text = value => typeof value === "string" && value.trim();
   for (const [index,result] of results.entries()) {
     const example = {index,url:result.url};
+    if (result.status === "unmeasured") throw new Error("Incomplete measurement at example " + (index + 1));
     if (result.issues?.length || result.status === "failed") findings.push({...example,role:"Studio",issues:result.issues});
     for (const {role,responses} of complete) {
       const answer = responses[index];

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import patterns from "../design/patterns.json";
 import references from "../design/references.json";
 import { canvasStories, decisions, patternFor, reconcile, reviewTasks } from "../design/studio.js";
+import { impact } from "../scripts/design/impact.js";
 import { plan } from "../scripts/design/plan.js";
 
 const ids = ["orb-cards-lock--locked","orb-cards-lock--jammed","field-cards-lock--locked","orb-cards-lock--sizes"];
@@ -48,6 +49,22 @@ describe("Dashhaus Studio", () => {
     expect(rows.map(r => r.story)).toEqual([ids[1],cover]);
   });
 
+  it("compares every consumer of a part and includes page-only examples", () => {
+    const target = "orb/shared/Stepper";
+    const affected = impact(target);
+    const examples = ["climate","dyson","humidifier"].map(name => "orb-cards-" + name + "--heating");
+    const page = "field-dashboards-examples--phone-alarm";
+    const detail = "orb-cards-dyson--details-heating";
+    const index = Object.fromEntries([...examples,page,detail].map(id => [id,{id,type:"story"}]));
+    const rows = plan(index,patterns,references,"compare",[target],{matrix:true},[affected]);
+    expect(rows).toHaveLength(38);
+    expect(rows.filter(r => r.story === detail).every(r => !r.width)).toBe(true);
+    expect([...new Set(rows.map(r => r.story))]).toEqual([examples[0],examples[1],detail,examples[2]]);
+    const alert = "field/shared/AlertLine";
+    expect(plan(index,patterns,references,"compare",[alert],{matrix:true},[impact(alert)]).map(r => r.story)).toEqual([page,page]);
+    expect(() => plan(entries,patterns,references,"compare",[alert],{},[impact(alert)])).toThrow(/Missing stories/);
+  });
+
   it("refuses invalid requests instead of silently testing a default", () => {
     expect(() => queue("inspect",["orb/lock/typo"])).toThrow(/Missing story/);
     expect(() => queue("inspect",["field/lock"],{size:"featured"})).toThrow(/no featured/);
@@ -71,6 +88,10 @@ describe("Dashhaus Studio", () => {
     expect(() => reconcile(report,[clean,clean])).toThrow(/mismatched/);
     expect(() => reconcile(report,[clean,{...skip,run:"old"}])).toThrow(/mismatched/);
     expect(() => reconcile(report,[clean,tasks[1]])).toThrow(/Incomplete/);
+    expect(() => reconcile({...report,tasks:[tasks[0],tasks[0]]},[clean,skip])).toThrow(/two reviews/);
+    expect(() => reconcile({...report,results:[{...results[0],url:"other"}]},[clean,skip])).toThrow(/mismatched/);
+    const pending = [{...results[0],status:"unmeasured"}];
+    expect(() => reconcile({tasks,results:pending},[clean,skip])).toThrow(/Incomplete measurement/);
     expect(reconcile(report,[skip,clean]).skipped).toHaveLength(1);
     expect(reconcile(report,[clean,issue]).findings).toHaveLength(1);
   });

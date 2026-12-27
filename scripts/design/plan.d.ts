@@ -7,4 +7,5 @@ export function plan(
   command: string,
   targets: string[],
   flags: Record<string,string | boolean>,
+  impacts?: import("./impact.js").Impact[],
 ): {story:string; theme:string; width?:number; size?:string}[];
