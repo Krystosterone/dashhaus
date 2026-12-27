@@ -143,7 +143,7 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
   // facts. While a question stands, the question alone under the screen.
   const slats = unav ? undefined : slatsBy(e);
   const tilt = slats && e.tilt != null ? Math.round(e.tilt) : undefined;
-  const today = history && (unav ? "Unavailable" : e.lastChanged ? `${moving ? (open ? "Open" : "Closed") : word} since ${e.lastChanged}` : undefined);
+  const today = history && (unav ? "Unavailable" : e.lastChanged ? `${word} since ${e.lastChanged}` : undefined);
 
   const aside = tilt != null ? (
     <Channel pict={<Pictogram lit param="b">{SLATS}</Pictogram>} sub="Slats"><Percent value={tilt} /></Channel>
@@ -161,7 +161,7 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
     <>
       {settable && onSetPosition && !asks && (
         <KeyGroup legend="Quick positions" columns={4} narrow={2}>
-          {QUICK_POSITIONS.map((q) => <Key key={q.value} label={positionText(q.value)} wide caption={q.label} chosen={!moving && q.value === pos} onPress={() => onSetPosition(q.value)}>{null}</Key>)}
+          {QUICK_POSITIONS.map((q) => <Key key={q.value} label={positionText(q.value)} wide caption={q.label} chosen={!moving && !either && q.value === pos} onPress={() => onSetPosition(q.value)}>{null}</Key>)}
         </KeyGroup>
       )}
 
@@ -169,7 +169,7 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
       {settable && asks && (
         <div className="fd-block">
           <KeyGroup legend="Quick positions" columns={2}>
-            {QUICK_ENDS.map((q) => <Key key={q.value} label={`${positionText(q.value)}: asks first`} wide caption={q.label} chosen={!moving && q.value === pos} unavailable={adrift} onPress={() => askTo(q.value)}>{null}</Key>)}
+            {QUICK_ENDS.map((q) => <Key key={q.value} label={`${positionText(q.value)}: asks first`} wide caption={q.label} chosen={!moving && !either && q.value === pos} unavailable={adrift} onPress={() => askTo(q.value)}>{null}</Key>)}
           </KeyGroup>
           <p className="fd-hint">{COVER_ASKS_HINT}</p>
         </div>

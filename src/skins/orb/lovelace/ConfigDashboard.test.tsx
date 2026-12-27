@@ -123,14 +123,16 @@ describe("ConfigDashboard layout", () => {
     draw({ rows: [{ columns: 2, flow: "dense", cards: [
       { entity: "switch.a", column: 1, area: "Bedroom", footprint: "compact" },
       { entity: "light.a", column: 1, area: "Bedroom", footprint: "compact" },
+      { entity: "valve.a", column: 1, area: "Bedroom", footprint: "compact" },
       { entity: "light.b", column: 2, area: "Kitchen", name: "Kitchen", footprint: "compact" },
       { entity: "light.c", column: 2, area: "Kitchen", footprint: "compact" },
     ] }] }, {
       "switch.a": { entity_id: "switch.a", state: "on", attributes: { friendly_name: "Bedroom" } },
+      "valve.a": { entity_id: "valve.a", state: "open", attributes: { friendly_name: "Bedroom", supported_features: 3 } },
       "light.a": light("light.a", "bedroom"), "light.b": light("light.b", "Kitchen"), "light.c": light("light.c", "Pendant"),
     });
     await screen.findByRole("heading", { name: "Switch" });
-    expect([...document.querySelectorAll(".dash-col h3")].map((h) => h.textContent)).toEqual(["Switch", "Light", "Kitchen", "Pendant"]);
+    expect([...document.querySelectorAll(".dash-col h3")].map((h) => h.textContent)).toEqual(["Switch", "Light", "Valve", "Kitchen", "Pendant"]);
   });
 
   it("keeps a hand-written mixed column unnamed", async () => {

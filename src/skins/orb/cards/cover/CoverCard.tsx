@@ -4,7 +4,7 @@ import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskSettled, coverAsksFir
 import { COVER_ASKS_HINT, SLAT_ENDS, SLAT_POSITIONS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText } from "@dashhaus/core/entities/cover/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
-import { lastChangedFact, lastSeenFact } from "@dashhaus/core/entities/facts";
+import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { useGuardedAction } from "@dashhaus/core/primitives";
 import { CoverIcon } from "./icons";
 import { AlertStatus, CardFrame, ChoiceChips, Confirm, OpenClose, PositionBar, SheetBlock, Today, detailsSheet, paint, useCard } from "../../shared/ui";
@@ -84,8 +84,8 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
   // Core ranks it (a garage door, door or gate left open is advisory); the card draws the level it is given.
   const level = coverSeverity(e);
   const warned = level != null;
-  // A room heading already identifies this cover. Avoid substituting "Curtain" under "Curtains".
-  const identity = area ?? (e.area ? undefined : CLASS_LABEL[e.deviceClass]);
+  // Its room; where a heading above has said it, or its name is what it is, since when.
+  const identity = area ?? (e.area || e.name === CLASS_LABEL[e.deviceClass] ? (sheet ? undefined : sinceFact(unav ? e.lastSeen : e.lastChanged)) : CLASS_LABEL[e.deviceClass]);
   const warning = warned ? leftOpenText(e.lastChanged) : undefined;
   const alertLabel = warned ? `Warning: ${e.name}: ${warning}` : undefined;
 
@@ -119,8 +119,9 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
 
   const icon = <CoverIcon kind={e.deviceClass} open={open} stop={stopping} />;
   // The compact value appears under the name, or in place of a hidden control.
-  // Stop replaces the direction between the arrows. Keep it under the name in the compact row.
-  const status = card.compact && showControl !== false && stopping && !settable ? word : areaText;
+  // Stop takes the state's place between the arrows, so the status line leads with it.
+  const status = !stopping || settable || (card.compact && showControl === false) ? areaText
+    : [text, !card.compact && areaText].filter(Boolean).join(" · ");
   const subText = unav ? "Unavailable" : warning ?? text;
   return (
     <CardFrame
@@ -161,7 +162,7 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
           {!pending && slats && onSetTilt && <ChoiceChips id={`${uid}-t`} label="Slats" sayLabel options={slats === "ends" ? SLAT_ENDS : SLAT_POSITIONS} value={e.tilt ?? null} onChange={onSetTilt} />}
         </SheetBlock>
       )}
-      {history && !pending && <Today samples={history.samples} currentHour={history.currentHour} summary={!warned && e.lastChanged ? `${moving ? (open ? "Open" : "Closed") : word} since ${e.lastChanged}` : ""} />}
+      {history && !pending && <Today samples={history.samples} currentHour={history.currentHour} summary={!warned && e.lastChanged ? `${word} since ${e.lastChanged}` : ""} />}
     </CardFrame>
   );
 }

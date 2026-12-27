@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useValvePosition } from "@dashhaus/core/hooks";
 import type { ValveAsk, ValveEntity, ValveHistory, ValveResult } from "@dashhaus/core/entities/valve/types";
 import { QUICK_ENDS, QUICK_POSITIONS, openness, snapEnds } from "@dashhaus/core/entities/cover/position";
-import { positionText } from "@dashhaus/core/entities/cover/words";
+import { isOpen, positionText } from "@dashhaus/core/entities/cover/words";
 import { closesNow, hasSettablePosition, opensNow, valveAskOpens, valveAskSettled, valveAsksFirst, valvePress } from "@dashhaus/core/entities/valve/position";
 import { VALVE_ASK_WAITING, valveAskAction, valveAskDetail, valveAsksHint, valveKind, valveQuestion, valveWord } from "@dashhaus/core/entities/valve/words";
 import { eitherWay } from "@dashhaus/core/entities/assumed";
@@ -50,7 +50,7 @@ export function ValveModule({ entity: e, footprint = "standard", history, onOpen
   const details = useDetails(defaultOpen || (asks && defaultAction != null));
   const moving = e.state === "opening" || e.state === "closing";
   const pos = Math.round(openness(e));
-  const open = !unav && (e.state === "open" || pos > 0);
+  const open = isOpen(e);
   const settable = hasSettablePosition(e) && onSetPosition != null;
   const word = valveWord(e);
   // A position it is set to is the fader's, in its colour; one it only reports sets nothing, so it is neutral.
@@ -79,7 +79,7 @@ export function ValveModule({ entity: e, footprint = "standard", history, onOpen
     : open ? "OPEN" : "SHUT";
   const meta: [ReactNode, ReactNode?] = unav ? ["Unavailable", e.lastSeen ? lastSeenFact(e.lastSeen) : undefined] : [word, !moving && sinceFact(e.lastChanged)];
 
-  const summary = unav ? "Unavailable" : e.lastChanged ? `${moving ? (open ? "Open" : "Closed") : word} since ${e.lastChanged}` : undefined;
+  const summary = unav ? "Unavailable" : e.lastChanged ? `${word} since ${e.lastChanged}` : undefined;
   const today = (said?: string) => history && <Today summary={said} label="Open by hour today." tone={tone} samples={history.samples} currentHour={history.currentHour} />;
 
   const press = valvePress(e);
@@ -115,7 +115,9 @@ export function ValveModule({ entity: e, footprint = "standard", history, onOpen
   );
   // Nothing to press now (it is only read, or it only closes and is shut): a reading, its glyph beside today. The
   // screen above already says since when.
-  const row = press == null && !unav ? readingRow(<Glyph>{icon}</Glyph>, today()) : { lead: control.lead, controls: control.controls };
+  // While the question stands it is the panel's one control: the key and the fader make way for it.
+  const row = press == null && !unav ? readingRow(<Glyph>{icon}</Glyph>, today())
+    : { lead: control.lead, row: control.controls("m"), controls: pending ? undefined : control.controls };
 
   return (
     <ModuleFrame
@@ -147,13 +149,13 @@ export function ValveModule({ entity: e, footprint = "standard", history, onOpen
             <div className="fd-block">
               {settable && !asks ? (
                 <KeyGroup legend="Quick positions" columns={4} narrow={2}>
-                  {QUICK_POSITIONS.map((q) => <Key key={q.value} label={positionText(q.value)} wide caption={q.label} chosen={!moving && q.value === pos} onPress={() => onSetPosition(q.value)}>{null}</Key>)}
+                  {QUICK_POSITIONS.map((q) => <Key key={q.value} label={positionText(q.value)} wide caption={q.label} chosen={!moving && !eitherWay(e) && q.value === pos} onPress={() => onSetPosition(q.value)}>{null}</Key>)}
                 </KeyGroup>
               ) : settable ? (
                 // Gas: its ends alone. Closing it is one press; opening it asks.
                 <KeyGroup legend="Quick positions" columns={2}>
                   {QUICK_ENDS.map((q) => (
-                    <Key key={q.value} label={`${positionText(q.value)}${q.value > 0 ? ": asks first" : ""}`} wide caption={q.label} chosen={!moving && q.value === pos}
+                    <Key key={q.value} label={`${positionText(q.value)}${q.value > 0 ? ": asks first" : ""}`} wide caption={q.label} chosen={!moving && !eitherWay(e) && q.value === pos}
                       onPress={() => (q.value > 0 ? askTo(q.value) : void onCloseValve())}>{null}</Key>
                   ))}
                 </KeyGroup>

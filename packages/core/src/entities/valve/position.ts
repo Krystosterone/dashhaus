@@ -2,13 +2,6 @@ import { eitherWay } from "../assumed";
 import { openness } from "../cover/position";
 import type { ValveAsk, ValveEntity } from "./types";
 
-/**
- * Whether opening it asks first: a gas valve, since gas let out by a stray press is a danger. Setting its position asks
- * too, except to closed. Closing any valve, the safe direction, is one press, and so is all a water valve does: Home
- * Assistant's class can't tell a house's shut-off from a garden's irrigation (spec/cards.md → Using the valve card).
- */
-export const valveAsksFirst = (e: Pick<ValveEntity, "deviceClass">) => e.deviceClass === "gas";
-
 type Can = Pick<ValveEntity, "supportsOpen" | "supportsClose" | "supportsPosition">;
 
 /** Whether it can be opened: by `open_valve`, else by its position. */
@@ -16,6 +9,14 @@ export const canOpen = (e: Can) => e.supportsOpen || e.supportsPosition;
 
 /** Whether it can be closed: by `close_valve`, else by its position. */
 export const canClose = (e: Can) => e.supportsClose || e.supportsPosition;
+
+/**
+ * Whether opening it asks first: a gas valve that can be opened from here, since gas let out by a stray press is a
+ * danger. Setting its position asks too, except to closed. Closing any valve, the safe direction, is one press, and so
+ * is all a water valve does: Home Assistant's class can't tell a house's shut-off from a garden's irrigation
+ * (spec/cards.md → Using the valve card).
+ */
+export const valveAsksFirst = (e: Pick<ValveEntity, "deviceClass"> & Can) => e.deviceClass === "gas" && canOpen(e);
 
 /** Whether its position is a level to set: one it takes, and reports. */
 export const hasSettablePosition = (e: ValveEntity) => e.state !== "unavailable" && e.supportsPosition && e.position != null;

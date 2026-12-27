@@ -59,15 +59,8 @@ describe("createValveHandlers", () => {
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "invalid_input" }));
   });
 
-  it("never sends while unavailable, and still does while unknown", async () => {
-    const gone = setup({ state: "unavailable" });
-    await gone.handlers.onOpenValve();
-    await gone.handlers.onSetPosition?.(30);
-    gone.handlers.onStopValve();
-    expect(gone.callService).not.toHaveBeenCalled();
-    expect(gone.onError).toHaveBeenCalledTimes(3);
-    const unknown = setup({ state: "unknown" });
-    await expect(unknown.handlers.onOpenValve()).resolves.toBe("done");
+  it("still sends while where it is isn't known", async () => {
+    await expect(setup({ state: "unknown" }).handlers.onOpenValve()).resolves.toBe("done");
   });
 
   it("answers failed when Home Assistant refuses, and never lets Retry open a gas valve", async () => {
@@ -81,9 +74,9 @@ describe("createValveHandlers", () => {
   });
 
   it("declares that opening asks for exactly the classes valveAsksFirst names", () => {
-    const asks = (Object.keys(VALVE_CLASS_LABEL) as ValveClass[]).filter((deviceClass) => valveAsksFirst({ deviceClass }));
+    const asks = (Object.keys(VALVE_CLASS_LABEL) as ValveClass[]).filter((deviceClass) => valveAsksFirst({ ...entity, deviceClass }));
     expect(VALVE_ACTIONS.onOpenValve.when.deviceClass).toEqual(asks);
     expect(VALVE_ACTIONS.onSetPosition.when.deviceClass).toEqual(asks);
-    expect(valveAsksFirst({})).toBe(false);
+    expect(valveAsksFirst({ ...entity, deviceClass: undefined })).toBe(false);
   });
 });

@@ -105,7 +105,7 @@ function tile(card: CardConfig, key?: string): ReactElement<{ footprint?: CardFo
 /** A room heading already gives the location. Keep explicit YAML names and distinct device names. */
 const ROOM_LABELS: Partial<Record<Kind, string>> = {
   light: "Light", toggle: "Switch", climate: "Thermostat", fan: "Fan", humidifier: "Humidifier",
-  cover: "Cover", lock: "Lock", mediaPlayer: "Media player", vacuum: "Vacuum", sound: "Sound machine",
+  cover: "Cover", valve: "Valve", lock: "Lock", mediaPlayer: "Media player", vacuum: "Vacuum", sound: "Sound machine",
 };
 
 function RoomTile({ card, area }: { card: CardConfig; area: string }) {

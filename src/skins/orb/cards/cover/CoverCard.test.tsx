@@ -74,19 +74,25 @@ describe("CoverCard", () => {
     expect(container.querySelectorAll(".hd-oc-b")).toHaveLength(2);
   });
 
-  it("keeps the direction visible beside Stop in a compact row", () => {
-    const { container } = draw(COVER_SEEDS.gate.entity, { footprint: "compact" });
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Closing");
-    expect(button("Stop")).toBeTruthy();
+  it.each([[{ footprint: "compact" }, "Closing"], [{ footprint: "standard" }, "Closing · Outside"], [{ variant: "sheet" }, "Closing · Outside · Gate"]] as [Partial<CoverCardProps>, string][])(
+    "leads its status line with the direction beside Stop: %j", (props, said) => {
+      const { container } = draw(COVER_SEEDS.gate.entity, props);
+      expect(container.querySelector(".hd-area")?.textContent).toBe(said);
+      expect(button("Stop")).toBeTruthy();
+    });
+
+  it("says since when, where its name is all there is to say", () => {
+    const { container } = draw({ ...COVER_SEEDS.blind.entity, name: "Blind", area: undefined });
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Since 09:12");
   });
 
-  it("does not replace the section's room with a redundant class name", () => {
+  it("says since when under its room's heading, never a redundant class name", () => {
     const { container } = render(
       <AreaHeading.Provider value="Living room">
         <CoverCard entity={COVER_SEEDS.curtains.entity} footprint="compact" onOpenCover={vi.fn()} onCloseCover={vi.fn()} onStopCover={vi.fn()} />
       </AreaHeading.Provider>,
     );
-    expect(container.querySelector(".hd-area")?.textContent ?? "").toBe("");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Since 07:30");
   });
 
   it("draws both curtain edges and one blind edge, each with one accessible slider", () => {

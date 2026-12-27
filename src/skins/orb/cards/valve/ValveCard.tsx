@@ -1,11 +1,11 @@
 import { useValvePosition } from "@dashhaus/core/hooks";
 import type { ValveAsk, ValveEntity, ValveHistory, ValveResult } from "@dashhaus/core/entities/valve/types";
 import { QUICK_ENDS, QUICK_POSITIONS, openness } from "@dashhaus/core/entities/cover/position";
-import { positionText } from "@dashhaus/core/entities/cover/words";
+import { isOpen, positionText } from "@dashhaus/core/entities/cover/words";
 import { closesNow, hasSettablePosition, opensNow, valveAskSettled, valveAsksFirst, valvePress } from "@dashhaus/core/entities/valve/position";
 import { VALVE_ASK_WAITING, valveAskAction, valveAskDetail, valveAsksHint, valveKind, valveQuestion, valveText, valveWord } from "@dashhaus/core/entities/valve/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
-import { lastChangedFact, lastSeenFact } from "@dashhaus/core/entities/facts";
+import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { useGuardedAction } from "@dashhaus/core/primitives";
 import { ValveIcon } from "./icons";
 import { CardFrame, ChoiceChips, Confirm, OpenClose, PositionBar, SheetBlock, Today, detailsSheet, paint, useCard } from "../../shared/ui";
@@ -44,7 +44,7 @@ export function ValveCard({ entity: e, history, variant, footprint, showControl,
   const unav = e.state === "unavailable";
   const moving = e.state === "opening" || e.state === "closing";
   const pos = Math.round(openness(e));
-  const open = e.state === "open" || pos > 0;
+  const open = isOpen(e);
   const word = valveWord(e);
   const kind = valveKind(e);
   const text = valveText(e);
@@ -78,21 +78,26 @@ export function ValveCard({ entity: e, history, variant, footprint, showControl,
     <PositionBar id={`${uid}-p`} label={`${e.name} position${asks ? "…" : ""}`} position={shown} moving={moving && draft == null && held == null} text={shownText}
       disabled={pending != null} onChange={draftTo} onCommit={setTo} />
   ) : (
-    <OpenClose name={e.name} text={text} onStop={press === "stop" ? onStopValve : undefined}
+    // A compact row has room for one word between the arrows: which way it goes, else how far open it is.
+    <OpenClose name={e.name} text={text} caption={card.compact && figure && pos < 100 ? (moving ? word : `${pos}%`) : text} onStop={press === "stop" ? onStopValve : undefined}
       close={{ onPress: onCloseValve, disabled: pending != null || !closesNow(e) }}
       open={{ onPress: openIt, disabled: pending != null || !opensNow(e), asks }} />
   );
 
   const icon = <ValveIcon open={open} stop={press === "stop"} />;
-  // Stop takes the state's place between the arrows, so a compact row says it under the name.
-  const status = card.compact && showControl !== false && press === "stop" && !settable ? word : area ?? (e.area || e.name === kind ? undefined : kind);
+  // Its room, and in the sheet what it is; with no room to say, what it is, or since when where its name says that.
+  const place = sheet && area && e.name !== kind ? `${area} · ${kind}`
+    : area ?? (e.area || e.name === kind ? (sheet ? undefined : sinceFact(unav ? e.lastSeen : e.lastChanged)) : kind);
+  // Stop takes the state's place between the arrows, so the status line leads with it.
+  const status = press !== "stop" || settable || (card.compact && showControl === false) ? place
+    : [text, !card.compact && place].filter(Boolean).join(" · ");
   return (
     <CardFrame
       card={card}
       name={e.name}
       // Open is a state: a tint, never a glow, which is light, heat or daylight coming in.
       attrs={{ "data-state": e.state, ...paint(reads ? "reading" : "state", 0) }}
-      orb={!reads && (!pending || press === "stop") ? { label: orbLabel, pressed: open && !unav, intensity: pos / 100, onToggle: orbAction, children: icon } : undefined}
+      orb={!reads && (!pending || press === "stop") ? { label: orbLabel, pressed: open, intensity: pos / 100, onToggle: orbAction, children: icon } : undefined}
       glyph={icon}
       unavailable={unav}
       lastSeen={e.lastSeen}
@@ -123,7 +128,7 @@ export function ValveCard({ entity: e, history, variant, footprint, showControl,
           )}
         </SheetBlock>
       )}
-      {history && !pending && <Today samples={history.samples} currentHour={history.currentHour} summary={e.lastChanged ? `${moving ? (open ? "Open" : "Closed") : word} since ${e.lastChanged}` : ""} />}
+      {history && !pending && <Today samples={history.samples} currentHour={history.currentHour} summary={e.lastChanged ? `${word} since ${e.lastChanged}` : ""} />}
     </CardFrame>
   );
 }

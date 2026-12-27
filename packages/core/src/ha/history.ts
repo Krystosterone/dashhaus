@@ -233,10 +233,13 @@ function coverSample(state: string, attributes: Record<string, unknown>): HourSa
   return "unavailable";
 }
 
+/** On its way with no position it is neither open nor closed, so its hour keeps where it last was. */
+const isSomewhere = ({ state, attributes }: HaHistoryRecord) => (state !== "opening" && state !== "closing") || finiteNumber(attributes.current_position) != null;
+
 /** Replicates the open fraction from position computation of `useDemoCover`. */
 export function coverHistoryFromHass(records: Records, entityId: string, now?: Date): CoverHistory {
   const when = safeNow(now);
-  const { samples, currentHour } = build(only(records, entityId), when, { value: coverSample });
+  const { samples, currentHour } = build(only(records, entityId).filter(isSomewhere), when, { value: coverSample });
   return { samples, currentHour };
 }
 

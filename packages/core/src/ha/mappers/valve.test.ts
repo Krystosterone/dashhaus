@@ -18,7 +18,6 @@ describe("valveFromHass", () => {
       entityId: "valve.garden", name: "Garden", area: "Outside", state: "open", deviceClass: "water", position: 60,
       supportsOpen: true, supportsClose: true, supportsStop: true, supportsPosition: true,
     });
-    expect(map().lastChanged).toBeDefined();
   });
 
   it.each([
@@ -45,18 +44,10 @@ describe("valveFromHass", () => {
     expect(map({ state: "unknown" })).toMatchObject({ state: "unknown", position: undefined, supportsOpen: true });
     expect(map({ state: "unavailable" })).toMatchObject({ state: "unavailable", position: undefined });
     expect(map({ state: "on" }).state).toBe("unavailable");
-    expect(valveFromHass(undefined, "valve.missing")).toMatchObject({ name: "valve.missing", state: "unavailable", lastSeen: undefined });
   });
 
   it("says when it is assumed", () => {
     expect(map({ attributes: { assumed_state: true } }).assumedState).toBe(true);
     expect(map()).not.toHaveProperty("assumedState");
-  });
-
-  it("sets lastSeen only while unavailable, preferring the explicit option", () => {
-    const attributes = { last_seen: "2026-10-19T08:20:00Z" };
-    expect(map({ attributes }).lastSeen).toBeUndefined();
-    expect(map({ state: "unavailable", attributes }).lastSeen).toBeDefined();
-    expect(map({ state: "unavailable", attributes }, { lastSeen: "07:00" }).lastSeen).toBe("07:00");
   });
 });

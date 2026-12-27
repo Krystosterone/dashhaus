@@ -441,7 +441,8 @@ export function WarnWords({ word, detail }: { word: ReactNode; detail?: ReactNod
 
 /**
  * The dark display: a pictogram and a figure, then up to two meta lines, or another channel (`aside`). Never pressable.
- * Skip an exact copy of the figure or fader legend. Keep explanations such as Paused beside HOLD.
+ * Skip an exact copy of the figure or fader legend. Keep explanations such as Paused beside HOLD. A line that only says
+ * since when goes whole, as a warning's does (`WarnWords`).
  */
 export function Screen({ pict, children, meta, aside, repeatedTarget }: { repeatedTarget?: boolean; pict?: ReactNode; children: ReactNode; meta?: [ReactNode, ReactNode?]; aside?: ReactNode }) {
   const echo = repeatedTarget || (typeof meta?.[0] === "string" && wordOf(children)?.toLowerCase() === meta[0].toLowerCase());
@@ -452,7 +453,7 @@ export function Screen({ pict, children, meta, aside, repeatedTarget }: { repeat
       {aside}
       {!aside && first != null && (
         <p className="fd-meta">
-          <span>{timed(first)}</span>
+          {typeof first === "string" && first.startsWith("Since ") ? <span className="fd-since"><span className="fd-whole">{first}</span></span> : <span>{timed(first)}</span>}
           {!echo && meta?.[1] && <span className="fd-meta-2">{timed(meta[1])}</span>}
         </p>
       )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closesNow, hasSettablePosition, opensNow, valveAskOpens, valveAskPosition, valveAskSettled, valveAskTo, valvePress } from "./position";
+import { closesNow, hasSettablePosition, opensNow, valveAskOpens, valveAskPosition, valveAskSettled, valveAskTo, valveAsksFirst, valvePress } from "./position";
 import type { ValveEntity } from "./types";
 
 const valve = (over: Partial<ValveEntity> = {}): ValveEntity => ({ entityId: "valve.x", name: "X", state: "closed", supportsOpen: true, supportsClose: true, supportsStop: true, supportsPosition: false, ...over });
@@ -49,6 +49,10 @@ it("sets a position only where the valve takes and reports one", () => {
 });
 
 describe("a gas valve's question", () => {
+  it("is asked only where it can be opened from here", () => {
+    const shutOff = { deviceClass: "gas", supportsOpen: false } as const;
+    expect([valve({ deviceClass: "gas" }), valve(shutOff), valve({ ...shutOff, supportsPosition: true }), valve()].map(valveAsksFirst)).toEqual([true, false, true, false]);
+  });
   it("asks to open at the top, and to set it between", () => {
     expect(valveAskTo(100)).toBe("open");
     expect(valveAskTo(40)).toEqual({ position: 40 });

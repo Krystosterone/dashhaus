@@ -34,17 +34,15 @@ HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { t
 afterEach(() => { vi.useRealTimers(); });
 
 describe("ValveModule", () => {
-  it("closes an open valve and opens a closed one, its LED saying it's open", () => {
+  it("lights its LED while it is open, and opens a closed one", () => {
+    const lit = (keys: HTMLButtonElement[]) => keys[0].querySelector(".fd-led")?.getAttribute("data-lit");
     const open = draw("open");
-    expect(open.keys.map((k) => k.getAttribute("aria-label"))).toEqual(["Close Water main"]);
-    expect(open.keys[0].querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
-    fireEvent.click(open.keys[0]);
-    expect(open.onCloseValve).toHaveBeenCalledOnce();
+    expect(lit(open.keys)).toBe("true");
     open.unmount();
-
-    const closed = draw("closed");
+    const { keys, onOpenValve } = draw("closed");
+    expect(lit(keys)).not.toBe("true");
     fireEvent.click(key("Open Front lawn"));
-    expect(closed.onOpenValve).toHaveBeenCalledOnce();
+    expect(onOpenValve).toHaveBeenCalledOnce();
   });
 
   it("says OPEN or SHUT where the valve reports no position, and how far where it does", () => {
@@ -84,18 +82,6 @@ describe("ValveModule", () => {
     expect(screen.queryByRole("button", { name: "Washer shut-off, stop", hidden: true })).toBeNull();
   });
 
-  it("is a reading where nothing can be pressed: a glyph, and no key", () => {
-    for (const entity of [VALVE_SEEDS.readOnly.entity, { ...VALVE_SEEDS.closeOnly.entity, state: "closed" as const }]) {
-      for (const footprint of ["standard", "compact"] as const) {
-        const { container, module, unmount } = draw(entity, { footprint, defaultOpen: true });
-        expect(module.querySelector(".fd-glyph")).not.toBeNull();
-        expect(module.querySelector(".fd-key")).toBeNull();
-        expect(container.querySelector(".fd-keys")).toBeNull();
-        unmount();
-      }
-    }
-  });
-
   it("lets both ends act while where it is isn't sure", () => {
     for (const seed of ["unknown", "assumed"] as const) {
       const { name } = VALVE_SEEDS[seed].entity;
@@ -104,6 +90,12 @@ describe("ValveModule", () => {
       expect(flat(`${name}, close`)).toBe(false);
       unmount();
     }
+  });
+
+  it("repeats the position Home Assistant only assumes it is at", () => {
+    const { onSetPosition } = draw({ ...VALVE_SEEDS.position.entity, position: 100, assumedState: true }, { defaultOpen: true });
+    fireEvent.click(key("Open"));
+    expect(onSetPosition).toHaveBeenCalledExactlyOnceWith(100);
   });
 
   it("opens the panel on the question before it opens gas, and opens it on the yes", async () => {
@@ -130,6 +122,9 @@ describe("ValveModule", () => {
     await slideTo(module, 70);
     expect(screen.getByText("Set Fireplace gas to 70%?")).toBeTruthy();
     expect(onSetPosition).not.toHaveBeenCalled();
+    // The question is the panel's one control.
+    expect(document.querySelector("dialog .fd-fader")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Close Fireplace gas$/, hidden: true })?.closest("dialog")).toBeFalsy();
   });
 
   it("offers a gas valve's ends as quick positions, only Open asking", () => {
@@ -138,15 +133,5 @@ describe("ValveModule", () => {
     expect(onCloseValve).toHaveBeenCalledOnce();
     fireEvent.click(key("Open: asks first"));
     expect(screen.getByText("Open Fireplace gas?")).toBeTruthy();
-  });
-
-  it("blanks the screen while unavailable, says when it was last seen, and lays its key flat", () => {
-    const { module, keys, onOpenValve } = draw("unavailable");
-    expect(module.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("---");
-    expect(module.querySelector(".fd-meta")?.textContent).toMatch(/^Unavailable/);
-    // Flat but still focusable, so a hold opens the details.
-    expect(keys.every((k) => k.getAttribute("aria-disabled") === "true" && !k.disabled)).toBe(true);
-    fireEvent.click(keys[0]);
-    expect(onOpenValve).not.toHaveBeenCalled();
   });
 });

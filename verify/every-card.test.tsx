@@ -192,6 +192,30 @@ it.each([
   expect(draw("orb", name, seed, { footprint: "compact" }).card.querySelector(".hd-sub")?.textContent).toBe(cue);
 });
 
+/** What travels: a transition is said as the verb, never as the end it is guessed to reach (spec/cards.md → What every card says). */
+describe.each(cards.filter(({ name }) => ["cover", "valve"].includes(name)))("$skin $name on its way", ({ skin, name }) => {
+  it("says which way it goes on every surface, and never an end it hasn't reached", async () => {
+    const history = { samples: Array<number>(24).fill(0), currentHour: 11 };
+    const moving = (await seedsOf(name)).filter(([, { entity }]) => /ing$/.test(entity.state));
+    expect(moving.length).toBeGreaterThan(1);
+    for (const [key, seed] of moving) {
+      const way = capital(seed.entity.state);
+      for (const footprint of SKINS[skin].footprints) {
+        const { card } = draw(skin, name, seed, { footprint });
+        // A Field row's one cue is its screen: how far open it is, where the entity says.
+        const cue = skin === "field" && footprint === "compact" && seed.entity.position != null ? `${Math.round(seed.entity.position as number)}%` : way;
+        expect(card.textContent, `${key} (${footprint})`).toContain(cue);
+        cleanup();
+      }
+      const { details } = draw(skin, name, seed, { defaultOpen: true, history });
+      expect(details!.textContent, key).toContain(way);
+      if (seed.entity.lastChanged) expect(details!.textContent, key).toContain(`${way} since ${seed.entity.lastChanged}`);
+      expect(details!.textContent, key).not.toMatch(/(Open|Closed) since/);
+      cleanup();
+    }
+  });
+});
+
 /** Domains with a demo seed whose state Home Assistant assumes, but a cover, whose two ends are there anyway. */
 it.each(["fan", "light", "mediaPlayer", "toggle"].flatMap((name) => (Object.keys(SKINS) as Skin[]).map((skin) => [skin, name] as const)))(
   "%s %s: offers on and off apart in the details while its state is assumed", async (skin, name) => {

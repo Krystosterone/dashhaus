@@ -233,13 +233,10 @@ describe("coverHistoryFromHass", () => {
     expect(result.samples.slice(0, 13)).toEqual([0, 0, 0, 0, 0, 0.5, 0.5, 0.5, 1, 1, 1, 0.3, 0.3]);
   });
 
-  it("marks unknown position and moving-without-position unavailable", () => {
-    const result = coverHistoryFromHass(
-      single([record("cover.x", "opening", iso(4))]),
-      "cover.x",
-      now(),
-    );
-    expect(result.samples[4]).toBe("unavailable");
+  it("keeps where it last was while it moves without a position, and is unavailable where it never said", () => {
+    const moving = [record("cover.x", "opening", iso(4)), record("cover.x", "open", iso(6)), record("cover.x", "closing", iso(8)), record("cover.x", "unknown", iso(10))];
+    const result = coverHistoryFromHass(single(moving), "cover.x", now());
+    expect(result.samples.slice(4, 11)).toEqual(["unavailable", "unavailable", 1, 1, 1, 1, "unavailable"]);
     expect(result.samples.slice(13)).toEqual(Array(11).fill(null));
   });
 });
