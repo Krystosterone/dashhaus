@@ -36,6 +36,8 @@ jobs:
       # A pull request that changes what ships carries its change note (spec/release.md → Change notes).
       - name: Check the change note
         if: github.event_name == 'pull_request'
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: node scripts/release/changes.js check-pr
       - run: npm run typecheck
       - run: npm run lint

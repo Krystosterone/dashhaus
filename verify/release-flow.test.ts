@@ -117,6 +117,14 @@ describe("change notes", () => {
     ])).toBeUndefined();
   });
 
+  it("asks Dependabot for no note for the lockfile alone, but for one where a public package asks for something else", () => {
+    const update = ["package-lock.json", "package.json", "docs/package.json"].map((path) => ({ status: "M", path }));
+    expect(pullRequestProblem(update, "dependabot[bot]")).toBeUndefined();
+    expect(pullRequestProblem(update, "someone")).toMatch(/adds no change note/);
+    expect(pullRequestProblem(update)).toMatch(/adds no change note/);
+    expect(pullRequestProblem([...update, { status: "M", path: "packages/deploy/package.json" }], "dependabot[bot]")).toMatch(/adds no change note/);
+  });
+
   it("names a note from its first words, numbered when taken", () => {
     expect(noteFileName("Orb's lock card asks for the code again, instead of locking.", new Set())).toBe("orbs-lock-card-asks-for-the-code-again.md");
     expect(noteFileName("Fix it", new Set(["fix-it.md", "fix-it-2.md"]))).toBe("fix-it-3.md");

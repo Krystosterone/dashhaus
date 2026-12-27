@@ -14,7 +14,8 @@
  *
  * `check-pr` diffs the pull request (CI checks out its merge commit, so the default base is its first parent) and fails
  * when it changes a file that can change what ships (`shipsFrom`) without adding or editing a note. A release PR, the
- * one that adds `spec/releases/<version>.sha256`, collects the notes instead.
+ * one that adds `spec/releases/<version>.sha256`, collects the notes instead. CI names who opened it in `PR_AUTHOR`:
+ * Dependabot, which can't write a note, owes none for the lockfile alone.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -74,15 +75,18 @@ export async function readChanges(dir = join(root, CHANGES_DIR)) {
   return Promise.all(files.map(async (file) => parseChange(await readFile(join(dir, file), "utf8"), `${CHANGES_DIR}/${file}`)));
 }
 
+const DEPENDABOT = "dependabot[bot]";
+
 /**
  * What a pull request's diff (`git diff --name-status` lines as `{ status, path }`) owes: undefined when it is fine,
- * or the problem. Notes it adds are parsed by the caller.
+ * or the problem. Notes it adds are parsed by the caller. `author` is the GitHub login that opened it.
  */
-export function pullRequestProblem(entries) {
+export function pullRequestProblem(entries, author) {
   if (entries.some(({ status, path }) => status === "A" && /^spec\/releases\/[^/]+\.sha256$/.test(path))) return undefined;
   if (entries.some(({ status, path }) => status !== "D" && isNote(path))) return undefined;
   const shipped = entries.filter(({ path }) => shipsFrom(path)).map(({ path }) => path);
   if (!shipped.length) return undefined;
+  if (author === DEPENDABOT && shipped.every((path) => path === "package-lock.json")) return undefined;
   const shown = shipped.slice(0, 5).join(", ") + (shipped.length > 5 ? `, and ${shipped.length - 5} more` : "");
   return `this pull request changes what a release ships (${shown}) but adds no change note. Run npm run change -- <${CHANGE_TYPES.join("|")}> "<what a consumer notices>" (internal for a change no consumer notices) and commit the file.`;
 }
@@ -132,7 +136,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         problems.push(error instanceof Error ? error.message : String(error));
       }
     }
-    const owed = pullRequestProblem(entries);
+    const owed = pullRequestProblem(entries, process.env.PR_AUTHOR);
     if (owed) problems.push(owed);
     for (const problem of problems) console.error(`✗ ${problem}`);
     if (problems.length) process.exit(1);

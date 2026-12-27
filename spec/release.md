@@ -87,7 +87,8 @@ release record's TODO for an API change without a breaking note is where a perso
 CI's `checks` lane runs `node scripts/release/changes.js check-pr` on every pull request: a diff that touches a public
 package's files (tests, stories and READMEs aside), a resource's entry, the lockfile or the build fails unless it adds
 or edits a note, and every note must parse. `shipsFrom` in `scripts/release/changes.js` is that list. A release PR
-collects the notes instead.
+collects the notes instead. Dependabot can't write a note, so its pull request owes none while the lockfile is all it
+changes on that list; one that moves a version in a public package's manifest still needs a note from a person.
 
 ## Releasing
 
