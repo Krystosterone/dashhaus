@@ -1,14 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { binarySensorSeverity, stateSeverity } from "./severity";
-import type { BinarySensorEntity } from "./types";
+import type { BinarySensorClass, BinarySensorEntity } from "./types";
+import { BINARY_SENSOR_WORDS } from "./words";
 
 const e: BinarySensorEntity = { entityId: "binary_sensor.hall_smoke", name: "Hall smoke", state: "off", deviceClass: "smoke" };
 
 describe("binarySensorSeverity", () => {
-  it("ranks smoke, gas and carbon monoxide an alarm, a leak urgent, and only while on", () => {
-    for (const deviceClass of ["smoke", "gas", "carbon_monoxide"] as const) expect(binarySensorSeverity({ ...e, deviceClass, state: "on" })).toBe("alarm");
-    expect(binarySensorSeverity({ ...e, deviceClass: "moisture", state: "on" })).toBe("urgent");
-    expect(binarySensorSeverity({ ...e, state: "off" })).toBeUndefined();
+  it("ranks every class that warns, only while on, and leaves the others a state", () => {
+    const ranked = (state: "on" | "off") => {
+      const by: Record<string, string[]> = {};
+      for (const deviceClass of Object.keys(BINARY_SENSOR_WORDS) as BinarySensorClass[]) {
+        const level = binarySensorSeverity({ ...e, deviceClass, state });
+        if (level) (by[level] ??= []).push(deviceClass);
+      }
+      return by;
+    };
+    expect(ranked("on")).toEqual({
+      alarm: ["carbon_monoxide", "gas", "smoke"],
+      urgent: ["heat", "moisture", "problem", "safety", "tamper"],
+      advisory: ["battery", "cold", "garage_door"],
+    });
+    expect(ranked("off")).toEqual({});
   });
 
   it("warns of a garage door left open, as the cover card does: advisory, ahead of a low battery", () => {

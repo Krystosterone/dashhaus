@@ -120,11 +120,13 @@ It reads the custom [`owlet` integration](https://github.com/ryanbdclark/owlet);
 - **Alerts are read from the base station's own sensors,** never worked out from the figures here.
 - **The base station is switched in the details only:** a stray tap on a dashboard must not silence a baby monitor. In Orb, turning it off while an alert is active asks first, since the audible alarm goes with it; turning it on never asks.
 - **Live means a reading changed in the last 3 minutes** (`staleAfterMinutes`), because Home Assistant pushes a state only when it changes. A device whose clock is far off Home Assistant's can make fresh readings look stale.
+- **Orb's silent bell stands alone under 290 px** and in compact rows: the words `Base off` go, and its spoken name stays.
 
 ## Using the humidifier card
 
 - **The target waits while the unit is off.** Home Assistant keeps the setpoint then, but setting it doesn't turn the unit on.
-- **A device that reports no `action`** gives the humidity alone; one that reports neither gives Orb's area.
+- **A device that reports no `action`** gives the humidity alone in Orb, and one that reports neither gives the area. Field says the mode in the action's place.
+- **A featured Orb card says the humidity once from 260 px,** in its large readout. Its status line then says what the unit is doing, else the area.
 
 ## Using the sound card
 
@@ -150,12 +152,12 @@ It gives a guest one of two things (`access`). A **code** is what an open networ
 - **A new code never ends another, so it doesn't ask.** A new password ends the old one for everyone already in, so it asks first.
 - **No code is not unavailable.** The integration drops a code once its uses are spent, and its sensor is then unavailable while what makes a new one can still be reached. The QR code is left out, since joining would end at a page asking for a code there isn't.
 - **The QR code is Home Assistant's own image, drawn as served,** black on white with its quiet zone, so it scans in either theme ([core.md](core.md) → Pictures).
-- **Orb's featured card carries the QR code** beside how to join, so a guest can scan it from a hall without opening anything. It takes the Today strip's room: a code has no day to draw.
+- **Orb's featured card carries the QR code** beside how to join, so a guest can scan it from a hall without opening anything. It takes the Today strip's room: a code has no day to draw. Under 260 px the QR code has that room alone; with none, or one that fails to load, how to join keeps it.
 - **Choosing a code's uses or length, and deleting one, is the integration's** (`unifi_voucher.create`, `unifi_voucher.delete`). Changing a password and redrawing its QR code is the host's script.
 
 ## Using the binary sensor card
 
-- **No word takes the warning colour:** the marker or the alarm's fill already carries the warning.
+- **Orb's state word never takes the warning colour:** the status line's warning or the alarm's fill already carries it.
 - **Orb says since when once from 260 px:** the readout drops its own where the status line gives it. Narrower, either may clip, so both stay.
 
 ## Using the camera card

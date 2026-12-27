@@ -180,7 +180,7 @@ One section per module, for what only Field does and nothing else holds: a decis
 
 ## Owlet
 
-- **The heart rate leads, not the sleep state as in Orb:** a word as wide as `AWAKE` doesn't fit a row's screen, and a number does. The sleep state is never further than the first line.
+- **The heart rate leads, not the sleep state as in Orb:** a word as wide as `AWAKE` doesn't fit a row's screen, and a number does. The sleep state has the first line. An urgent warning moves it to the second, and in a vitals alarm the other vital or the next alert takes its place, so the panel's screen keeps it.
 - **The heart beats as a sign of life, not at the measured rate.** Home Assistant gets a new figure every few seconds at best, so it can't flash with the pulse. Only its colour changes, never its fill, since a pictogram's fill means an amount.
 - **Both meta lines stay under 266 px,** since nothing else on the module says them.
 

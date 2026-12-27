@@ -58,10 +58,10 @@ describe("SoundModule", () => {
     expect(container.querySelector(".fd-fader")).toBeNull();
   });
 
-  it("says OFF with the volume on the meta line while off", () => {
+  it("says OFF with the volume and since when on the meta lines while off", () => {
     const { container } = draw("off");
     expect(container.querySelector(".fd-read")?.textContent).toBe("OFF");
-    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Volume 62%/);
+    expect(container.querySelector(".fd-meta")?.textContent).toBe("Volume 62%Since 07:12");
   });
 
   it("says ON, in neutral ink, for a sound with no volume", () => {

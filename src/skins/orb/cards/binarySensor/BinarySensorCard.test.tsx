@@ -15,6 +15,18 @@ describe("BinarySensorCard", () => {
     expect(container.querySelector(".hd-orb--static")).not.toBeNull();
   });
 
+  it("draws every icon in a different shape while on, so the state reads without colour", () => {
+    const icon = (deviceClass: BinarySensorEntity["deviceClass"], state: "on" | "off") => {
+      const { container, unmount } = render(<BinarySensorCard entity={{ ...door, deviceClass, state }} />);
+      const drawn = container.querySelector(".hd-orb--static svg")?.innerHTML;
+      unmount();
+      return drawn;
+    };
+    for (const deviceClass of ["door", "window", "moisture", "smoke", "motion", undefined] as const) {
+      expect(icon(deviceClass, "on"), deviceClass).not.toBe(icon(deviceClass, "off"));
+    }
+  });
+
   it("says the state in its device class's words, and since when, and opens details from it", () => {
     const onOpenDetails = vi.fn();
     render(<BinarySensorCard entity={door} onOpenDetails={onOpenDetails} />);
@@ -63,8 +75,11 @@ describe("BinarySensorCard", () => {
     expect(open).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps the alarm pill in a compact row, with the control or without it", () => {
+  it("keeps the alarm pill in the sheet and in a compact row, with the control or without it", () => {
     const smoke: BinarySensorEntity = { ...door, name: "Hallway", area: "Upstairs", deviceClass: "smoke", lastChanged: "11:52" };
+    const sheet = render(<BinarySensorCard entity={smoke} variant="sheet" />);
+    expect(sheet.container.querySelector(".hd-alarm")?.textContent).toBe("Smoke alarm Since 11:52");
+    sheet.unmount();
     for (const showControl of [true, false]) {
       const { container, unmount } = render(<BinarySensorCard entity={smoke} footprint="compact" showControl={showControl} />);
       expect(container.querySelector(".hd-slot .hd-alarm")?.textContent).toBe("Smoke alarm Since 11:52");

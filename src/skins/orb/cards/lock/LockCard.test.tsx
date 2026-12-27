@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LockCard } from "./LockCard";
+import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
+import { LOCK_WAITING } from "@dashhaus/core/entities/lock/words";
 import { SETTLE_MS } from "@dashhaus/core/hooks";
 import type { LockEntity } from "@dashhaus/core/entities/lock/types";
 
@@ -43,9 +45,10 @@ describe("LockCard", () => {
     expect(onOpenDetails).toHaveBeenCalledWith("unlock");
   });
 
-  it("confirms an unlock in the sheet, Cancel focused, ignoring a press that comes too soon", async () => {
+  it("confirms an unlock in the sheet, Cancel focused, ignoring a press that comes too soon, and keeps the question when it fails", async () => {
     vi.useFakeTimers();
-    const onUnlock = vi.fn(async () => "done" as const);
+    let answer!: (outcome: "failed" | "done") => void;
+    const onUnlock = vi.fn(() => new Promise<"failed" | "done">((resolve) => { answer = resolve; }));
     render(<LockCard entity={locked} variant="sheet" action="unlock" onLock={() => {}} onUnlock={onUnlock} />);
     // The sheet's dialog focuses [data-autofocus] as it opens: Cancel, never the action.
     expect(screen.getByRole("button", { name: "Cancel" }).hasAttribute("data-autofocus")).toBe(true);
@@ -53,8 +56,14 @@ describe("LockCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Unlock" }));
     expect(onUnlock).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(SETTLE_MS); });
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Unlock" })); });
+    fireEvent.click(screen.getByRole("button", { name: "Unlock" }));
     expect(onUnlock).toHaveBeenCalledWith(undefined);
+    expect(screen.getByRole("status").textContent).toBe(`${LOCK_WAITING}…`);
+    await act(async () => { answer("failed"); });
+    expect(screen.getByRole("status").textContent).toBe(`${ACTION_FAILED}.`);
+    fireEvent.click(screen.getByRole("button", { name: "Unlock" }));
+    await act(async () => { answer("done"); });
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("takes the code on its keypad when the lock asks for one", async () => {
@@ -70,21 +79,50 @@ describe("LockCard", () => {
   });
 
   it("offers Open door in the sheet only where the lock can, behind the same confirmation", () => {
-    const { rerender } = render(<LockCard entity={locked} variant="sheet" onLock={() => {}} onUnlock={() => {}} onOpenDoor={() => {}} />);
+    const { unmount } = render(<LockCard entity={locked} variant="sheet" onLock={() => {}} onUnlock={() => {}} onOpenDoor={() => {}} />);
     expect(screen.getAllByText(/Locked/)).toHaveLength(1);
     expect(screen.queryByText("No code")).toBeNull();
     expect(screen.getByRole("button", { name: "Unlock…" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Open door/ }));
     expect(screen.queryByRole("button", { name: /Unlock/ })).toBeNull();
     expect(screen.getByText(`Open ${locked.name}?`), "the question names the lock, as every other one does").toBeTruthy();
-    rerender(<LockCard entity={{ ...locked, supportsOpen: false }} variant="sheet" onLock={() => {}} onUnlock={() => {}} onOpenDoor={() => {}} />);
-    expect(screen.queryByText("Unlatch it")).toBeNull();
+    unmount();
+    render(<LockCard entity={{ ...locked, supportsOpen: false }} variant="sheet" onLock={() => {}} onUnlock={() => {}} onOpenDoor={() => {}} />);
+    expect(screen.queryByRole("button", { name: /Open door/ })).toBeNull();
   });
 
-  it("marks a jam on the status line and offers to lock again", () => {
+  it("has nothing to press where it is view only, on the card or in the sheet, and says who locked it", () => {
+    for (const variant of ["card", "sheet"] as const) {
+      const { container, unmount } = render(<LockCard entity={locked} variant={variant} readOnly onLock={() => {}} onUnlock={() => {}} onOpenDoor={() => {}} />);
+      expect(screen.queryAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(variant === "sheet" ? ["Close Front door"] : []);
+      if (variant === "card") expect(container.querySelector(".lk-st")?.textContent).toBe("Locked by Keypad");
+      unmount();
+    }
+  });
+
+  it("shuts its padlock only while locked, locking or unavailable", () => {
+    const shackle = (state: LockEntity["state"]) => {
+      const { container, unmount } = render(<LockCard entity={{ ...locked, state }} onLock={() => {}} onUnlock={() => {}} />);
+      const drawn = container.querySelector(".hd-orb path")?.getAttribute("d");
+      unmount();
+      return drawn;
+    };
+    const states: LockEntity["state"][] = ["locked", "locking", "unavailable", "unlocked", "unlocking", "jammed", "open", "opening"];
+    expect(states.filter((state) => shackle(state) === shackle("locked"))).toEqual(["locked", "locking", "unavailable"]);
+  });
+
+  it("says a low battery beside the state in the sheet, and its level on a featured card", () => {
+    const low = { ...locked, battery: 12 };
+    expect(render(<LockCard entity={low} variant="sheet" onLock={() => {}} onUnlock={() => {}} />).container.querySelector(".hd-area")?.textContent).toBe("Battery 12% · Locked");
+    const level = (battery: number) => render(<LockCard entity={{ ...locked, battery }} footprint="featured" onLock={() => {}} onUnlock={() => {}} />).container.querySelector(".lk-last")?.textContent;
+    expect([level(64), level(12)]).toEqual(["Battery64%", "Battery12% · replace soon"]);
+  });
+
+  it("marks a jam on the status line, saying what it means, and offers to lock again", () => {
     const onLock = vi.fn();
-    render(<LockCard entity={{ ...locked, state: "jammed" }} onLock={onLock} onUnlock={() => {}} />);
+    const { container } = render(<LockCard entity={{ ...locked, state: "jammed" }} onLock={onLock} onUnlock={() => {}} />);
     expect(screen.getByRole("img", { name: /Warning: Front door: jammed/ })).toBeTruthy();
+    expect(container.querySelector(".hd-area .hd-warn")?.textContent).toBe("Jammed · may not be locked");
     fireEvent.click(screen.getByRole("button", { name: /Lock again/ }));
     expect(onLock).toHaveBeenCalledTimes(1);
   });
