@@ -76,9 +76,17 @@ describe("ValveCard", () => {
   });
 
   it("shows a position it can't set as a figure, with no bar", () => {
-    draw(seed("reported"));
-    expect(screen.getByText("Open · 40%")).toBeTruthy();
-    expect(screen.queryByRole("slider")).toBeNull();
+    const caption = (entity: ValveEntity, footprint?: "compact") => {
+      const { container, unmount } = draw(entity, { footprint });
+      expect(screen.queryByRole("slider")).toBeNull();
+      const said = container.querySelector(".hd-oc-v")?.textContent;
+      unmount();
+      return said;
+    };
+    expect(caption(seed("reported"))).toBe("Open · 40%");
+    // One word fits between a compact row's arrows.
+    expect(caption(seed("reported"), "compact")).toBe("40%");
+    expect(caption({ ...seed("reported"), state: "closing" }, "compact")).toBe("Closing");
   });
 
   it("keeps the end it can't do flat", () => {

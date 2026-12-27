@@ -204,6 +204,8 @@ describe.each(cards.filter(({ name }) => ["cover", "valve"].includes(name)))("$s
         const { card } = draw(skin, name, seed, { footprint });
         // A Field row's one cue is its screen: how far open it is, where the entity says.
         const cue = skin === "field" && footprint === "compact" && seed.entity.position != null ? `${Math.round(seed.entity.position as number)}%` : way;
+        // Orb hides a header figure that repeats its control, so it says nothing here.
+        card.querySelector(".hd-num")?.remove();
         expect(card.textContent, `${key} (${footprint})`).toContain(cue);
         cleanup();
       }
