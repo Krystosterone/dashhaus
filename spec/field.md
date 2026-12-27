@@ -99,7 +99,7 @@ A field page is `FieldPage` (`src/skins/field/dashboards/layout.tsx`): its heade
 
 ## Priorities
 
-This order is a proposal, for when two rules pull apart. It is not a decision yet.
+When two rules pull apart, the earlier priority wins.
 
 1. **Truth.** The screen never invents a value. No reading is blank segments with the reason in words, never `0`.
 2. **Safety.** An alarm is found first, from across the room and without colour. One stray press never unlocks or disarms.
