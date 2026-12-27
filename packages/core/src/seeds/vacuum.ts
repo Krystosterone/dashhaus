@@ -66,7 +66,7 @@ export const VACUUM_SEEDS = {
     entity: { entityId: "vacuum.garage", name: "Garage vacuum", area: "Garage", state: "unavailable", ...full(), lastSeen: "08:20" },
     past: [0, 0, 0, 0, 0, 0, 0, 0, "unavailable", "unavailable", "unavailable"],
   },
-  /** Worst case: names and areas long enough to truncate at every width, an error at length, a battery near empty (break-ui skill). */
+  /** Worst case: names and areas long enough to truncate at every width, an error at length, a battery near empty. */
   long: {
     entity: {
       entityId: "vacuum.basement_playroom", name: "Basement robot vacuum by the bulkhead stairs", area: "Utility room behind the laundry and boiler",

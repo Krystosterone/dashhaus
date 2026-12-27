@@ -87,7 +87,7 @@ A rule with an ID (`ORB-D01`) is a decision that Studio draws beside its example
 
 ## Motion and touch rules
 
-Applied from Emil Kowalski's design-engineering skills (emil-design-eng, review-animations, animation-performance, mobile-native, break-ui).
+Applied from [Emil Kowalski's design-engineering skills](https://github.com/emilkowalski/skills).
 
 - **Easing tokens only:** `--ease-out` for anything entering, exiting or answering a press, `--ease-in-out` for movement on screen, `--ease-drawer` for the phone sheet. Never `ease-in`, never `transition: all`.
 - **Durations:** presses take `--press` (160 ms). Fades and jumps take 160 to 300 ms. The phone sheet takes 380 ms in and 240 ms out. Exits are always faster than entries.

@@ -1,5 +1,5 @@
 /**
- * The Demo data / Worst case switch every skin's Foundations → Worst case page carries (the break-ui skill's toggle).
+ * The Demo data / Worst case switch every skin's Foundations → Worst case page carries.
  * Dev-only chrome, the same in every skin and drawn in none of them: plain, out of the way, and switching is instant.
  */
 export type Data = "demo" | "worst";

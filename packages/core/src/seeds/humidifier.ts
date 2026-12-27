@@ -35,7 +35,7 @@ export const HUMIDIFIER_SEEDS = {
     entity: { entityId: "humidifier.nursery", name: "Nursery", area: "Upstairs", state: "unavailable", minHumidity: 0, maxHumidity: 100, lastSeen: "08:20" },
     past: [1, 1, 1, 1, 1, 1, 1, 1, "unavailable", "unavailable", "unavailable"],
   },
-  /** Worst case: names and areas long enough to truncate at every width, the extreme setpoint and long mode names (break-ui skill). */
+  /** Worst case: names and areas long enough to truncate at every width, the extreme setpoint and long mode names. */
   long: {
     entity: { entityId: "humidifier.landing", name: "Upstairs landing by the nursery door", area: "Primary bedroom en-suite and walk-in closet", state: "on", action: "humidifying", currentHumidity: 100, targetHumidity: 100, minHumidity: 0, maxHumidity: 100, mode: "comfort_continuous_night", modes: ["comfort_continuous_night", "auto", "baby", "away", "home", "boost", "sleep"], lastChanged: "Fri 18:30" },
     past: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -46,7 +46,7 @@ export type HumidifierSeedName = keyof typeof HUMIDIFIER_SEEDS;
 
 /**
  * Worst case: a unit with no setpoint whose device names its own mode at length, so the mode itself is what a screen
- * shows, and must truncate (break-ui skill).
+ * shows, and must truncate.
  */
 export const HUMIDIFIER_LONG_MODE: HumidifierSeed = {
   entity: { entityId: "humidifier.hallway_diffuser", name: "Hallway diffuser", area: "Upstairs", state: "on", minHumidity: 0, maxHumidity: 100, mode: "comfort_continuous_night_quiet", modes: ["comfort_continuous_night_quiet", "auto", "boost"], lastChanged: "Fri 22:10" },

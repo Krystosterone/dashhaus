@@ -43,7 +43,7 @@ export const LOCK_SEEDS = {
   unavailable: {
     entity: { ...base, entityId: "lock.shed", name: "Shed", area: "Garden", state: "unavailable", lastSeen: "08:20" },
   },
-  /** Worst case: names, areas and who changed it long enough to truncate at every width, and a battery near empty (break-ui skill). */
+  /** Worst case: names, areas and who changed it long enough to truncate at every width, and a battery near empty. */
   long: {
     entity: {
       entityId: "lock.basement_bulkhead", name: "Basement bulkhead door to the garden stairs", area: "Utility room behind the laundry and boiler",

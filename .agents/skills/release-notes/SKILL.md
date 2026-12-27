@@ -43,7 +43,7 @@ tell, say which it is in the release record.
 Write for someone deciding whether to upgrade, who has never seen the code:
 
 - Lead with what they notice, then, for `breaking`, what to do: "Rename `entities:` to `cards:` in your YAML."
-- Name the thing in the repository's words (AGENTS.md → Vocabulary): the card, the skin, the package, the YAML key.
+- Name the thing in the repository's words: the card, the skin, the package, the YAML key.
   Never "widget", never a file path or function they can't see, unless it is the API they import. A skin's part is
   one they can see only when the skin's entry exports it: `Orb's TogglePill` is, so name it; Field's `Steps` part is
   not, so say what changed for them ("a minus and a plus key in Field's panel"). A test holds every note to it.

@@ -116,7 +116,7 @@ export const DYSON_SEEDS = {
     },
     past: [0, 0, 0, 0, 0, 0, 0, 0, "unavailable", "unavailable", "unavailable"],
   },
-  /** Worst case: long names, every companion, very poor air and both filters spent (break-ui skill). */
+  /** Worst case: long names, every companion, very poor air and both filters spent. */
   long: {
     entity: {
       entityId: "fan.landing", name: "Upstairs landing Purifier Hot+Cool Formaldehyde", area: "Primary bedroom en-suite and walk-in closet", state: "on",

@@ -52,7 +52,7 @@ export const OWLET_SEEDS = {
   charging: { entity: sock({ name: "Nova", area: "Nursery", state: "unavailable", lastSeen: "07:12", charging: true }), history: day("unavailable") },
   /** Home Assistant can't reach the sock: no readings, no alert, no reason given. */
   unavailable: { entity: sock({ name: "Nova", area: "Nursery", state: "unavailable", lastSeen: "10:42" }), history: day("unavailable") },
-  /** Worst case: a long name and area, and three-digit figures everywhere (break-ui skill). */
+  /** Worst case: a long name and area, and three-digit figures everywhere. */
   long: {
     entity: sock({ name: "Anastasia-Josephine Wolfeschlegel", area: "Upstairs nursery and playroom", state: "light_sleep", heartRate: 188, oxygen: 100, live: false, lastUpdated: "Fri 18:30" }),
     history: day("light_sleep", 188, 100),
@@ -64,7 +64,7 @@ export type OwletSeedName = keyof typeof OWLET_SEEDS;
 /**
  * Worst-case data, every slot at its widest: a long name and area with three-digit figures and a reading that stopped
  * on another day; every alert sounding at once, with the base off; a sock that reads without a sleep state, oxygen or
- * area; and two-digit figures (break-ui skill).
+ * area; and two-digit figures.
  */
 export const OWLET_WORST_CASE: OwletSeed[] = [
   OWLET_SEEDS.long,

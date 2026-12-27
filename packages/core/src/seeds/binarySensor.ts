@@ -56,7 +56,7 @@ export const BINARY_SENSOR_SEEDS = {
     entity: { entityId: "binary_sensor.garage_door", name: "Garage door", area: "Garage", state: "unavailable", deviceClass: "garage_door", lastSeen: "08:20" },
     history: day([0, 0, 0, 0, 0, 0, 0, 0.5, "unavailable", "unavailable", "unavailable"], "unavailable"),
   },
-  /** Worst case: names and areas long enough to truncate at every width, a garage door open all day (its warning leads the low battery), a battery near empty (break-ui skill). */
+  /** Worst case: names and areas long enough to truncate at every width, a garage door open all day (its warning leads the low battery), a battery near empty. */
   long: {
     entity: {
       entityId: "binary_sensor.basement_bulkhead_door_contact", name: "Basement bulkhead door to the garden stairs", area: "Utility room behind the laundry and boiler",

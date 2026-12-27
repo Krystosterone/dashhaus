@@ -137,6 +137,5 @@ Ask questions and agree proposed changes in [GitHub Issues](https://github.com/K
 
 MIT — see [LICENSE](LICENSE).
 
-Third-party material keeps its own terms: the agent skills under `.agents/` installed from upstream
-projects (Emil Kowalski's skills, Impeccable) are not covered by this repository's license. Each one's
-license sits beside it, and [.agents/skills/THIRD_PARTY.md](.agents/skills/THIRD_PARTY.md) lists which is which.
+Third-party material keeps its own terms: Impeccable, the agent skill under `.agents/` installed from
+upstream, is not covered by this repository's license. Its license sits beside it, and [.agents/skills/THIRD_PARTY.md](.agents/skills/THIRD_PARTY.md) lists which is which.

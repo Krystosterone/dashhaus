@@ -53,7 +53,7 @@ const SEEDS = {
   /** Reachable, but Home Assistant hasn't reported where it is yet. */
   waiting: { entity: { entityId: "sun.sun", name: "Sun", state: "ok", now: SUN_NOW } },
   unavailable: { entity: { entityId: "sun.sun", name: "Sun", state: "unavailable", now: SUN_NOW, lastSeen: "08:20" }, history: seed(SUN_NOW, SUN_LATITUDE).history },
-  /** Worst case: a long name and area, in the polar night: down, with no sunrise reported for weeks (break-ui skill). */
+  /** Worst case: a long name and area, in the polar night: down, with no sunrise reported for weeks. */
   long: seed(at(12, 21, 11, 54), 78.2, { name: "Sun over the back garden by the allotments", area: "Outside the primary bedroom and walk-in closet" }),
 } satisfies Record<string, SunSeed>;
 
