@@ -6,18 +6,20 @@ This file owns Orb's design rules. The skills in `.agents/skills/`, Studio, Stor
 
 ## What you see, what it means
 
+The site draws this table on Orb's page, so its words are for people.
+
 | What you see | What it means | Example |
 | --- | --- | --- |
 | Raised surface | Press it | `Pause` on a vacuum that cleans |
 | Recessed groove | Slide or set it | A curtain at `Open · 70%` |
-| No container | Read it | `21.4°` with its humidity |
-| Tinted orb and switch | The device is active | A pink orb beside a sound that is `On` |
-| Glow | Energy is at work | A lit lamp, a heater that runs |
-| Outlined marker after words | Look when convenient | `Battery 8%` |
-| Solid marker after words | Act soon | `Jammed · may not be locked` |
-| Filled warn pill | Act now | `Low oxygen` with `84% O₂` |
+| Plain figures, with no button around them | Read them | `21.4°` with its humidity |
+| Tinted round button and switch | The device is active | A pink button beside a sound that is `On` |
+| Glow | Light, heating, cooling or daylight is at work | A lit lamp, a heater that runs |
+| Coral words with an outlined marker | Look when convenient | `Battery 8%` |
+| Coral words with a solid marker | Act soon | `Jammed · may not be locked` |
+| Filled coral pill | Act now | `Low oxygen` with `84% O₂` |
 | Dashed circle | Unavailable, and nothing else | A shelf strip last seen at 10:42 |
-| Inverse button | The one urgent action | `Unlock`, after its question |
+| Button in the opposite shade, near-black or near-white | The one urgent action | `Unlock`, after its question |
 
 ## Orb design rules
 

@@ -1,7 +1,7 @@
 ---
 /**
- * A link to one Storybook story in running text, its id checked against the story files (`src/lib/stories.ts`), so
- * a renamed or removed story fails the build instead of linking to Storybook's "story not found".
+ * A link to one Storybook story, or docs page (`…--docs`), in running text, its id checked against the story files
+ * (`src/lib/stories.ts`), so a renamed or removed one fails the build instead of linking to "story not found".
  */
 import { story, storybookUrl } from "../lib/stories";
 
@@ -10,7 +10,8 @@ interface Props {
   id: string;
 }
 
-const href = `${storybookUrl()}?path=/story/${story(Astro.props.id)}`;
+const { id } = Astro.props;
+const href = `${storybookUrl()}?path=/${id.endsWith("--docs") ? "docs" : "story"}/${story(id)}`;
 ---
 
 <a href={href}><slot /></a>

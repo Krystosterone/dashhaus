@@ -4,7 +4,7 @@ import evidence from "../design/patterns.json";
 import refs from "../design/references.json";
 import { catalog, storyUrl } from "../design/catalog.js";
 import { GEOMETRY_RULES } from "../design/geometry.js";
-import { decisionsIn, withRules } from "../design/rules.js";
+import { decisionsIn, signsIn, withRules } from "../design/rules.js";
 import { score } from "../scripts/design/benchmark.js";
 import { mutations } from "../scripts/design/mutations.js";
 
@@ -26,6 +26,12 @@ describe("Design Observatory", () => {
     expect([...rules]).toEqual([["ORB-D01", { meaning: "One verb.", rule: "Only it is raised (why)." }]]);
     expect(() => decisionsIn("- **A.** (ORB-D01) B.\n- **C.** (ORB-D01) D.")).toThrow("ORB-D01");
     expect(() => withRules([{ skin: "orb", decision: "ORB-D01" }], { orb: "" })).toThrow("spec/orb.md");
+  });
+
+  it("gives the site Orb's table of signs, whole", () => {
+    expect(signsIn(specs.orb).map(s => s.sign)).toEqual(expect.arrayContaining(["Glow", "Dashed circle"]));
+    expect(() => signsIn("## What you see, what it means\n")).toThrow();
+    expect(() => signsIn("## What you see, what it means\n\n| A | B | C |\n| --- | --- | --- |\n| Glow | Energy |")).toThrow();
   });
 
   it("cites only decisions that exist", () => {

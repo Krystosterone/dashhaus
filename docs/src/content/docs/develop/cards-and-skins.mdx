@@ -3,6 +3,8 @@ title: Add a card or a skin
 description: "For contributors: the generators that add a new domain to Orb, draw an existing domain in Field, or start a new skin in the repository."
 ---
 
+import StoryLink from "../../../components/StoryLink.astro";
+
 Three generators do the registering, so a new card or skin passes `npm run check` and `npm run test-storybook` before
 you change a line of it. Add `--dry-run` to any of them to see what it would write.
 
@@ -97,6 +99,13 @@ of every guess and dead end, and screenshots.
 
 For a skin outside the repository, with no Storybook or workspace, use the published scaffolder instead:
 [Build a skin](/dashhaus/start/build-a-skin/).
+
+## Where the design rules are
+
+A skin's spec owns its design rules. Read <StoryLink id="orb-foundations-design-rules--docs">Orb's</StoryLink> and
+<StoryLink id="field-foundations-design-rules--docs">Field's</StoryLink> in Storybook, with live cards beside them. Orb's
+decisions have IDs such as `ORB-D01`. Run `npm run studio` to see each one beside its examples. To change an Orb rule, edit
+`spec/orb.md`: Studio, Storybook and the table on [Orb's page](/dashhaus/orb/) follow it.
 
 ## Storybook's shape
 

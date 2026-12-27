@@ -16,6 +16,15 @@ export function decisionsIn(markdown) {
   return rules;
 }
 
+/** The rows of the spec's "What you see, what it means" table, in its own markdown. The site draws them. */
+export function signsIn(markdown) {
+  const section = markdown.split(/^(?=## )/m).find(s => s.startsWith("## What you see, what it means\n")) ?? "";
+  const rows = section.split("\n").filter(line => line.startsWith("| ")).slice(2)
+    .map(line => line.slice(2,-2).split(" | "));
+  if (!rows.length || rows.some(row => row.length !== 3)) throw new Error("The spec has no complete table of what each sign means.");
+  return rows.map(([sign, meaning, example]) => ({sign,meaning,example}));
+}
+
 /** The patterns with their rules beside their evidence. `specs` holds each skin's markdown by name. */
 export function withRules(patterns, specs) {
   const rules = Object.fromEntries(Object.entries(specs).map(([skin, markdown]) => [skin,decisionsIn(markdown)]));

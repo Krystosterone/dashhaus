@@ -18,19 +18,22 @@ import LiveStory from "../../components/LiveStory.astro";
 import Install from "../../components/home/Install.astro";
 import Kinds from "../../components/home/Kinds.astro";
 import Foot from "../../components/skin/Foot.astro";
+import Signs from "../../components/skin/Signs.astro";
 
 <Install skin="orb" />
 
 ## How it looks
 
+Each sign means one thing on every card:
+
+<Signs skin="orb" />
+
 Tap the round button for a card's main action. Active buttons use colour to help you find a device.
 Heat and light use amber. Covers use teal and general switches use slate.
 Fans use blue and sound machines use pink. The switch position shows which devices are on at every card size.
-A dashed outline means a device is unavailable.
 
 On wider cards, the thermostat and humidifier show the target beside a pair of buttons.
 The media player, vacuum and lock put the action on the button. Narrow cards show the state under the name.
-A coral warning starts under the name and ends with a symbol. A solid symbol means the warning is urgent.
 A faint circle around a dim arrow or sign means the control has reached its limit.
 The shield shows a green check only when the alarm is armed. If you can change the mode, tap the state on a narrow card to open the details sheet.
 Disarm stays in the same place when the countdown ends and the alarm sounds. A view-only alarm shows the mode and when it changed.
