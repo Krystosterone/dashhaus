@@ -26,7 +26,7 @@
 .fd-gw-panel .fd-screen:has([data-text]) { height: auto; min-height: 72px; padding-block: 10px; }
 
 /* The network, printed on the plate beside the glyph, where a reading has today: a legend, then its name. */
-.fd-gw-net { display: grid; align-content: start; gap: 9px; min-width: 0; height: 44px; }
+.fd-gw-net { display: grid; align-content: start; gap: 9px; min-width: 0; height: var(--fd-control-size); }
 .fd-gw-net .fd-legend { position: static; }
 .fd-gw-ssid { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fd-type-name); font-weight: 600; letter-spacing: 0.03em; line-height: 16px; text-transform: uppercase; }
 .fd-gw-net[data-none] .fd-gw-ssid { color: var(--fd-ink-3); }

@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import type { DurationOption, ToggleEntity, ToggleHistory } from "@dashhaus/core/entities/toggle/types";
 import { DEFAULT_DURATIONS } from "@dashhaus/core/entities/toggle/durations";
 import { toggleKind, toggleWord } from "@dashhaus/core/entities/toggle/words";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWay, eitherWayHint } from "@dashhaus/core/entities/assumed";
-import { Blank, Key, ModuleFrame, Option, Pictogram, Today, useDetails, KeyGroup, Channel } from "../../shared/ui";
+import { eitherWay } from "@dashhaus/core/entities/assumed";
+import { Blank, Key, ModuleFrame, Option, Pictogram, Today, useDetails, KeyGroup, Channel, controlRow, PowerChoices, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { CLOCK, IconMode, modePict } from "./icons";
 import "./ToggleModule.css";
@@ -50,8 +50,8 @@ export function ToggleModule({ entity: e, footprint = "standard", history, onTog
     : since ? [since]
     : undefined;
   // Square at the head of a compact row; across the row in a module and the panel, with its state word.
-  const key = (wide: boolean) => (
-    <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={details.openDetails} wide={wide} caption={wide && !unav ? toggleWord(e) : undefined}>
+  const power = controlRow(
+    <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={details.openDetails} caption={!unav ? toggleWord(e) : undefined}>
       <IconMode icon={e.icon} />
     </Key>
   );
@@ -76,20 +76,14 @@ export function ToggleModule({ entity: e, footprint = "standard", history, onTog
       pict={pict}
       read={read}
       meta={meta}
-      lead={key(false)}
-      controls={() => key(true)}
+      {...power}
       aside={aside}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: toggleKind(e) }}
+      facts={{ start: changeTime(e), end: toggleKind(e) }}
     >
       {e.description && <p className="fd-hint">{e.description}</p>}
 
       {eitherWay(e) && onTurnOn && onTurnOff && (
-        <div className="fd-block">
-          <KeyGroup legend={EITHER_WAY_LEGEND} columns={2}>
-            {EITHER_WAY.map((w) => <Key key={w.value} label={`${e.name}, turn ${w.label.toLowerCase()}`} wide caption={w.label} onPress={w.value === "on" ? onTurnOn : onTurnOff}>{null}</Key>)}
-          </KeyGroup>
-          <p className="fd-hint">{eitherWayHint(e)}</p>
-        </div>
+        <PowerChoices entity={e} onTurnOn={onTurnOn} onTurnOff={onTurnOff} />
       )}
 
       {onTurnOnFor && durations.length > 0 && (

@@ -2,9 +2,9 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 import type { HumidifierEntity, HumidifierHistory } from "@dashhaus/core/entities/humidifier/types";
 import { ACTION_LABEL, fmtHumidity, humidifierFacts, modeLabel, targetVerb } from "@dashhaus/core/entities/humidifier/labels";
-import { lastChangedFact, lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Fader, Key, Legend, ModuleFrame, Pictogram, Steps, Today, useDetails, KeyGroup, choices, ModuleRow, Channel } from "../../shared/ui";
+import { Blank, Digits, Fader, Key, Legend, ModuleFrame, Pictogram, Steps, Today, useDetails, KeyGroup, choices, Channel, controlRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { DROP, IconHumidifier } from "./icons";
 import "./HumidifierModule.css";
@@ -66,26 +66,24 @@ export function HumidifierModule({ entity: e, footprint = "standard", history, o
   const keyLabel = `${e.name}, ${unav ? "unavailable" : on ? "turn off" : "turn on"}`;
   // The power key and the target fader, the same in the module and the panel. Without a target to set, the key
   // spans the row with what it does.
-  const controls = (where: "m" | "p") => (
-    <ModuleRow className="fd-hu-row" solo={!adjustable}>
-      <Key label={keyLabel} led={on} unavailable={unav} onPress={onToggle} onHold={openPanel} wide={!adjustable} caption={adjustable || unav ? undefined : on ? "Turn off" : "Turn on"}>
-        <IconHumidifier kind={e.kind} />
-      </Key>
-      {adjustable && (
-        <Fader
-          id={`${uid}-${where}`}
-          label={`${e.name} target humidity`}
-          legend={`${verb} ${fmtHumidity(target)}%`}
-          value={target}
-          min={e.minHumidity}
-          max={e.maxHumidity}
-          step={STEP}
-          lit={on}
-          valueText={`${fmtHumidity(target)} percent`}
-          onChange={onTargetChange}
-        />
-      )}
-    </ModuleRow>
+  const controls = controlRow(
+    <Key label={keyLabel} led={on} unavailable={unav} onPress={onToggle} onHold={openPanel} caption={unav ? undefined : on ? "Turn off" : "Turn on"}>
+      <IconHumidifier kind={e.kind} />
+    </Key>,
+    (where) => adjustable && (
+      <Fader
+        id={`${uid}-${where}`}
+        label={`${e.name} target humidity`}
+        legend={`${verb} ${fmtHumidity(target)}%`}
+        value={target}
+        min={e.minHumidity}
+        max={e.maxHumidity}
+        step={STEP}
+        lit={on}
+        valueText={`${fmtHumidity(target)} percent`}
+        onChange={onTargetChange}
+      />
+    ),
   );
 
   // The panel's content: the screen with a second channel (the target while on, the room while off), the controls,
@@ -119,10 +117,10 @@ export function HumidifierModule({ entity: e, footprint = "standard", history, o
       pict={pict}
       read={read}
       meta={meta}
-      lead={<Key label={keyLabel} led={on} unavailable={unav} onPress={onToggle} onHold={openPanel}><IconHumidifier kind={e.kind} /></Key>}
-      controls={controls}
+      repeatedTarget={adjustable}
+      {...controls}
       aside={aside}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: humidifierFacts(e, unav) }}
+      facts={{ start: changeTime(e), end: humidifierFacts(e, unav) }}
     >
       {adjustable && onTargetChange && target != null && down != null && up != null && (
         <div className="fd-block">

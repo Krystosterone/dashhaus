@@ -5,9 +5,9 @@ import { clockOf } from "@dashhaus/core/entities/clock";
 import type { HourCycle } from "@dashhaus/core/entities/clock";
 import { calendarAgenda } from "@dashhaus/core/entities/calendar/agenda";
 import { CALENDAR_WORDS, clockFigure, dayWord, daysBetween, eventDay, eventDetail, eventSpan, eventWhen, freeFor, horizonFact, isActive, isOver, isUnderWay, leftToday } from "@dashhaus/core/entities/calendar/words";
-import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Glyph, Legend, ModuleFrame, ModuleRow, Pictogram, Today, useDetails, Word } from "../../shared/ui";
+import { Blank, Digits, Glyph, Legend, ModuleFrame, Pictogram, Today, useDetails, Word, readingRow, reportTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { CALENDAR_PICT, IconCalendar } from "./icons";
 import "./CalendarModule.css";
@@ -117,14 +117,10 @@ export function CalendarModule({ entity: e, history, footprint = "standard", def
       read={read}
       meta={meta}
       line={line}
-      lead={glyph}
-      row={(
-        <ModuleRow className="fd-ca-row">
-          {glyph}
-          <Today summary={summary} label={label} tone="neutral" samples={history?.samples} currentHour={history?.currentHour} aheadFrom={history && history.currentHour + 1} />
-        </ModuleRow>
+      {...readingRow(glyph,
+        <Today summary={summary} label={label} tone="neutral" samples={history?.samples} currentHour={history?.currentHour} aheadFrom={history && history.currentHour + 1} />
       )}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: horizonFact(e.days, e.calendars) }}
+      facts={{ start: reportTime(e), end: horizonFact(e.days, e.calendars) }}
     >
       {!unav && agenda.today.length > 0 && (
         <div className="fd-block">

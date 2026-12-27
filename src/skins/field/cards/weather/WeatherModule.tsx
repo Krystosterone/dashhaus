@@ -8,8 +8,8 @@ import { weatherSeverity } from "@dashhaus/core/entities/weather/severity";
 import { NO_READINGS_TODAY, rangeSummary } from "@dashhaus/core/entities/today";
 import { normalizeReadings } from "@dashhaus/core/entities/history";
 import { fmt1 } from "@dashhaus/core/entities/format";
-import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
-import { Blank, Digits, Glyph, Legend, ModuleFrame, Pictogram, Today, Warn, useDetails, Temperature, ModuleRow, Notices, Channel } from "../../shared/ui";
+import { lastSeenFact } from "@dashhaus/core/entities/facts";
+import { Blank, Digits, Glyph, Legend, ModuleFrame, Pictogram, Today, Warn, useDetails, Temperature, Notices, Channel, readingRow, reportTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconWeather, conditionPict } from "./icons";
 import "./WeatherModule.css";
@@ -103,7 +103,7 @@ export function WeatherModule({ entity: e, footprint = "standard", history, hour
 
   const hours = (hourly ?? []).filter((h) => h.hour > hour).slice(0, HOURS);
   const days = (daily ?? []).slice(0, DAYS);
-  const reported = unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated);
+  const reported = reportTime(e);
 
   return (
     <ModuleFrame
@@ -117,12 +117,8 @@ export function WeatherModule({ entity: e, footprint = "standard", history, hour
       pict={pict}
       read={read}
       meta={meta}
-      lead={glyph}
-      row={(
-        <ModuleRow className="fd-wx-row">
-          {glyph}
-          <Today summary={rangeText(range) ?? undefined} label="Temperature by hour today." tone="neutral" samples={day?.samples} currentHour={history?.currentHour} />
-        </ModuleRow>
+      {...readingRow(glyph,
+        <Today summary={rangeText(range) ?? undefined} label="Temperature by hour today." tone="neutral" samples={day?.samples} currentHour={history?.currentHour} />
       )}
       aside={aside}
       facts={{ start: reported }}

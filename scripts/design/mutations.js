@@ -291,6 +291,27 @@ export const mutations = [
     },
   },
   {
+    id: "field-short-glyph",
+    story: "field-cards-sensor--footprints",
+    rule: "field-row-size",
+    inject(root) {
+      const glyph = root.querySelector('.fd-module[data-footprint="compact"] > .fd-glyph');
+      glyph?.style.setProperty("height", "40px");
+      return !!glyph;
+    },
+  },
+  {
+    id: "field-compact-impossible-action",
+    story: "field-cards-climate--footprints-heat-only",
+    rule: "field-primary-key",
+    inject(root) {
+      const key = root.querySelector('.fd-module[data-footprint="compact"] > .fd-key');
+      key?.removeAttribute("aria-disabled");
+      key?.setAttribute("aria-label", "Radiators, turn off");
+      return !!key;
+    },
+  },
+  {
     id: "field-warning-marker-high",
     story: "field-cards-alarm--door-open",
     rule: "field-warning-alignment",

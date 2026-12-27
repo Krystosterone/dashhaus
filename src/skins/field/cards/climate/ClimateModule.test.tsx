@@ -160,10 +160,13 @@ describe("ClimateModule", () => {
     expect(within(screen.getByRole("dialog")).queryByText("Room")).toBeNull();
   });
 
-  it("lays a unit no press can switch (a heat-only thermostat) flat, saying its mode rather than a press it would refuse", () => {
-    draw(CLIMATE_SEEDS.heatOnly.entity);
+  it.each(["compact", "standard"] as const)("keeps heat-only power lit and inert in %s", (footprint) => {
+    const onToggle = vi.fn();
+    render(<ClimateModule entity={CLIMATE_SEEDS.heatOnly.entity} footprint={footprint} onToggle={onToggle} onTargetChange={vi.fn()} />);
     const key = screen.getByRole("button", { name: "Radiators, Heat" });
     expect(key.getAttribute("aria-disabled")).toBe("true");
+    expect(key.querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
+    fireEvent.click(key);
+    expect(onToggle).not.toHaveBeenCalled();
   });
 });
-

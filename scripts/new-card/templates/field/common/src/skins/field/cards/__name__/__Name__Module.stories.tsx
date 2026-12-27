@@ -1,3 +1,4 @@
+import { FootprintPair } from "../../stories/FootprintPair";
 import type { Meta, StoryObj } from "@storybook/react";
 import { __Name__Module } from "./__Name__Module";
 import type { FieldFootprint } from "../../shared/ui";
@@ -97,9 +98,7 @@ export const Sizes: Story = {
 export const Footprints: Story = {
   parameters: { layout: "padded", controls: { include: ["__name__", "width"] } },
   render: ({ __name__, width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {(["compact", "standard"] as const).map((footprint) => <Story__Name__ key={footprint} __name__={__name__} footprint={footprint} />)}
-    </div>
+    <FootprintPair width={width}>{(footprint) => <Story__Name__ __name__={__name__} footprint={footprint} />}</FootprintPair>
   ),
 };
 

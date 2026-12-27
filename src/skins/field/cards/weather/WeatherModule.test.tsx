@@ -52,14 +52,14 @@ describe("WeatherModule", () => {
 
   it("draws today's low and high, forecast included, over a neutral meter in the fader's place", () => {
     const el = draw(WEATHER_SEEDS.partly);
-    expect(el.querySelector(".fd-wx-row .fd-legend-v")?.textContent).toBe("2°–8°");
-    const meter = within(el.querySelector(".fd-wx-row") as HTMLElement).getByRole("img");
+    expect(el.querySelector(".fd-row .fd-legend-v")?.textContent).toBe("2°–8°");
+    const meter = within(el.querySelector(".fd-row") as HTMLElement).getByRole("img");
     expect(meter.dataset.tone).toBe("neutral");
     expect(meter.getAttribute("aria-label")).toBe("Temperature by hour today. 2°–8°.");
   });
 
   it("spells a range below zero out, so a dash never meets a minus", () => {
-    expect(draw(WEATHER_SEEDS.snow).querySelector(".fd-wx-row .fd-legend-v")?.textContent).toBe("-3° to -1°");
+    expect(draw(WEATHER_SEEDS.snow).querySelector(".fd-row .fd-legend-v")?.textContent).toBe("-3° to -1°");
   });
 
   it("gives a compact row's area line to the first meta line: a warning behind the marker, else the sky", () => {
@@ -77,7 +77,7 @@ describe("WeatherModule", () => {
     // spec/cards.md → Field's meta line still says the core word: `lastSeenFact`'s "Last seen".
     expect(el.querySelector(".fd-meta")?.textContent).toBe("UnavailableLast seen 08:20");
     expect(el.querySelector(".fd-screen .fd-pict")?.getAttribute("data-lit")).toBe("false");
-    expect(el.querySelector(".fd-wx-row .fd-legend-v")?.textContent).toBe("2°–3°");
+    expect(el.querySelector(".fd-row .fd-legend-v")?.textContent).toBe("2°–3°");
     expect(el.querySelectorAll(".fd-meter-h[data-state='unav']").length).toBeGreaterThan(0);
   });
 

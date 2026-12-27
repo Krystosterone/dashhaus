@@ -1,3 +1,4 @@
+import { FootprintPair } from "../../stories/FootprintPair";
 import type { Meta, StoryObj } from "@storybook/react";
 import { DysonModule } from "./DysonModule";
 import type { FieldFootprint } from "../../shared/ui";
@@ -106,9 +107,7 @@ export const Sizes: Story = {
 export const Footprints: Story = {
   parameters: { layout: "padded", controls: { include: ["dyson", "width"] } },
   render: ({ dyson, width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {(["compact", "standard"] as const).map((footprint) => <StoryDyson key={footprint} dyson={dyson} footprint={footprint} />)}
-    </div>
+    <FootprintPair width={width}>{(footprint) => <StoryDyson dyson={dyson} footprint={footprint} />}</FootprintPair>
   ),
 };
 

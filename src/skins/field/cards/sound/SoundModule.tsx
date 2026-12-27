@@ -2,10 +2,10 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 import type { SoundEntity, SoundHistory } from "@dashhaus/core/entities/sound/types";
 import { SOUND_OFF_SAID, soundAbilities, soundVolumeReason, soundWord } from "@dashhaus/core/entities/sound/words";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { VOLUME, volumeSaid, volumeText } from "@dashhaus/core/entities/volume";
-import { Blank, Digits, Fader, Key, ModuleFrame, Pictogram, Today, useDetails, Channel } from "../../shared/ui";
+import { Blank, Digits, Fader, Key, ModuleFrame, Pictogram, Today, useDetails, Channel, controlRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconSound, SPEAKER } from "./icons";
 import "./SoundModule.css";
@@ -48,8 +48,8 @@ export function SoundModule({ entity: e, footprint = "standard", history, onTogg
     : since ? [since]
     : undefined;
   // Square at the head of a compact row; across the row with its state word, which unavailable has none of.
-  const key = (wide: boolean) => (
-    <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={details.openDetails} wide={wide} caption={wide && !unav ? soundWord(e) : undefined}>
+  const power = controlRow(
+    <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={details.openDetails} caption={!unav ? soundWord(e) : undefined}>
       <IconSound />
     </Key>
   );
@@ -75,10 +75,9 @@ export function SoundModule({ entity: e, footprint = "standard", history, onTogg
       pict={pict}
       read={read}
       meta={meta}
-      lead={key(false)}
-      controls={() => key(true)}
+      {...power}
       aside={aside}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: unav ? "" : soundAbilities(e) }}
+      facts={{ start: changeTime(e), end: unav ? "" : soundAbilities(e) }}
     >
       {volume != null && onVolumeChange && (
         <Fader

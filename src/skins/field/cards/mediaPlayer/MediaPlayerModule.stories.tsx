@@ -1,3 +1,4 @@
+import { FootprintPair } from "../../stories/FootprintPair";
 import type { Meta, StoryObj } from "@storybook/react";
 import { MediaPlayerModule } from "./MediaPlayerModule";
 import type { FieldFootprint } from "../../shared/ui";
@@ -156,9 +157,7 @@ export const Sizes: Story = {
 export const Footprints: Story = {
   parameters: { layout: "padded", controls: { include: ["mediaPlayer", "width"] } },
   render: ({ mediaPlayer, width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {(["compact", "standard"] as const).map((footprint) => <StoryMediaPlayer key={footprint} mediaPlayer={mediaPlayer} footprint={footprint} />)}
-    </div>
+    <FootprintPair width={width}>{(footprint) => <StoryMediaPlayer mediaPlayer={mediaPlayer} footprint={footprint} />}</FootprintPair>
   ),
 };
 

@@ -7,10 +7,10 @@ import { percentOf, speedOf } from "@dashhaus/core/entities/fan/speed";
 import { speedValueText } from "@dashhaus/core/entities/fan/labels";
 import { AIR_BAND_WORD, FILTER_CHANGE_AT, FILTER_LABEL, POLLUTANT_WORDS, airBand, airText, airWord, dysonAir, dysonWarning } from "@dashhaus/core/entities/dyson/air";
 import { AIRFLOW_LABEL, DYSON_LOCAL_ANGLES, DYSON_SPREADS, aimAngles, aimWords, dysonAbilities, dysonMode, oscillationChoice, spreadLabel } from "@dashhaus/core/entities/dyson/labels";
-import { NO_READING_YET, lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { NO_READING_YET, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { fmt1 } from "@dashhaus/core/entities/format";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Channel, Dial, Digits, Fader, Key, KeyGroup, Legend, ModuleFrame, ModuleRow, Pictogram, Steps, Today, Warn, choices, useDetails } from "../../shared/ui";
+import { Blank, Channel, Dial, Digits, Fader, Key, KeyGroup, Legend, ModuleFrame, Pictogram, Steps, Today, Warn, choices, useDetails, controlRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { DYSON_PICT, DysonCable, IconDyson, IconMoon, IconFlame } from "./icons";
 import "./DysonModule.css";
@@ -92,26 +92,24 @@ export function DysonModule({ entity: e, footprint = "standard", history, onTogg
   const openPanel = details.openDetails;
   const faded = speedy && !unav && !!onPercentageChange;
   const at = speed ?? 1;
-  const controls = (where: "m" | "p") => (
-    <ModuleRow className="fd-dy-row" solo={!faded}>
-      <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!faded && !unav ? (on ? "On" : "Off") : undefined}>
-        <IconDyson />
-      </Key>
-      {faded && (
-        <Fader
-          id={`${uid}-${where}`}
-          label={`${e.name} speed`}
-          legend={auto ? "Speed · Auto" : "Speed"}
-          value={at}
-          min={1}
-          max={count}
-          lit={on && !auto}
-          empty={speed == null}
-          valueText={auto ? "Auto, choosing its own speed" : speedValueText(at, count, on)}
-          onChange={(next) => onPercentageChange?.(percentOf(next, count))}
-        />
-      )}
-    </ModuleRow>
+  const controls = controlRow(
+    <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel} caption={!unav ? (on ? "On" : "Off") : undefined}>
+      <IconDyson />
+    </Key>,
+    (where) => faded && (
+      <Fader
+        id={`${uid}-${where}`}
+        label={`${e.name} speed`}
+        legend={auto ? "Speed · Auto" : "Speed"}
+        value={at}
+        min={1}
+        max={count}
+        lit={on && !auto}
+        empty={speed == null}
+        valueText={auto ? "Auto, choosing its own speed" : speedValueText(at, count, on)}
+        onChange={(next) => onPercentageChange?.(percentOf(next, count))}
+      />
+    ),
   );
 
   // The panel's second channel: the air overall, in Dyson's band.
@@ -161,10 +159,9 @@ export function DysonModule({ entity: e, footprint = "standard", history, onTogg
       pict={pict}
       read={read}
       meta={meta}
-      lead={<Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel}><IconDyson /></Key>}
-      controls={controls}
+      {...controls}
       aside={aside}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: dysonAbilities(e) }}
+      facts={{ start: changeTime(e), end: dysonAbilities(e) }}
     >
       {e.supportsAuto && onAutoChange && (
         <KeyGroup legend="Mode" value={e.auto == null ? undefined : e.auto ? "Auto" : "Manual"} columns={2}>

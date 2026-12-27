@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { __Name__Entity__historyType__ } from "@dashhaus/core/entities/__name__/types";
-import { __readingFactsImport__ } from "@dashhaus/core/entities/facts";__batteryImport____todaySummaryImport__
-import { Blank, Glyph, ModuleFrame, ModuleRow, Pictogram, __todayImport__useDetails } from "../../shared/ui";
+import { lastSeenFact } from "@dashhaus/core/entities/facts";__batteryImport____todaySummaryImport__
+import { Blank, Glyph, ModuleFrame, readingRow, Pictogram, __timePart__, __todayImport__useDetails } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { Icon__Name__, __CONST___PICT } from "./icons";
 import "./__Name__Module.css";
@@ -43,8 +43,7 @@ __readingTodayConst__
       pict={pict}
       read={read}
       meta={meta}
-      lead={glyph}
-      row={<ModuleRow className="fd-__code__-row">{glyph}__readingToday__</ModuleRow>}
+      {...readingRow(glyph__companion__)}
       facts={{ start: __factsStart____factsEnd__ }}
     >
       __readingToday__

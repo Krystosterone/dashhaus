@@ -149,7 +149,7 @@ describe("CoverModule", () => {
     expect(screen.getByText("It closes now. Check nothing is in its way.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cancel", hidden: true }).hasAttribute("data-autofocus")).toBe(true);
     // The question is the panel's one control: no key, no Move group, no facts while it stands.
-    expect(panel.querySelector(".fd-cv-row, .fd-info")).toBeNull();
+    expect(panel.querySelector(".fd-row, .fd-info")).toBeNull();
     expect(screen.queryByRole("group", { name: "Move", hidden: true })).toBeNull();
     const yes = screen.getByRole("button", { name: "Close door, Garage side door to the back garden", hidden: true });
     expect(yes.textContent).toContain("Close door");

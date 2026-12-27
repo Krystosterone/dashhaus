@@ -1,3 +1,4 @@
+import { FootprintPair } from "../../stories/FootprintPair";
 import type { Meta, StoryObj } from "@storybook/react";
 import type { FieldFootprint } from "../../shared/ui";
 import { ClimateModule } from "./ClimateModule";
@@ -93,10 +94,13 @@ export const Sizes: Story = {
 export const Footprints: Story = {
   parameters: { layout: "padded", controls: { include: ["climate", "width"] } },
   render: ({ climate, width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {(["compact", "standard"] as const).map((footprint) => <DemoClimate key={footprint} climate={climate} footprint={footprint} />)}
-    </div>
+    <FootprintPair width={width}>{(footprint) => <DemoClimate climate={climate} footprint={footprint} />}</FootprintPair>
   ),
+};
+
+/** A heat-only unit stays on and its power key is inert at both sizes. */
+export const FootprintsHeatOnly: Story = {
+  ...Footprints, name: "Footprints, heat only", args: { climate: "heatOnly" },
 };
 
 /** Every state as a 64 px controls-column row. */

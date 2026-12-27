@@ -29,7 +29,7 @@ describe("OwletModule", () => {
   it("is a reading: its sock lies flat where a key would be, and nothing on the module is pressed but its name", () => {
     const { container } = draw("deep");
     expect(container.querySelector(".fd-module .fd-key")).toBeNull();
-    expect(container.querySelector(".fd-ow-row > .fd-glyph")).not.toBeNull();
+    expect(container.querySelector(".fd-row > .fd-glyph")).not.toBeNull();
     expect(screen.getByRole("img", { name: "Sleep by hour today. Asleep 9h 54m." })).toBeTruthy();
   });
 

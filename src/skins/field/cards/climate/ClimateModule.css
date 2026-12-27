@@ -1,12 +1,5 @@
 /* Climate module (fd-cl): a thermostat power key, then the target or ordered heat/cool range. */
 
-/* A narrow module keeps one meta line (module.css): with a fader, its legend prints the target, so what the unit is
-   doing stays instead. */
-@container (max-width: 239px) {
-  .fd-cl.fd-module:has(.fd-fader) .fd-meta:has(.fd-meta-2) > span:first-child { display: none; }
-  .fd-cl.fd-module:has(.fd-fader) .fd-meta-2 { display: block; }
-}
-
 /* Exact steps: a target's one row, or an ordered range's two. */
 .fd-cl-fine { display: grid; gap: 8px; }
 

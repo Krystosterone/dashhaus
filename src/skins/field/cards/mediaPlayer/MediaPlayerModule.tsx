@@ -4,13 +4,13 @@ import type { MediaPlayerEntity, MediaPlayerHistory } from "@dashhaus/core/entit
 import { MEDIA_PLAYER_TODAY, MUTED, POSITION, SKIP_WORDS, artworkLabel, isActive, isOff, mediaAbilities, mediaArtist, mediaPlayerWord, mediaPress, mediaTitle, openInHomeAssistantSaid, playingFrom, pressWord, skipSaid, volumeBySteps, volumeReason, volumeStepSaid, volumeStepValue } from "@dashhaus/core/entities/mediaPlayer/words";
 import type { MediaPress } from "@dashhaus/core/entities/mediaPlayer/words";
 import { fmtPlayTime } from "@dashhaus/core/entities/format";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { VOLUME, volumeSaid, volumeText } from "@dashhaus/core/entities/volume";
 import { usePicture, usePlayhead, useSeek } from "@dashhaus/core/hooks";
-import { Blank, choices, Fader, Key, KeyGroup, ModuleFrame, Picture, Pictogram, Steps, Today, useDetails, Word } from "../../shared/ui";
+import { Blank, choices, Fader, Key, KeyGroup, ModuleFrame, primaryKey, Picture, Pictogram, Steps, Today, useDetails, Word, PowerChoices, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
-import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWay, eitherWayHint } from "@dashhaus/core/entities/assumed";
+import { eitherWay } from "@dashhaus/core/entities/assumed";
 import { IconMediaPlayer, IconMute, IconNext, IconOpenOut, IconPower, IconPrevious, MEDIA_PLAYER_PICT } from "./icons";
 import { ScreenClock, ScreenProgress } from "./parts";
 import "./MediaPlayerModule.css";
@@ -134,7 +134,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
     : title ? [title, second || undefined]
     : [word, [muted ? MUTED : undefined, artist ?? playingFrom(e) ?? sinceFact(e.lastChanged)].filter(Boolean).join(" · ") || undefined];
 
-  const primary = (wide: boolean) => (
+  const primary = primaryKey(
     <Key
       key="press"
       label={unav ? `${e.name}, unavailable` : press ? `${pressWord(press)} ${e.name}` : `${e.name}, ${word.toLowerCase()}`}
@@ -142,8 +142,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       unavailable={unav || !press}
       onPress={() => { if (press) handlers[press]?.(); }}
       onHold={details.openDetails}
-      wide={wide}
-      caption={wide && press && !unav ? pressWord(press) : undefined}
+      caption={press && !unav ? pressWord(press) : undefined}
     >
       <IconMediaPlayer />
     </Key>
@@ -161,8 +160,8 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       <IconPrevious />
     </Key>
   );
-  const rowKeys = [primary(true), canNext && nextKey].filter(Boolean);
-  const panelKeys = [canPrevious && previousKey, primary(true), canNext && nextKey].filter(Boolean);
+  const rowKeys = [primary.wide, canNext && nextKey].filter(Boolean);
+  const panelKeys = [canPrevious && previousKey, primary.wide, canNext && nextKey].filter(Boolean);
 
   const sources = e.supportsSource && onSourceChange ? e.sources ?? [] : [];
   const canVolume = !!e.supportsVolume && !!onVolumeChange && e.volume != null;
@@ -196,10 +195,10 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       read={read}
       meta={meta}
       line={footprint === "compact" && loaded ? (title ?? undefined) : undefined}
-      lead={primary(false)}
+      lead={primary.lead}
       row={<KeyGroup label={e.name} columns={rowKeys.length}>{rowKeys}</KeyGroup>}
       panelScreen={panelScreen}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: unav ? "" : mediaAbilities(e) }}
+      facts={{ start: changeTime(e), end: unav ? "" : mediaAbilities(e) }}
     >
       <KeyGroup legend="Player" columns={panelKeys.length}>{panelKeys}</KeyGroup>
       {seek && (
@@ -266,12 +265,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       )}
       {/* While Home Assistant only assumes its state (an IR TV), on and off apart, whatever the screen shows. */}
       {power && eitherWay(e) && e.supportsTurnOn && e.supportsTurnOff && onTurnOn && onTurnOff ? (
-        <div className="fd-block">
-          <KeyGroup legend={EITHER_WAY_LEGEND} columns={2}>
-            {EITHER_WAY.map((w) => <Key key={w.value} label={`${e.name}, turn ${w.label.toLowerCase()}`} wide caption={w.label} onPress={w.value === "on" ? onTurnOn : onTurnOff}>{null}</Key>)}
-          </KeyGroup>
-          <p className="fd-hint">{eitherWayHint(e)}</p>
-        </div>
+        <PowerChoices entity={e} onTurnOn={onTurnOn} onTurnOff={onTurnOff} />
       ) : power && (
         <KeyGroup legend="Power" columns={2}>
           <Key label="Power" pressed={on} unavailable={unav || (on ? !(e.supportsTurnOff && onTurnOff) : !(e.supportsTurnOn && onTurnOn))} wide caption={unav ? undefined : on ? "On" : "Off"} onPress={() => (on ? onTurnOff?.() : onTurnOn?.())}>

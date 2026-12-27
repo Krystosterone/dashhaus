@@ -4,8 +4,8 @@ import { TREND_WORD, comfortLabel, fmtHum, fmtTemp, normalize, toCelsius, trendO
 import { sensorSeverity } from "@dashhaus/core/entities/sensor/severity";
 import { batteryAdvice, batteryText } from "@dashhaus/core/entities/battery";
 import { NO_READINGS_TODAY, rangeSummary } from "@dashhaus/core/entities/today";
-import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
-import { Blank, Digits, Glyph, ModuleFrame, Pictogram, Today, Warn, useDetails, Temperature, ModuleRow, Channel } from "../../shared/ui";
+import { lastSeenFact } from "@dashhaus/core/entities/facts";
+import { Blank, Digits, Glyph, ModuleFrame, Pictogram, Today, Warn, useDetails, Temperature, Channel, readingRow, reportTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { DROP, IconThermo, THERMO } from "./icons";
 import "./SensorModule.css";
@@ -78,7 +78,7 @@ export function SensorModule({ entity: e, footprint = "standard", history, defau
     <Channel pict={<Pictogram param="neutral" lit level={h / 100}>{DROP}</Pictogram>} sub="Humidity"><Digits value={h} /><small>%</small></Channel>
   ) : undefined;
 
-  const reported = unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated);
+  const reported = reportTime(e);
 
   return (
     <ModuleFrame
@@ -92,12 +92,8 @@ export function SensorModule({ entity: e, footprint = "standard", history, defau
       pict={pict}
       read={read}
       meta={meta}
-      lead={glyph}
-      row={(
-        <ModuleRow className="fd-sw-row">
-          {glyph}
-          <Today summary={range?.short} label={`${what} by hour today.`} tone="neutral" samples={day?.samples} currentHour={history?.currentHour} />
-        </ModuleRow>
+      {...readingRow(glyph,
+        <Today summary={range?.short} label={`${what} by hour today.`} tone="neutral" samples={day?.samples} currentHour={history?.currentHour} />
       )}
       aside={aside}
       // When first, then what the device is: its battery, a low one behind the marker. Comfort and trend are the

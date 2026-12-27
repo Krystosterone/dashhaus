@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { __Name__Entity__historyType__ } from "@dashhaus/core/entities/__name__/types";
 __guardImports__
 import { __factsImport__ } from "@dashhaus/core/entities/facts";__batteryImport____todaySummaryImport__
-import { Blank, __partsImport____valuePartsImport__Key, KeyGroup, ModuleFrame, Pictogram, __todayImport__useDetails } from "../../shared/ui";
+import { Blank, __partsImport____valuePartsImport__ModuleFrame, Pictogram, __timePart__, __todayImport__useDetails } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { Icon__Name__, __CONST___PICT } from "./icons";
 import "./__Name__Module.css";
@@ -37,10 +37,7 @@ __leftOut__
   const pict = <Pictogram param="neutral" lit={__lit__}>{__CONST___PICT}</Pictogram>;
   const read: ReactNode = unav ? <Blank label="Unavailable" /> : __read__;
   const meta: [ReactNode, ReactNode?] | undefined = unav ? ["Unavailable", e.lastSeen ? lastSeenFact(e.lastSeen) : undefined] : __meta__;
-  // One key per action: square at the head of a compact row (the first), across the row with its word.
-  const keys = (wide: boolean) => [
 __keys__
-  ];
 __controlsConst__
 
   // The panel, under its screen: the keys with their legend, its values, and today.
@@ -62,7 +59,6 @@ __todayBlock__
       pict={pict}
       read={read}
       meta={meta}
-      lead={keys(false)[0]}
       __rowProp__
       facts={__factsWhen__({ start: __factsStart____factsEnd__ })}
     >

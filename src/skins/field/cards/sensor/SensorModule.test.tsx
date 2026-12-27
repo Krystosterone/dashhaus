@@ -43,8 +43,8 @@ describe("SensorModule", () => {
 
   it("draws today's low and high over a neutral meter in the fader's place", () => {
     const el = draw(SENSOR_SEEDS.living);
-    expect(el.querySelector(".fd-sw-row .fd-legend-v")?.textContent).toBe("19.5°–21.4°");
-    const meter = within(el.querySelector(".fd-sw-row") as HTMLElement).getByRole("img");
+    expect(el.querySelector(".fd-row .fd-legend-v")?.textContent).toBe("19.5°–21.4°");
+    const meter = within(el.querySelector(".fd-row") as HTMLElement).getByRole("img");
     expect(meter.dataset.tone).toBe("neutral");
     expect(meter.getAttribute("aria-label")).toBe("Temperature by hour today. 19.5°–21.4°.");
   });

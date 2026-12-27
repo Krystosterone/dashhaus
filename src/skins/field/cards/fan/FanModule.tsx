@@ -2,12 +2,12 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 import type { FanDirection, FanEntity, FanHistory } from "@dashhaus/core/entities/fan/types";
 import { canSwitchFan } from "@dashhaus/core/entities/fan/power";
-import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWay, eitherWayHint } from "@dashhaus/core/entities/assumed";
+import { eitherWay } from "@dashhaus/core/entities/assumed";
 import { namedSpeeds, percentOf, speedOf } from "@dashhaus/core/entities/fan/speed";
 import { DIRECTION_LABEL, fanAbilities, fanMode, fanWord, presetLabel, speedValueText } from "@dashhaus/core/entities/fan/labels";
-import { NO_READING_YET, lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { NO_READING_YET, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Fader, Key, KeyGroup, ModuleFrame, ModuleRow, Option, Pictogram, Today, choices, useDetails, Channel } from "../../shared/ui";
+import { Blank, Digits, Fader, Key, KeyGroup, ModuleFrame, Option, Pictogram, Today, choices, useDetails, Channel, controlRow, PowerChoices, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { FAN_PICT, IconFan, IconSweep, IconTurn } from "./icons";
 import "./FanModule.css";
@@ -74,26 +74,24 @@ export function FanModule({ entity: e, footprint = "standard", history, onToggle
   // the fader goes and the key spans the row, as every field control's does.
   const faded = speedy && !unav && !!onPercentageChange;
   const at = speed ?? 1;
-  const controls = (where: "m" | "p") => (
-    <ModuleRow className="fd-fn-row" solo={!faded}>
-      <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!faded && !unav ? fanWord(e) : undefined}>
-        <IconFan />
-      </Key>
-      {faded && (
-        <Fader
-          id={`${uid}-${where}`}
-          label={`${e.name} speed`}
-          legend="Speed"
-          value={at}
-          min={1}
-          max={count}
-          lit={on}
-          empty={speed == null}
-          valueText={speedValueText(at, count, on)}
-          onChange={(next) => onPercentageChange?.(percentOf(next, count))}
-        />
-      )}
-    </ModuleRow>
+  const controls = controlRow(
+    <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel} caption={!unav ? fanWord(e) : undefined}>
+      <IconFan />
+    </Key>,
+    (where) => faded && (
+      <Fader
+        id={`${uid}-${where}`}
+        label={`${e.name} speed`}
+        legend="Speed"
+        value={at}
+        min={1}
+        max={count}
+        lit={on}
+        empty={speed == null}
+        valueText={speedValueText(at, count, on)}
+        onChange={(next) => onPercentageChange?.(percentOf(next, count))}
+      />
+    ),
   );
 
   // The panel's content: the screen with a second channel (a ceiling fan's direction), the controls, the presets, the
@@ -117,18 +115,12 @@ export function FanModule({ entity: e, footprint = "standard", history, onToggle
       pict={pict}
       read={read}
       meta={meta}
-      lead={<Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav || stuck} onPress={onToggle} onHold={openPanel}><IconFan /></Key>}
-      controls={controls}
+      {...controls}
       aside={aside}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: fanAbilities(e) }}
+      facts={{ start: changeTime(e), end: fanAbilities(e) }}
     >
       {eitherWay(e) && onTurnOn && onTurnOff && (
-        <div className="fd-block">
-          <KeyGroup legend={EITHER_WAY_LEGEND} columns={2}>
-            {EITHER_WAY.map((w) => <Key key={w.value} label={`${e.name}, turn ${w.label.toLowerCase()}`} wide caption={w.label} onPress={w.value === "on" ? onTurnOn : onTurnOff}>{null}</Key>)}
-          </KeyGroup>
-          <p className="fd-hint">{eitherWayHint(e)}</p>
-        </div>
+        <PowerChoices entity={e} onTurnOn={onTurnOn} onTurnOff={onTurnOff} />
       )}
 
       {presets.length > 0 && onPresetChange && (

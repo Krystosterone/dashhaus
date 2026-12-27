@@ -65,7 +65,7 @@
 .fd-option-name { min-height: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; line-height: 12px; text-transform: uppercase; color: var(--fd-print); }
 
 /* Exact steps: what the value is and the value printed, then full-size minus and plus keys. */
-.fd-steps { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: center; gap: 8px; }
+.fd-steps { display: grid; grid-template-columns: minmax(0, 1fr) var(--fd-control-size) var(--fd-control-size); align-items: center; gap: 8px; }
 .fd-steps-label { min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fd-ink-2); }
 .fd-steps-label span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-steps-label b { flex: none; color: var(--fd-ink); font-size: 13px; font-weight: 500; letter-spacing: 0; }
@@ -75,7 +75,7 @@
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
   gap: 2px;
-  height: 44px;
+  height: var(--fd-control-size);
   padding: 8px 8px 10px;
   box-sizing: border-box;
   border-radius: var(--fd-r-screen);
@@ -115,7 +115,7 @@
 .fd-cf-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .fd-pad { display: grid; gap: 12px; min-width: 0; }
 .fd-pad:focus { outline: none; }
-.fd-panel .fd-pad-code .fd-screen { height: 44px; }
+.fd-panel .fd-pad-code .fd-screen { height: var(--fd-control-size); }
 .fd-pad-dots { display: inline-flex; gap: 8px; }
 .fd-pad-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--fd-screen-unlit); transition: background-color 120ms var(--fd-ease-out); }
 .fd-pad-dots i[data-on] { background: var(--fd-screen-ink); }

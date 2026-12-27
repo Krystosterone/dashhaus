@@ -24,6 +24,8 @@ export const GEOMETRY_RULES = [
   "orb-unavailable-treatment",
   "orb-alarm-timer-alignment",
   "orb-details-state-once",
+  "field-row-size",
+  "field-primary-key",
   "field-warning-alignment",
   "field-legend-clearance",
   "field-figure-axis",
@@ -456,6 +458,39 @@ export function inspectDesign(root, patterns = []) {
   /* ---------- Field ---------- */
 
   const field = {
+    // The spec fixes these dimensions independently of theme, device state and CSS token values.
+    "field-row-size"(rule) {
+      for (const card of drawn(".fd-module")) {
+        const compact = card.dataset.footprint === "compact";
+        const height = compact ? 64 : 160;
+        if (off(box(card).height - height)) report(rule, card, "Wrong footprint height", px(box(card).height), px(height));
+        for (const el of card.querySelectorAll(":scope > :is(.fd-key, .fd-glyph), .fd-row > :is(.fd-key, .fd-glyph, .fd-fader, .fd-today)")) {
+          if (!shown(el)) continue;
+          const { width, height } = box(el);
+          if (off(height - 44)) report(rule, el, "Wrong control height", px(height), "44px");
+          if (el.matches(".fd-glyph, .fd-key:not([data-wide])") && off(width - 44)) report(rule, el, "Wrong square width", px(width), "44px");
+        }
+      }
+    },
+
+    // Compare like states only. The first transport key is primary. Alarm modes have no single equivalent.
+    "field-primary-key"(rule) {
+      const signature = key => JSON.stringify({
+        label: key.getAttribute("aria-label"), disabled: isDisabled(key),
+        pressed: key.getAttribute("aria-pressed"), lit: key.querySelector(".fd-led")?.dataset.lit,
+      });
+      for (const pair of drawn("[data-field-pair]")) {
+        const compact = pair.querySelector('.fd-module[data-footprint="compact"]');
+        const standard = pair.querySelector('.fd-module[data-footprint="standard"]');
+        if (!compact || !standard || compact.dataset.state !== standard.dataset.state) continue;
+        const row = compact.querySelector(":scope > .fd-key");
+        const key = standard.querySelector(":scope > .fd-key, :scope > .fd-row > .fd-key, :scope > .fd-keys > .fd-key:first-child");
+        if (key && (!row || signature(row) !== signature(key))) {
+          report(rule, row ?? compact, "Compact key differs from the standard action", row ? signature(row) : "missing", signature(key));
+        }
+      }
+    },
+
     // module.css .fd-warn and panel.css .fd-notices: the triangle leads its words by 4px, on their first line's centre.
     "field-warning-alignment"(rule) {
       for (const warning of drawn(".fd-warn")) {

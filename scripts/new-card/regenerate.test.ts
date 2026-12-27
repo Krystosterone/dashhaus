@@ -84,8 +84,8 @@ describe("new-card from a domain's description", () => {
     expect(card).not.toContain("Left out");
     const module = readFileSync(join(copy, "src/skins/field/cards/fan/FanModule.tsx"), "utf8");
     expect(module).toContain("<ModuleFrame");
-    expect(module).toMatch(/const controls = \(where: "m" \| "p"\) => \([\s\S]*<Fader [^\n]*legend="Percentage"/);
-    expect(module).toContain("controls={controls}");
+    expect(module).toMatch(/const controls = controlRow\(keys\[0\], \(where\) => !unav && \([\s\S]*<Fader [^\n]*legend="Percentage"/);
+    expect(module).toContain("{...controls}");
     for (const legend of ["Preset mode", "Direction", "Oscillating"]) expect(module).toContain(`<KeyGroup legend="${legend}"`);
     expect(module).not.toContain("Left out");
     // Its turn-on and turn-off, given only while its state is assumed (`either`), are no keys of their own.

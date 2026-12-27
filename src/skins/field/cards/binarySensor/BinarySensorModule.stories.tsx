@@ -1,3 +1,4 @@
+import { FootprintPair } from "../../stories/FootprintPair";
 import type { Meta, StoryObj } from "@storybook/react";
 import { BinarySensorModule } from "./BinarySensorModule";
 import type { FieldFootprint } from "../../shared/ui";
@@ -105,9 +106,7 @@ export const Sizes: Story = {
 export const Footprints: Story = {
   parameters: { layout: "padded", controls: { include: ["binarySensor", "width"] } },
   render: ({ binarySensor, width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {(["compact", "standard"] as const).map((footprint) => <StoryBinarySensor key={footprint} binarySensor={binarySensor} footprint={footprint} />)}
-    </div>
+    <FootprintPair width={width}>{(footprint) => <StoryBinarySensor binarySensor={binarySensor} footprint={footprint} />}</FootprintPair>
   ),
 };
 

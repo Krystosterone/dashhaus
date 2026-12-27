@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import type { GuestWifiEntity, GuestWifiOutcome } from "@dashhaus/core/entities/guestWifi/types";
 import { NEW_PASSWORD_ACTION, NEW_PASSWORD_HINT, NEW_PASSWORD_WAITING, NONE_HINT, codeGroups, isGroupedCode, joinWords, madeFact, qrFailedWords, newPasswordLabel, newPasswordQuestion, newSecretWords, noneSentence, noneWord, secretWord, shortTerms, spokenCode } from "@dashhaus/core/entities/guestWifi/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
-import { lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact } from "@dashhaus/core/entities/facts";
 import { useGuardedAction } from "@dashhaus/core/primitives";
-import { Blank, Confirm, Glyph, Key, KeyGroup, Legend, ModuleFrame, ModuleRow, Pictogram, useDetails, Word } from "../../shared/ui";
+import { Blank, Confirm, Glyph, Key, KeyGroup, Legend, ModuleFrame, Pictogram, useDetails, Word, readingRow, reportTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { GUEST_WIFI_PICT, IconGuestWifi, IconNewCode, IconRefresh } from "./icons";
 import "./GuestWifiModule.css";
@@ -92,18 +92,14 @@ export function GuestWifiModule({ entity: e, footprint = "standard", onRefresh, 
       pict={pict}
       read={read}
       meta={meta}
-      lead={glyph}
-      row={(
-        <ModuleRow className="fd-gw-row">
-          {glyph}
-          <div className="fd-gw-net" data-none={unav || !e.network || undefined}>
-            <Legend>Network</Legend>
-            <span className="fd-gw-ssid">{unav ? "Unavailable" : e.network ?? "Not named"}</span>
-          </div>
-        </ModuleRow>
+      {...readingRow(glyph,
+        <div className="fd-gw-net" data-none={unav || !e.network || undefined}>
+          <Legend>Network</Legend>
+          <span className="fd-gw-ssid">{unav ? "Unavailable" : e.network ?? "Not named"}</span>
+        </div>
       )}
       // When first (it last reported, or was last seen), then its code: when that was made.
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: unav ? "" : madeFact(e.created) }}
+      facts={{ start: reportTime(e), end: unav ? "" : madeFact(e.created) }}
     >
       {ready && (
         <div className="fd-block">

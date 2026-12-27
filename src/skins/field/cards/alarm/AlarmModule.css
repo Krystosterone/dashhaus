@@ -13,16 +13,16 @@
 @container (max-width: 459px) { .fd-al-bank[data-where="m"][data-n="5"] .fd-key-cap { display: none; } }
 .fd-al-bank[data-where="m"][data-n="6"] .fd-key-cap { display: none; }
 @container (max-width: 199px) {
-  .fd-al-row[data-n="4"] .fd-al-bank { display: none; }
-  .fd-al-row[data-n="4"] .fd-al-alt { display: block; }
+  .fd-al .fd-row[data-n="4"] .fd-al-bank { display: none; }
+  .fd-al .fd-row[data-n="4"] .fd-al-alt { display: block; }
 }
 @container (max-width: 251px) {
-  .fd-al-row[data-n="5"] .fd-al-bank { display: none; }
-  .fd-al-row[data-n="5"] .fd-al-alt { display: block; }
+  .fd-al .fd-row[data-n="5"] .fd-al-bank { display: none; }
+  .fd-al .fd-row[data-n="5"] .fd-al-alt { display: block; }
 }
 @container (max-width: 303px) {
-  .fd-al-row[data-n="6"] .fd-al-bank { display: none; }
-  .fd-al-row[data-n="6"] .fd-al-alt { display: block; }
+  .fd-al .fd-row[data-n="6"] .fd-al-bank { display: none; }
+  .fd-al .fd-row[data-n="6"] .fd-al-alt { display: block; }
 }
 
 /* In the panel every mode key keeps its word: four in a row, or three to a row from five; two on a narrow phone. */

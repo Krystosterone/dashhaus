@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { useHourCycle, usePicture } from "@dashhaus/core/hooks";
 import type { CameraEntity, CameraState } from "@dashhaus/core/entities/camera/types";
 import { cameraKind, cameraWord, liveViewSaid, openStillWord, STILL_REFRESH, stillNote } from "@dashhaus/core/entities/camera/words";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { pictureTime } from "@dashhaus/core/entities/picture";
-import { Blank, Glyph, Key, KeyGroup, ModuleFrame, Pictogram, Picture, Screen, useDetails, Word } from "../../shared/ui";
+import { Blank, Glyph, Key, KeyGroup, ModuleFrame, Pictogram, Picture, Screen, useDetails, Word, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { CAMERA_PICT, IconCamera } from "./icons";
 import "./CameraModule.css";
@@ -125,7 +125,7 @@ export function CameraModule({ entity: e, footprint = "standard", still = true, 
           <svg viewBox="0 0 20 26" aria-hidden="true">{CAMERA_PICT}</svg>
         </Picture>
       )}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: unav ? "" : cameraKind(e) }}
+      facts={{ start: changeTime(e), end: unav ? "" : cameraKind(e) }}
     >
       {onOpenLive && !unav && (
         <KeyGroup legend="Camera" columns={1}>

@@ -1,3 +1,4 @@
+import { FootprintPair } from "../../stories/FootprintPair";
 import type { Meta, StoryObj } from "@storybook/react";
 import { VacuumModule } from "./VacuumModule";
 import type { FieldFootprint } from "../../shared/ui";
@@ -111,9 +112,7 @@ export const Sizes: Story = {
 export const Footprints: Story = {
   parameters: { layout: "padded", controls: { include: ["vacuum", "width"] } },
   render: ({ vacuum, width }) => (
-    <div style={{ display: "grid", gap: 8, width, maxWidth: "100%" }}>
-      {(["compact", "standard"] as const).map((footprint) => <StoryVacuum key={footprint} vacuum={vacuum} footprint={footprint} />)}
-    </div>
+    <FootprintPair width={width}>{(footprint) => <StoryVacuum vacuum={vacuum} footprint={footprint} />}</FootprintPair>
   ),
 };
 

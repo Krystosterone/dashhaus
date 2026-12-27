@@ -5,10 +5,10 @@ import { kelvinName, K_MIN, K_MAX } from "@dashhaus/core/entities/light/kelvin";
 import { LAMP_COLORS, lampColorOf } from "@dashhaus/core/entities/light/color";
 import { QUICK_LEVELS, lightAbilities, lightWord } from "@dashhaus/core/entities/light/words";
 import type { Hs } from "@dashhaus/core/entities/light/color";
-import { NO_READING_YET, lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { NO_READING_YET, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWay, eitherWayHint } from "@dashhaus/core/entities/assumed";
-import { ModuleFrame, Key, Digits, Blank, Fader, Option, Pictogram, Swatch, Today, useDetails, KeyGroup, ModuleRow, Channel } from "../../shared/ui";
+import { eitherWay } from "@dashhaus/core/entities/assumed";
+import { ModuleFrame, Key, Digits, Blank, Fader, Option, Pictogram, Swatch, Today, useDetails, KeyGroup, Channel, controlRow, PowerChoices, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { BULB, IconBulb, LENS, SUN } from "./icons";
 import "./LightModule.css";
@@ -74,26 +74,24 @@ export function LightModule({ entity: e, footprint = "standard", history, onTogg
   // The power key and the brightness fader, the same in the module and the panel. Unavailable, the brightness isn't
   // known, so the fader goes and the key spans the row, as every field control's does.
   const faded = dimmable && !unav;
-  const controls = (where: "m" | "p") => (
-    <ModuleRow className="fd-lt-row" solo={!faded}>
-      <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={openPanel} wide={!faded} caption={!dimmable && !unav ? word : undefined}>
-        <IconBulb />
-      </Key>
-      {faded && (
-        <Fader
-          id={`${uid}-${where}`}
-          label={`${e.name} brightness`}
-          legend="Brightness"
-          value={pct}
-          min={1}
-          max={100}
-          lit={on}
-          empty={!known}
-          valueText={!known ? word : on ? `${pct} percent` : `${word}. Last set to ${pct} percent`}
-          onChange={onBrightnessChange}
-        />
-      )}
-    </ModuleRow>
+  const controls = controlRow(
+    <Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={openPanel} caption={!unav ? word : undefined}>
+      <IconBulb />
+    </Key>,
+    (where) => faded && (
+      <Fader
+        id={`${uid}-${where}`}
+        label={`${e.name} brightness`}
+        legend="Brightness"
+        value={pct}
+        min={1}
+        max={100}
+        lit={on}
+        empty={!known}
+        valueText={!known ? word : on ? `${pct} percent` : `${word}. Last set to ${pct} percent`}
+        onChange={onBrightnessChange}
+      />
+    ),
   );
 
   // The panel's second channel: the colour it shows now (only while on, since Home Assistant reports none while off or
@@ -123,19 +121,13 @@ export function LightModule({ entity: e, footprint = "standard", history, onTogg
       pict={pict}
       read={read}
       meta={meta}
-      lead={<Key label={unav ? `${e.name}, unavailable` : e.name} pressed={on} unavailable={unav} onPress={onToggle} onHold={openPanel}><IconBulb /></Key>}
-      controls={controls}
+      {...controls}
       aside={aside}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: lightAbilities(e) }}
+      facts={{ start: changeTime(e), end: lightAbilities(e) }}
     >
 
       {eitherWay(e) && onTurnOn && onTurnOff && (
-        <div className="fd-block">
-          <KeyGroup legend={EITHER_WAY_LEGEND} columns={2}>
-            {EITHER_WAY.map((w) => <Key key={w.value} label={`${e.name}, turn ${w.label.toLowerCase()}`} wide caption={w.label} onPress={w.value === "on" ? onTurnOn : onTurnOff}>{null}</Key>)}
-          </KeyGroup>
-          <p className="fd-hint">{eitherWayHint(e)}</p>
-        </div>
+        <PowerChoices entity={e} onTurnOn={onTurnOn} onTurnOff={onTurnOff} />
       )}
 
       {e.supportsBrightness && (

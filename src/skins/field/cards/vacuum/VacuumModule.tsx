@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import type { VacuumEntity, VacuumHistory } from "@dashhaus/core/entities/vacuum/types";
 import { vacuumSeverity } from "@dashhaus/core/entities/vacuum/severity";
-import { FAN_SPEED, LOCATE_WORD, RETURN_WORDS, TO_THE_DOCK, VACUUM_TODAY, VACUUM_TODAY_SAID, batteryFact, fanSpeedLabel, fanSpeedSaid, isActive, locateSaid, lowBattery, pressHint, pressKeyWord, pressSaid, returnSaid, statusDetail, vacuumPress, vacuumWarning, vacuumWord } from "@dashhaus/core/entities/vacuum/words";
+import { FAN_SPEED, LOCATE_WORD, RETURN_WORDS, TO_THE_DOCK, VACUUM_TODAY, VACUUM_TODAY_SAID, batteryFact, fanSpeedLabel, fanSpeedSaid, isActive, locateSaid, lowBattery, pressHint, pressKeyWord, pressSaid, statusDetail, vacuumPress, vacuumWarning, vacuumWord } from "@dashhaus/core/entities/vacuum/words";
 import type { VacuumPress } from "@dashhaus/core/entities/vacuum/words";
-import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
+import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, choices, Key, KeyGroup, ModuleFrame, Pictogram, Today, Warn, useDetails, Word } from "../../shared/ui";
+import { Blank, choices, Key, KeyGroup, ModuleFrame, primaryKey, Pictogram, Today, Warn, useDetails, Word, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconDock, IconLocate, IconVacuum, VACUUM_PICT } from "./icons";
 import "./VacuumModule.css";
@@ -74,16 +74,16 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
   const battery = level === "advisory" ? vacuumWarning(e) : undefined;
   const warning = level ? vacuumWarning(e) : undefined;
 
-  const primary = (wide: boolean) => (
+  const returnLabel = `${RETURN_WORDS.short} ${e.name} to its dock`;
+  const primary = primaryKey(
     <Key
       key="press"
-      label={unav ? `${e.name}, unavailable` : !press ? `${e.name}, ${word.toLowerCase()}` : pressSaid(press, e)}
+      label={unav ? `${e.name}, unavailable` : !press ? `${e.name}, ${word.toLowerCase()}` : press === "return" ? returnLabel : pressSaid(press, e)}
       led={active}
       unavailable={unav || !press}
       onPress={() => { if (press) handlers[press]?.(); }}
       onHold={details.openDetails}
-      wide={wide}
-      caption={wide && press && !unav ? pressKeyWord(press, e) : undefined}
+      caption={press && !unav ? pressKeyWord(press, e) : undefined}
     >
       <IconVacuum />
     </Key>
@@ -92,7 +92,7 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
   const canReturn = !!e.supportsReturn && !!onReturnToBase && press !== "return";
   const homeward = e.state === "docked" || e.state === "returning";
   const returnKey = (
-    <Key key="return" label={returnSaid(e.name)} unavailable={unav || homeward} onPress={() => { if (!homeward) onReturnToBase?.(); }} onHold={details.openDetails} wide caption={unav ? undefined : RETURN_WORDS.short}>
+    <Key key="return" label={returnLabel} unavailable={unav || homeward} onPress={() => { if (!homeward) onReturnToBase?.(); }} onHold={details.openDetails} wide caption={unav ? undefined : RETURN_WORDS.short}>
       <IconDock />
     </Key>
   );
@@ -102,7 +102,7 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
       <IconLocate />
     </Key>
   );
-  const keys = (panel: boolean) => [primary(true), canReturn && returnKey, panel && canLocate && locateKey].filter(Boolean);
+  const keys = (panel: boolean) => [primary.wide, canReturn && returnKey, panel && canLocate && locateKey].filter(Boolean);
 
   const speeds = e.supportsFanSpeed && onFanSpeedChange ? e.fanSpeeds ?? [] : [];
   const batteryLine = batteryFact(e);
@@ -121,9 +121,9 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
       pict={pict}
       read={read}
       meta={meta}
-      lead={primary(false)}
+      lead={primary.lead}
       row={<KeyGroup label={e.name} columns={keys(false).length}>{keys(false)}</KeyGroup>}
-      facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: batteryLine }}
+      facts={{ start: changeTime(e), end: batteryLine }}
     >
       <div className="fd-block">
         <KeyGroup legend="Vacuum" columns={keys(true).length}>{keys(true)}</KeyGroup>
