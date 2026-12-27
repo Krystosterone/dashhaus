@@ -48,6 +48,10 @@
 /* The panel's screen is taller and carries a second channel on its right. */
 .fd-panel .fd-screen { height: 72px; padding: 0 14px; }
 .fd-panel .fd-read { font-size: 36px; }
+/* Details can grow. Keep a long trigger or track together below the figure when it will not fit beside it. */
+.fd-panel .fd-screen:has(> .fd-meta) { height: auto; min-height: 72px; padding-block: 10px; flex-wrap: wrap; }
+.fd-panel .fd-meta { margin-inline-start: auto; max-width: 100%; }
+.fd-panel .fd-meta > span { white-space: normal; overflow-wrap: anywhere; }
 .fd-chan { margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 22px; font-weight: 300; line-height: 1; white-space: nowrap; }
 .fd-chan small { font-size: 10px; font-weight: 400; color: var(--fd-screen-ink-2); margin-left: 2px; }
 .fd-chan .fd-pict { width: 16px; height: 21px; }

@@ -55,7 +55,8 @@ describe("HumidifierModule", () => {
     const { container } = draw("on");
     expect(container.querySelector(".fd-read")?.textContent).toBe("38%");
     expect(container.querySelector(".fd-digits")?.getAttribute("data-pad")).toBe("0");
-    expect(container.querySelector(".fd-meta")?.textContent).toBe("Humidify to 45%Humidifying");
+    expect(container.querySelector(".fd-meta")?.textContent).toBe("Humidifying");
+    expect(container.querySelector(".fd-legend-n")?.textContent).toBe("Humidify to 45%");
   });
 
   it("sets the target on its fader, in whole percent between the unit's bounds", () => {
@@ -68,14 +69,16 @@ describe("HumidifierModule", () => {
   });
 
   it("says a dehumidifier dries to its target", () => {
-    expect(draw("dehumidifier").container.querySelector(".fd-meta")?.textContent).toBe("Dry to 50%Idle");
+    const { container } = draw("dehumidifier");
+    expect(container.querySelector(".fd-meta")?.textContent).toBe("Idle");
+    expect(container.querySelector(".fd-legend-n")?.textContent).toBe("Dry to 50%");
   });
 
   it("is off with the room on its meta line and one wide key to turn it on, and no fader", () => {
     const { container } = draw("off");
     expect(container.querySelector(".fd-read")?.textContent).toBe("OFF");
     // spec/cards.md → its words live in core: the room's humidity as it is now, in the word every skin says it in.
-    expect(container.querySelector(".fd-meta")?.textContent).toBe("Off47% now");
+    expect(container.querySelector(".fd-meta")?.textContent).toBe("47% now");
     expect(screen.queryByRole("slider")).toBeNull();
     expect(container.querySelector(".fd-key-cap")?.textContent).toBe("Turn on");
   });

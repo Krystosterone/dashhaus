@@ -124,13 +124,14 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
     : <Blank places={4} label={word} />;
   const progress = head && <ScreenProgress head={head} held={held} />;
 
-  // The title first, then the artist; the state's word where the figure doesn't say it in full (Paused, Buffering, an
-  // integration's own), and Muted, beside the artist.
-  const says = !figure || e.state === "paused";
+  // Blank segments need the state on the first line even when a track is loaded.
+  // With a figure, lead with the title and explain HOLD beside the artist.
+  const says = e.state === "paused";
   const second = [says && title ? word : undefined, muted ? MUTED : undefined, artist].filter(Boolean).join(" · ");
   // Unavailable says when it was last seen in core's words ("Last seen 08:20"), as every module does.
   const meta: [ReactNode, ReactNode?] = unav ? [word, e.lastSeen ? lastSeenFact(e.lastSeen) : undefined]
     : !loaded ? [word, sinceFact(e.lastChanged)]
+    : !figure ? [word, title ?? second]
     : title ? [title, second || undefined]
     : [word, [muted ? MUTED : undefined, artist ?? playingFrom(e) ?? sinceFact(e.lastChanged)].filter(Boolean).join(" · ") || undefined];
 
@@ -144,7 +145,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       onHold={details.openDetails}
       caption={press && !unav ? pressWord(press) : undefined}
     >
-      <IconMediaPlayer />
+      <IconMediaPlayer action={press} />
     </Key>
   );
   // Next lies flat, rather than going, where there is nothing loaded to skip, so the row never reflows.
@@ -194,7 +195,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       pict={footprint === "compact" ? glyph : face}
       read={read}
       meta={meta}
-      line={footprint === "compact" && loaded ? (title ?? undefined) : undefined}
+      line={footprint === "compact" && loaded && figure ? (title ?? undefined) : undefined}
       lead={primary.lead}
       row={<KeyGroup label={e.name} columns={rowKeys.length}>{rowKeys}</KeyGroup>}
       panelScreen={panelScreen}

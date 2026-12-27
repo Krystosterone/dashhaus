@@ -1,6 +1,7 @@
 /* The dashboard's alert line: a strip of screen under the title, an entry per alarm or urgent warning. Each entry is
    a 44 px row to tap, 32 px under a fine pointer. */
 .fd-alerts {
+  container-type: inline-size;
   display: grid;
   padding: 2px 10px;
   border-radius: var(--fd-r-screen);
@@ -36,7 +37,17 @@
 .fd-alerts-entry + .fd-alerts-entry { border-top: 1px solid var(--fd-screen-unlit); }
 .fd-alerts-entry:active { opacity: 0.7; }
 .fd-alerts-entry:focus-visible { outline: 2px solid var(--fd-screen-ink); outline-offset: -2px; }
-.fd-alerts-what { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fd-alerts-what { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+/* A short name and the full warning fit on separate lines in a phone's 44 px row.
+   Let longer messages wrap rather than dropping a unit, count or location. */
+@container (max-width: 380px) {
+  .fd-alerts-what b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .fd-alerts-separator { display: none; }
+}
+@container (max-width: 300px) {
+  .fd-alerts-entry { gap: 6px; }
+  .fd-alerts-what { letter-spacing: normal; }
+}
 .fd-alerts-what b { font-weight: 700; }
 .fd-alerts-what > span:last-child { color: var(--fd-screen-ink-2); }
 .fd-alerts-more { color: var(--fd-screen-ink-2); }

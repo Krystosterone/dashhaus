@@ -20,10 +20,11 @@ function draw(entity: ClimateEntity, footprint?: "compact" | "standard") {
 }
 
 describe("ClimateModule", () => {
-  it("leads with room temperature, then the target and active HVAC action", () => {
+  it("puts the action on the screen and the target on the fader", () => {
     const el = draw(CLIMATE_SEEDS.heating.entity);
     expect(el.querySelector(".fd-read")?.textContent).toBe("20.4°C");
-    expect(el.querySelector(".fd-meta")?.textContent).toBe("Heat to 21.5°Heating");
+    expect(el.querySelector(".fd-meta")?.textContent).toBe("Heating");
+    expect(el.querySelector(".fd-fader .fd-legend-n")?.textContent).toBe("Heat to 21.5°");
     // The label says what a press does, so it isn't also announced as pressed; the LED says it's on.
     const key = screen.getByRole("button", { name: "Thermostat, turn off" });
     expect(key.hasAttribute("aria-pressed")).toBe(false);
@@ -54,6 +55,19 @@ describe("ClimateModule", () => {
     expect(high.getAttribute("aria-valuetext")).toBe("Cool above 24 degrees Celsius");
     fireEvent.change(low, { target: { value: "26" } });
     expect(onRangeChange).toHaveBeenCalledWith(24, 24);
+    expect(low.closest(".fd-range")?.hasAttribute("data-joined")).toBe(true);
+    fireEvent.keyDown(low, { key: "ArrowLeft" });
+    expect(low.closest(".fd-range")?.hasAttribute("data-joined")).toBe(false);
+  });
+
+  it("explains a missing temperature on the module and in Details, and shows both coincident limits", () => {
+    const entity = { ...CLIMATE_SEEDS.range.entity, currentTemperature: undefined, targetLow: 21, targetHigh: 21 };
+    const { container } = render(<ClimateModule entity={entity} defaultOpen onToggle={vi.fn()} onTargetChange={vi.fn()} onRangeChange={vi.fn()} />);
+    for (const surface of [container.querySelector(".fd-module")!, screen.getByRole("dialog")]) {
+      expect(surface.querySelector(".fd-meta > span")?.textContent).toBe("No reading yet");
+      expect(surface.querySelectorAll(".fd-range[data-joined] .fd-thumb")).toHaveLength(2);
+      expect(surface.querySelectorAll(".fd-range input")).toHaveLength(2);
+    }
   });
 
   it("keeps an irregular Fahrenheit endpoint available to keyboard input", () => {

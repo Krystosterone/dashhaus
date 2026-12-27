@@ -23,9 +23,7 @@ function DemoMediaPlayer({ seed, width, footprint, quiet, defaultOpen, more }: D
   return (
     <div style={{ width, maxWidth: "100%" }}>
       <MediaPlayerModule
-        entity={demo.entity}
-        history={demo.history}
-        onPlay={demo.onPlay} onPause={demo.onPause} onPrevious={demo.onPrevious} onNext={demo.onNext} onTurnOn={demo.onTurnOn} onTurnOff={demo.onTurnOff} onVolumeChange={demo.onVolumeChange} onSeek={demo.onSeek} onVolumeUp={demo.onVolumeUp} onVolumeDown={demo.onVolumeDown} onSourceChange={demo.onSourceChange} onMuteChange={demo.onMuteChange}
+        {...demo}
         footprint={footprint}
         quiet={quiet}
         onOpenMore={more ? openNothing : undefined}

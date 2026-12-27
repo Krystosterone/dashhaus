@@ -1,14 +1,16 @@
+import type { MediaPress } from "@dashhaus/core/entities/mediaPlayer/words";
+
 const STROKE = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-/**
- * The media player's domain glyph, on its key (24 x 24, stroked): a player's face with the play mark, as orb's, whatever
- * it plays through. The key prints what a press does; the glyph names it.
- */
-export function IconMediaPlayer() {
+/** On narrow keys the glyph alone must say what a press will do. */
+export function IconMediaPlayer({ action }: { action: MediaPress | null }) {
+  if (action === "turnOn" || action === "turnOff") return <IconPower />;
   return (
     <svg viewBox="0 0 24 24" {...STROKE}>
-      <rect x="3.5" y="5" width="17" height="14" rx="3.5" />
-      <path d="M10.3 9.1v5.8l4.8-2.9Z" />
+      {action === "pause" ? <path d="M8 5.5v13M16 5.5v13" strokeWidth="3" />
+        : action === "stop" ? <rect x="6" y="6" width="12" height="12" rx="1" />
+        : action === "play" ? <path d="M7 5v14l12-7Z" />
+        : <rect x="3.5" y="5" width="17" height="14" rx="3.5" />}
     </svg>
   );
 }

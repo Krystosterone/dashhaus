@@ -90,11 +90,11 @@ describe("dashhaus-field card", () => {
     expect(clock?.textContent).toMatch(/^\d{2}:\d{2}$/);
   });
 
-  it("draws only the configured cards when given, in YAML order as one plain grid, each plate with its own area", async () => {
+  it("draws only the configured cards when given, in YAML order, omitting an area that repeats the name", async () => {
     const card = await mount({ cards: [{ entity: "light.desk", name: "Desk lamp", area: "Study" }, "light.kitchen"] });
     expect(names(card)).toEqual(["Desk lamp", "Kitchen"]);
     expect(legends(card)).toEqual([]);
-    expect([...card.shadowRoot!.querySelectorAll(".fd-area")].map((a) => a.textContent)).toEqual(["Study", "Kitchen"]);
+    expect([...card.shadowRoot!.querySelectorAll(".fd-area")].map((a) => a.textContent)).toEqual(["Study"]);
   });
 
   it("follows Home Assistant's dark mode with the black finish by default, or takes a fixed one", async () => {

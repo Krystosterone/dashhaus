@@ -14,6 +14,13 @@ const draw = (entity: LockEntity, props: Partial<Parameters<typeof LockModule>[0
 afterEach(() => { vi.useRealTimers(); });
 
 describe("LockModule", () => {
+  it("prints the last contact once in Details and once on the closed module", () => {
+    const { container } = draw(LOCK_SEEDS.unavailable.entity, { defaultOpen: true });
+    for (const surface of [container.querySelector(".fd-module")!, screen.getByRole("dialog")]) {
+      expect(surface.textContent?.match(/Last seen/g)).toHaveLength(1);
+    }
+  });
+
   it("locks an unlocked lock on a press, its key saying Lock and its LED dark", () => {
     const { keys, onLock, container } = draw(LOCK_SEEDS.unlocked.entity);
     const [key] = keys();

@@ -17,6 +17,7 @@ describe("CameraModule", () => {
   it("is a reading: nothing on it is a key", () => {
     const { container } = draw("idle");
     expect(container.querySelectorAll(".fd-module .fd-key")).toHaveLength(0);
+    expect(container.querySelector(".fd-meta")?.textContent).toMatch(/^Since/);
   });
 
   it("says its state at four places, in words for a screen reader, and in words on the meta line", () => {
@@ -41,7 +42,7 @@ describe("CameraModule", () => {
 
   it("says No picture on the meta line when there is none to show, never over the picture", () => {
     const { container } = draw("noStill");
-    expect(container.querySelector(".fd-meta-2")?.textContent).toBe("No picture");
+    expect(container.querySelector(".fd-meta")?.textContent).toBe("No picture");
     expect(container.querySelector(".fd-pic")?.textContent).toBe("");
   });
 

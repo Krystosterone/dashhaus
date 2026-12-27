@@ -1,3 +1,4 @@
+import { Area } from "../dashboards/layout";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Blank, Fader, Key, ModuleFrame, Picture, Screen, Today, timed, useDetails, WarnWords, Word } from "./ui";
@@ -34,6 +35,16 @@ describe("ModuleFrame", () => {
   beforeEach(() => {
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute("open", ""); };
     HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute("open"); };
+  });
+
+  it("omits the room only under its visible heading and keeps warnings", () => {
+    const { container, rerender } = render(<Area title="HALL"><Probe /></Area>);
+    const area = () => container.querySelector(".fd-area")?.textContent;
+    expect(area()).toBeUndefined();
+    rerender(<Area title="Hall" legend={false}><Probe /></Area>);
+    expect(area()).toBe("Hall");
+    rerender(<Area title="Hall"><Probe warning="Battery low" /></Area>);
+    expect(area()).toContain("Battery low");
   });
 
   it("draws a standard module as the screen with its meta lines, then the row", () => {
@@ -144,18 +155,18 @@ describe("Fader", () => {
 });
 
 describe("Screen", () => {
-  const echo = (read: ReactNode, meta: [ReactNode, ReactNode?]) => {
+  const lines = (read: ReactNode, meta: [ReactNode, ReactNode?]) => {
     const { container, unmount } = render(<Screen meta={meta}>{read}</Screen>);
-    const said = container.querySelector(".fd-meta")!.hasAttribute("data-echo");
+    const said = container.querySelector(".fd-meta")?.textContent;
     unmount();
     return said;
   };
-  it("marks a first line that only repeats the figure's word, so a narrow module keeps the second", () => {
-    expect(echo("OFF", ["Off", "17.8° now"])).toBe(true);
-    expect(echo(<Word said="Idle">IDLE</Word>, ["Idle", "Since 10:31"])).toBe(true);
-    expect(echo(<Word said="Paused">HOLD</Word>, ["Paused", "Since 10:31"])).toBe(false);
-    expect(echo("OFF", ["Off"])).toBe(false);
-    expect(echo(<Blank label="Unavailable" />, ["Unavailable", "Last seen 10:42"])).toBe(false);
+  it("omits an exact repeat at every width and keeps distinct explanations", () => {
+    expect(lines("OFF", ["Off", "17.8° now"])).toBe("17.8° now");
+    expect(lines(<Word said="Idle">IDLE</Word>, ["Idle", "Since 10:31"])).toBe("Since 10:31");
+    expect(lines(<Word said="Paused">HOLD</Word>, ["Paused", "Since 10:31"])).toBe("PausedSince 10:31");
+    expect(lines("OFF", ["Off"])).toBeUndefined();
+    expect(lines(<Blank label="Unavailable" />, ["Unavailable", "Last seen 10:42"])).toBe("UnavailableLast seen 10:42");
   });
 });
 

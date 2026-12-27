@@ -84,8 +84,8 @@ export interface ModuleProps {
 }
 
 /**
- * The area a column's legend names (a wall's column, spec/field.md → Dashboards): a plate in that area doesn't print
- * it again, as the legend says it once for the column. Its panel, opened on its own, still says it.
+ * A visible section or column heading names the room once for its plates.
+ * A panel opens on its own, so it can still name the room.
  */
 export const AreaLegend = createContext<string | null>(null);
 
@@ -100,7 +100,8 @@ export function Module({ kind, name, area, line: says, footprint = "standard", s
   const delay = useAlarmPhase(level === "alarm", since);
   const legend = useContext(AreaLegend);
   const said = note ?? says;
-  const line = said ?? (area != null && legend != null && sameArea(area, legend) ? undefined : area);
+  const repeated = area != null && (sameArea(area, name) || (legend != null && sameArea(area, legend)));
+  const line = said ?? (repeated ? undefined : area);
   return (
     <article className={`fd-module ${kind}`} data-footprint={frame.footprint} data-state={state} data-rest={resting(state, rest)} data-level={level} {...frame.article} style={delay ? ({ "--fd-alarm-delay": delay } as Vars) : undefined}>
       <header className="fd-head">
@@ -414,19 +415,19 @@ export function WarnWords({ word, detail }: { word: ReactNode; detail?: ReactNod
 
 /**
  * The dark display: a pictogram and a figure, then up to two meta lines, or another channel (`aside`). Never pressable.
- * A first line that only repeats the figure's word (`OFF` beside `Off`) is an echo: a narrow module, with room for one
- * line, keeps the second (module.css).
+ * Skip an exact copy of the figure or fader legend. Keep explanations such as Paused beside HOLD.
  */
 export function Screen({ pict, children, meta, aside, repeatedTarget }: { repeatedTarget?: boolean; pict?: ReactNode; children: ReactNode; meta?: [ReactNode, ReactNode?]; aside?: ReactNode }) {
-  const echo = meta?.[1] != null && (repeatedTarget || (typeof meta[0] === "string" && wordOf(children)?.toLowerCase() === meta[0].toLowerCase()));
+  const echo = repeatedTarget || (typeof meta?.[0] === "string" && wordOf(children)?.toLowerCase() === meta[0].toLowerCase());
+  const first = echo ? meta?.[1] : meta?.[0];
   return (
     <div className="fd-screen">
-      <p className="fd-read">{pict}<span className="fd-read-fig">{children}</span></p>
+      <div className="fd-read">{pict}<span className="fd-read-fig">{children}</span></div>
       {aside}
-      {!aside && meta && (
-        <p className="fd-meta" data-echo={echo || undefined}>
-          <span>{timed(meta[0])}</span>
-          {meta[1] && <span className="fd-meta-2">{timed(meta[1])}</span>}
+      {!aside && first != null && (
+        <p className="fd-meta">
+          <span>{timed(first)}</span>
+          {!echo && meta?.[1] && <span className="fd-meta-2">{timed(meta[1])}</span>}
         </p>
       )}
     </div>
@@ -744,6 +745,7 @@ export function RangeFader({ id, name, legend, low, high, min, max, step = 1, di
   return (
     <div
       className="fd-fader fd-range"
+      data-joined={lo === hi || undefined}
       {...range.rootProps}
       data-disabled={disabled || undefined}
       style={{ "--fd-lo": range.fraction(lo).toFixed(4), "--fd-hi": range.fraction(hi).toFixed(4), "--fd-steps": scaleSteps(min, max, step) } as Vars}
@@ -988,7 +990,7 @@ export function Panel({ open, onClose, name, area, focusContent, children }: { o
         <header className="fd-panel-head">
           <div className="fd-head">
             <h2 className="fd-name" title={name}>{name}</h2>
-            {area && <p className="fd-area" title={area}>{area}</p>}
+            {area && !sameArea(area, name) && <p className="fd-area" title={area}>{area}</p>}
           </div>
           <button type="button" className="fd-key fd-key--close" aria-label={`Close ${name} details`} data-autofocus={!focusContent || undefined} onClick={onClose}>
             <span className="fd-key-glyph" aria-hidden="true"><IconClose /></span>
@@ -1016,7 +1018,7 @@ export interface ModuleFrameProps extends Omit<ModuleProps, "onOpen" | "children
    * area. A row has no meta lines, so over blank segments (`Blank`) its line says why without being asked.
    */
   line?: string;
-  /** The fader already prints the first meta line. Give the action priority on narrow modules. */
+  /** The fader already prints the first meta line. */
   repeatedTarget?: boolean;
   /** First in a compact row: the key, or a reading's glyph. */
   lead: ReactNode;
@@ -1061,6 +1063,9 @@ export function ModuleFrame({ details, pict, read, meta, line, repeatedTarget, l
   const { compact } = cardShape({ footprint: module.footprint });
   useReportAlert(alert && { level: alert.level, name: module.name, what: alert.what, startedAt: alert.startedAt }, details.openDetails);
   const screen = panelScreen ?? { pict, read, meta };
+  // The panel footer already gives the last contact. Keep it on the dashboard screen.
+  const panelMeta: ModuleFrameProps["meta"] = screen.meta && typeof facts?.start === "string" && screen.meta[1] === facts.start
+    ? [screen.meta[0]] : screen.meta;
   // Blank segments never stand alone: a module's meta line says why, and a row's plate does.
   const why = isValidElement<BlankProps>(read) && read.type === Blank ? read.props.label : undefined;
   return (
@@ -1081,7 +1086,7 @@ export function ModuleFrame({ details, pict, read, meta, line, repeatedTarget, l
       <Panel open={details.open} onClose={details.closeDetails} name={module.name} area={module.area} focusContent={panelFocus === "content"}>
         <PanelBody className={`${module.kind}-panel`} state={module.state} rest={module.rest}>
           {panelPicture}
-          <Screen pict={screen.pict} meta={screen.meta} aside={aside}>{screen.read}</Screen>
+          <Screen pict={screen.pict} meta={panelMeta} aside={aside}>{screen.read}</Screen>
           {controls?.("p")}
           {children}
           {facts && <Facts {...facts} />}

@@ -34,6 +34,19 @@ describe("MediaPlayerModule", () => {
     expect(h.onNext).toHaveBeenCalledTimes(1);
   });
 
+  it.each(["compact", "standard"] as const)("draws the next action on %s keys, even without a caption", (size) => {
+    const icon = (e: MediaPlayerEntity) => draw(e, size).keys[0].querySelector("svg")!.innerHTML;
+    const pause = icon(S.playing.entity);
+    expect(icon(S.buffering.entity)).toBe(pause);
+    expect(new Set([pause, icon(S.stops.entity), icon(S.paused.entity), icon(S.off.entity)]).size).toBe(4);
+  });
+
+  it("gives the reason for blank segments priority over the title", () => {
+    const e = S.buffering.entity;
+    expect(draw(e, "compact").module.querySelector(".fd-area")?.textContent).toBe("Buffering");
+    expect(draw(e).module.querySelector(".fd-meta > span")?.textContent).toBe("Buffering");
+  });
+
   it("lights the LED while it is active (playing, buffering or on), not while it rests", () => {
     const led = (entity: MediaPlayerEntity) => draw(entity).keys[0].querySelector(".fd-led")?.getAttribute("data-lit");
     expect(led(S.on.entity)).toBe("true");

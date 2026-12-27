@@ -11,6 +11,17 @@ const ID = "media_player.kitchen";
 const renderLive = () => renderConnected(<HaMediaPlayerModule entityId={ID} loadHistory={false} />, raw);
 
 describe("HaMediaPlayerModule", () => {
+  it("stops a playing radio that can stop but cannot pause", async () => {
+    const radio = { ...raw[ID], attributes: { ...raw[ID].attributes, supported_features: 4096 } };
+    const live = renderConnected(<HaMediaPlayerModule entityId={ID} loadHistory={false} />, { [ID]: radio });
+    const key = await screen.findByRole("button", { name: "Stop Kitchen speaker" });
+    await act(async () => {
+      fireEvent.click(key);
+      await Promise.resolve();
+    });
+    expect(live.callService.mock.calls).toEqual([["media_player", "media_stop", { entity_id: ID }]]);
+  });
+
   it("sends its keys' presses to Home Assistant: pause, then next", async () => {
     const live = renderLive();
     await waitFor(() => expect(live.container.querySelector(".fd-module")?.getAttribute("data-state")).toBe("playing"));

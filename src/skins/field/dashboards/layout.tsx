@@ -83,7 +83,7 @@ export function Area({ title, label = "Other", legend = true, note, id, columns,
         data-align={grid?.align === "bottom" ? "bottom" : undefined}
         style={grid ? grid.style : columns ? { "--fd-cols-max": columns } as Vars : undefined}
       >
-        {children}
+        <AreaLegend.Provider value={legend && title ? title : null}>{children}</AreaLegend.Provider>
       </div>
     </section>
   );
