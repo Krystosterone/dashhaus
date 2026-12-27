@@ -238,8 +238,6 @@ const HOST = {
   exitDelay: 45, entryDelay: 15, openSensors: ["Back door"], triggeredBy: "Back door", access: "password", network: "Guests", latitude: 45.5, longitude: -73.6,
   onTurnOnFor: () => undefined, durations: [7],
 };
-/** Entities a connected card draws without all its hook returns: Field's fan never hands on its on and off apart. */
-const LEFT_OUT: Record<string, string[]> = { "field fan": ["fan.porch"] };
 
 describe.each(cards)("connected, $skin $name", ({ skin, name }) => {
   const domain = domains[name];
@@ -295,7 +293,7 @@ describe.each(cards)("connected, $skin $name", ({ skin, name }) => {
       }
       if (drawn[0] !== drawn[1]) apart.push(entityId);
     }
-    expect(apart, `Ha${capital(name)}${SKINS[skin].noun} leaves out something useHa${capital(name)} returns`).toEqual(LEFT_OUT[`${skin} ${name}`] ?? []);
+    expect(apart, `Ha${capital(name)}${SKINS[skin].noun} leaves out something useHa${capital(name)} returns`).toEqual([]);
   });
 
   it("opens its details from its name, and draws a missing entity as unavailable", async () => {

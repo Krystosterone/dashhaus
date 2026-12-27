@@ -76,7 +76,9 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   // draws the level it is given.
   const level = owletSeverity(e.alerts, stale);
   const vital = level === "alarm" ? vitals[0] : undefined;
-  const problem = problems[0];
+  // Readings that stopped outrank a problem that doesn't stop them (a low battery), which the sheet then lists. What
+  // did stop them (the sock off, the base without power) leads instead.
+  const problem = stale && !URGENT_PROBLEMS.has(problems[0]) ? undefined : problems[0];
   // Readings that stopped, in a row's room ("Stopped 11:49"); the spoken label says it whole.
   const staleWords = staleText(e.lastUpdated);
   const problemLabel = problem ? `Warning: ${e.name}: ${ALERT_SAID[problem]}` : stale ? `Warning: ${e.name}: ${staleSaid(e.lastUpdated)}` : null;
@@ -169,7 +171,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   const o2Series = history?.oxygen ? normalize(history.oxygen) : null;
   const lowHigh = (s: { min: number | null; max: number | null }, unit: string) => rangeSummary(s.min, s.max, (v) => `${Math.round(v)}${unit}`);
   // Only list problems that the header and headline have not already named.
-  const remaining = vital ? problems : problems.slice(1);
+  const remaining = vital || !problem ? problems : problems.slice(1);
 
   // "unknown" while the sock reads but has no sleep state: live readings, never dimmed like an unavailable card.
   return (
@@ -194,7 +196,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
       value={sub}
       alert={subLabel}
       // An urgent problem, or readings that stopped, takes a compact row's readout in its own words.
-      warning={problem && URGENT_PROBLEMS.has(problem) ? ALERT_WORD[problem] : staleWords}
+      warning={problem ? ALERT_WORD[problem] : staleWords}
       onClose={onClose}
       urgent={vital && focus ? (
         <div className="ow-alarm" role="alert" aria-label={vitals.map((a) => ALERT_SAID[a]).join(", ")}>

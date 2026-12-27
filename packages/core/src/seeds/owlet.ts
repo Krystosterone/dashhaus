@@ -40,6 +40,8 @@ export const OWLET_SEEDS = {
   baseOff: { entity: sock({ name: "Nova", area: "Nursery", state: "light_sleep", heartRate: 129, oxygen: 98, live: true, lastUpdated: "11:54", baseOn: false }), history: day("light_sleep", 129, 98) },
   /** Readings stopped arriving at 11:49: the figures are old. */
   stale: { entity: sock({ name: "Nova", area: "Nursery", state: "deep_sleep", heartRate: 119, oxygen: 98, live: false, lastUpdated: "11:49" }), history: day("deep_sleep", 119, 98) },
+  /** Readings stopped, and the battery is low besides: that they stopped is the urgent one, so it leads. */
+  staleLowBattery: { entity: sock({ name: "Nova", area: "Nursery", state: "deep_sleep", heartRate: 119, oxygen: 98, live: false, lastUpdated: "11:49", alerts: ["low_battery"] }), history: day("deep_sleep", 119, 98) },
   /** The base station is sounding: oxygen dropped. */
   lowOxygen: { entity: sock({ name: "Nova", area: "Nursery", state: "light_sleep", heartRate: 131, oxygen: 84, live: true, lastUpdated: "11:54", alerts: ["low_oxygen"] }), history: day("light_sleep", 131, 84) },
   /** Two vitals alerts at once, and a device problem besides. */

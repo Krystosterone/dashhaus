@@ -8,7 +8,7 @@ export interface HaFanModuleProps extends HaFanOptions, Pick<FanModuleProps, "fo
   entityId: string;
 }
 
-/** A live fan module: the useHaFan hook above field's module, with today's history and its five services. */
+/** A live fan module: the useHaFan hook above field's module, with today's history and its services. */
 export function HaFanModule({ entityId, footprint, defaultOpen, ...options }: HaFanModuleProps) {
   const { entity, history, actions } = useHaFan(entityId, options);
   return (
@@ -16,6 +16,8 @@ export function HaFanModule({ entityId, footprint, defaultOpen, ...options }: Ha
       entity={entity}
       history={history}
       onToggle={actions.onToggle}
+      onTurnOn={actions.onTurnOn}
+      onTurnOff={actions.onTurnOff}
       onPercentageChange={actions.onPercentageChange}
       onPresetChange={actions.onPresetChange}
       onOscillateChange={actions.onOscillateChange}

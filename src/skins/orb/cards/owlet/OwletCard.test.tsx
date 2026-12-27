@@ -72,6 +72,23 @@ describe("OwletCard", () => {
     expect(screen.getByRole("img", { name: "deep sleep, heart rate 121 beats per minute, oxygen 98 percent, no new reading since 11:49" })).toBeTruthy();
   });
 
+  it("says that readings stopped before a low battery, but after what stopped them", () => {
+    const stopped = { ...sock, live: false, lastUpdated: "11:49" };
+    const { container, rerender } = render(<OwletCard entity={{ ...stopped, alerts: ["low_battery"] }} />);
+    const line = () => container.querySelector(".hd-area, .hd-sub")?.textContent;
+    expect(line()).toMatch(/^Stopped 11:49/);
+    expect(screen.getByRole("img", { name: "Warning: Nova: No new reading since 11:49" })).toBeTruthy();
+    rerender(<OwletCard entity={{ ...stopped, alerts: ["low_battery"] }} footprint="compact" />);
+    expect(container.querySelector(".hd-val")?.textContent).toBe("Stopped 11:49");
+    expect(container.textContent).not.toContain("Battery low");
+    rerender(<OwletCard entity={{ ...stopped, alerts: ["low_battery"] }} variant="sheet" />);
+    expect(line()).toMatch(/^Stopped 11:49/);
+    expect([...container.querySelectorAll(".ow-alerts li")].map((li) => li.textContent)).toEqual(["Battery low"]);
+    rerender(<OwletCard entity={{ ...stopped, alerts: ["low_battery", "lost_power"] }} variant="sheet" />);
+    expect(line()).not.toContain("Stopped");
+    expect([...container.querySelectorAll(".ow-alerts li")].map((li) => li.textContent)).toEqual(["Battery low"]);
+  });
+
   it("never calls an offline sock stale", () => {
     const { container } = render(<OwletCard entity={{ ...sock, state: "unavailable", heartRate: undefined, oxygen: undefined, live: false }} />);
     expect(container.querySelector("article")?.getAttribute("data-level")).toBeNull();

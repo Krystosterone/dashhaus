@@ -75,4 +75,12 @@ describe("VacuumModule", () => {
     expect(returning.keys[0].querySelector(".fd-led")?.getAttribute("data-lit")).toBe("true");
     expect(returning.container.querySelector(".fd-meta")?.textContent).toContain("To the dock");
   });
+
+  it("explains in its panel the press its first key offers", () => {
+    for (const [seed, hint] of [["cleaning", "Pause stops it where it is."], ["basic", "Return sends it to its dock."], ["paused", "Resume carries on where it stopped."]] as const) {
+      const { container, unmount } = render(<VacuumModule {...VACUUM_SEEDS[seed]} onStart={() => {}} onPause={() => {}} onReturnToBase={() => {}} defaultOpen />);
+      expect(container.querySelector("dialog .fd-hint")?.textContent, seed).toBe(hint);
+      unmount();
+    }
+  });
 });

@@ -39,6 +39,19 @@ describe("vacuum words", () => {
     expect(pressHint({ state: "docked" })).toBe("Start sends it out to clean.");
   });
 
+  it("explains the press the key offers, and nothing the vacuum can't do", () => {
+    const hint = (state: VacuumEntity["state"], supports: Partial<VacuumEntity> = all) => pressHint({ state }, vacuumPress({ state, ...supports }));
+    expect(hint("cleaning")).toBe("Pause stops it where it is.");
+    expect(hint("cleaning", { supportsReturn: true })).toBe("Return sends it to its dock.");
+    expect(hint("cleaning", {})).toBeUndefined();
+    expect(hint("paused")).toBe("Resume carries on where it stopped.");
+    expect(hint("docked")).toBe("Start sends it out to clean.");
+    expect(hint("docked", {})).toBeUndefined();
+    expect(hint("returning")).toBe("On its way back to the dock.");
+    expect(hint("error")).toBe("It stopped part way: clear what went wrong, then start it again.");
+    expect(hint("error", {})).toBe("It stopped part way: clear what went wrong.");
+  });
+
   it("presses to pause while it moves and to start while it stands, as it supports", () => {
     expect(vacuumPress({ state: "cleaning", ...all })).toBe("pause");
     expect(vacuumPress({ state: "returning", ...all })).toBe("pause");

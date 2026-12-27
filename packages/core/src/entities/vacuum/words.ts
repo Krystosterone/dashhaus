@@ -103,12 +103,19 @@ export const TO_THE_DOCK = "To the dock";
 
 /**
  * What a press does now, in a sentence, for its details: after an error, while it cleans, on its way home, or standing.
+ * Pass the `press` its key offers (`vacuumPress`, null for none), so the sentence names that key; without one it assumes
+ * a vacuum that starts and pauses. Undefined when no press does anything and there is nothing else to say.
  */
-export function pressHint(e: Pick<VacuumEntity, "state">): string {
-  if (e.state === "error") return "It stopped part way: clear what went wrong, then start it again.";
-  if (e.state === "cleaning") return "Pause stops it where it is.";
+export function pressHint(e: Pick<VacuumEntity, "state">): string;
+export function pressHint(e: Pick<VacuumEntity, "state">, press: VacuumPress | null): string | undefined;
+export function pressHint(e: Pick<VacuumEntity, "state">, press?: VacuumPress | null): string | undefined {
+  if (e.state === "error") return `It stopped part way: clear what went wrong${press === null ? "" : ", then start it again"}.`;
   if (e.state === "returning") return "On its way back to the dock.";
-  return "Start sends it out to clean.";
+  if (press === undefined) return e.state === "cleaning" ? "Pause stops it where it is." : "Start sends it out to clean.";
+  if (press === "pause") return "Pause stops it where it is.";
+  if (press === "return") return `${RETURN_WORDS.short} sends it to its dock.`;
+  if (press === "start") return e.state === "paused" ? "Resume carries on where it stopped." : "Start sends it out to clean.";
+  return undefined;
 }
 
 /** Today's meter said aloud. */

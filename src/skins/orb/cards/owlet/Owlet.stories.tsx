@@ -5,7 +5,7 @@ import { onHourCycle } from "@dashhaus/core/seeds/clock";
 import { HourCycleProvider } from "@dashhaus/core/hooks";
 
 const SIZES = { S: 174, M: 360, L: 464 } as const;
-const SEEDS = ["deep", "light", "awake", "unknown", "baseOff", "stale", "lowOxygen", "critical", "sockOff", "lowBattery", "charging", "unavailable", "long"] as const;
+const SEEDS = ["deep", "light", "awake", "unknown", "baseOff", "stale", "staleLowBattery", "lowOxygen", "critical", "sockOff", "lowBattery", "charging", "unavailable", "long"] as const;
 
 const meta = {
   title: "Orb/Cards/Owlet",
@@ -46,6 +46,7 @@ export const Awake: Story = { args: { seed: "awake" } };
 export const SleepStateUnknown: Story = { name: "Reading, sleep state unknown", args: { seed: "unknown" } };
 export const BaseOff: Story = { name: "Base station off", args: { seed: "baseOff" } };
 export const Stale: Story = { name: "Readings stopped", args: { seed: "stale" } };
+export const StaleLowBattery: Story = { name: "Readings stopped, battery low", args: { seed: "staleLowBattery" } };
 export const LowOxygen: Story = { name: "Alert: low oxygen", args: { seed: "lowOxygen" } };
 export const CriticalAlerts: Story = { name: "Alert: critical oxygen and low heart rate", args: { seed: "critical" } };
 export const SockOff: Story = { name: "Problem: sock off", args: { seed: "sockOff" } };

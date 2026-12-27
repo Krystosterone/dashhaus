@@ -142,7 +142,7 @@ export function AlarmCard({ entity: e, history, variant, footprint, showControl,
           {open.length > 0 && (!pending || pending.kind === "arm") && (!ro || e.state !== "disarmed") && (
             <p className="hd-note">
               {e.state !== "disarmed" && <span className="hd-warn">{openSentence(open)} </span>}
-              {!ro && <>Arming will leave {open.length > 1 ? "them" : "it"} unguarded.</>}
+              {!ro && (e.state === "disarmed" || pending) && <>Arming will leave {open.length > 1 ? "them" : "it"} unguarded.</>}
             </p>
           )}
           {pending && (

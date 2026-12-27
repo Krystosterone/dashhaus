@@ -92,4 +92,15 @@ describe("AlarmCard", () => {
     rerender(<AlarmCard entity={ALARM_SEEDS.armFree.entity} variant="sheet" onArm={() => {}} onDisarm={() => {}} />);
     expect(container.textContent).toContain("Code to disarm");
   });
+
+  it("doesn't warn about arming once it is armed or counting down, until a new mode asks for the code", () => {
+    const { container, rerender } = render(<AlarmCard entity={ALARM_SEEDS.openDoor.entity} variant="sheet" onArm={() => {}} onDisarm={() => {}} />);
+    for (const state of ["armed_away", "arming", "pending", "triggered"] as const) {
+      rerender(<AlarmCard entity={{ ...ALARM_SEEDS.openDoor.entity, state }} variant="sheet" onArm={() => {}} onDisarm={() => {}} />);
+      expect(container.querySelector(".hd-note")?.textContent, state).toMatch(/^Back door and Kitchen window are open\.\s*$/);
+    }
+    rerender(<AlarmCard entity={{ ...ALARM_SEEDS.openDoor.entity, state: "armed_away" }} variant="sheet" onArm={() => {}} onDisarm={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Arm home" }));
+    expect(container.querySelector(".hd-note")?.textContent).toMatch(/are open\. Arming will leave them unguarded\.$/);
+  });
 });

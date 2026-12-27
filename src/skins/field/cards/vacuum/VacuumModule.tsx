@@ -57,6 +57,7 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
   const handlers: Record<VacuumPress, (() => void) | undefined> = { start: onStart, pause: onPause, return: onReturnToBase };
   const wanted = vacuumPress(e);
   const press = wanted && handlers[wanted] ? wanted : null;
+  const hint = unav ? undefined : pressHint(e, press);
 
   const pict = <Pictogram param="neutral" lit={active}>{VACUUM_PICT}</Pictogram>;
   const figure = FIGURE[e.state];
@@ -127,7 +128,7 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
     >
       <div className="fd-block">
         <KeyGroup legend="Vacuum" columns={keys(true).length}>{keys(true)}</KeyGroup>
-        {!unav && <p className="fd-hint">{pressHint(e)}</p>}
+        {hint && <p className="fd-hint">{hint}</p>}
       </div>
       {speeds.length > 0 && (
         <KeyGroup legend={FAN_SPEED} value={e.fanSpeed ? fanSpeedLabel(e.fanSpeed) : undefined} columns={choices(speeds.length)} narrow={2}>

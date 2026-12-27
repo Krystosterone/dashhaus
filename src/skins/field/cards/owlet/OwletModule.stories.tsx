@@ -64,6 +64,7 @@ export const SleepStateUnknown: Story = { name: "Reading, sleep state unknown", 
 export const BaseOff: Story = { name: "Base station off", args: { owlet: "baseOff" } };
 /** No reading has changed for three minutes: the heart stops and goes out, the figure dims, and the area's line says since when. */
 export const Stale: Story = { name: "Readings stopped", args: { owlet: "stale" } };
+export const StaleLowBattery: Story = { name: "Readings stopped, battery low", args: { owlet: "staleLowBattery" } };
 /** The base station is sounding: the alert and its figure take the screen's first line, behind the marker. */
 export const LowOxygen: Story = { name: "Alert: low oxygen", args: { owlet: "lowOxygen" } };
 /** The most urgent with a count of the rest; the device's battery takes the area's line. */
