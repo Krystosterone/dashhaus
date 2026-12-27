@@ -24,7 +24,7 @@ Where guidance disagrees, the first of these wins:
 | To | Read or run |
 | --- | --- |
 | Change how a card or part looks | `spec/orb.md` or `spec/field.md` |
-| Change what a card says or does | `spec/cards.md`, before the code |
+| Change what a card says or does | `spec/cards.md` for the shared words and the card's decisions, then the card's own tests, which hold the rest |
 | Add a card, or draw a domain in another skin | `npm run new-card` (usage: `scripts/new-card/index.js`), then the Next steps it prints. Never copy the nearest card |
 | Start a skin, or run a study | `spec/skins.md` |
 | Write or name a story | `spec/storybook.md` |

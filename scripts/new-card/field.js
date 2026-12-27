@@ -420,17 +420,8 @@ function __Name__({ seed, footprint }: { seed: __Name__Seed; footprint: FieldFoo
   edit(rules, after(markers.designRuleImports, `import * as ${Name} from "../cards/${name}/${Name}Module.stories";\n`));
   edit(rules, after(markers.designRuleStories, `    ${/\s/.test(Label) ? `"${Label}"` : Label}: [${Name}.AllStates, ${Name}.Footprints],`));
 
-  // Its spec, for the author to finish.
-  edit(seams.fieldDoc, (s) => `${s.trimEnd()}\n\n## ${Label}\n\n${kind === "control"
-    ? `- **Module:** the key switches it and its LED says on; the screen says ON or OFF. Compact: key, name and area, screen.\n- **Panel:** the screen, the key and today.\n`
-    : `- **Module:** a reading: its glyph on a flat plate and today's meter. The screen's figure is blank until it is given its reading; the meta line says the state. Compact: glyph, name and area, screen.\n- **Panel:** the screen and today.\n`}- **Unavailable:** blank segments and when it was last seen${kind === "control" ? "; the key lies flat" : ""}.\n`);
-  edit(seams.cardsDoc, (s) => {
-    const at = s.indexOf(`## Using the ${words} card`);
-    if (at === -1) return s;
-    const next = s.indexOf("\n## ", at + 1);
-    const end = next === -1 ? s.length : next + 1;
-    return `${s.slice(0, end).trimEnd()}\n\n### Field ${words} module\n\n\`${Name}Module\` is the same normalized ${words} entity in the Field skin; \`Ha${Name}Module\` is its connected container, on the same \`useHa${Name}\` hook as \`Ha${Name}Tile\`. See [field.md](field.md#${words.replace(/ /g, "-")}).\n\n${s.slice(end)}`;
-  });
+  // Its spec: what the author decides for this module, which no test, type or story can say.
+  edit(seams.fieldDoc, (s) => `${s.trimEnd()}\n\n## ${Label}\n\n- **Generated:** write here what only this module decides, and why, where no test, type or story can say it.\n`);
 
   // The Lovelace card: its domains, and its connected module.
   const config = seams.field.config;
@@ -457,8 +448,8 @@ Next:
   2. Make it the ${words}: its screen and ${kind === "control" ? "panel controls" : "figure"} in ${SKIN}/cards/${name}/${Name}Module.tsx (spec/field.md → Design rules),
      from the parts in ${SKIN}/shared/. An example it needs goes in the domain's seeds, never a copy
   3. Draw its glyph and pictogram in ${SKIN}/cards/${name}/icons.tsx
-  4. Finish "## ${Label}" in spec/field.md and "### Field ${words} module" in spec/cards.md,
-     and name ${words} where spec/deploy.md lists what field draws${domain.shared ? `
+  4. Write what it decides, and why, under "## ${Label}" in spec/field.md, and name ${words}
+     where spec/deploy.md lists what field draws${domain.shared ? `
   5. ${domains.join(", ")} already has a field card, so a module picks this one with \`card: ${name}\`` : ""}
   ${domain.shared ? 6 : 5}. npm run check && npm run test-storybook`);
 }

@@ -145,33 +145,10 @@ edit(fixtures, after(markers.mapperImports, fill(`import { __name__FromHass } fr
 `)));
 edit(fixtures, after(markers.fixtures, fill(`  { domain: "__label__", fixture: __name__, map: __name__FromHass, keepsState: ${!reading} },`)));
 
-// The per-card spec, for the author to finish.
-edit(seams.cardsDoc, before(markers.cardsDoc, fill(reading ? `## Using the __label__ card
+// Its spec: what the author decides, which no test, type or story can say.
+edit(seams.cardsDoc, before(markers.cardsDoc, fill(`## Using the __label__ card
 
-One \`__domain__.*\` reading:
-
-\`\`\`tsx
-<__Name__Tile entity={entity} history={today} />
-<Ha__Name__Tile entityId="__domain__.living_room" />
-\`\`\`
-
-- **A reading:** a bare icon, the figure as a readout with no container, and no glow. Tap the reading or the name for the sheet.
-- **Status line:** the area.
-- **Unavailable:** \`unknown\`, \`unavailable\` and a missing entity say Unavailable and hide the last value; a state that isn't a number is "No reading yet".
-- **Featured and sheet:** today's readings by hour, with the low and the high.
-
-` : `## Using the __label__ card
-
-One \`__domain__.*\` entity, switched on and off:
-
-\`\`\`tsx
-<__Name__Tile entity={entity} history={today} onToggle={toggle} />
-<Ha__Name__Tile entityId="__domain__.bedroom" />
-\`\`\`
-
-- **Switching:** the orb and the pill both toggle it. Both are raised buttons when off and take the card's tint when on (a state: no bloom, no glow).
-- **Status line:** the area. It never says On or Off; that's the pill's word.
-- **Sheet:** press and hold the orb, or tap the name, for today's history.
+- **Generated:** write here what this card decides, and why, where no test, type or story can say it.
 
 `)));
 
@@ -217,7 +194,7 @@ Next:
   3. Draw its icon in ${SKIN}/cards/${name}/icons.tsx
   4. Its seeds in ${packageFile("core", `src/seeds/${name}.ts`)}: a seed for every state the card draws. Keep \`unavailable\` and the
      worst case, and the fixture's unknown and unavailable entities
-  5. Finish "Using the ${words} card" in ${seams.cardsDoc}, add it to the slices in spec/home-assistant.md, and write its site
+  5. Write what it decides, and why, under "Using the ${words} card" in ${seams.cardsDoc}, add it to the slices in spec/home-assistant.md, and write its site
      page, docs/src/content/docs/entities/${name}.mdx (npm run build:docs fails without it)
   6. Its Lovelace card: its YAML keys in ${seams.orb.config} and ${seams.deployDoc}${placed ? "" : `,
      and its place in the automatic layout, ${seams.orb.auto}`}${sharesDomain ? `

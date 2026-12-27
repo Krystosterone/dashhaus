@@ -373,14 +373,7 @@ export type { Ha__Name__TileProps } from "./ha/Ha__Name__Tile";
   if (!read(seams.cardsDoc).includes(`## Using the ${words} card`)) {
     edit(seams.cardsDoc, before(markers.cardsDoc, fill(`## Using the __label__ card
 
-One \`${domain.domains.join("`, `")}\` entity:
-
-\`\`\`tsx
-<__Name__Tile entity={entity} />
-<Ha__Name__Tile entityId="${entityId}" />
-\`\`\`
-
-- **Drawn from its domain's description:** finish its words, readout and sheet here.
+- **Generated:** write here what this card decides, and why, where no test, type or story can say it.
 
 `)));
   }
@@ -393,7 +386,7 @@ Next:
   2. Give it its words and readout in ${SKIN}/cards/${name}/${Name}Card.tsx (spec/orb.md → Design rules), from the parts in
      ${SKIN}/shared/ui.tsx and the classes in shared/card.css before any of its own
   3. Draw its icon in ${SKIN}/cards/${name}/icons.tsx
-  4. Finish "Using the ${words} card" in ${seams.cardsDoc}${shared ? `
+  4. Write what it decides, and why, under "Using the ${words} card" in ${seams.cardsDoc}${shared ? `
   5. ${taken.join(", ")} already ${taken.length > 1 ? "have" : "has"} a card, so a card picks this one with \`card: ${name}\`` : ""}
   ${shared ? 6 : 5}. npm run check && npm run test-storybook`);
 }
