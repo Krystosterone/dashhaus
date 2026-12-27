@@ -29,6 +29,6 @@ Browser failures identify the rule, story, selector, observed value and expected
 
 [Orb](orb.md) and [Field](field.md) each have their own priorities. The skin specs own the detailed rules. The decision tables link each rule to [patterns.json](patterns.json). Its selectors connect the visible example with the browser measurements. Card folders identify consumers, including those that show the pattern only in exceptional states.
 
-The starting captures in [references.json](references.json) are **candidates** from the recorded revision. A check writes new captures only to the report directory. Changing a reference is a separate, deliberate review. Keep its reason and counterexample with the pattern. Preserve earlier decisions when the convention changes. A replacement gets a new ID.
+[references.json](references.json) records the source revision and review status of each capture. Orb uses the **approved** references. Field captures remain **candidates**. A check writes new captures only to the report directory. Changing a reference is a separate, deliberate review. Keep its reason and counterexample with the pattern. Preserve earlier decisions when the convention changes. A replacement gets a new ID.
 
 [Geometry](geometry.js) contains the read-only browser checks. Each rule has a corresponding [fault case](../scripts/design/mutations.js). The unit tests check the links between the contracts, examples, decisions, captures and fault cases. The browser then verifies them against real components.
