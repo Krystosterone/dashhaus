@@ -1,6 +1,6 @@
-import type { CoverEntity } from "../../entities/cover/types";
+import type { CoverEntity, CoverOutcome } from "../../entities/cover/types";
 import type { HaActionError, HaStore } from "../types";
-import { slatsBy } from "../../entities/cover/position";
+import { coverAsksFirst, slatsBy } from "../../entities/cover/position";
 import { serviceRunner } from "./run";
 import type { ActionKinds } from "./kinds";
 
@@ -10,11 +10,11 @@ export interface CoverHandlers {
   /**
    * Opens it the way it declares: `cover.open_cover` (`OPEN`), else its position to 100 (`set_cover_position`), else its
    * slats (`open_cover_tilt`, then `set_cover_tilt_position` to 100), so a cover that only tilts opens them. A cover with
-   * none of these reports `unsupported`.
+   * none of these reports `unsupported`. Answers once Home Assistant has, as closing it and setting its position do.
    */
-  onOpenCover: () => void;
+  onOpenCover: () => Promise<CoverOutcome>;
   /** Closes it as `onOpenCover` opens it: `cover.close_cover`, else its position or its slats to 0. */
-  onCloseCover: () => void;
+  onCloseCover: () => Promise<CoverOutcome>;
   /**
    * Calls `cover.stop_cover`, or `cover.stop_cover_tilt` for a cover that only tilts. A cover that can't stop reports
    * `unsupported`.
@@ -24,7 +24,7 @@ export interface CoverHandlers {
    * Only for a cover that reports a position. Calls `cover.set_cover_position`, held between 0 (closed) and 100
    * (open).
    */
-  onSetPosition?: (position: number) => void;
+  onSetPosition?: (position: number) => Promise<CoverOutcome>;
   /**
    * Only for a cover with slats (`slatsBy`). Calls `cover.set_cover_tilt_position`, held between 0 and 100; slats that
    * only open and close take 0 (`close_cover_tilt`) or 100 (`open_cover_tilt`), and any other value reports
@@ -53,19 +53,29 @@ export interface CoverHandlerOptions {
 
 /** Create safe callback handlers for the existing CoverTile contract. */
 export function createCoverHandlers(caller: CoverServiceCaller, entity: CoverEntity, options: CoverHandlerOptions = {}): CoverHandlers {
-  const { run, unsupported, invalidInput, actionable } = serviceRunner(caller, "cover", entity, options.onError);
+  const { run, attempt, report, unsupported, invalidInput, actionable } = serviceRunner(caller, "cover", entity, options.onError);
 
   const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
 
+  // What moves it answers whether Home Assistant took it. Where it asks first, the page's Retry never repeats it.
+  const once = coverAsksFirst(entity) ? { retry: false } : undefined;
+  const move = async (service: string, data?: Record<string, unknown>): Promise<CoverOutcome> => {
+    const error = await attempt(service, data, once);
+    if (!error) return "done";
+    report(error);
+    return "failed";
+  };
+
   // Each end, by the first way the cover declares: its own service, its position, its slats' service, its slats.
-  const toEnd = (end: "open" | "close") => {
-    if (!actionable()) return;
+  const toEnd = async (end: "open" | "close"): Promise<CoverOutcome> => {
+    if (!actionable()) return "failed";
     const at = end === "open" ? 100 : 0;
-    if ((end === "open" ? entity.supportsOpen : entity.supportsClose) !== false) run(`${end}_cover`);
-    else if (entity.supportsPosition) run("set_cover_position", { position: at });
-    else if (end === "open" ? entity.supportsTiltOpen : entity.supportsTiltClose) run(`${end}_cover_tilt`);
-    else if (entity.supportsTilt) run("set_cover_tilt_position", { tilt_position: at });
-    else unsupported(`${entity.entityId} does not support ${end === "open" ? "opening" : "closing"}`);
+    if ((end === "open" ? entity.supportsOpen : entity.supportsClose) !== false) return move(`${end}_cover`);
+    if (entity.supportsPosition) return move("set_cover_position", { position: at });
+    if (end === "open" ? entity.supportsTiltOpen : entity.supportsTiltClose) return move(`${end}_cover_tilt`);
+    if (entity.supportsTilt) return move("set_cover_tilt_position", { tilt_position: at });
+    unsupported(`${entity.entityId} does not support ${end === "open" ? "opening" : "closing"}`);
+    return "failed";
   };
   const slats = slatsBy(entity);
   const onlyTilts = entity.supportsOpen === false && entity.supportsClose === false && !entity.supportsPosition;
@@ -82,13 +92,13 @@ export function createCoverHandlers(caller: CoverServiceCaller, entity: CoverEnt
       run(onlyTilts && entity.supportsTiltStop ? "stop_cover_tilt" : "stop_cover");
     },
     onSetPosition: entity.supportsPosition
-      ? (position) => {
-        if (!actionable()) return;
+      ? async (position) => {
+        if (!actionable()) return "failed";
         if (!Number.isFinite(position)) {
           invalidInput(`${entity.entityId} position must be finite`);
-          return;
+          return "failed";
         }
-        run("set_cover_position", { position: clampPercent(position) });
+        return move("set_cover_position", { position: clampPercent(position) });
       }
       : undefined,
     onSetTilt: slats

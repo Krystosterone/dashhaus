@@ -30,6 +30,12 @@ export interface HaServiceCallOptions {
   returnResponse?: boolean;
 }
 
+/** How the store runs an action: what the transport takes, and whether the page may repeat it. */
+export interface HaActionOptions extends HaServiceCallOptions {
+  /** False for an action that asks first: it is never kept for a one-tap Retry, which would skip the question. */
+  retry?: boolean;
+}
+
 /** The smallest transport contract needed by the shared store. */
 export interface HaTransport {
   /**
@@ -135,7 +141,7 @@ export interface HaStore {
     domain: string,
     service: string,
     serviceData?: Record<string, unknown>,
-    options?: HaServiceCallOptions,
+    options?: HaActionOptions,
   ): Promise<unknown>;
   /** Clear the latest action failure after the host has acknowledged it. */
   clearActionError?(): void;

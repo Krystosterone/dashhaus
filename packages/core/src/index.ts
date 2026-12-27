@@ -15,6 +15,7 @@ export type {
   HaActionErrorMetadata,
   HaServiceTarget,
   HaServiceCallOptions,
+  HaActionOptions,
 } from "./ha/types";
 export { HA_ACTION_ERROR_META, HaActionError } from "./ha/types";
 export { createHaStore } from "./ha/store";

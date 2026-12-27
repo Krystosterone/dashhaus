@@ -36,6 +36,19 @@ describe("createCoverHandlers", () => {
     expect(callService).toHaveBeenNthCalledWith(5, "cover", "set_cover_tilt_position", { entity_id: "cover.living_room", tilt_position: 70 });
   });
 
+  it("answers whether Home Assistant took it, and never lets Retry repeat what asks first", async () => {
+    const callService = vi.fn().mockRejectedValueOnce(new Error("no")).mockResolvedValue(undefined);
+    const onError = vi.fn();
+    const garage = createCoverHandlers({ callService }, { ...entity, deviceClass: "garage" }, { onError });
+    await expect(garage.onOpenCover()).resolves.toBe("failed");
+    expect(onError).toHaveBeenCalledTimes(1);
+    await expect(garage.onSetPosition!(40)).resolves.toBe("done");
+    expect(callService.mock.calls.map((call) => call[3])).toEqual([{ retry: false }, { retry: false }]);
+    // Curtains ask nothing, so their Retry stands.
+    await createCoverHandlers({ callService }, entity).onCloseCover();
+    expect(callService.mock.lastCall).toHaveLength(3);
+  });
+
   it("does not expose unsupported position and tilt actions", () => {
     const handlers = createCoverHandlers({ callService: vi.fn(async () => undefined) }, { ...entity, supportsPosition: false, supportsTilt: false });
     expect(handlers.onSetPosition).toBeUndefined();

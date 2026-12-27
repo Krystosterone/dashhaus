@@ -31,7 +31,7 @@ describe("vacuum words", () => {
     expect(pressKeyWord("return", { state: "cleaning" })).toBe("Return");
     expect(pressKeyWord("start", { state: "error" })).toBe("Start again");
     expect(pressSaid("pause", { name: "Robot", state: "cleaning" })).toBe("Pause Robot");
-    expect(pressSaid("start", { name: "Robot", state: "error" })).toBe("Start Robot again");
+    expect(pressSaid("start", { name: "Robot", state: "error" })).toBe("Start again, Robot");
     expect(pressSaid("return", { name: "Robot", state: "cleaning" })).toBe(returnSaid("Robot"));
     expect(returnSaid("Robot")).toBe("Send Robot back to its dock");
     expect(locateSaid("Robot")).toBe("Locate Robot: it plays a sound");

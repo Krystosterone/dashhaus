@@ -46,3 +46,6 @@ export interface GuestWifiEntity {
   /** While it is unavailable, when it was last reachable: the `lastSeen` option. */
   lastSeen?: string;
 }
+
+/** What asking for a new code answers. `done`: Home Assistant took it. `failed`: it didn't go through. */
+export type GuestWifiOutcome = "done" | "failed";

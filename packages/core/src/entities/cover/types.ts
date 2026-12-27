@@ -15,6 +15,12 @@ export type CoverAction = "open" | "close";
  */
 export type CoverAsk = CoverAction | { position: number };
 
+/** What moving a cover answers. `done`: Home Assistant took it (the state change follows). `failed`: it didn't go through. */
+export type CoverOutcome = "done" | "failed";
+
+/** A cover action's answer, now or later; nothing means `done`. */
+export type CoverResult = CoverOutcome | void | Promise<CoverOutcome | void>;
+
 /** Mirrors the parts of a Home Assistant `cover.*` entity the card needs. Position: 0 closed, 100 open. */
 export interface CoverEntity {
   /** The Home Assistant entity id. */

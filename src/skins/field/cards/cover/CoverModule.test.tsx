@@ -177,6 +177,25 @@ describe("CoverModule", () => {
     expect(screen.getByRole("group", { name: "Move", hidden: true })).toBeTruthy();
   });
 
+  it("says a refused garage door didn't move, on its question, and puts a refused fader back", async () => {
+    vi.useFakeTimers();
+    const onOpenCover = vi.fn(async () => "failed" as const);
+    draw({ ...COVER_SEEDS.garage.entity, state: "closed" }, "standard", { onOpenCover, defaultAction: "open" });
+    act(() => { vi.advanceTimersByTime(SETTLE_MS); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /, Garage door$/, hidden: true })); });
+    expect(onOpenCover).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Open Garage door?")).toBeTruthy();
+    expect(document.querySelector(".fd-cf .fd-warn")).not.toBeNull();
+
+    const { container } = draw("curtains", "standard", { onSetPosition: vi.fn(async () => "failed" as const) });
+    const was = slider("Curtains position").value;
+    const at = onFader(container.querySelector<HTMLElement>(".fd-fader")!);
+    at("pointerdown", 20);
+    expect(slider("Curtains position").value).toBe("20");
+    await act(async () => { at("pointerup", 20); });
+    expect(slider("Curtains position").value).toBe(was);
+  });
+
   it("asks before a gate's fader moves it: a press at once, a slide once let go, never setting it on the way", () => {
     const { container, onSetPosition, onOpenCover } = draw("frontGate");
     const at = onFader(container.querySelector<HTMLElement>(".fd-fader")!);

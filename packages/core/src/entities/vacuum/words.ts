@@ -88,12 +88,13 @@ export const LOCATE_WORD = "Locate";
 export const locateSaid = (name: string) => `${LOCATE_WORD} ${name}: it plays a sound`;
 
 /**
- * The press said aloud, as an orb's or a key's label: "Pause Robot vacuum", "Start Robot vacuum again" after an error,
+ * The press said aloud, as an orb's or a key's label: "Pause Robot vacuum", "Start again, Robot vacuum" after an error (what the key
+ * prints comes whole, so voice control finds it),
  * "Send Robot vacuum back to its dock".
  */
 export function pressSaid(press: VacuumPress, e: Pick<VacuumEntity, "name" | "state">): string {
   if (press === "return") return returnSaid(e.name);
-  if (press === "start" && e.state === "error") return `Start ${e.name} again`;
+  if (press === "start" && e.state === "error") return `${pressWord(press, e)}, ${e.name}`;
   return `${pressWord(press, e)} ${e.name}`;
 }
 
