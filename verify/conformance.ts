@@ -14,6 +14,11 @@ export const uncomment = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "");
 /** The body of a top-level `const <name> … = { … };` object in a source file. */
 export const object = (source: string, name: string) => source.match(new RegExp(`const ${name}\\b[^{]*\\{([\\s\\S]*?)\\n\\};`))?.[1] ?? "";
 
+/** Cards whose class code another card, or the skin itself, already takes: two cards on one prefix style each other. */
+export const sharedCodes = (cards: { name: string; code?: string }[], reserved: string[] = []) =>
+  cards.filter(({ name, code }) => code != null && (reserved.includes(code) || cards.some((other) => other.name !== name && other.code === code)))
+    .map(({ name, code }) => `${name}: ${code}`);
+
 /**
  * A card's presentation never reaches the Home Assistant slice: the store entry, its websocket, demo, testing or
  * fixture subpaths, or a skin's connected folder.

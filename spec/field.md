@@ -28,7 +28,7 @@ The site draws this table on Field's page, so its words are for people.
 
 A rule with an ID (`FIELD-D01`) is a decision that Studio draws beside its examples (`design/patterns.json`). The ID follows the rule's bold lead, its own paragraph is the rule in full, and the points under it are the detail. A decision keeps its ID when its wording improves. One that is replaced is never reused: the new decision takes the next number.
 
-The every-skin hard rules in AGENTS.md apply. `src/skins/field/styles/rules.test.ts` checks the ones below that CSS can show.
+The [rules every skin keeps](skins.md#rules-every-skin-keeps) apply. `src/skins/field/styles/rules.test.ts` checks the ones below that CSS can show.
 
 - **Four parts, one meaning each.**
   - **Key** (flat-topped, just raised): press it (`usePress`, shared with orb). A key that can't be pressed lies flat, in dim ink; the chosen key of a group (a mode, a preset) stays down, pressed in, in full ink, so the current choice never reads as out of reach. Its glyph is the domain's (a bulb for a light), so the key is also the row's identity.

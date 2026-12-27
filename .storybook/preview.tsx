@@ -110,7 +110,7 @@ const preview: Preview = {
     // Storybook reads this statically, so it must stay a literal: one section per skin, then its own order.
     options: {
       storySort: {
-        // Every skin has the same groups in the same order, Bundles in orb only (AGENTS.md → Storybook; verify/storybook.test.ts checks).
+        // Every skin has the same groups in the same order, Bundles in orb only (spec/storybook.md; verify/storybook.test.ts checks).
         order: [
           "Orb", [
             "Cards", [

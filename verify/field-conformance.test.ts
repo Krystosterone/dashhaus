@@ -1,8 +1,7 @@
 /**
  * Every field card is built the same way and registered in the same places. `npm run new-card -- <name> --skin field`
- * produces a card that passes all of this; a hand-built one fails here with what is missing. The steps are in
- * AGENTS.md → Adding an existing domain to another skin. Its stories are held to the shared set in
- * verify/storybook.test.ts.
+ * produces a card that passes all of this; a hand-built one fails here with what is missing. Its stories are held to
+ * the shared set in verify/storybook.test.ts.
  *
  * A card's `LIVE` line (FieldDashboard.tsx) must name its `<Ha<Name>Module` within its first two lines, as the check
  * below reads it. A module that needs a dashboard-wide setting reads it from a context there with the context's
@@ -11,10 +10,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { cardFolders, checkCards } from "@dashhaus/core/lovelace/conformance";
-import { exists, object, optionalProps, read, reachesHa, uncomment, undrawnProps } from "./conformance";
+import { exists, object, optionalProps, read, reachesHa, sharedCodes, uncomment, undrawnProps } from "./conformance";
 
 const SKIN = "src/skins/field";
-const STEP = "AGENTS.md → Adding an existing domain to another skin";
 
 /** Classes the shared module system styles or sets; a card may use them as they are. */
 const SHARED = new Set([
@@ -55,12 +53,16 @@ describe("the generic card checks", () => {
   it("pass for every card", () => {
     expect(checkCards(CHECKS), "@dashhaus/core/lovelace/conformance").toEqual([]);
   });
+
+  it("give every module a class code of its own", () => {
+    expect(sharedCodes(cards), 'pick another two letters for its <ModuleFrame kind="fd-<code>"> and CSS classes').toEqual([]);
+  });
 });
 
 describe.each(cards)("field $name card", ({ name, Name, dir, moduleFile, code, words }) => {
   it("has the standard files", () => {
     const missing = [moduleFile, `${dir}/${Name}Module.css`, `${dir}/${Name}Module.stories.tsx`, `${dir}/${Name}Module.test.tsx`, `${dir}/icons.tsx`, `packages/core/src/seeds/${name}.ts`, `packages/core/src/entities/${name}/types.ts`].filter((p) => !exists(p));
-    expect(missing, `${STEP}, step 2`).toEqual([]);
+    expect(missing, "create each file; npm run new-card -- <name> --skin field writes them all").toEqual([]);
   });
 
   it("draws its stories from the domain's seeds in @dashhaus/core, never a copy of its own", () => {
@@ -81,20 +83,16 @@ describe.each(cards)("field $name card", ({ name, Name, dir, moduleFile, code, w
     expect(source, "Use readingRow for a glyph and its companion").not.toMatch(/<ModuleRow[^>]*>\s*\{glyph\}/);
   });
 
-  it("lists its class prefix in AGENTS.md", () => {
-    expect(read("AGENTS.md"), "AGENTS.md → Hard rules, the field skin: add it to the card class prefixes").toContain(`\`fd-${code}-\``);
-  });
-
   it("is exported from the field skin's entry", () => {
     const index = read("src/skins/field/index.ts");
     const missing = [`${Name}Module`, `${Name}ModuleProps`, `Ha${Name}Module`, `Ha${Name}ModuleProps`].filter((n) => !new RegExp(`\\b${n}\\b`).test(index));
-    expect(missing, `${STEP}, step 5`).toEqual([]);
+    expect(missing, "export the module, its connected module and their prop types from src/skins/field/index.ts").toEqual([]);
   });
 
   it("connects to Home Assistant through the shared hook", () => {
     const missing = [`${SKIN}/ha/Ha${Name}Module.tsx`, `${SKIN}/ha/Ha${Name}Module.test.tsx`, `${SKIN}/ha/Ha${Name}Module.stories.tsx`].filter((p) => !exists(p));
-    expect(missing, `${STEP}, step 3`).toEqual([]);
-    expect(exists(`${SKIN}/ha/Ha${Name}Module.tsx`) && read(`${SKIN}/ha/Ha${Name}Module.tsx`), `${STEP}, step 3: call useHa${Name}`).toMatch(new RegExp(`\\buseHa${Name}\\(`));
+    expect(missing, `create its connected module, on the shared useHa${Name} hook, with its test and its story`).toEqual([]);
+    expect(exists(`${SKIN}/ha/Ha${Name}Module.tsx`) && read(`${SKIN}/ha/Ha${Name}Module.tsx`), `call useHa${Name}, and only adapt what it returns`).toMatch(new RegExp(`\\buseHa${Name}\\(`));
   });
 
   it("is documented", () => {
@@ -109,8 +107,8 @@ describe.each(cards)("field $name card", ({ name, Name, dir, moduleFile, code, w
   });
 
   it("is a module on the Lovelace card", () => {
-    expect(object(read(`${SKIN}/lovelace/config.ts`), "FIELD_KINDS"), `${STEP}, step 4: give it its domains in FIELD_KINDS (${SKIN}/lovelace/config.ts)`).toMatch(new RegExp(`^\\s*${name}: \\{ domains:`, "m"));
-    expect(object(read(`${SKIN}/lovelace/FieldDashboard.tsx`), "LIVE"), `${STEP}, step 4: draw it in LIVE (${SKIN}/lovelace/FieldDashboard.tsx)`).toMatch(new RegExp(`^\\s*${name}: [^\\n]*(\\n[^\\n]*)?<Ha${Name}Module\\b`, "m"));
+    expect(object(read(`${SKIN}/lovelace/config.ts`), "FIELD_KINDS"), `give it its domains in FIELD_KINDS (${SKIN}/lovelace/config.ts)`).toMatch(new RegExp(`^\\s*${name}: \\{ domains:`, "m"));
+    expect(object(read(`${SKIN}/lovelace/FieldDashboard.tsx`), "LIVE"), `draw it in LIVE (${SKIN}/lovelace/FieldDashboard.tsx)`).toMatch(new RegExp(`^\\s*${name}: [^\\n]*(\\n[^\\n]*)?<Ha${Name}Module\\b`, "m"));
   });
 });
 

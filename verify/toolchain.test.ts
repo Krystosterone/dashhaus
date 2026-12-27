@@ -1,5 +1,5 @@
 /**
- * The toolchain fails loudly when it drifts (AGENTS.md → Commands): the wrong npm stops before it rewrites the lockfile
+ * The toolchain fails loudly when it drifts (AGENTS.md → Verifying changes): the wrong npm stops before it rewrites the lockfile
  * and says to run `corepack enable`, and one variable points every browser-driven command at an existing Chromium.
  */
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

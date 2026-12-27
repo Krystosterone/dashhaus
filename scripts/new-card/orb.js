@@ -14,7 +14,7 @@
  * saying so. Nothing is written unless every file and every registration can be made.
  */
 import { markers, packageFile, packageSpecifier } from "../packages.js";
-import { after, before, card, changes, exists, fail, filler, keypadWord, names, read, registerOrbStories, seams, skinDir, smallPrint, seedWords } from "./lib.js";
+import { after, before, card, changes, exists, fail, filler, keypadWord, names, read, refuseTakenOrbCode, registerOrbStories, seams, skinDir, smallPrint, seedWords } from "./lib.js";
 import { describeDomain } from "../domains.js";
 
 const SKIN = skinDir("orb");
@@ -26,6 +26,7 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
   const { Name, CONST, words, Label } = names(name, '"fan"');
   if (exists(`${SKIN}/cards/${name}`)) fail(`${SKIN}/cards/${name} already exists`);
   if (!code || !/^[a-z]{2}$/.test(code)) fail(`code "${code}" must be two lower-case letters: the card's CSS class prefix`);
+  refuseTakenOrbCode(code);
   let domain;
   try {
     domain = describeDomain(name);
@@ -334,8 +335,6 @@ export { Ha__Name__Tile } from "./ha/Ha__Name__Tile";
 export type { Ha__Name__TileProps } from "./ha/Ha__Name__Tile";
 
 `)));
-  const agents = read(seams.agents);
-  if (!agents.includes(`\`${code}-\` `)) edit(seams.agents, before(markers.orbCodes, `, \`${code}-\` ${words}`));
 
   registerOrbStories(edit, fill, firstSeed, "__seeds__");
 
@@ -391,7 +390,8 @@ One \`${domain.domains.join("`, `")}\` entity:
 
 Next:
   1. npm run storybook  →  Orb/Cards/${Name} and Orb/Connected/${Name}
-  2. Give it its words and readout in ${SKIN}/cards/${name}/${Name}Card.tsx (spec/orb.md → Design rules)
+  2. Give it its words and readout in ${SKIN}/cards/${name}/${Name}Card.tsx (spec/orb.md → Design rules), from the parts in
+     ${SKIN}/shared/ui.tsx and the classes in shared/card.css before any of its own
   3. Draw its icon in ${SKIN}/cards/${name}/icons.tsx
   4. Finish "Using the ${words} card" in ${seams.cardsDoc}${shared ? `
   5. ${taken.join(", ")} already ${taken.length > 1 ? "have" : "has"} a card, so a card picks this one with \`card: ${name}\`` : ""}

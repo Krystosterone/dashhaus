@@ -1,5 +1,5 @@
 /**
- * Every skin's Storybook section has the same shape (AGENTS.md → Storybook): the same groups in the same order, and
+ * Every skin's Storybook section has the same shape (spec/storybook.md): the same groups in the same order, and
  * every card the same stories under the same names, so moving between skins or cards never means relearning the tree.
  * Story titles and names are read from the source the way Storybook's indexer reads them: statically. Orb's and
  * Field's Foundations → Worst case page draws every card's worst-case seeds (`<NAME>_WORST_CASE` in
@@ -63,7 +63,7 @@ function stories(source: string) {
 }
 
 /**
- * Where a card's own stories sit (AGENTS.md → Storybook), as far as their names tell: a state goes among the card's
+ * Where a card's own stories sit (spec/storybook.md), as far as their names tell: a state goes among the card's
  * states, before Unavailable; past it, a story is a variant of the standard story before it and is named after it
  * (`Compact, sizes`, `Details, colour`), so every `Details, …` comes before `Details, unavailable`, and nothing comes
  * after `Details, phone`. Returns each misplaced story, saying where it goes.
@@ -232,7 +232,7 @@ describe("a state both skins draw", () => {
   const [orb, field] = ["orb", "field"].map((skin) => skins.find((s) => s.skin === skin));
   const statesOf = (s: NonNullable<typeof orb>, card: string) => ownStates(s.files.find((f) => f.path.startsWith(`src/skins/${s.skin}/cards/${card}/`) && f.title === `${s.section}/Cards/${label(card)}`)?.source ?? "");
 
-  it.runIf(!!orb && !!field && needsWorstCase("orb") && needsWorstCase("field"))("has one name in every skin: a story on the same seed is named alike (AGENTS.md → Storybook)", () => {
+  it.runIf(!!orb && !!field && needsWorstCase("orb") && needsWorstCase("field"))("has one name in every skin: a story on the same seed is named alike (spec/storybook.md)", () => {
     if (!orb || !field) return;
     const shared = orb.cards.filter((card) => field.cards.includes(card));
     expect(shared.length).toBeGreaterThan(15);

@@ -294,7 +294,7 @@ const config: TestRunnerConfig = {
       return found;
     });
     if (cuts.length) throw new Error(`A clip cuts a time, reading or warning\n  ${cuts.join("\n  ")}`);
-    // A story draws one clock (AGENTS.md → Storybook: a setting changes the whole story or none of it), so a story that
+    // A story draws one clock (spec/storybook.md: a setting changes the whole story or none of it), so a story that
     // says a 12-hour time says no 24-hour one, as a seed left on its own clock would. Only a time no 12-hour clock
     // writes counts: a padded or afternoon hour (`08:20`, `18:30`). A Header story lines up several dashboards' headers,
     // each on its own clock, so it isn't one page.

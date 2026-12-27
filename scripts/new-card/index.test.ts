@@ -64,7 +64,7 @@ describe("new-card", () => {
       expect(status, output).toBe(0);
       const paths = generatedField
         ? ["src/skins/field/lovelace/registry.tsx", ".storybook/preview.tsx", "src/skins/field/stories/DesignRules.mdx", "spec/field.md"]
-        : ["src/skins/field/lovelace/config.ts", "src/skins/field/lovelace/FieldDashboard.tsx", ".storybook/preview.tsx", "src/skins/field/stories/DesignRules.mdx", "src/skins/field/stories/WorstCase.stories.tsx", "AGENTS.md"];
+        : ["src/skins/field/lovelace/config.ts", "src/skins/field/lovelace/FieldDashboard.tsx", ".storybook/preview.tsx", "src/skins/field/stories/DesignRules.mdx", "src/skins/field/stories/WorstCase.stories.tsx"];
       for (const path of paths) expect(output).toContain(`edit   ${path}`);
     });
 
@@ -105,7 +105,7 @@ describe("new-card", () => {
 
     it("draws an action or a level that asks first through the question, never one press, even when it takes no code", async () => {
       // Orb as it was, to draw the card again from the domain's description once its actions ask first.
-      const orbFiles = ["src/skins/orb", "AGENTS.md", "spec/deploy.md"];
+      const orbFiles = ["src/skins/orb", "spec/deploy.md"];
       const saved = mkdtempSync(join(tmpdir(), "new-card-orb-"));
       for (const path of orbFiles) cpSync(join(copy, path), join(saved, path), { recursive: true });
       const orb = await run(copy, "node", [script, "probeLatch", "--code", "zl", "--domain", "probe_latch"]);

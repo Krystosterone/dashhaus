@@ -1,7 +1,7 @@
 /**
  * A card is composition: what two cards of one skin both need is a part in the skin's `shared/` (or behaviour in
  * `@dashhaus/core`), never a copy in each card folder, and what the skin's `shared/` already draws a card uses rather
- * than writes again (AGENTS.md → Vocabulary, Part). This finds the copies a grep can: a component whose source is the
+ * than writes again (spec/vocabulary.md → Part). This finds the copies a grep can: a component whose source is the
  * same in two card folders of a skin once each card's class code is set aside (a keypad pasted from the alarm into the
  * lock), and a CSS rule's declarations written again, whatever its selector, inside an at-rule or not, once each card's
  * code is set aside (a key group's grid; a binary sensor's `.hd--compact .bs-f` and a camera's `.hd--compact .cm-f`,
@@ -155,7 +155,7 @@ const skins = readdirSync(skinsDir).filter((skin) => {
 describe("card folders", () => {
   it.each(skins)("in %s copy no component or class block another card, or the skin's shared/, already has", (skin) => {
     const found = copies(skin).filter((copy) => !(copy in KNOWN)).map((copy) => `${copy}: ${fix(copy)}`);
-    expect(found, "AGENTS.md → Vocabulary, Part: what two cards share is one part or class in the skin's shared/, and a card draws on it").toEqual([]);
+    expect(found, "spec/vocabulary.md → Part: what two cards share is one part or class in the skin's shared/, and a card draws on it").toEqual([]);
   });
 
   it("lists no copy that is gone", () => {
