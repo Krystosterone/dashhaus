@@ -204,6 +204,7 @@ rows:
 | page | `rows` | a list of rows | Rows one under another. Excludes `cards`. Leave out both for the automatic layout (orb: generated rows; field: a row per area, then Energy; generated skins: a row per area). |
 | page | `columns` | a whole number from 1 to the skin's most (orb 12, field 4, a generated skin 4), or `auto`; default `auto` | The default for every row; a row's own `columns` replaces it. |
 | page | `flow` | `normal` or `dense`; default `normal` | The default for every row. |
+| page or row | `area` | text; a row's default is the page's | Orb and Field: the room the page or the row is about. A card in it leaves its own area off, and its details keep it. It wins over the row's title, which does the same where it names the room. It prints nothing itself, so name the room in the page's or the row's `title`. An error on a page with no `cards` or `rows`, and an unknown key in a generated skin. |
 | row | `title`, `note` | text | A heading over the row, its note at the heading's end. A titled row is a section of the page: the nav can jump to it. An untitled row is a plain grid. |
 | row | `columns` | as the page's; default the page's | The most columns the row takes. `auto` fits as many as the row's width holds at the skin's preferred track. |
 | row | `flow` | `normal` or `dense`; default the page's | How the row packs its cards (Placement, below). |
@@ -519,6 +520,7 @@ rows:                         # the main page, `home`
 pages:
   - id: living
     title: Living room
+    area: Living room         # its cards don't repeat the room
     rows:
       - title: Comfort
         cards: [climate.living_room]
@@ -533,7 +535,7 @@ nav:
     label: Baby view
 ```
 
-**Storybook → Orb / Dashboards / Lovelace card → Nav and pages** shows this config on the demo data. Pages take the same `cards` or `rows` (and `columns` and `flow`) as the main page, so a room, a floor or a task can each have its own. Home Assistant shows its own tabs when a dashboard has several views, and each view would need its own card and `nav`; `pages` keeps one card and one nav, and `navigate:` stays for the dashboards that really are separate.
+**Storybook → Orb / Dashboards / Lovelace card → Nav and pages** shows this config on the demo data. Pages take the same `cards` or `rows` (and `columns`, `flow` and `area`) as the main page, so a room, a floor or a task can each have its own. Home Assistant shows its own tabs when a dashboard has several views, and each view would need its own card and `nav`; `pages` keeps one card and one nav, and `navigate:` stays for the dashboards that really are separate.
 
 ## The field dashboard
 
@@ -605,15 +607,17 @@ cards:                   # optional; leave out (and leave out rows) for every su
 | `quiet` | `true`, `false`: nothing changes by itself; an alarm holds its inverted screen from the start instead of flashing for ten seconds, a camera's still loads when seen and when the panel wakes, never on a timer, its meta line saying when it is from, and a media player draws no progress rule or clock | `false` |
 | `stills` | `true`, `false`: `false` fetches and draws no camera still on this dashboard, for privacy or cost | `true` |
 | `cards` | a list of `light.*`, `climate.*`, `sensor.*`, `weather.*`, `input_boolean.*`, `switch.*`, `humidifier.*`, `cover.*`, `alarm_control_panel.*`, `lock.*`, `fan.*`, `binary_sensor.*`, `camera.*`, `media_player.*`, `vacuum.*`, `calendar.*` or `sun.*` entity ids, or an Owlet sock's `sensor.*_sleep_state` or a guest Wi-Fi code's `sensor.*_voucher`, or maps of `entity`, `card`, `name`, `area`, `footprint`, `width` (1 to 4, or `full`), `column` (1 to 4) and `history` (default `true`); a climate entity also takes `unit` (`°C`, `°F`); a sensor `humidity`, `battery` (`sensor.*` ids), `outdoor` and `unit`; a cover `device_class` (`garage`, `door` or `gate`, as on the main card); a weather `aqi` (a `sensor.*` id), `aqi_scale` (`US`), `sun` (a `sun.*` id, default `sun.sun`) and `forecasts` (default `true`); an `input_boolean.*` or `switch.*` `icon` (`bell-off`, `moon`, `volume-off`, `guest`, `away`, `power`, `waves`) and `description`; a sound (`card: sound`) `volume` (a `number.*` id, default `number.<switch>_volume`, then `number.<device>_volume`); an alarm `read_only`, `exit_delay` and `entry_delay` (seconds) and `open_sensors` (names); an owlet `heart_rate`, `oxygen` (`sensor.*` ids), `charging` (a `binary_sensor.*` id), `base_station` (a `switch.*` id), `alerts` (alert names to `binary_sensor.*` ids, as on the main card) and `stale_after` (minutes, default 3); a lock or a binary sensor `battery` (a `sensor.*` id; the automatic layout finds the one on its device); a numeric reading (a `sensor.*` with `card: numeric`, or one listed on its own that isn't a room reading, as on the main card) `unit`, `warn_above` and `warn_below` (the limits it warns past); a guest Wi-Fi code (`sensor.*_voucher`, or an `input_text.*`, `text.*` or `sensor.*` with `card: guestWifi`) `access` (`code` or `password`), `network`, `qr` (an `image.*` id), `new_code` and `refresh` (`button.*`, `input_button.*` or `script.*` ids), the last three found beside `sensor.<site>_voucher` when left out; a camera `still` (`false` for none) and `refresh` (seconds, default 10); a calendar `calendars` (`calendar.*` ids), `days` (1 to 31, default 7) and `events` (default `true`); one plain grid, in this order | every visible supported entity, a row per area, then the house's energy meters under Energy, unless `rows` lays the page out |
-| `rows` | a list of rows, each `title`, `note` (printed at the legend's end), `columns` (at most this many across, 1 to 4, or `auto`), `flow`, `align` and `cards` (as in `cards`); in place of `cards` ([The format](#the-format)) | a row per area |
+| `rows` | a list of rows, each `title`, `note` (printed at the legend's end), `area`, `columns` (at most this many across, 1 to 4, or `auto`), `flow`, `align` and `cards` (as in `cards`); in place of `cards` ([The format](#the-format)) | a row per area |
 | `columns`, `flow` | the default for every row ([The format](#the-format)) | `auto`, `normal` |
-| `pages` | more pages, each `id`, `title` and `cards` or `rows`, opened from the nav ([Navigation](#navigation)) | none |
+| `area` | the room the page's modules are in, the default for every row: their plates leave it off ([The format](#the-format)) | none |
+| `pages` | more pages, each `id`, `title`, `area` and `cards` or `rows`, opened from the nav ([Navigation](#navigation)) | none |
 | `nav` | the nav's destinations, each `section`, `page` or `navigate` with an optional `label` ([Navigation](#navigation)); `false` for none | the pages, else the main page's areas or titled rows |
 
 `cards` and `rows` are the main card's layout ([The format](#the-format)), with field's rules: `columns` is a most rather
 than a count (tracks come from the width, so a module never narrows below its own 260 px, or a compact row's 300 px),
 the gaps come from the footprint, and a row holds one footprint unless it stacks mixed footprints by column, each
-module given a `column`. Each module's plate still names its own area, from `area` or Home Assistant's registries.
+module given a `column`. Each module's plate names its own area, from `area` or Home Assistant's registries, unless its row, its page or its
+column has said it.
 Keys the main card takes and field doesn't (`theme`, `accent`, `show_control`, bundles) are refused with the
 reason, for YAML copied across.
 

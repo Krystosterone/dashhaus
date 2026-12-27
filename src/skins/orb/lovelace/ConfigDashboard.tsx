@@ -195,11 +195,11 @@ function Row({ row, id, first }: { row: RowLayoutConfig; id?: string; first: boo
       ))}
     </div>
   );
-  if (!row.title) return grid;
+  if (!row.title) return row.area ? <AreaHeading.Provider value={row.area}>{grid}</AreaHeading.Provider> : grid;
   return (
     <section id={id} data-section-id={id} className="dash-sec" aria-label={row.title}>
       <h2 className="dash-sec-h">{row.title}{row.note && <small>{row.note}</small>}</h2>
-      <AreaHeading.Provider value={row.title}>
+      <AreaHeading.Provider value={row.area ?? row.title}>
         <CardHeadingLevelContext.Provider value={3}>{grid}</CardHeadingLevelContext.Provider>
       </AreaHeading.Provider>
     </section>

@@ -443,5 +443,8 @@ describe("the wall", () => {
     expect(columnAreas({ cards: [...anchored(["Kitchen", 1]), { item: { area: "Hall" }, column: 2, width: 2 }] }, areaOf)).toBeUndefined();
     expect(columnAreas({ cards: anchored(["Kitchen", 1], ["Hall", 1]) }, areaOf)).toBeUndefined();
     expect(columnAreas({ cards: [] }, areaOf)).toBeUndefined();
+    // The row's own room is already said, so only a column of another room is headed.
+    expect(columnAreas({ area: "kitchen", cards: anchored(["Kitchen", 1], ["Hall", 2]) }, areaOf)).toEqual([undefined, "Hall"]);
+    expect(columnAreas({ area: "Kitchen", cards: anchored(["Kitchen", 1], ["Kitchen", 2]) }, areaOf)).toBeUndefined();
   });
 });

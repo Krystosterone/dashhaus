@@ -232,6 +232,8 @@ export interface RowConfig<I> {
   title?: string;
   /** Printed beside the title. */
   note?: string;
+  /** The room the row is about, its own or its page's, where the skin reads one (`LayoutSchema.areas`): a card in it needn't say it. */
+  area?: string;
   /** At most this many columns; left out (`auto`), as many as fit. */
   columns?: number;
   flow: Flow;
@@ -260,6 +262,8 @@ export interface LayoutSchema<I> {
   readItem(read: Reader, value: unknown, path: string): I | undefined;
   /** How footprints may share a row, and an item's footprint as drawn. Left out: any mix. */
   readonly footprints?: { readonly mix: FootprintMix; of(item: I): string };
+  /** The skin leaves a row's `area` off its cards, so a page and a row may give one. Left out, `area` there is an unknown key. */
+  readonly areas?: boolean;
 }
 
 /** The keys a page's body takes, at the top of the card or on a page: its cards, or its rows, and their defaults. */
@@ -375,8 +379,8 @@ function checkFootprints<I>(read: Reader, schema: LayoutSchema<I>, row: RowConfi
   });
 }
 
-/** One row of `rows`, with the page's `columns` and `flow` where it sets none. */
-export function readRow<I>(read: Reader, schema: LayoutSchema<I>, value: unknown, path: string, inherit: { columns?: number; flow: Flow } = { flow: "normal" }): RowConfig<I> | undefined {
+/** One row of `rows`, with the page's `columns`, `flow` and `area` where it sets none. */
+export function readRow<I>(read: Reader, schema: LayoutSchema<I>, value: unknown, path: string, inherit: { columns?: number; flow: Flow; area?: string } = { flow: "normal" }): RowConfig<I> | undefined {
   if (!isRaw(value) || "entity" in value || "bundle" in value) {
     const what = typeof value === "string" || isRaw(value) ? `this is a ${schema.noun}, not a row` : "a row is a map with \"cards\" (and usually a \"title\")";
     read.problem(named(path, value), typeof value === "string" || isRaw(value)
@@ -386,12 +390,13 @@ export function readRow<I>(read: Reader, schema: LayoutSchema<I>, value: unknown
   }
   const hints = ROW_HINTS(schema.noun);
   for (const key of Object.keys(hints)) if (key in value) read.problem(path, hints[key]);
-  read.keys(value, path, [...ROW_KEYS, ...Object.keys(hints)]);
+  read.keys(value, path, [...ROW_KEYS, ...(schema.areas ? ["area"] : []), ...Object.keys(hints)]);
   const own = readColumns(read, value, path, schema.maxColumns);
   const columns = own === null ? inherit.columns : own;
   const flow = read.choice(value, "flow", path, FLOWS) ?? inherit.flow;
   const align = read.choice(value, "align", path, ALIGNS) ?? "top";
-  const row: RowConfig<I> = { title: read.string(value, "title", path), note: read.string(value, "note", path), columns, flow, align, cards: [] };
+  const area = (schema.areas ? read.string(value, "area", path) : undefined) ?? inherit.area;
+  const row: RowConfig<I> = { title: read.string(value, "title", path), note: read.string(value, "note", path), ...(area && { area }), columns, flow, align, cards: [] };
   const list = value.cards;
   if (!Array.isArray(list) || list.length === 0) {
     read.problem(path, `"cards" must be a list of at least one ${schema.noun}`);
@@ -409,7 +414,7 @@ export function readRow<I>(read: Reader, schema: LayoutSchema<I>, value: unknown
 
 /**
  * A page's body: its `cards`, as one untitled row, or its `rows`. Undefined when it has neither, for a skin's
- * automatic layout. `columns` and `flow` here are the default for every row.
+ * automatic layout. `columns`, `flow` and, for a skin that reads it, `area` here are the default for every row.
  */
 export function readBody<I>(read: Reader, schema: LayoutSchema<I>, raw: Raw, path = ""): RowConfig<I>[] | undefined {
   if (raw.sections != null) read.problem(join(path, "sections"), "isn't a key: list the page's cards under \"cards\" for one plain grid, or under \"rows\" in titled groups (each row: title, columns, cards)");
@@ -417,7 +422,9 @@ export function readBody<I>(read: Reader, schema: LayoutSchema<I>, raw: Raw, pat
   if (raw.align != null) read.problem(join(path, "align"), "lines up one row's columns: put it on a row under \"rows\"");
   if (raw.cards != null && raw.rows != null) read.problem(path, "\"cards\" and \"rows\" both lay out this page: keep \"cards\" for one plain grid, or move those cards into a row under \"rows\"");
   const own = readColumns(read, raw, path, schema.maxColumns);
-  const inherit = { columns: own ?? undefined, flow: read.choice(raw, "flow", path, FLOWS) ?? "normal" };
+  const area = schema.areas ? read.string(raw, "area", path) : undefined;
+  if (area && raw.cards == null && raw.rows == null) read.problem(join(path, "area"), `names the room of the ${schema.noun}s a page lists: add "cards" or "rows", or leave it out`);
+  const inherit = { columns: own ?? undefined, flow: read.choice(raw, "flow", path, FLOWS) ?? "normal", area };
   const rows: RowConfig<I>[] = [];
   if (raw.cards != null) {
     if (!Array.isArray(raw.cards) || raw.cards.length === 0) read.problem(join(path, "cards"), `must be a list of at least one ${schema.noun}: entity ids like light.kitchen, or maps with an "entity" — each on its own line starting with "- "`);

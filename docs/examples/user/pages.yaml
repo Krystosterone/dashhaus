@@ -6,9 +6,13 @@ rows:
 pages:
   - id: nursery
     title: Nursery
-    cards:
-      - sensor.owlet_sock_ac000w0123_sleep_state
-      - { entity: switch.nursery_music, card: sound }
+    area: Nursery
+    rows:
+      - title: Sleep
+        cards: [sensor.owlet_sock_ac000w0123_sleep_state]
+      - title: Sounds
+        cards:
+          - { entity: switch.nursery_music, card: sound }
 nav:
   - page: home
   - page: nursery

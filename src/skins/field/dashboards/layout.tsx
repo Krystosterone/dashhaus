@@ -53,6 +53,8 @@ export interface AreaProps {
   label?: string | null;
   /** False keeps the name for a screen reader but prints no legend: a page with one area. */
   legend?: boolean;
+  /** The room its modules share, where the legend names something else (`Bedtime`): their plates leave it out. */
+  area?: string;
   /** Printed at the legend's end. */
   note?: string;
   /** Where a nav finds it and jumps to it. */
@@ -70,7 +72,7 @@ export interface AreaProps {
 }
 
 /** One area's modules under its printed legend, in a grid whose columns come from its own width. */
-export function Area({ title, label = "Other", legend = true, note, id, columns, footprint = "standard", grid, children }: AreaProps) {
+export function Area({ title, area, label = "Other", legend = true, note, id, columns, footprint = "standard", grid, children }: AreaProps) {
   return (
     <section id={id} data-section-id={id} className="fd-dash-area" aria-label={title ?? label ?? undefined}>
       {title && legend && <Legend as="h2" value={note}>{title}</Legend>}
@@ -83,7 +85,7 @@ export function Area({ title, label = "Other", legend = true, note, id, columns,
         data-align={grid?.align === "bottom" ? "bottom" : undefined}
         style={grid ? grid.style : columns ? { "--fd-cols-max": columns } as Vars : undefined}
       >
-        <AreaLegend.Provider value={legend && title ? title : null}>{children}</AreaLegend.Provider>
+        <AreaLegend.Provider value={area ?? (legend && title ? title : null)}>{children}</AreaLegend.Provider>
       </div>
     </section>
   );

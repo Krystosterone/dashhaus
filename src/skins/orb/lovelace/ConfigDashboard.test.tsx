@@ -205,3 +205,27 @@ describe("ConfigDashboard sensors listed on their own", () => {
     expect(cardOf("Office").classList.contains("nm")).toBe(true);
   });
 });
+
+describe("ConfigDashboard area", () => {
+  const areasOf = (yaml: Record<string, unknown>) => {
+    draw(yaml);
+    return waitFor(() => {
+      const cards = [...document.querySelectorAll(".hd")];
+      expect(cards.length).toBeGreaterThan(0);
+      return cards.map((card) => card.textContent!.includes("Nursery"));
+    });
+  };
+  const desk = { entity: "light.a", area: "Nursery" };
+
+  it("leaves the page's room off its cards, whatever its rows are titled", async () => {
+    expect(await areasOf({ rows: [{ title: "Bedtime", cards: [desk] }], nav: false })).toEqual([true]);
+    document.body.replaceChildren();
+    expect(await areasOf({ area: "Nursery", rows: [{ title: "Bedtime", cards: [desk] }, { cards: [desk] }], nav: false })).toEqual([false, false]);
+    document.body.replaceChildren();
+    expect(await areasOf({ area: "nursery", cards: [desk], nav: false })).toEqual([false]);
+  });
+
+  it("follows a row's own area before the page's, and keeps another room's name", async () => {
+    expect(await areasOf({ area: "Office", rows: [{ area: "Nursery", cards: [desk] }, { cards: [desk] }], nav: false })).toEqual([false, true]);
+  });
+});

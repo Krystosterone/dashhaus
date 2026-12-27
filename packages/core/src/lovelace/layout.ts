@@ -426,10 +426,11 @@ const sameArea = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
  * The area each column of a row names, where it names one (spec/deploy.md → The wall layout → A column names its
  * area): an untitled row whose every card is anchored to a column at width 1, each column's area where all its cards
  * share one (`areaOf`: the card's own, or Home Assistant's), and `undefined` at a column of several or none. None for
- * any other row, or one with no column of one area. Every skin's renderer heads its columns from it.
+ * any other row, or one with no column of one area. A column in the row's own `area` needs no heading, since the page
+ * has already said it. Every skin's renderer heads its columns from it.
  */
 export function columnAreas<I>(
-  row: { title?: string; columns?: number; cards: readonly { item: I; column?: number; width?: number | "full" }[] },
+  row: { title?: string; area?: string; columns?: number; cards: readonly { item: I; column?: number; width?: number | "full" }[] },
   areaOf: (item: I) => string | undefined,
 ): (string | undefined)[] | undefined {
   if (row.title || !row.cards.length || row.cards.some((entry) => !entry.column || entry.width !== 1)) return undefined;
@@ -437,7 +438,7 @@ export function columnAreas<I>(
   const areas = Array.from({ length: columns }, (_, c) => {
     const named = row.cards.filter((entry) => entry.column === c + 1).map((entry) => areaOf(entry.item));
     const [first] = named;
-    return first && named.every((area) => area && sameArea(area, first)) ? first : undefined;
+    return first && named.every((area) => area && sameArea(area, first)) && !(row.area && sameArea(row.area, first)) ? first : undefined;
   });
   return areas.some(Boolean) ? areas : undefined;
 }

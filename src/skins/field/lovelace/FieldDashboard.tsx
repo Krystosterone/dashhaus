@@ -231,7 +231,7 @@ function Row({ row, id, legend, label, footprint }: RowProps) {
     content = row.cards.map((entry, i) => <Place key={`${i}:${entry.item.entity}`} style={layout.cells[i]?.style} footprint={own(entry.item)}>{drawn(entry.item, i)}</Place>);
   }
   return (
-    <Area id={id} title={row.title} label={areas ? null : label} legend={legend} note={row.note} footprint={grid} grid={{ ref: layout.ref, style: layout.style, tracks: layout.tracks, stacks: stacked, align: row.align }}>
+    <Area id={id} title={row.title} area={row.area} label={areas ? null : label} legend={legend} note={row.note} footprint={grid} grid={{ ref: layout.ref, style: layout.style, tracks: layout.tracks, stacks: stacked, align: row.align }}>
       {content}
     </Area>
   );
