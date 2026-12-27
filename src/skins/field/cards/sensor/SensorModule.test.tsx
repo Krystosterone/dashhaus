@@ -14,6 +14,8 @@ describe("SensorModule", () => {
     expect(el.querySelector(".fd-meta")?.textContent).toBe("44% RHComfortable");
     expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Living room details"]);
     expect(el.querySelector(".fd-glyph")?.getAttribute("aria-hidden")).toBe("true");
+    // Comfort bands are in Celsius: 70 °F is comfortable, not warm.
+    expect(draw({ ...SENSOR_SEEDS.living, entity: { ...SENSOR_SEEDS.living.entity, temperature: 70, unit: "°F" } }).querySelector(".fd-meta")?.textContent).toBe("44% RHComfortable");
   });
 
   it("keeps a temperature's places, the leading one unlit", () => {

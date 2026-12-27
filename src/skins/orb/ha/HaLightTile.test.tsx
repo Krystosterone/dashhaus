@@ -92,7 +92,7 @@ describe("HaLightTile", () => {
 
   it("sends on and off apart from the sheet while Home Assistant only assumes its state", async () => {
     const rf: HassEntities = {
-      "light.lantern": { entity_id: "light.lantern", state: "off", attributes: { friendly_name: "Lantern", supported_color_modes: ["onoff"], assumed_state: true }, last_changed: "2026-10-19T10:00:00Z", last_updated: "2026-10-19T10:00:00Z" },
+      "light.lantern": { entity_id: "light.lantern", state: "off", attributes: { friendly_name: "Lantern", supported_color_modes: ["hs"], assumed_state: true }, last_changed: "2026-10-19T10:00:00Z", last_updated: "2026-10-19T10:00:00Z" },
     };
     const fake = renderConnected(<HaLightTile entityId="light.lantern" defaultOpen />, rf);
     const turn = await screen.findByRole("group", { name: "Turn" });
@@ -101,6 +101,11 @@ describe("HaLightTile", () => {
       await Promise.resolve();
     });
     expect(fake.callService).toHaveBeenCalledWith("light", "turn_off", { entity_id: "light.lantern" });
+    // Off, a quick level turns it on there; lit, its own colour's chip is the one selected.
+    fireEvent.click(within(screen.getByRole("group", { name: "Quick levels" })).getByRole("button", { name: /^Dim/ }));
+    await waitFor(() => expect(fake.callService).toHaveBeenCalledWith("light", "turn_on", { entity_id: "light.lantern", brightness_pct: 25 }));
+    act(() => fake.emitEntity("light.lantern", { state: "on", attributes: { color_mode: "hs", hs_color: [35, 100] } }));
+    await waitFor(() => expect(within(screen.getByRole("group", { name: "Colour" })).getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toEqual(["Amber"]));
   });
 
   it("counts five quick arrow presses while Home Assistant takes 300 ms, and says only the level it reports", async () => {

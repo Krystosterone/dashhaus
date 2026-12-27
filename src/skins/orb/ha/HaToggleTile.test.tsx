@@ -30,11 +30,12 @@ describe("HaToggleTile", () => {
 
   it("passes host metadata through to the mapped entity", async () => {
     renderConnected(
-      <HaToggleTile entityId="input_boolean.guest_mode" icon="guest" description="Lets visitors on the Wi-Fi." />,
+      <HaToggleTile entityId="input_boolean.guest_mode" icon="guest" description="Lets visitors on the Wi-Fi." onTurnOnFor={() => {}} defaultOpen />,
       raw,
     );
 
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Guest" })).toBeTruthy());
+    expect(await screen.findByText("Lets visitors on the Wi-Fi.")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Keep on" })).toBeTruthy();
   });
 
   it("sends on and off apart from the sheet while Home Assistant only assumes its state", async () => {

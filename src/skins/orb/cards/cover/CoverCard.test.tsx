@@ -162,7 +162,9 @@ describe("CoverCard", () => {
 
   it("cancels without moving, and says in the sheet that opening and closing ask first", () => {
     const onCloseCover = vi.fn();
-    render(<CoverCard entity={garage} variant="sheet" action="close" onOpenCover={() => {}} onCloseCover={onCloseCover} onStopCover={() => {}} />);
+    const { container } = render(<CoverCard entity={garage} variant="sheet" action="close" onOpenCover={() => {}} onCloseCover={onCloseCover} onStopCover={() => {}} />);
+    // One yes answers: with no bar to lie flat, both of the groove's ends do.
+    expect([...container.querySelectorAll<HTMLButtonElement>(".cv-oc-b")].map((end) => end.disabled)).toEqual([true, true]);
     fireEvent.click(button("Cancel"));
     expect(onCloseCover).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Close garage door" })).toBeNull();
@@ -202,6 +204,8 @@ describe("CoverCard", () => {
     expect(onOpenDetails).not.toHaveBeenCalled();
     expect(onOpenCover).not.toHaveBeenCalled();
     expect(onCloseCover).not.toHaveBeenCalled();
+    draw({ ...frontGate, state: "closing", position: 40, supportsStop: false });
+    expect(screen.getByRole<HTMLInputElement>("slider", { name: "Front gate position…" }).disabled).toBe(true);
   });
 
   it("rounds a raw float position, as Field does: one figure in both skins", () => {

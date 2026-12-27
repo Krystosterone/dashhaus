@@ -46,6 +46,10 @@ describe("HaSensorTile", () => {
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Living room" })).toBeTruthy());
     expect(screen.getByRole("button", { name: /21\.4 degrees, humidity 44 percent/ })).toBeTruthy();
+    // Comfort bands are in Celsius: 70 °F is comfortable, not warm.
+    act(() => fake.emit({ ...raw, "sensor.living_room_temperature": { ...raw["sensor.living_room_temperature"], state: "70", attributes: { ...raw["sensor.living_room_temperature"].attributes, unit_of_measurement: "°F" } } }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /70\.0 degrees/ })).toBeTruthy());
+    expect(document.querySelector(".hd-area")?.textContent).toContain("Comfortable");
     act(() => fake.emit({ ...raw, "sensor.living_room_temperature": { ...raw["sensor.living_room_temperature"], state: "unavailable" } }));
     await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
   });
