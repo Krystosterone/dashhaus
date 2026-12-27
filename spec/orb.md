@@ -198,7 +198,7 @@ Bundles use the same footprint matrix as standalone cards. Members are ordinary 
 
 ## Priorities
 
-This order is a proposal, for when two rules pull apart. It is not a decision yet.
+When two rules pull apart, the earlier priority wins.
 
 1. **Truth.** Show what the device last reported, and say when that is unknown. An unavailable lamp shows no brightness, not its last one.
 2. **Safety.** One stray press never unlocks a door, opens a gate or disarms an alarm.
