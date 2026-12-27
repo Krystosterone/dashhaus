@@ -4,6 +4,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { projects } from "../config/vitest.projects";
 import { SLOW, leftOut } from "../scripts/check-tests.js";
 
 const names = (changed?: string[]) => leftOut(changed).map(({ name }) => name);
@@ -14,6 +15,10 @@ describe("npm run check", () => {
     const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
     expect(scripts.check).toBe("npm run typecheck && npm run lint && node scripts/check-tests.js");
     expect(readFileSync(".github/workflows/ci.yml", "utf8")).not.toMatch(/check-tests|npm run check\b/);
+  });
+
+  it("can leave them out: a project with an `exclude` of its own ignores the command line's", () => {
+    expect(projects.filter(({ test }) => "exclude" in test).map(({ test }) => test.name)).toEqual([]);
   });
 
   it.each([
