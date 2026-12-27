@@ -33,8 +33,8 @@ These are not tradeable for seconds.
 - **No coverage split.** Do not move work into a separate, optional, or
   coverage-only command. Every check stays inside the gate that requires it.
   One exception, the operator's (2026-12-27): `npm run check` leaves a slow suite out
-  while a branch changes nothing it tests (`scripts/check-tests.js`). CI's gate runs
-  every suite, so nothing merges on the shorter run. Don't add another.
+  while a branch changes nothing it tests (`scripts/check-tests.js`). CI runs every
+  suite on every push, so a miss shows there, after a push straight to main. Don't add another.
 - **No new runner, framework, or linter.** Optimize the one you have. A different
   pool or mode of the same runner is fine.
 - **One change at a time.** Re-measure after each change. Revert anything whose
