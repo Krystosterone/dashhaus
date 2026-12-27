@@ -29,6 +29,13 @@ tests run with the rest of Dashhaus's on every change, so the sample above is kn
 `@dashhaus/core/testing` needs Vitest and Testing Library in your project; the rest of the package doesn't.
 `fakeTransport` on its own gives you the transport to put behind `createHaStore` when you render some other way.
 
+## Compare cards in Studio
+
+Run `npm run studio`. Open [Dashhaus Studio](http://127.0.0.1:6006/design/index.html) to compare Orb and Field with demo data.
+Select **Patterns** to see a rule across cards. Use **Compare skins** on a shared state to add both versions to the canvas.
+**Export review** saves the example links, measurements and two independent review tasks.
+The [Studio guide](https://github.com/Krystosterone/dashhaus/blob/main/design/README.md) explains the commands and local agent tools.
+
 ## Test a card on its own
 
 A skin's card takes its model as props, so it needs no store at all: render it with an entity object you write. The raw

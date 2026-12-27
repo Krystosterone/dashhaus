@@ -18,7 +18,8 @@
   },
   "scripts": {
     "preinstall": "node scripts/check-npm.js",
-    "design": "echo Design Observatory http://localhost:6006/design/index.html && storybook dev -p 6006 --no-open",
+    "studio": "node scripts/design/studio.js",
+    "design": "echo Dashhaus Studio http://127.0.0.1:6006/design/index.html && DASHHAUS_STUDIO=1 storybook dev --host 127.0.0.1 -p 6006 --no-open --exact-port",
     "design:score": "node scripts/design/score.js",
     "design:check": "storybook build --test --quiet && node scripts/design/check.js",
     "storybook": "storybook dev -p 6006",
@@ -65,6 +66,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@storybook/addon-docs": "10.6.6",
+    "@storybook/addon-mcp": "10.6.6",
     "@storybook/icons": "2.2.0",
     "@storybook/react": "10.6.6",
     "@storybook/react-vite": "10.6.6",

@@ -12,13 +12,13 @@ import { report } from "./report.js";
 
 const json = async path => JSON.parse(await readFile(path, "utf8"));
 const out = "dist/design-review";
-const settings = { locale:"en-US", timezoneId:"UTC", reducedMotion:"reduce" };
+export const settings = { locale:"en-US", timezoneId:"UTC", reducedMotion:"reduce" };
 const themes = ["dark","light"];
 
-async function load(page, base, story, theme) {
-  const width = story.includes("-dashboards-") ? 1600 : story.includes("-foundations-") ? 1280 : 520;
-  await page.setViewportSize({width, height:story.includes("-cards-") && !/--(details|sizes|compact|footprints|all-states|worst-case)/.test(story) ? 320 : 940});
-  await page.goto(base + storyUrl(story,theme));
+export async function load(page, base, story, theme, cardWidth, size) {
+  const width = story.includes("-dashboards-") ? 1600 : story.includes("-foundations-") ? 1280 : cardWidth ? Math.max(360, cardWidth + 36) : 520;
+  await page.setViewportSize({width, height:story.includes("-cards-") && !/--(details|sizes|compact|footprints|all-states|worst-case)/.test(story) ? size === "featured" ? 420 : 320 : 940});
+  await page.goto(base + storyUrl(story,theme,cardWidth,size));
   await page.locator("#storybook-root > *").first().waitFor({timeout:10000});
   await page.evaluate(async () => {
     await document.fonts.ready;
