@@ -27,9 +27,6 @@
 .ow-value small { margin-left: 3px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
 .ow-compact-unit { display: none; }
 
-@container hd (min-width: 260px) {
-  .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .hd-slot { padding-inline-start: var(--read-indent); }
-}
 @container hd (max-width: 259px) {
   .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) .ow-bar { column-gap: 10px; }
   .ow:not(.hd--compact, .hd--sheet, [data-focus-reading]) { --ow-fig: 23px; }
@@ -47,37 +44,19 @@
   .ow-time { display: none; }
 }
 .ow[data-stale] :is(.ow-value, .ow-value small, .hd-label, .hd-val) { color: var(--ink-3); }
-.ow-notice { position: relative; min-width: 0; }
-.ow-open {
-  position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; border-radius: 99px; cursor: pointer;
-}
-.ow-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.ow-open:active { background: color-mix(in oklab, var(--on-warn) 10%, transparent); }
+.ow-current { color: var(--ink); }
 /* The sleep state after a warning in a compact row: its phrase where it fits, its figure under 440px. */
 .ow-sl-s { display: none; }
 @container hd (max-width: 439px) {
   .hd--compact .ow-sl-l { display: none; }
   .hd--compact .ow-sl-s { display: inline; }
 }
-/* A silent bell at the trailing edge of the header. Give the warning its full line on small cards. */
-.ow .hd-title:has(.ow-status) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
-.ow .hd-area:has(.ow-status) { display: contents; }
-.ow-live:has(+ .ow-status) { grid-area: 1 / 2; font-size: 12px; }
-.ow-base-off { grid-area: 1 / 2 / 3; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ow-live--small { font-size: 12px; }
+.ow-base-off { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .ow-base-off svg { width: 16px; height: 16px; }
-.ow-status { grid-column: 1; margin-top: 2px; }
-.ow-live + .ow-status { grid-column: 1 / -1; }
-.ow:not(.hd--sheet) .ow-status { overflow: hidden; text-overflow: ellipsis; }
-.hd--compact .ow-base-off { grid-row: 1; }
 .hd--compact .ow-base-off span { display: none; }
-.hd--compact .ow-status, .ow .hd-title:has(.ow-status) .hd-sub { grid-column: 1 / -1; }
 @container hd (max-width: 289px) {
-  .ow-base-off { grid-row: 1; }
   .ow:not(.hd--sheet) .ow-base-off span { display: none; }
-  .ow-status { grid-column: 1 / -1; }
-}
-@container hd (max-width: 319px) {
-  .hd--compact .ow-status { display: none; }
 }
 
 /* Featured and Details share the same reading. The name and status stay above the headline. */

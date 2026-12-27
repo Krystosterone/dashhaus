@@ -13,9 +13,6 @@
 /* The compact row's one cue; the card and the sheet say it as the caption and its value. */
 .ca-cue { display: none; }
 
-@container hd (min-width: 260px) {
-  .ca:not(.hd--compact):not(.hd--sheet) .hd-slot { padding-inline-start: var(--read-indent); }
-}
 /* The title is words, not a figure, so here it is what gives way: it takes what when leaves, and clips first, so when
    keeps a time with its period whole on a 12-hour clock ("12:15 PM"). */
 .ca:not(.hd--compact) .ca-bar > .ca-f { flex-basis: 0; }

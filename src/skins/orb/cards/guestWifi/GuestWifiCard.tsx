@@ -100,6 +100,7 @@ export function GuestWifiCard({ entity: e, variant, footprint, showControl, onOp
       card={card}
       name={e.name}
       attrs={{ "data-state": e.state, ...colors }}
+      fullWidthReading
       glyph={<GuestWifiIcon />}
       unavailable={unav}
       lastSeen={e.lastSeen}

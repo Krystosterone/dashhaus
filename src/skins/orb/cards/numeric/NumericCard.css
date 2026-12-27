@@ -11,9 +11,6 @@
 }
 .nm-t { font-family: var(--font-figure); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: max(18px, var(--type-figure-sub)); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 
-@container hd (min-width: 260px) {
-  .nm:not(.hd--compact):not(.hd--sheet) .hd-slot { padding-inline-start: var(--read-indent); }
-}
 @container hd (max-width: 259px) {
   .nm:not(.hd--compact):not(.hd--sheet) .nm-f .nm-v { font-size: 30px; }
   .nm:not(.hd--compact):not(.hd--sheet) .nm-f small { font-size: 13px; }

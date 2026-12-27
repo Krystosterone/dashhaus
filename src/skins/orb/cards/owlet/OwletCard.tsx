@@ -104,7 +104,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   // The off indicator stays separate from the status, so a warning cannot displace it.
   const baseOff = e.baseOn === false;
   const standard = !compact && !featured && !sheet;
-  const lead = problem ? <AlertStatus label={problemLabel!}>{ALERT_WORD[problem]}</AlertStatus>
+  const lead = problem ? <AlertStatus label={problemLabel!} level={vital ? owletSeverity([problem]) : undefined}>{ALERT_WORD[problem]}</AlertStatus>
     : stale ? <AlertStatus label={problemLabel!}>{staleWords}</AlertStatus>
     : null;
   // Urgent compact warnings already occupy the value slot. Keep the base and sleep state beside them.
@@ -175,33 +175,37 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
       name={e.name}
       attrs={{ "data-state": offline ? "unavailable" : sleep ?? "unknown", "data-focus-reading": focus ? "" : undefined, "data-stale": stale ? "true" : undefined, ...colors }}
       level={level}
+      fullWidthReading={focus}
       glyph={<OwletIcon off={offline} />}
       unavailable={offline}
       lastSeen={e.lastSeen}
       // Home Assistant reports a charging sock unavailable. Keep its reason visible.
       unavailableWord={e.charging ? CHARGING : undefined}
       onOpen={onOpenDetails}
-      status={baseOff || (standard && live) ? <>
-        {baseOff ? <span className="ow-base-off" role="img" aria-label="Base station off" title="Base station off">
+      accessory={baseOff ? {
+        content: <span className="ow-base-off" role="img" aria-label="Base station off" title="Base station off">
           <SilentBellIcon /><span>{sheet ? "Base station off" : "Base off"}</span>
-        </span> : <span className="ow-live">Live</span>}
-        <span className="ow-status">{status}</span>
-      </> : live ? <span className="ow-live">Live</span> : sheet && offline && !problem ? null : status}
+        </span>,
+      } : standard && live ? { align: "name", content: <span className="ow-live ow-live--small">Live</span> } : undefined}
+      status={live && !standard ? <span className="ow-live">Live</span> : sheet && offline && !problem ? null : status}
       value={sub}
       alert={subLabel}
       // An urgent problem, or readings that stopped, takes a compact row's readout in its own words.
       warning={problem && URGENT_PROBLEMS.has(problem) ? ALERT_WORD[problem] : staleWords}
-      bareValue={offline ? offlineWord : readings || "Waiting…"}
+      bareValue={offline ? offlineWord : !sleep && readings && !stale ? <span className="ow-current">{readings}</span> : readings || "Waiting…"}
       onClose={onClose}
       urgent={vital && focus ? (
         <div className="ow-alarm" role="alert" aria-label={vitals.map((a) => ALERT_SAID[a]).join(", ")}>
           <Readout label={alarmReading} onOpen={sheet ? undefined : onOpenDetails}>{bar}</Readout>
         </div>
       ) : vital ? (
-        <div className="ow-notice">
-          <AlarmPill spoken={`${e.name}. ${vitalSaid}`} alert={ALERT_WORD[vital]} more={vitals.length > 1 ? vitals.slice(1).map((a) => ALERT_WORD[a]).join(" · ") : undefined} value={secondFigure && !compact ? <>{vitalFigure}<span className="ow-second"> · {secondFigure}</span></> : vitalFigure} />
-          {onOpenDetails && <button type="button" className="ow-open" aria-label={alarmReading + ". Open details"} onClick={onOpenDetails} />}
-        </div>
+        <AlarmPill
+          detailsLabel={alarmReading}
+          spoken={`${e.name}. ${vitalSaid}`}
+          alert={ALERT_WORD[vital]}
+          more={vitals.length > 1 ? vitals.slice(1).map((a) => ALERT_WORD[a]).join(" · ") : undefined}
+          value={secondFigure && !compact ? <>{vitalFigure}<span className="ow-second"> · {secondFigure}</span></> : vitalFigure}
+        />
       ) : undefined}
       control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
         : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}

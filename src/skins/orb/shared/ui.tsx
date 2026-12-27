@@ -123,7 +123,7 @@ export function Orb({ label, pressed, unavailable, intensity = 1, small, onToggl
 /* ---------- Card title. With onOpen, the name is the details button: tap the name for the sheet. ----------
    The button's hit area is stretched by CSS (.hd-open::after) over the header, or the whole compact row.
    `id` labels the card and the heading, so it sits on the name alone; the hint ("details") only joins the button's name. */
-export function CardTitle({ id, name, onOpen, openHint = "details", children }: { id: string; name: string; onOpen?: () => void; openHint?: string; children?: ReactNode }) {
+export function CardTitle({ id, name, onOpen, openHint = "details", accessory, children }: { id: string; name: string; onOpen?: () => void; openHint?: string; accessory?: CardFrameProps["accessory"]; children?: ReactNode }) {
   const Heading = useContext(CardHeadingLevelContext) === 3 ? "h3" : "h2";
   return (
     <div className="hd-title">
@@ -139,6 +139,7 @@ export function CardTitle({ id, name, onOpen, openHint = "details", children }: 
           : <span id={id} title={name}>{name}</span>}
       </Heading>
       {children}
+      {accessory && <span className="hd-accessory" data-align={accessory.align}>{accessory.content}</span>}
     </div>
   );
 }
@@ -215,15 +216,24 @@ export function timed(line: ReactNode): ReactNode {
  * left in bold, any others after it while there is room (`more`), and its figure or since when on the right
  * (`value`), then the one thing to do about it where there is one (`action`, a security alarm's Disarm; a compact row
  * keeps the alert and the action). Pass it to `CardFrame`'s `urgent`, which shows it over the card's control or value
- * in every footprint. Announced once, as an alert.
+ * in every footprint. Announced once, as an alert. A reading supplies the label for Details. The frame
+ * supplies the press only when the row does not already open Details and the pill has no action.
  */
-export function AlarmPill({ alert, more, value, action, spoken }: { alert: ReactNode; spoken?: string; more?: ReactNode; value?: ReactNode; action?: ReactNode }) {
-  return (
+export function AlarmPill({ alert, more, value, action, spoken, detailsLabel }: { alert: ReactNode; detailsLabel?: string; spoken?: string; more?: ReactNode; value?: ReactNode; action?: ReactNode }) {
+  const { openReading } = useContext(FrameContext);
+  const pill = (
     <div className="hd-alarm" role="alert" data-action={action ? "" : undefined}>
       {spoken && <span className="hd-sr">{spoken}</span>}
       <span className="hd-alarm-l" aria-hidden={spoken ? true : undefined}><b>{alert}</b>{more && <span className="hd-alarm-c"> · {more}</span>}</span>
       {value && <span className="hd-alarm-v" aria-hidden={spoken ? true : undefined}> {value}</span>}
       {action && <>{" "}{action}</>}
+    </div>
+  );
+  if (!openReading || !detailsLabel || action) return pill;
+  return (
+    <div className="hd-notice">
+      {pill}
+      <button type="button" className="hd-notice-open" aria-label={detailsLabel + ". Open details"} onClick={openReading} />
     </div>
   );
 }
@@ -864,7 +874,7 @@ export function detailsTile<P extends CardProps>(Card: ComponentType<P>, Details
    its control and its blocks; the frame draws where they go. */
 
 /** What the frame tells the blocks in it: whether they are in the sheet, and whether the entity is unavailable. */
-const FrameContext = createContext<{ sheet: boolean; unavailable: boolean; lastSeen?: string; level?: Severity }>({ sheet: false, unavailable: false });
+const FrameContext = createContext<{ sheet: boolean; unavailable: boolean; lastSeen?: string; level?: Severity; openReading?: () => void }>({ sheet: false, unavailable: false });
 
 /** The large readout in the head: a figure, or the control's own word repeated where the control isn't shown. */
 export interface CardReadout {
@@ -908,6 +918,10 @@ export interface CardFrameProps {
   onOpen?: () => void;
   /** What the name's button adds to it for screen readers. Default "details". */
   openHint?: string;
+  /** A non-interactive indicator beside the title block. Align to the name alone on larger cards when needed. */
+  accessory?: { content: ReactNode; align?: "name" };
+  /** A reading whose contents need the full card width instead of starting under the name. */
+  fullWidthReading?: boolean;
   /** The status line under the name. */
   status: ReactNode;
   statusTitle?: string;
@@ -975,29 +989,29 @@ function useSlotChange(kind: string | undefined) {
   return slotRef;
 }
 
-export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = false, lastSeen, unavailableWord, onOpen, openHint, status, statusTitle, value, alert, warning = value, bareValue = value, readout, onClose, closeLabel, closeFocus = true, control, urgent, slot = true, slotKind, facts, children }: CardFrameProps) {
+export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = false, lastSeen, unavailableWord, onOpen, openHint, accessory, fullWidthReading, status, statusTitle, value, alert, warning = value, bareValue = value, readout, onClose, closeLabel, closeFocus = true, control, urgent, slot = true, slotKind, facts, children }: CardFrameProps) {
   const { article, nameId, sheet, compact, bare } = card;
   const slotRef = useSlotChange(slotKind);
   const open = sheet ? undefined : onOpen;
   // An urgent value replaces the compact reading. Keep the full spoken warning on its single visible copy.
   const reading = attrs["data-role"] === "reading";
-  const warnCue = compact && !sheet && level === "urgent" && !!alert && !unavailable && (bare || reading)
-    ? <AlertStatus label={alert} level={level}>{warning}</AlertStatus>
+  const warnCue = compact && !sheet && level === "urgent" && alert && !unavailable && (bare || reading)
+    ? <Readout label={alert} onOpen={bare ? undefined : open}>
+        <span className="hd-bar hd-val"><AlertStatus label={alert}>{warning}</AlertStatus></span>
+      </Readout>
     : null;
-  const shown = urgent
-    ?? (warnCue && bare ? <p className="hd-val">{warnCue}</p>
-      : warnCue ? <Readout label={alert!} onOpen={open}>{warnCue}</Readout>
-      : bare ? <p className="hd-val">{bareValue}</p>
+  const shown = urgent ?? warnCue
+    ?? (bare ? <p className="hd-val">{bareValue}</p>
       : unavailable ? <UnavailableSlot lastSeen={sheet && facts?.start ? undefined : lastSeen} word={unavailableWord} />
       : control);
   return (
-    <FrameContext.Provider value={{ sheet, unavailable, lastSeen, level }}>
+    <FrameContext.Provider value={{ sheet, unavailable, lastSeen, level, openReading: reading && !bare ? open : undefined }}>
       <article {...article} {...attrs} data-level={level}>
         <header className="hd-head">
           {orb
             ? <Orb {...orb} unavailable={unavailable} onLongPress={open} />
             : <span className="hd-orb hd-orb--static" aria-hidden="true" aria-disabled={unavailable || undefined}><span className="hd-orb-i">{glyph}</span></span>}
-          <CardTitle id={nameId} name={name} onOpen={open} openHint={openHint}>
+          <CardTitle id={nameId} name={name} onOpen={open} openHint={openHint} accessory={accessory}>
             <p className="hd-area" data-replaced={warnCue ? "" : undefined} title={statusTitle}>{timed(status)}</p>
             {compact && <p className="hd-sub">{alert ? <AlertStatus label={alert}>{value}</AlertStatus> : timed(value)}</p>}
           </CardTitle>
@@ -1011,7 +1025,7 @@ export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = 
         </header>
 
         {slot && (
-          <div className="hd-slot" ref={slotRef}>{shown}</div>
+          <div className="hd-slot" data-indent={reading && !fullWidthReading ? "" : undefined} ref={slotRef}>{shown}</div>
         )}
 
         {children}

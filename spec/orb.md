@@ -81,6 +81,9 @@ Applied from Emil Kowalski's design-engineering skills (emil-design-eng, review-
   - Each card's rows sit under its name, and each column is captioned with its width and footprint (`170 px · standard`), in Storybook's own chrome rather than in a card, the same on Field's page.
   - Every card is on it, its `<NAME>_WORST_CASE` from `@dashhaus/core/seeds/<name>`: `verify/storybook.test.ts` fails while one is missing, and `new-card` adds a new card's row. **Field / Foundations / Worst case** draws the same seeds on Field's modules.
 - **Compact cards without a control.** Every card accepts `showControl={false}` when `footprint="compact"` (default true). The card then has no pill, bar, stepper or switch: the value replaces it, and tapping the row opens the detail sheet. An actionable orb keeps its tap (switch) and hold (details). This works in bundles because bundles use the same tile contract. **Foundations / Compact rows** shows every card both ways.
+  - An urgent warning uses the same compact readout in both modes. From 320 px, its 14 px words and solid marker end at the reading inset. The reading button keeps a 44 px target. When the whole row opens Details, it has no second button for the reading.
+  - A reading alarm opens Details like any other reading. When a whole row opens Details it has one keyboard stop. A security alarm keeps its own action.
+  - The frame centres a compact title accessory beside both lines, including when the value moves under the name. A card supplies its contents and accessible label.
   - The value is short where the status line already says the rest: the thermostat shows its mode and setpoint ("Heat · 21.5°"), a mode "On", the home row its temperature.
   - Under 320 px a compact card already gives up its inline control for the value under the name; only the row tap differs when `showControl={false}`.
 

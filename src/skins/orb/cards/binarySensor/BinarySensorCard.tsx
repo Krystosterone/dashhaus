@@ -50,7 +50,7 @@ export function BinarySensorCard({ entity: e, history, variant, footprint, showC
   // The area, or since when without one. The sheet's small print says when it last changed, so its status line doesn't.
   const plain = area ?? sinceText;
   // An alarm fills the slot, so the status line keeps its plain words and no second marker.
-  const status = unav ? "Unavailable"
+  const status = unav ? (card.compact ? area : "Unavailable")
     : alertLabel && !alarm ? <AlertStatus label={alertLabel}>{warning}</AlertStatus>
     // The pill says since when; its line here shows only where a narrow pill drops it.
     : alarm && !area && sinceText ? <span className="bs-al-s">{timed(sinceText)}</span>
@@ -90,7 +90,7 @@ export function BinarySensorCard({ entity: e, history, variant, footprint, showC
       onClose={onClose}
       // The sheet's header already says the state; it keeps the slot only for an alarm, or the dashed unavailable.
       slot={!sheet || unav || alarm}
-      urgent={alarm ? <AlarmPill alert={alertWord(e)} value={since && <><span className="bs-al-k">Since </span>{since}</>} /> : undefined}
+      urgent={alarm ? <AlarmPill detailsLabel={`${e.name}: ${spoken}`} alert={alertWord(e)} value={since && <><span className="bs-al-k">Since </span>{since}</>} /> : undefined}
       control={sheet || !onOpenDetails ? <Readout label={spoken}>{bar}</Readout>
         : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
       // When first, what the device is after it; `Facts`' `warn` marks the start, so a low battery marks its own end.

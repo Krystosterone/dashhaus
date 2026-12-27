@@ -187,7 +187,8 @@ export const seams = {
     renderer: `${referenceSkins.orb.dir}/lovelace/ConfigDashboard.tsx`,
     auto: `${referenceSkins.orb.dir}/lovelace/auto.ts`,
     rulebook: "verify/orb-conformance.test.ts",
-    /** Foundations → Worst case: every card's worst-case seeds side by side (verify/storybook.test.ts). */
+    /** Every card appears beside its peers in both Foundations stories. */
+    compactRows: `${referenceSkins.orb.dir}/stories/CompactRows.stories.tsx`,
     worstCase: `${referenceSkins.orb.dir}/stories/WorstCase.stories.tsx`,
   },
   field: {
@@ -231,6 +232,8 @@ export const markers = {
   fieldKinds: "// new-card: field kinds",
   moduleImports: "// new-card: module imports",
   liveModules: "// new-card: live modules",
+  compactImports: "// new-card: compact imports",
+  compactRows: "// new-card: compact rows",
   worstCaseImports: "// new-card: worst case imports",
   worstCaseModules: "// new-card: worst case modules",
   worstCases: "// new-card: worst cases",

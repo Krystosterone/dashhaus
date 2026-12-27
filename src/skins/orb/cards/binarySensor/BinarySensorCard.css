@@ -8,7 +8,6 @@
 .bs[data-state="off"] .bs-f { color: var(--ink-2); }
 
 @container hd (min-width: 260px) {
-  .bs:not(.hd--compact):not(.hd--sheet) .hd-slot { padding-inline-start: var(--read-indent); }
   /* Since when is said once: the status line has it, or the alarm pill does. Narrower, either may clip, so both stay. */
   .bs .bs-since[data-said] { display: none; }
   /* Hidden, not removed: the line keeps its height. A compact row's pill may drop its time, so its line stays. */

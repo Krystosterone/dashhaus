@@ -89,6 +89,15 @@
 /* An actionable orb stays above the stretched details target; a static (read-only) orb sits under it. */
 .hd-head > .hd-orb:not(.hd-orb--static) { position: relative; z-index: 1; }
 .hd-title { grid-area: title; min-width: 0; }
+/* An accessory shares the height of both lines, including when the narrow value replaces the status. */
+.hd-title:has(> .hd-accessory) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+.hd-accessory { grid-area: 1 / 2 / 3; display: flex; align-items: center; color: var(--ink-2); font-size: var(--type-status); font-weight: 500; }
+.hd:not(.hd--compact) .hd-accessory[data-align="name"] { grid-row: 1; }
+.hd:not(.hd--compact) .hd-title:has(.hd-accessory[data-align="name"]) .hd-area { grid-column: 1 / -1; }
+@container hd (max-width: 289px) {
+  .hd:not(.hd--compact) .hd-accessory { grid-row: 1; }
+  .hd:not(.hd--compact) .hd-title:has(.hd-accessory) .hd-area { grid-column: 1 / -1; }
+}
 /* Only the sheet's close button sits in the head's last column. */
 .hd-head > .hd-circ { grid-area: open; }
 .hd-num { grid-area: num; display: none; font-size: clamp(32px, 7cqi, 44px); font-family: var(--font-figure); font-weight: var(--type-readout-weight); letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -196,6 +205,9 @@
 
 /* Control slot: one fixed height for every state. The pill is a toggle button: raised when off, tinted when on. */
 .hd-slot { display: grid; min-width: 0; }
+@container hd (min-width: 260px) {
+  .hd:not(.hd--compact, .hd--sheet) .hd-slot[data-indent] { padding-inline-start: var(--read-indent); }
+}
 /* Inset buttons keep the full height of their groove as a touch target. Only buttons that
    stay inset on compact rows need the extra hit area at every size. */
 .hd:not(.hd--compact) .hd-inset-hit::after, .hd-inset-hit--always::after { content: ""; position: absolute; inset: calc(-1 * var(--inset)) 0; }
@@ -281,6 +293,14 @@
 .hd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* An alarm that has gone off (AlarmPill): the one place warn fills, in the slot, as a triggered security alarm's pill.
    The fill deepens under the text, so its words never drop under 4.5:1. */
+.hd-notice { position: relative; min-width: 0; }
+.hd-notice-open {
+  position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; border-radius: 99px; cursor: pointer;
+}
+.hd-notice-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hd-notice-open:active { background: color-mix(in oklab, var(--on-warn) 10%, transparent); }
+/* The title's stretched target also covers a static reading alarm in a whole-row link. */
+.hd--compact[data-control="off"][data-role="reading"] .hd-alarm:not([data-action]) { pointer-events: none; }
 .hd-alarm {
   position: relative; isolation: isolate;
   display: flex; align-items: center; gap: 12px; min-width: 0; height: var(--slot-h); padding: 0 16px; border-radius: 99px;
@@ -324,7 +344,7 @@
 .hd-read { display: grid; min-width: 0; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; text-align: left; }
 button.hd-read { cursor: pointer; }
 button.hd-read:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.hd-read-i { transition: scale var(--press) var(--ease-out); }
+.hd-read-i { min-width: 0; transition: scale var(--press) var(--ease-out); }
 button.hd-read:active .hd-read-i { scale: 0.98; }
 /* Metrics: figures in columns, each under its caption; units stay subordinate. A narrow card shortens a
    caption ("Humidity" → "RH") rather than clip it. Compact rows keep the figures inline, right-aligned. */
@@ -638,9 +658,12 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right;
   font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
 }
+/* A short word gives unused room back to the name. Keep the same room in both interaction modes. */
+.hd--compact button.hd-read { min-width: 44px; }
+.hd--compact .hd-slot:has(.hd-warning, .hd-metric-w),
 .hd--compact[data-control="off"] .hd-slot { width: auto; max-width: 48cqi; justify-items: end; }
 /* A readout has no container, so it keeps the inset a pill gives its label instead of meeting the row's curve. */
-.hd--compact .hd-val { padding-inline-end: var(--pad-in); }
+.hd--compact .hd-val:not(.hd-bar) { padding-inline-end: var(--pad-in); }
 .hd--compact[data-control="off"]:is([data-state="off"], [data-state="unknown"], [data-state="unavailable"]) .hd-val { color: var(--ink-3); }
 .hd--compact[data-control="off"] .hd-title { position: static; }
 .hd--compact[data-control="off"] .hd-open::after { inset: 0; border-radius: 999px; }

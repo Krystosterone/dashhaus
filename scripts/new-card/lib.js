@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { root, packageFile, packageSpecifier, seams, skinDir, skinTemplates } from "../packages.js";
+import { markers, root, packageFile, packageSpecifier, seams, skinDir, skinTemplates } from "../packages.js";
 
 export { root, packageFile, packageSpecifier, seams, skinDir };
 export const templates = fileURLToPath(new URL("./templates/", import.meta.url));
@@ -123,6 +123,16 @@ export const after = (marker, text) => (s) => {
   const start = s.lastIndexOf("\n", i) + 1;
   return s.slice(0, start) + line + s.slice(start);
 };
+
+/** Register the same available seed in both Orb comparisons, for new and existing domains. */
+export function registerOrbStories(edit, fill, seed, seeds) {
+  edit(seams.orb.worstCase, after(markers.worstCaseImports, fill(`import { Demo__Name__Tile } from "../cards/__name__/demo/Demo__Name__Tile";
+import { __CONST___SEEDS, __CONST___WORST_CASE } from "${seeds}";
+`)));
+  edit(seams.orb.worstCase, after(markers.worstCases, fill(`  card("__Name__", __CONST___WORST_CASE, [__CONST___SEEDS.${seed}], (seed, footprint) => <Demo__Name__Tile seed={seed} footprint={footprint} />),`)));
+  edit(seams.orb.compactRows, after(markers.compactImports, fill(`import { Demo__Name__Tile as __Name__ } from "../cards/__name__/demo/Demo__Name__Tile";`)));
+  edit(seams.orb.compactRows, after(markers.compactRows, fill(`    <__Name__ key="__name__" seed="${seed}" footprint="compact" showControl={showControl} />,`)));
+}
 
 /** Insert a line after the line holding the last match of a global pattern. */
 export const afterLast = (pattern, text) => (s) => {

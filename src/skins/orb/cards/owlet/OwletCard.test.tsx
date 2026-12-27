@@ -85,7 +85,7 @@ describe("OwletCard", () => {
     expect(container.querySelector("article")?.getAttribute("data-level")).toBe("alarm");
     expect(container.querySelector("article")?.getAttribute("data-glow")).toBeNull();
     // The device problem still leads the status line, and the sleep state the alarm displaced follows it.
-    expect(screen.getByRole("img", { name: "Warning: Nova: Battery low" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Warning: Nova: Battery low" }).getAttribute("data-level")).toBe("advisory");
     expect(container.querySelector(".hd-area")?.textContent).toBe("Battery low · Deep sleepDeep");
   });
 
@@ -95,6 +95,14 @@ describe("OwletCard", () => {
     fireEvent.click(screen.getByRole("button", { name: /Low oxygen, 84 percent.*Open details/ }));
     expect(open).toHaveBeenCalledOnce();
     expect(screen.getByRole("alert")).toBeTruthy();
+  });
+
+  it("keeps one Details button and the spoken alarm when the whole row opens Details", () => {
+    const open = vi.fn();
+    render(<OwletCard footprint="compact" showControl={false} entity={{ ...sock, alerts: ["low_oxygen"] }} onOpenDetails={open} />);
+    screen.getByRole("button").click();
+    expect(open).toHaveBeenCalledOnce();
+    expect(screen.getByRole("alert").textContent).toContain("Nova. Low oxygen");
   });
 
   it("keeps both readings under the alarm on a featured card", () => {
@@ -179,8 +187,8 @@ describe("OwletCard", () => {
     expect(status({ ...sock, live: false, lastUpdated: "11:49" })).toBe("Deep sleep");
     expect(status({ ...sock, alerts: ["low_battery"] })).toBe("Battery low · Deep sleepDeep");
     const off = render(<OwletCard entity={{ ...sock, baseOn: false }} footprint="compact" />).container;
-    expect(off.querySelector(".ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
-    expect(off.querySelector(".ow-status")?.textContent).toBe("Deep sleep");
+    expect(off.querySelector(".hd-accessory .ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
+    expect(off.querySelector(".hd-area")?.textContent).toBe("Deep sleep");
     // The time belongs to the compact warning, including on a 12-hour clock.
     for (const [lastUpdated, time] of [["11:49\u00a0AM", "11:49\u00a0AM"], ["Fri 6:30\u00a0PM", "6:30\u00a0PM"]]) {
       const { container } = render(<OwletCard entity={{ ...sock, live: false, lastUpdated }} footprint="compact" />);
@@ -199,7 +207,7 @@ describe("OwletCard", () => {
     const onBaseToggle = () => { toggled++; };
     const { container, rerender } = render(<OwletCard entity={{ ...sock, baseOn: false }} onBaseToggle={onBaseToggle} />);
     expect(screen.getByRole("img", { name: "Base station off" })).toBeTruthy();
-    expect(container.querySelector(".ow-status")?.textContent).toBe("Deep sleep");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Deep sleep");
     expect(screen.queryByRole("button", { name: /Base station/ })).toBeNull();
     rerender(<OwletCard entity={{ ...sock, baseOn: false }} onBaseToggle={onBaseToggle} variant="sheet" />);
     screen.getByRole("button", { name: "Base station: Off · Turn on" }).click();
@@ -228,13 +236,13 @@ describe("OwletCard", () => {
   it.each(["compact", "standard", "featured"] as const)("keeps the base state with a warning on %s cards", (footprint) => {
     const { container } = render(<OwletCard footprint={footprint} entity={{ ...sock, baseOn: false, alerts: ["low_battery", "low_oxygen"] }} />);
     expect(container.querySelector(".ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
-    expect(container.querySelector(".ow-status")?.textContent).toContain("Battery low");
+    expect(container.querySelector(".hd-area")?.textContent).toContain("Battery low");
   });
 
   it("gives the base its own space when the alarm moves sleep to the status line", () => {
     const { container } = render(<OwletCard entity={{ ...sock, baseOn: false, alerts: ["low_oxygen"] }} />);
     expect(container.querySelector(".ow-base-off")?.getAttribute("aria-label")).toBe("Base station off");
-    expect(container.querySelector(".ow-status")?.textContent).toBe("Deep sleep");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Deep sleep");
   });
 
   it("keeps the reading time above history and says each measurement only once", () => {

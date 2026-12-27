@@ -10,6 +10,46 @@
  */
 export const mutations = [
   {
+    id: "orb-high-accessory",
+    story: "orb-cards-owlet--compact",
+    rule: "orb-accessory-centring",
+    inject(root) {
+      const item = root.querySelector(".hd--compact .hd-accessory > *");
+      item?.style.setProperty("translate", "0 -9px");
+      return !!item;
+    },
+  },
+  {
+    id: "orb-small-warning-target",
+    story: "orb-cards-owlet--compact",
+    rule: "orb-readout-target",
+    inject(root) {
+      const item = root.querySelector(".hd--compact button.hd-read .hd-bar:has(.hd-warning)");
+      item?.style.setProperty("height", "22px");
+      return !!item;
+    },
+  },
+  {
+    id: "orb-warning-type",
+    story: "orb-cards-owlet--compact",
+    rule: "orb-compact-warning",
+    inject(root) {
+      const item = root.querySelector(".hd--compact .hd-slot .hd-warning .hd-warn");
+      item?.style.setProperty("font-size", "15px");
+      return !!item;
+    },
+  },
+  {
+    id: "orb-warning-inset",
+    story: "orb-cards-owlet--compact",
+    rule: "orb-compact-warning",
+    inject(root) {
+      const item = root.querySelector(".hd--compact .hd-slot .hd-warning");
+      item?.style.setProperty("translate", "-10px 0");
+      return !!item;
+    },
+  },
+  {
     id: "orb-camera-descenders-cut",
     story: "orb-cards-camera--recording",
     rule: "orb-caption-clipping",

@@ -71,10 +71,13 @@ so a skin can put the name first. An open door is a state, not a warning, howeve
 
 ## In a skin
 
-Orb's `HaBinarySensorTile` and Field's `HaBinarySensorModule` are `useHaBinarySensor` above each skin's card. Each
-draws the picture its device class names and says the state in its words. Smoke sounds the card's alarm (Orb fills
-its slot, Field inverts its screen), and a leak or a garage door left open is marked as a warning, never a glow. They
-take the hook's options as props, plus their own:
+Orb's `HaBinarySensorTile` and Field's `HaBinarySensorModule` use `useHaBinarySensor`. Both show the state and icon for the device class.
+
+For smoke, gas or carbon monoxide, Orb shows a filled alarm and Field inverts its screen.
+In Orb, tap the alarm or the sensor name to open **Details**.
+A leak or a garage door left open shows a warning.
+
+Both cards accept the hook's options and their own props.
 
 <Example file="entities/binarySensor/Skins.tsx" />
 

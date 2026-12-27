@@ -14,7 +14,7 @@
  * saying so. Nothing is written unless every file and every registration can be made.
  */
 import { markers, packageFile, packageSpecifier } from "../packages.js";
-import { after, before, card, changes, exists, fail, filler, keypadWord, names, read, seams, skinDir, smallPrint, seedWords } from "./lib.js";
+import { after, before, card, changes, exists, fail, filler, keypadWord, names, read, registerOrbStories, seams, skinDir, smallPrint, seedWords } from "./lib.js";
 import { describeDomain } from "../domains.js";
 
 const SKIN = skinDir("orb");
@@ -338,11 +338,7 @@ export type { Ha__Name__TileProps } from "./ha/Ha__Name__Tile";
   const agents = read(seams.agents);
   if (!agents.includes(`\`${code}-\` `)) edit(seams.agents, before(markers.orbCodes, `, \`${code}-\` ${words}`));
 
-  // Foundations → Worst case: its worst-case seeds beside every other card's (verify/storybook.test.ts).
-  edit(seams.orb.worstCase, after(markers.worstCaseImports, fill(`import { Demo__Name__Tile } from "../cards/__name__/demo/Demo__Name__Tile";
-import { __CONST___SEEDS, __CONST___WORST_CASE } from "__seeds__";
-`)));
-  edit(seams.orb.worstCase, after(markers.worstCases, fill(`  card("__Name__", __CONST___WORST_CASE, [__CONST___SEEDS.__firstSeed__], (seed, footprint) => <Demo__Name__Tile seed={seed} footprint={footprint} />),`)));
+  registerOrbStories(edit, fill, firstSeed, "__seeds__");
 
   // Its Lovelace card: its domains pick it, or `card:` where another card already draws one.
   const lovelace = seams.orb.config;

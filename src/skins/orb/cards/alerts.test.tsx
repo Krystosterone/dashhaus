@@ -197,6 +197,8 @@ describe("Orb draws urgent apart from advisory by shape, not by ink", () => {
             const valueRow = footprint === "compact" && !sheet && (showControl === false || article.dataset.role === "reading");
             const takes = expected === "urgent" && valueRow && article.dataset.state !== "unavailable";
             if (takes && cue?.getAttribute("data-level") !== "urgent") wrong.push(`${where}: an urgent warning doesn't take the row's cue`);
+            if (takes && !cue?.closest(".hd-read .hd-bar.hd-val")) wrong.push(`${where}: use the shared compact readout for the warning`);
+            if (takes && showControl === false && cue?.closest("button")) wrong.push(`${where}: only the row should open Details`);
             if (takes && !cue?.getAttribute("aria-label")) wrong.push(`${where}: the warning needs a spoken label`);
             if (!takes && cue) wrong.push(`${where}: the slot draws a marker`);
           }

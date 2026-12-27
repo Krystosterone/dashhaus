@@ -11,9 +11,6 @@
 .sw-h .sw-value { font-size: max(18px, var(--type-figure-sub)); font-weight: 600; }
 .sw-h .sw-value small { margin-left: 1px; font-size: 0.78em; font-weight: 600; }
 
-@container hd (min-width: 260px) {
-  .sw:not(.hd--compact):not(.hd--sheet) .hd-slot { padding-inline-start: var(--read-indent); }
-}
 @container hd (max-width: 259px) {
   .sw:not(.hd--compact):not(.hd--sheet) .sw-trend { display: none; }
   .sw:not(.hd--compact):not(.hd--sheet) .sw-t .sw-value { font-size: 32px; }

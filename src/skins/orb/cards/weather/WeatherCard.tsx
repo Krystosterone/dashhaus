@@ -159,6 +159,7 @@ export function WeatherCard({ entity: e, history, hourly, daily, variant, footpr
       name={e.name}
       attrs={{ "data-state": unav ? "unavailable" : "ok", "data-sky": cond ? SKY[cond] : undefined, "data-night": night ? "" : undefined, ...colors }}
       level={level}
+      fullWidthReading
       glyph={<ConditionIcon condition={cond ?? "unavailable"} night={night} />}
       unavailable={unav}
       lastSeen={e.lastSeen}

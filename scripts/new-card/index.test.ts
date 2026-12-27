@@ -36,7 +36,7 @@ describe("new-card", () => {
   it.each(PROBES)("finds every anchor for %s", async (...args) => {
     const { status, output } = await run(root, "node", [script, ...args, "--dry-run"]);
     expect(status, output).toBe(0);
-    for (const path of ["src/skins/orb/lovelace/config.ts", "src/skins/orb/lovelace/ConfigDashboard.tsx", "src/skins/orb/stories/WorstCase.stories.tsx", "spec/deploy.md"]) {
+    for (const path of ["src/skins/orb/lovelace/config.ts", "src/skins/orb/lovelace/ConfigDashboard.tsx", "src/skins/orb/stories/WorstCase.stories.tsx", "src/skins/orb/stories/CompactRows.stories.tsx", "spec/deploy.md"]) {
       expect(output).toContain(`edit   ${path}`);
     }
   });

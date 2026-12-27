@@ -56,6 +56,12 @@ describe.each(cards)("$name card", ({ name, Name, dir, cardFile, source, code, w
     expect(source, `${cardFile}: draw it in <CardFrame>, which carries its head, slot, the sheet's close button and its facts`).toMatch(/<CardFrame\b/);
   });
 
+  it("leaves title placement and the reading inset to the frame", () => {
+    const css = read(`${dir}/${Name}Card.css`).replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).not.toMatch(/\.hd-title\b|\.hd-accessory\b|\.hd-slot[^{}]*\{[^{}]*padding-inline-start\s*:/);
+    expect(read(`${SKIN}/stories/CompactRows.stories.tsx`)).toContain(`<${Name} `);
+  });
+
   it("lists its class prefix in AGENTS.md", () => {
     expect(read("AGENTS.md"), "AGENTS.md → Hard rules: add it to the prefix list").toContain(`\`${code}-\``);
   });

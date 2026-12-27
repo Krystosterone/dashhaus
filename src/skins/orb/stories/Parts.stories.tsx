@@ -169,6 +169,7 @@ function AllParts() {
         <State label="A card" width={300}><Frame /></State>
         <State label="Its slot changes: tap the orb" width={300}><SlotChange /></State>
         <State label="Unavailable, saying why" width={300}><Frame unavailable unavailableWord="Charging" lastSeen="10:42" attrs={{ "data-state": "unavailable", ...paint("energy", 0) }} /></State>
+        <State label="An indicator beside both lines" width={360}><Frame footprint="compact" accessory={{ content: "Eco" }} /></State>
         <State label="Its own hint: the name reads “Desk lamp settings”" width={300}><Frame openHint="settings" /></State>
         <State label="Compact, its control hidden: an urgent warning takes the value, in its own words" width={380}>
           <Frame footprint="compact" showControl={false} level="urgent" status={<AlertStatus label="Warning: Desk lamp: Overheating, turned down to 40%">Overheating · turned down to 40%</AlertStatus>} value="Overheating · turned down to 40%" alert="Warning: Desk lamp: Overheating, turned down to 40%" warning="Overheating" />

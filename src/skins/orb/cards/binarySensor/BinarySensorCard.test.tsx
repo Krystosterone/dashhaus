@@ -52,6 +52,17 @@ describe("BinarySensorCard", () => {
     expect(container.querySelector("article")?.getAttribute("data-glow")).toBeNull();
   });
 
+  it("opens smoke alarm Details from the reading or the whole row", () => {
+    const open = vi.fn();
+    const smoke = { ...door, deviceClass: "smoke" } as const;
+    const draw = (showControl: boolean) => <BinarySensorCard entity={smoke} footprint="compact" showControl={showControl} onOpenDetails={open} />;
+    const { rerender } = render(draw(true));
+    screen.getByRole("button", { name: /Front door: Smoke.*Open details/ }).click();
+    rerender(draw(false));
+    screen.getByRole("button").click();
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps the alarm pill in a compact row, with the control or without it", () => {
     const smoke: BinarySensorEntity = { ...door, name: "Hallway", area: "Upstairs", deviceClass: "smoke", lastChanged: "11:52" };
     for (const showControl of [true, false]) {
@@ -90,6 +101,7 @@ describe("BinarySensorCard", () => {
   it("hides the last state while unavailable, and says Unavailable on the status line", () => {
     const { container, rerender } = render(<BinarySensorCard entity={{ ...door, state: "unavailable", lastSeen: "08:20" }} footprint="compact" />);
     expect(container.querySelector(".hd-sub")?.textContent).toBe("Unavailable");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Hall");
     expect(screen.queryByText("Open")).toBeNull();
     rerender(<BinarySensorCard entity={{ ...door, state: "unavailable", lastSeen: "08:20" }} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Unavailable");

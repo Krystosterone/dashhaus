@@ -14,6 +14,9 @@ export const GEOMETRY_RULES = [
   "orb-function-tone",
   "orb-warning-alignment",
   "orb-warning-shape",
+  "orb-compact-warning",
+  "orb-readout-target",
+  "orb-accessory-centring",
   "orb-stepper-alignment",
   "orb-control-centring",
   "orb-action-present",
@@ -227,6 +230,36 @@ export function inspectDesign(root, patterns = []) {
         const tone = css(card).getPropertyValue("--tone").trim();
         const expected = css(card).getPropertyValue("--tone-" + role).trim();
         if (!expected || tone !== expected) report(rule, card, `the active tint should use --tone-${role}`, tone, expected);
+      }
+    },
+
+    // The same warning can open Details itself or be part of the whole row.
+    // Measure against the card, so a shifted slot cannot make its contents look correct.
+    "orb-compact-warning"(rule) {
+      for (const warning of drawn(".hd--compact .hd-slot .hd-warning")) {
+        const card = warning.closest(".hd--compact");
+        const marker = warning.querySelector(".hd-alert-cue");
+        if (!shown(marker)) continue; // orb-warning-alignment reports a missing marker.
+        const style = css(card);
+        const inset = parseFloat(style.paddingInlineEnd) + parseFloat(style.getPropertyValue("--pad-in"));
+        const edge = style.direction === "rtl" ? box(marker).left - box(card).left : box(card).right - box(marker).right;
+        if (off(edge - inset)) report(rule, marker, "the warning must end at the reading inset", px(edge), px(inset));
+        level(rule, marker, "the compact warning", box(marker).y, box(card).y);
+        const text = warning.querySelector(".hd-warn");
+        if (css(text).fontSize !== "14px") report(rule, text, "the warning must use compact value type", css(text).fontSize, "14px");
+      }
+    },
+
+    "orb-readout-target"(rule) {
+      for (const button of drawn(".hd--compact button.hd-read")) {
+        const { height, width } = box(button);
+        if (Math.min(height, width) < 44 - TOLERANCE) report(rule, button, "the reading has a small touch target", px(width) + " × " + px(height), "at least 44px × 44px");
+      }
+    },
+
+    "orb-accessory-centring"(rule) {
+      for (const item of drawn(".hd--compact :is(.hd-accessory > *, .ow-base-off)")) {
+        level(rule, item, "the title accessory", box(item).y, box(item.closest(".hd--compact")).y);
       }
     },
 

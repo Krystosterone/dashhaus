@@ -92,9 +92,44 @@ export async function checkBoard(browser,base,out) {
     assert.ok(!await article.locator("iframe").isVisible());
     await article.locator(".swap").click();
     assert.ok(await article.locator("iframe").isVisible());
+    await checkCompactWarnings(page, base);
     assert.deepEqual(errors,[]);
     assert.deepEqual(external,[]);
   } finally {
     await page.close();
+  }
+}
+
+/** A click near either edge of the 44px target must open the same Details as its centre.
+ * Use page coordinates: clicking relative to the button would miss a regression in its position. */
+async function checkCompactWarnings(page, base) {
+  await page.setViewportSize({width: 820, height: 800});
+  for (const width of [319, 320, 399, 400]) {
+    await page.goto(base + "iframe.html?id=orb-foundations-compact-rows--with-and-without&viewMode=story&args=width:" + width);
+    const rows = page.locator(".hd--compact:is(.ow,.bs):is([data-level=urgent],[data-level=alarm])");
+    await rows.first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await rows.count(), 8);
+    for (const row of await rows.all()) {
+      const target = row.locator(":is(.hd-warning,.hd-alarm):visible");
+      assert.equal(await target.count(), 1);
+      const bare = await row.getAttribute("data-control") === "off";
+      const inline = width >= 320 && !bare;
+      assert.equal(await row.getByRole("button").count(), inline ? 2 : 1);
+      await row.scrollIntoViewIfNeeded();
+      const bounds = await row.boundingBox();
+      assert.equal(bounds.width, width);
+      const warning = await target.boundingBox();
+      const name = await row.locator(".hd-name [id]").innerText();
+      for (const offset of [-17, 17]) {
+        await page.mouse.click(warning.x + warning.width / 2, bounds.y + bounds.height / 2 + offset);
+        const sheet = page.getByRole("dialog");
+        await sheet.waitFor({ timeout: 5000 });
+        assert.equal(await sheet.locator(".hd-name").innerText(), name);
+        await page.keyboard.press("Escape");
+        // The closing sheet leaves the accessibility tree before it releases focus and pointer input.
+        await page.locator("dialog[open]").waitFor({state: "detached"});
+      }
+    }
   }
 }
