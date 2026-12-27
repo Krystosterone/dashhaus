@@ -30,6 +30,12 @@ export interface HaServiceCallOptions {
   returnResponse?: boolean;
 }
 
+/**
+ * What an action that sets a level answers, once Home Assistant has: `done`, it was taken (the state change follows);
+ * `failed`, it was refused or never sent, and its error went to `onError`.
+ */
+export type ActionOutcome = "done" | "failed";
+
 /** How the store runs an action: what the transport takes, and whether the page may repeat it. */
 export interface HaActionOptions extends HaServiceCallOptions {
   /** False for an action that asks first: it is never kept for a one-tap Retry, which would skip the question. */

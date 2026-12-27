@@ -108,6 +108,7 @@ Applied from Emil Kowalski's design-engineering skills (emil-design-eng, review-
 - **Reduced motion means gentler, not none.** Fades and color changes stay; scaling and sliding go.
 - **Tracks** (brightness, volume, cover position, warmth, heat/cool range) are one part, `Track` in `src/skins/orb/shared/ui.tsx`, and take pointer input on its hit layer with `touch-action: pan-y`. Each card brings only its fill. The heat/cool range's two-thumb wiring (`useRangeSlider` into `Track`) is the one exception, in `cards/climate/RangeBar.tsx`: it becomes a part when a second card has a range, not before.
   - Touch values change on a tap or a sideways drag, so a vertical scroll that starts on a track changes nothing.
+  - The handle and the fill stay where they were put until Home Assistant reports the value, and go back when it refuses it. The figures on a track, its heading and a range's handles say only what is reported (`spec/core.md` → Interaction primitives).
   - A hidden range input stays for keyboard and screen readers. A native iOS range input only moves when you grab its thumb.
 - **Controls aren't selectable.** No selection, callout or tap highlight, and `touch-action: manipulation` is on. Visible compact controls keep a 44 px hit dimension; crowded alarm modes move to the sheet instead of shrinking their targets.
 - **Host page baseline.** The page that hosts a dashboard needs:

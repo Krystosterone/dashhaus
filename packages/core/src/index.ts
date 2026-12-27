@@ -15,6 +15,7 @@ export type {
   HaActionErrorMetadata,
   HaServiceTarget,
   HaServiceCallOptions,
+  ActionOutcome,
   HaActionOptions,
 } from "./ha/types";
 export { HA_ACTION_ERROR_META, HaActionError } from "./ha/types";

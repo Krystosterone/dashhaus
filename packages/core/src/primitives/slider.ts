@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import type { ChangeEvent, KeyboardEvent, PointerEvent } from "react";
+import { useAsked } from "./asked";
 
 /** A sideways move past this, in px, makes a press a drag. */
 const DRAG_SLOP = 4;
@@ -102,11 +103,11 @@ function useTrackGesture<T extends HTMLElement>(pick: (clientX: number, root: T,
   return { ref, handlers, still: () => anim(false) };
 }
 
-/** How a slider that commits once (`onCommit`), and whose value may move on by itself (`current`), settles. */
+/** How a slider's keys step and settle: where they step from, and one that commits once (`onCommit`). */
 interface Settle {
   /** A key that raises it, at the high end it already sits at, still reports (`reportUnchanged`). */
   wakes?: boolean;
-  /** Where the value is now: keys step from it. Default the value as drawn. */
+  /** Where the value is now, asked for or run on by itself: keys step from it. Default the value as drawn. */
   current?: () => number;
   /** A key step set this: it is committed on key up, so a held arrow commits once. */
   keyed?: (value: number) => void;
@@ -148,7 +149,7 @@ function rangeInput(value: number, valueText: string, min: number, max: number, 
 }
 
 export interface SliderOptions<T extends HTMLElement> {
-  /** The value the track shows. */
+  /** The value as reported: where the thumb sits until the slider asks for another. */
   value: number;
   /** The low end. */
   min: number;
@@ -168,8 +169,12 @@ export interface SliderOptions<T extends HTMLElement> {
   reportUnchanged?: boolean;
   /** What the value means, read out for it ("Off. Last set to 40 percent"). */
   valueText: (value: number) => string;
-  /** Called with each new value: every pointer move and key step, so a card can draw it as it goes. */
-  onChange: (value: number) => void;
+  /**
+   * Called with each new value: every pointer move and key step, so a card can draw it as it goes. It may return its
+   * answer, as Home Assistant's handlers do: a promise says when the value was taken, and `"failed"`, `false` or a
+   * throw that it was refused, now or later, which puts the thumb back where the entity is.
+   */
+  onChange: (value: number) => unknown;
   /**
    * Called once when a gesture ends, with its last value: pointer up (or cancel) after a jump or a drag, and nothing
    * when it picked nothing; key up after key steps, so a held arrow commits once; at once for a native change no key
@@ -189,10 +194,22 @@ export interface SliderOptions<T extends HTMLElement> {
  * `data-anim` while a jump animates), `hitProps` on a layer over it that takes the pointer (tap anywhere, or
  * drag; it leaves vertical swipes to the page), and `inputProps` on a visually hidden `<input>`, which carries the
  * keyboard and screen readers: give it its id and label. `fraction(v)` places a value along the track, 0-1.
+ *
+ * `value` is where the thumb goes, and `reported` what to print. They differ only while a new value is on its way:
+ * the thumb and the next key step stay with the last value asked for until it is reported, refused, or nothing came
+ * of it (`useAsked`), while the words, `valueText` among them, keep to what the entity says. With `onCommit` the card
+ * keeps the draft itself, so both are the value it gives.
  */
 export function useSlider<T extends HTMLElement>({ value, min, max, step = 1, inset, disabled, along = trackPos, snap, reportUnchanged, valueText, onChange, onCommit, current }: SliderOptions<T>) {
-  const v = clamp(value, min, max);
+  const reported = clamp(value, min, max);
   const span = Math.max(step, max - min);
+  const asked = useAsked([reported], step, !!disabled);
+  const v = clamp(asked.held?.[0] ?? reported, min, max);
+  const now = () => asked.now()?.[0];
+  const set = (next: number) => {
+    if (onCommit) onChange(next);
+    else asked.ask([next], () => onChange(next));
+  };
   // The last value a pointer gesture or held keys picked, until the gesture ends and it is committed.
   const picked = useRef<number | undefined>(undefined);
   const keyed = useRef<number | undefined>(undefined);
@@ -205,10 +222,12 @@ export function useSlider<T extends HTMLElement>({ value, min, max, step = 1, in
     const raw = min + along(clientX, root.getBoundingClientRect(), typeof inset === "function" ? inset(root) : inset) * span;
     const next = clamp(snap ? snap(raw) : Number((min + Math.round((raw - min) / step) * step).toFixed(4)), min, max);
     picked.current = next;
-    if (next !== v || reportUnchanged) onChange(next);
-  }, () => settle(picked));
-  const commits: Settle = disabled || !onCommit ? { current, wakes: reportUnchanged } : {
-    current,
+    asked.press();
+    if (next !== (now() ?? v) || reportUnchanged) set(next);
+  }, () => { asked.release(); settle(picked); });
+  const from = () => now() ?? current?.() ?? v;
+  const commits: Settle = disabled || !onCommit ? { current: from, wakes: reportUnchanged } : {
+    current: from,
     wakes: reportUnchanged,
     keyed: (next) => { keyed.current = next; },
     keyUp: () => settle(keyed),
@@ -217,10 +236,11 @@ export function useSlider<T extends HTMLElement>({ value, min, max, step = 1, in
 
   return {
     value: v,
+    reported,
     fraction: (x: number) => clamp((x - min) / span, 0, 1),
     rootProps: { ref: gesture.ref },
     hitProps: { "aria-hidden": true, ...(disabled ? {} : gesture.handlers) },
-    inputProps: rangeInput(v, valueText(v), min, max, step, disabled, gesture.still, (next) => { if (!disabled) onChange(next); }, commits),
+    inputProps: rangeInput(v, valueText(reported), min, max, step, disabled, gesture.still, (next) => { if (!disabled) set(next); }, commits),
   };
 }
 
@@ -236,7 +256,8 @@ export interface RangeSliderOptions<T extends HTMLElement> {
   disabled?: boolean;
   /** What each thumb's value means, read out for it ("Heat below 20 degrees"). */
   valueText: (value: number, thumb: RangeThumb) => string;
-  onChange: (low: number, high: number) => void;
+  /** Called with both ends at each pointer move and key step. It may answer, as `useSlider`'s `onChange` does. */
+  onChange: (low: number, high: number) => unknown;
 }
 
 /**
@@ -244,45 +265,57 @@ export interface RangeSliderOptions<T extends HTMLElement> {
  * nearer thumb; a drag moves the thumb nearer where it began, and when the thumbs overlap the tap's side or the
  * drag's first direction picks one. Spread `rootProps`, `hitProps` as for `useSlider`, and `lowInputProps` and
  * `highInputProps` on two hidden range inputs.
+ *
+ * `low` and `high` are where the thumbs go, `reportedLow` and `reportedHigh` what to print, as `useSlider`'s `value`
+ * and `reported`: both ends are held together, so moving one thumb never sends the other's old value back.
  */
 export function useRangeSlider<T extends HTMLElement>({ low, high, min, max, step, inset, disabled, valueText, onChange }: RangeSliderOptions<T>) {
-  const lo = clamp(Math.min(low, high), min, max);
-  const hi = clamp(Math.max(low, high), min, max);
+  const reportedLow = clamp(Math.min(low, high), min, max);
+  const reportedHigh = clamp(Math.max(low, high), min, max);
+  const asked = useAsked([reportedLow, reportedHigh], step, !!disabled);
+  const [lo, hi] = (asked.held ?? [reportedLow, reportedHigh]).map((v) => clamp(v, min, max));
+  const ends = () => asked.now() ?? [lo, hi];
   const span = Math.max(step, max - min);
   const active = useRef<RangeThumb | null>(null);
 
   const apply = (thumb: RangeThumb, value: number) => {
     if (disabled) return;
-    const nextLow = thumb === "low" ? Math.min(value, hi) : lo;
-    const nextHigh = thumb === "high" ? Math.max(value, lo) : hi;
-    if (nextLow !== lo || nextHigh !== hi) onChange(nextLow, nextHigh);
+    const [atLow, atHigh] = ends();
+    const nextLow = thumb === "low" ? Math.min(value, atHigh) : atLow;
+    const nextHigh = thumb === "high" ? Math.max(value, atLow) : atHigh;
+    if (nextLow !== atLow || nextHigh !== atHigh) asked.ask([nextLow, nextHigh], () => onChange(nextLow, nextHigh));
   };
   const snapAt = (clientX: number, root: T) => {
     const edge = typeof inset === "function" ? inset(root) : inset;
     const offset = trackPos(clientX, root.getBoundingClientRect(), edge) * span;
     return clamp(Number((min + Math.round(offset / step) * step).toFixed(4)), min, max);
   };
-  const nearer = (at: number, tie: boolean): RangeThumb =>
-    lo === hi ? (tie ? "high" : "low") : Math.abs(at - lo) <= Math.abs(at - hi) ? "low" : "high";
+  const nearer = (at: number, tie: (low: number) => boolean): RangeThumb => {
+    const [atLow, atHigh] = ends();
+    return atLow === atHigh ? (tie(atLow) ? "high" : "low") : Math.abs(at - atLow) <= Math.abs(at - atHigh) ? "low" : "high";
+  };
 
   const gesture = useTrackGesture<T>((clientX, root, phase, x0) => {
     const at = snapAt(clientX, root);
+    asked.press();
     if (phase === "jump") {
       active.current = null;
-      apply(nearer(at, at > lo), at);
+      apply(nearer(at, (atLow) => at > atLow), at);
       return;
     }
-    active.current ??= nearer(snapAt(x0, root), clientX > x0);
+    active.current ??= nearer(snapAt(x0, root), () => clientX > x0);
     apply(active.current, at);
-  }, () => { active.current = null; });
+  }, () => { active.current = null; asked.release(); });
 
   return {
     low: lo,
     high: hi,
+    reportedLow,
+    reportedHigh,
     fraction: (x: number) => clamp((x - min) / span, 0, 1),
     rootProps: { ref: gesture.ref },
     hitProps: { "aria-hidden": true, ...(disabled ? {} : gesture.handlers) },
-    lowInputProps: rangeInput(lo, valueText(lo, "low"), min, max, step, disabled, gesture.still, (v) => apply("low", v)),
-    highInputProps: rangeInput(hi, valueText(hi, "high"), min, max, step, disabled, gesture.still, (v) => apply("high", v)),
+    lowInputProps: rangeInput(lo, valueText(reportedLow, "low"), min, max, step, disabled, gesture.still, (v) => apply("low", v), { current: () => ends()[0] }),
+    highInputProps: rangeInput(hi, valueText(reportedHigh, "high"), min, max, step, disabled, gesture.still, (v) => apply("high", v), { current: () => ends()[1] }),
   };
 }

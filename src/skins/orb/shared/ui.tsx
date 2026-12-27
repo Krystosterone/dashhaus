@@ -468,30 +468,30 @@ export interface SliderTrackProps extends Omit<TrackProps, "slider" | "inputs" |
   label?: string;
   /** `useSlider`'s options: the card's ends, snap, how a pointer reads along it, and what the value says. */
   slider: SliderOptions<HTMLDivElement>;
-  /** The value on the groove, from the slider's live value (it moves under the finger before the entity answers). */
+  /** The value on the groove, as the entity reports it: the thumb moves ahead of it, to what was asked for. */
   text?: (value: number) => ReactNode;
-  /** A heading over the track, `hd-blk-h`, from the live value: its label and what the value means. */
+  /** A heading over the track, `hd-blk-h`, from the reported value: its label and what the value means. */
   heading?: (value: number) => ReactNode;
   /** Places of `--v`. Default 4. */
   precision?: number;
-  /** The card's fill and marks, from the live value. */
+  /** The card's fill and marks: they place themselves by `--v`, and print the reported value they are given. */
   children?: (value: number) => ReactNode;
 }
 
 /**
- * A slider on a track: `useSlider` wired into `Track`, the live value set on the track as `--v` (0-1) and handed to
- * the text, the heading and the card's own fill. A card brings what only it knows, its ends, snap and fill; the
+ * A slider on a track: `useSlider` wired into `Track`, where its thumb goes set on the track as `--v` (0-1), and the
+ * reported value handed to the text, the heading and the card's own fill, so no word says a level nobody confirmed. A card brings what only it knows, its ends, snap and fill; the
  * groove, the hit layer, the hidden input and the focus ring are the track's.
  */
 export function SliderTrack({ id, label, slider: options, text, heading, precision = 4, style, children, ...track }: SliderTrackProps) {
   const slider = useSlider<HTMLDivElement>(options);
-  const v = slider.value;
+  const v = slider.reported;
   const bar = (
     <Track
       slider={slider}
       inputs={[{ id, ...(label ? { "aria-label": label } : {}), ...slider.inputProps }]}
       text={text?.(v)}
-      style={{ "--v": slider.fraction(v).toFixed(precision), ...style }}
+      style={{ "--v": slider.fraction(slider.value).toFixed(precision), ...style }}
       {...track}
     >
       {children?.(v)}
@@ -523,7 +523,7 @@ export interface LevelBarProps {
    * reports it while off, so a tap on the groove turns it on there. Without it, the level is set and the state kept.
    */
   wakes?: boolean;
-  /** The groove's words while on, from the live level: "40%", "Speed 2". */
+  /** The groove's words while on, from the reported level: "40%", "Speed 2". */
   text: (value: number) => ReactNode;
   /** The groove's words while off. Default "Off". */
   offText?: (value: number) => ReactNode;

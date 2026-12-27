@@ -3,7 +3,8 @@ import { useSlider } from "@dashhaus/core/primitives";
 interface TrackProps {
   label: string;
   value: number;
-  onChange: (percent: number) => void;
+  /** One of the hooks' handlers, `actions.onBrightnessChange`: its answer puts a refused value back. */
+  onChange: (percent: number) => unknown;
 }
 
 /**
@@ -24,6 +25,7 @@ export function Track({ label, value, onChange }: TrackProps) {
     <div className="track" {...slider.rootProps} style={{ touchAction: "pan-y" }}>
       <div className="track-fill" style={{ width: `${slider.fraction(slider.value) * 100}%` }} />
       <div className="track-hit" {...slider.hitProps} />
+      <span aria-hidden="true">{slider.reported}%</span>
       <input className="track-input" aria-label={label} {...slider.inputProps} />
     </div>
   );

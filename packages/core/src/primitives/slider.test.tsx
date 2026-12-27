@@ -140,10 +140,10 @@ describe("useSlider", () => {
     const { onChange, root, hit, input } = mount({ value: 50, min: 1, max: 100 });
     fireEvent(hit, ptr("pointerdown", 80, "mouse"));
     fireEvent.keyDown(input, { key: "ArrowRight" });
-    expect(onChange).toHaveBeenLastCalledWith(51);
+    expect(onChange).toHaveBeenLastCalledWith(81);
     expect(root.hasAttribute("data-anim")).toBe(false);
     fireEvent.keyDown(input, { key: "PageDown" });
-    expect(onChange).toHaveBeenLastCalledWith(40);
+    expect(onChange).toHaveBeenLastCalledWith(71);
   });
 
   it("reads the value out through the skin's words", () => {
@@ -250,6 +250,9 @@ describe("useRangeSlider", () => {
     fireEvent.keyDown(getByRole("slider", { name: "Heat below" }), { key: "End" });
     expect(onChange).toHaveBeenLastCalledWith(70, 70);
     fireEvent.keyDown(getByRole("slider", { name: "Cool above" }), { key: "Home" });
-    expect(onChange).toHaveBeenLastCalledWith(50, 50);
+    expect(onChange).toHaveBeenLastCalledWith(70, 70);
+    fireEvent.keyDown(getByRole("slider", { name: "Heat below" }), { key: "ArrowDown" });
+    fireEvent.keyDown(getByRole("slider", { name: "Cool above" }), { key: "Home" });
+    expect(onChange).toHaveBeenLastCalledWith(69.5, 69.5);
   });
 });

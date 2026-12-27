@@ -1,5 +1,5 @@
 import type { FanDirection, FanEntity } from "../../entities/fan/types";
-import type { HaActionError, HaStore } from "../types";
+import type { ActionOutcome, HaActionError, HaStore } from "../types";
 import { eitherWayHandlers } from "./either";
 import { serviceRunner } from "./run";
 import type { ActionKinds } from "./kinds";
@@ -14,7 +14,7 @@ export interface FanHandlers {
    * Calls `fan.set_percentage`, truncated to a whole percent from 1 to 100 as Home Assistant does (66.67 sends 66), so it never switches the fan off; setting a
    * speed while it is off turns it on. A fan without speeds reports `unsupported`.
    */
-  onPercentageChange: (percent: number) => void;
+  onPercentageChange: (percent: number) => Promise<ActionOutcome>;
   /**
    * Calls `fan.set_preset_mode`, which turns the fan on. A fan without presets reports `unsupported`; a preset it
    * doesn't list reports `invalid_input`.
@@ -69,13 +69,13 @@ export function createFanHandlers(caller: Pick<HaStore, "callService">, entity: 
         if (can(entity.supportsTurnOff !== false, "turning off")) run("turn_off");
       } else if (can(entity.supportsTurnOn !== false, "turning on")) run("turn_on");
     },
-    onPercentageChange: (percent) => {
-      if (!can(entity.supportsSpeed, "speed")) return;
+    onPercentageChange: async (percent) => {
+      if (!can(entity.supportsSpeed, "speed")) return "failed";
       if (!Number.isFinite(percent)) {
         invalidInput(`${id} speed must be finite`);
-        return;
+        return "failed";
       }
-      run("set_percentage", { percentage: Math.min(100, Math.max(1, Math.floor(percent))) });
+      return run("set_percentage", { percentage: Math.min(100, Math.max(1, Math.floor(percent))) });
     },
     onPresetChange: (preset) => {
       if (!can(entity.supportsPreset, "preset modes")) return;

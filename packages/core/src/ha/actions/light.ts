@@ -1,5 +1,5 @@
 import type { LightEntity } from "../../entities/light/types";
-import type { HaActionError, HaStore } from "../types";
+import type { ActionOutcome, HaActionError, HaStore } from "../types";
 import { eitherWayHandlers } from "./either";
 import { serviceRunner } from "./run";
 import type { ActionKinds } from "./kinds";
@@ -13,12 +13,12 @@ export interface LightHandlers {
    * Calls `light.turn_on` with `brightness_pct`, rounded and held between 1 and 100. A light without brightness
    * reports `unsupported`.
    */
-  onBrightnessChange: (percent: number) => void;
+  onBrightnessChange: (percent: number) => Promise<ActionOutcome>;
   /**
    * Only for a light that takes a colour temperature. Calls `light.turn_on` with `color_temp_kelvin`; a value outside
    * `minKelvin` to `maxKelvin` reports `invalid_input`.
    */
-  onKelvinChange?: (kelvin: number) => void;
+  onKelvinChange?: (kelvin: number) => Promise<ActionOutcome>;
   /** Only for a colour light. Calls `light.turn_on` with `hs_color`: hue 0 to 360, saturation 0 to 100. */
   onColorChange?: (hs: [number, number]) => void;
   /**
@@ -55,26 +55,26 @@ export function createLightHandlers(caller: LightServiceCaller, entity: LightEnt
       if (actionable()) run("toggle");
     },
     ...eitherWayHandlers(entity, run, actionable),
-    onBrightnessChange: (percent) => {
-      if (!actionable()) return;
+    onBrightnessChange: async (percent) => {
+      if (!actionable()) return "failed";
       if (!entity.supportsBrightness) {
         unsupported(`${entity.entityId} does not support brightness`);
-        return;
+        return "failed";
       }
       if (!Number.isFinite(percent)) {
         invalidInput(`${entity.entityId} brightness must be finite`);
-        return;
+        return "failed";
       }
-      run("turn_on", { brightness_pct: clampPercent(percent) });
+      return run("turn_on", { brightness_pct: clampPercent(percent) });
     },
     onKelvinChange: entity.supportsColorTemp
-      ? (kelvin) => {
-        if (!actionable()) return;
+      ? async (kelvin) => {
+        if (!actionable()) return "failed";
         if (!Number.isFinite(kelvin) || (entity.minKelvin != null && kelvin < entity.minKelvin) || (entity.maxKelvin != null && kelvin > entity.maxKelvin)) {
           invalidInput(`${entity.entityId} color temperature is outside its supported range`);
-          return;
+          return "failed";
         }
-        run("turn_on", { color_temp_kelvin: kelvin });
+        return run("turn_on", { color_temp_kelvin: kelvin });
       }
       : undefined,
     onColorChange: entity.supportsColor
