@@ -61,7 +61,7 @@ Browser failures identify the rule, story, selector, observed value and expected
 
 ## Design records
 
-[Orb's spec](../spec/orb.md) owns Orb's rules, priorities and trade-offs. A rule tagged with an ID, such as `(ORB-D01)`, is a decision. [patterns.json](patterns.json) holds its evidence and no rule text. Studio and the review report join the two through [rules.js](rules.js). To change a rule, edit the spec. To add one, tag its bullet with the next number and add its pattern. Field still keeps its decisions in [field.md](field.md) and its rule text in `patterns.json` until they move to [its spec](../spec/field.md).
+The skin specs, [Orb's](../spec/orb.md) and [Field's](../spec/field.md), own the rules, priorities and trade-offs. A rule tagged with an ID, such as `(ORB-D01)`, is a decision. [patterns.json](patterns.json) holds its evidence and no rule text. Studio and the review report join the two through [rules.js](rules.js). To change a rule, edit the spec. To add one, tag its bullet with the next number and add its pattern.
 
 The selectors in `patterns.json` connect the visible example with the browser measurements. Card folders identify consumers, including those that show the pattern only in exceptional states.
 

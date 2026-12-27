@@ -1,16 +1,17 @@
 ---
 /**
- * What each sign on a skin's cards means, read at build time from the table in the skin's spec (spec/orb.md → What you
- * see, what it means), so the page can't say it differently. Field has its table once its rules are in its spec.
+ * What each sign on a skin's cards means, read at build time from the table in the skin's spec (spec/<skin>.md → What
+ * you see, what it means), so the page can't say it differently.
  */
+import field from "../../../../spec/field.md?raw";
 import orb from "../../../../spec/orb.md?raw";
 import { signsIn } from "../../../../design/rules.js";
 
 interface Props {
-  skin: "orb";
+  skin: "orb" | "field";
 }
 
-const specs = { orb };
+const specs = { orb, field };
 const signs = signsIn(specs[Astro.props.skin]);
 /** A cell's words, every second part of them code. */
 const parts = (cell: string) => cell.split("`");

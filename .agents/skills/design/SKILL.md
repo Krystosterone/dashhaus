@@ -6,7 +6,7 @@ description: "Coordinates visual changes and reviews across Dashhaus skins. Use 
 # Design
 
 Read Hard rules and Design review in the full AGENTS.md. The order of authority is there: the spec, then this repository's skills, then general skills.
-Read the skin spec: it owns the rules, and its IDs (`ORB-D01`) name the decisions. Field's decisions are still in `design/field.md`. Identify the primary task and the shared pattern.
+Read the skin spec: it owns the rules, and its IDs (`ORB-D01`, `FIELD-D01`) name the decisions. Identify the primary task and the shared pattern.
 
 ## Skills by step
 

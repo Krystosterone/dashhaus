@@ -231,7 +231,7 @@ async function start() {
       get("#rule").textContent = current.rule;
       get("#why").textContent = current.decision + " · " + current.reference;
       get("#avoid").textContent = "Avoid — " + current.counterexample;
-      get("#spec").href = skin === "orb" ? "../spec/orb.md" : skin + ".md";
+      get("#spec").href = "../spec/" + skin + ".md";
     }
     const related = get("#related");
     related.replaceChildren();

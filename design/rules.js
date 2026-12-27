@@ -30,8 +30,7 @@ export function withRules(patterns, specs) {
   const rules = Object.fromEntries(Object.entries(specs).map(([skin, markdown]) => [skin,decisionsIn(markdown)]));
   return patterns.map(p => {
     const owned = rules[p.skin]?.get(p.decision);
-    // Field's rules move to spec/field.md next; until then its patterns carry their own.
-    if (!owned && !p.rule) throw new Error(p.decision + " has no rule in spec/" + p.skin + ".md");
+    if (!owned) throw new Error(p.decision + " has no rule in spec/" + p.skin + ".md");
     return {...p,...owned};
   });
 }

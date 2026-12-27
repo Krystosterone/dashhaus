@@ -12,12 +12,12 @@ const specs = { orb: readFileSync("spec/orb.md", "utf8"), field: readFileSync("s
 const patterns = withRules(evidence, specs);
 
 describe("Design Observatory", () => {
-  it("takes each Orb rule from the spec, which alone writes it", () => {
-    const decided = [...decisionsIn(specs.orb).keys()];
-    expect(decided.sort(), "spec/orb.md: every tagged rule has its evidence in design/patterns.json, and every pattern its rule")
-      .toEqual(evidence.filter(p => p.skin === "orb").map(p => p.decision).sort());
-    for (const p of evidence.filter(p => p.skin === "orb")) {
-      expect(Object.keys(p), p.id + ": its rule and meaning belong in spec/orb.md").not.toEqual(expect.arrayContaining([expect.stringMatching(/^(rule|meaning)$/)]));
+  it.each(["orb", "field"] as const)("takes each %s rule from its spec, which alone writes it", (skin) => {
+    const own = evidence.filter(p => p.skin === skin);
+    expect([...decisionsIn(specs[skin]).keys()].sort(), "spec/" + skin + ".md: every tagged rule has its evidence in design/patterns.json, and every pattern its rule")
+      .toEqual(own.map(p => p.decision).sort());
+    for (const p of own) {
+      expect(Object.keys(p), p.id + ": its rule and meaning belong in its spec").not.toEqual(expect.arrayContaining([expect.stringMatching(/^(rule|meaning)$/)]));
     }
   });
 
@@ -36,8 +36,9 @@ describe("Design Observatory", () => {
     expect(named.filter(name => !existsSync(".claude/skills/" + name + "/SKILL.md"))).toEqual([]);
   });
 
-  it("gives the site Orb's table of signs, whole", () => {
+  it("gives the site each skin's table of signs, whole", () => {
     expect(signsIn(specs.orb).map(s => s.sign)).toEqual(expect.arrayContaining(["Glow", "Dashed circle"]));
+    expect(signsIn(specs.field).map(s => s.sign)).toEqual(expect.arrayContaining(["Lit dot on a key", "Whole screen turned light"]));
     expect(() => signsIn("## What you see, what it means\n")).toThrow();
     expect(() => signsIn("## What you see, what it means\n\n| A | B | C |\n| --- | --- | --- |\n| Glow | Energy |")).toThrow();
   });
@@ -57,8 +58,6 @@ describe("Design Observatory", () => {
     }
     for (const p of patterns) {
       expect(p.id).toMatch(new RegExp("^" + p.skin + "-[a-z-]+$"));
-      // Field's decisions are still a table of their own; spec/orb.md tags its rules, held above.
-      if (p.skin === "field") expect(readFileSync("design/field.md", "utf8")).toContain("| " + p.decision + " | `" + p.id + "` |");
       for (const value of [p.rule,p.meaning,p.reference,p.counterexample,p.selector]) expect(value.trim()).toBeTruthy();
       expect(p.examples.length).toBeGreaterThanOrEqual(2);
       for (const id of p.examples) expect(id.startsWith(p.skin + "-")).toBe(true);
