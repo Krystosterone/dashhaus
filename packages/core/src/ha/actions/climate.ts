@@ -1,5 +1,5 @@
 import type { ClimateEntity, HvacMode } from "../../entities/climate/types";
-import type { HaActionError, HaStore } from "../types";
+import type { ActionOutcome, HaActionError, HaStore } from "../types";
 import { onMode } from "../../entities/climate/power";
 import { serviceRunner } from "./run";
 import type { ActionKinds } from "./kinds";
@@ -17,12 +17,12 @@ export interface ClimateHandlers {
    * Calls `climate.set_temperature` with `temperature`. A value outside `minTemp` to `maxTemp` reports
    * `invalid_input`.
    */
-  onTargetChange: (temperature: number) => void;
+  onTargetChange: (temperature: number) => Promise<ActionOutcome>;
   /**
    * Only for a unit with a `heat_cool` mode. Calls `climate.set_temperature` with `target_temp_low` and
    * `target_temp_high`, in either order.
    */
-  onRangeChange?: (low: number, high: number) => void;
+  onRangeChange?: (low: number, high: number) => Promise<ActionOutcome>;
   /**
    * Only when Home Assistant lists HVAC modes. Calls `climate.set_hvac_mode`; a mode the unit doesn't list reports
    * `unsupported`.
@@ -77,24 +77,24 @@ export function createClimateHandlers(caller: ClimateServiceCaller, entity: Clim
       else if (entity.hvacModes.includes("off")) run("set_hvac_mode", { hvac_mode: "off" });
       else unsupported(`${entity.entityId} can't be turned off`);
     },
-    onTargetChange: (temperature) => {
-      if (!actionable() || !validTemperature(temperature)) return;
-      run("set_temperature", { temperature });
+    onTargetChange: async (temperature) => {
+      if (!actionable() || !validTemperature(temperature)) return "failed";
+      return run("set_temperature", { temperature });
     },
     onRangeChange: entity.hvacModes.includes("heat_cool")
-      ? (low, high) => {
-        if (!actionable()) return;
+      ? async (low, high) => {
+        if (!actionable()) return "failed";
         if (!Number.isFinite(low) || !Number.isFinite(high)) {
           invalidInput(`${entity.entityId} target range must be finite`);
-          return;
+          return "failed";
         }
         const targetLow = Math.min(low, high);
         const targetHigh = Math.max(low, high);
         if (!inRange(targetLow, entity) || !inRange(targetHigh, entity)) {
           invalidInput(`${entity.entityId} target range is outside its supported range`);
-          return;
+          return "failed";
         }
-        run("set_temperature", { target_temp_low: targetLow, target_temp_high: targetHigh });
+        return run("set_temperature", { target_temp_low: targetLow, target_temp_high: targetHigh });
       }
       : undefined,
     onModeChange: entity.hvacModes.length > 0

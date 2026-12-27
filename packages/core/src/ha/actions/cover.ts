@@ -1,5 +1,5 @@
 import type { CoverEntity, CoverOutcome } from "../../entities/cover/types";
-import type { HaActionError, HaStore } from "../types";
+import type { ActionOutcome, HaActionError, HaStore } from "../types";
 import { coverAsksFirst, slatsBy } from "../../entities/cover/position";
 import { serviceRunner } from "./run";
 import type { ActionKinds } from "./kinds";
@@ -30,7 +30,7 @@ export interface CoverHandlers {
    * only open and close take 0 (`close_cover_tilt`) or 100 (`open_cover_tilt`), and any other value reports
    * `invalid_input`.
    */
-  onSetTilt?: (tilt: number) => void;
+  onSetTilt?: (tilt: number) => Promise<ActionOutcome>;
 }
 
 /**
@@ -102,18 +102,18 @@ export function createCoverHandlers(caller: CoverServiceCaller, entity: CoverEnt
       }
       : undefined,
     onSetTilt: slats
-      ? (tilt) => {
-        if (!actionable()) return;
+      ? async (tilt) => {
+        if (!actionable()) return "failed";
         if (!Number.isFinite(tilt)) {
           invalidInput(`${entity.entityId} tilt must be finite`);
-          return;
+          return "failed";
         }
         if (slats === "ends") {
-          if (tilt === 0 || tilt === 100) run(tilt === 100 ? "open_cover_tilt" : "close_cover_tilt");
-          else invalidInput(`${entity.entityId} slats only open and close`);
-          return;
+          if (tilt === 0 || tilt === 100) return run(tilt === 100 ? "open_cover_tilt" : "close_cover_tilt");
+          invalidInput(`${entity.entityId} slats only open and close`);
+          return "failed";
         }
-        run("set_cover_tilt_position", { tilt_position: clampPercent(tilt) });
+        return run("set_cover_tilt_position", { tilt_position: clampPercent(tilt) });
       }
       : undefined,
   };

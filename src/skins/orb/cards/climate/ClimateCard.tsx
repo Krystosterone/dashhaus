@@ -67,7 +67,7 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
   // HA heat_cool requires target_temp_low <= target_temp_high.
   const setRange = (lo: number, hi: number) => {
     const [l, h] = orderedRange(lo, hi);
-    onRangeChange?.(l, h);
+    return onRangeChange?.(l, h);
   };
 
   let slot;

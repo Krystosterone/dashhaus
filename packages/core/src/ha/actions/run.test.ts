@@ -12,6 +12,13 @@ describe("serviceRunner", () => {
     expect(callService).toHaveBeenCalledWith("fan", "set_percentage", { entity_id: "fan.bedroom", percentage: 40 });
   });
 
+  it("answers a run once Home Assistant has, and never rejects", async () => {
+    const taken = serviceRunner({ callService: vi.fn(async () => undefined) }, "fan", entity);
+    const refused = serviceRunner({ callService: vi.fn(async () => { throw new Error("offline"); }) }, "fan", entity);
+    await expect(taken.run("turn_on")).resolves.toBe("done");
+    await expect(refused.run("turn_on")).resolves.toBe("failed");
+  });
+
   it("replaces a raw rejection with a sanitized service_failed error", async () => {
     const onError = vi.fn();
     const callService = vi.fn(async () => { throw new Error("secret provider message"); });

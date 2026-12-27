@@ -29,8 +29,9 @@ export function RangeBar({ id, name, low, high, current, modeCue, min, max, step
     valueText: (v, thumb) => `${thumb === "low" ? "Heat below" : "Cool above"} ${fmtTarget(v)} degrees`,
     onChange,
   });
-  const { low: lo, high: hi, fraction: p } = range;
-  const style = { "--lo": p(lo).toFixed(4), "--hi": p(hi).toFixed(4), ...(current != null ? { "--cur": p(current).toFixed(4) } : {}) } as Vars;
+  // The handles go where they were moved; the figures on them are the thermostat's own.
+  const { reportedLow: lo, reportedHigh: hi, fraction: p } = range;
+  const style = { "--lo": p(range.low).toFixed(4), "--hi": p(range.high).toFixed(4), ...(current != null ? { "--cur": p(current).toFixed(4) } : {}) } as Vars;
 
   // A track whose fill is the two zones, and whose handles take the focus ring.
   return (

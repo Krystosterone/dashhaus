@@ -79,7 +79,7 @@ export function ClimateModule({ entity: e, footprint = "standard", history, onTo
 
   const setRange = onRangeChange ? (low: number, high: number) => {
     const [orderedLow, orderedHigh] = orderedRange(low, high);
-    onRangeChange(orderedLow, orderedHigh);
+    return onRangeChange(orderedLow, orderedHigh);
   } : undefined;
   const unitWord = e.unit === "°F" ? "degrees Fahrenheit" : "degrees Celsius";
 

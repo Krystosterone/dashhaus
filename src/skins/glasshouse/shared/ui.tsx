@@ -80,7 +80,7 @@ export function GlasshouseSlider({ label, value, min, max, step = 1, unavailable
   const slider = useSlider<HTMLDivElement>({ value, min, max, step, inset: 14, disabled: unavailable, valueText, onChange });
   return (
     <div className="glasshouse-slider" data-unavailable={unavailable ? "" : undefined}>
-      <label htmlFor={id} className="glasshouse-slider-label"><span>{label}</span><strong>{valueText(slider.value)}</strong></label>
+      <label htmlFor={id} className="glasshouse-slider-label"><span>{label}</span><strong>{valueText(slider.reported)}</strong></label>
       <div {...slider.rootProps} className="glasshouse-slider-track" style={{ "--glasshouse-fill": slider.fraction(slider.value) } as Vars}>
         <span className="glasshouse-slider-fill" aria-hidden="true" />
         <span className="glasshouse-slider-thumb" aria-hidden="true" />

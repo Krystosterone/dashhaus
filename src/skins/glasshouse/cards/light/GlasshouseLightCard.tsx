@@ -35,7 +35,7 @@ export function GlasshouseLightCard({ entity: e, history, footprint = "standard"
   return (
     <GlasshouseCardFrame card="light" name={e.name} entityId={e.entityId} area={e.area} state={e.state} summary={summary} icon={<IconLight />} footprint={footprint} lit={on} control={control} face={face} defaultOpen={defaultOpen}>
       {e.supportsBrightness && onBrightnessChange && (
-        <GlasshouseSlider label="Brightness" value={on ? e.brightness ?? 100 : 0} min={0} max={100} unavailable={unavailable} valueText={(v) => v === 0 ? "Off" : `${v}%`} onChange={(v) => { if (v === 0) { if (on) onToggle?.(); } else onBrightnessChange(v); }} />
+        <GlasshouseSlider label="Brightness" value={on ? e.brightness ?? 100 : 0} min={0} max={100} unavailable={unavailable} valueText={(v) => v === 0 ? "Off" : `${v}%`} onChange={(v) => (v > 0 ? onBrightnessChange(v) : on ? onToggle?.() : undefined)} />
       )}
       {history && <div className="glasshouse-sheet-chart"><GlasshouseBars samples={history.samples} current={history.currentHour} label={`On ${fmtDuration(history.onMinutes)} today`} /></div>}
       <GlasshouseFacts facts={[

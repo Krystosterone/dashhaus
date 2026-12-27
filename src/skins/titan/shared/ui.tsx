@@ -166,7 +166,7 @@ export function TitanFader({ label, name, value, min, max, step = 1, format, val
         <span className="titan-fader-hit" {...slider.hitProps} />
         <input id={id} className="titan-hidden" {...slider.inputProps} />
       </span>
-      <span className="titan-gauge-text" aria-hidden="true">{format(slider.value)}</span>
+      <span className="titan-gauge-text" aria-hidden="true">{format(slider.reported)}</span>
     </div>
   );
 }

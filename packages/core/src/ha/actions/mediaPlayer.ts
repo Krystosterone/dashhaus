@@ -1,5 +1,5 @@
 import type { MediaPlayerEntity } from "../../entities/mediaPlayer/types";
-import type { HaActionError, HaStore } from "../types";
+import type { ActionOutcome, HaActionError, HaStore } from "../types";
 import { serviceRunner } from "./run";
 import type { ActionKinds } from "./kinds";
 
@@ -25,7 +25,7 @@ export interface MediaPlayerHandlers {
    * Calls `media_player.volume_set` with the percent as a level from 0 to 1. A player without `VOLUME_SET` reports
    * `unsupported`; a percent that isn't a number, `invalid_input`. It never unmutes or turns the player on.
    */
-  onVolumeChange: (percent: number) => void;
+  onVolumeChange: (percent: number) => Promise<ActionOutcome>;
   /**
    * Calls `media_player.media_seek` with the position in seconds, kept within the track where its length is known, and
    * answers `true` once Home Assistant has taken it, `false` when it didn't (reported through `onError`). A player
@@ -106,13 +106,13 @@ export function createMediaPlayerHandlers(caller: Pick<HaStore, "callService">, 
     onTurnOff: () => {
       if (can(entity.supportsTurnOff, "turn off")) run("turn_off");
     },
-    onVolumeChange: (percent) => {
-      if (!can(entity.supportsVolume, "volume")) return;
+    onVolumeChange: async (percent) => {
+      if (!can(entity.supportsVolume, "volume")) return "failed";
       if (!Number.isFinite(percent)) {
         invalidInput(`${id} volume must be finite`);
-        return;
+        return "failed";
       }
-      run("volume_set", { volume_level: Math.round(Math.min(100, Math.max(0, percent))) / 100 });
+      return run("volume_set", { volume_level: Math.round(Math.min(100, Math.max(0, percent))) / 100 });
     },
     onSeek: async (seconds) => {
       if (!can(entity.supportsSeek, "seek")) return false;

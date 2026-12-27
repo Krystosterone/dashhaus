@@ -1,7 +1,7 @@
 import type { FanDirection } from "../../entities/fan/types";
 import type { DysonEntity } from "../../entities/dyson/types";
 import { DYSON_LOCAL_ANGLES, DYSON_MIN_SWEEP, DYSON_SWEEPS, aimAngles, aimOf, sweepLabel } from "../../entities/dyson/labels";
-import type { HaActionError, HaStore } from "../types";
+import type { ActionOutcome, HaActionError, HaStore } from "../types";
 import { createFanHandlers } from "./fan";
 import { serviceRunner } from "./run";
 import type { ActionKinds } from "./kinds";
@@ -10,7 +10,7 @@ export interface DysonHandlers {
   /** Calls `fan.toggle`. */
   onToggle: () => void;
   /** Calls `fan.set_percentage`, 1-100; it leaves Auto, and setting a speed while off turns the fan on. */
-  onPercentageChange: (percent: number) => void;
+  onPercentageChange: (percent: number) => Promise<ActionOutcome>;
   /** Calls `fan.set_preset_mode`, Auto or its other preset (`Normal`). */
   onAutoChange: (auto: boolean) => void;
   /** Calls `fan.oscillate`. */

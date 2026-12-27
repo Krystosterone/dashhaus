@@ -1,5 +1,5 @@
 import type { HumidifierEntity } from "../../entities/humidifier/types";
-import type { HaActionError, HaStore } from "../types";
+import type { ActionOutcome, HaActionError, HaStore } from "../types";
 import { serviceRunner } from "./run";
 import type { ActionKinds } from "./kinds";
 
@@ -10,7 +10,7 @@ export interface HumidifierHandlers {
    * Only for a device that reports a target. Calls `humidifier.set_humidity`, rounded to a whole percent; outside
    * `minHumidity` to `maxHumidity` reports `invalid_input`.
    */
-  onTargetChange?: (humidity: number) => void;
+  onTargetChange?: (humidity: number) => Promise<ActionOutcome>;
   /** Only with modes. Calls `humidifier.set_mode`; a mode the device doesn't list reports `unsupported`. */
   onModeChange?: (mode: string) => void;
 }
@@ -38,18 +38,18 @@ export function createHumidifierHandlers(caller: Pick<HaStore, "callService">, e
     },
     // Only a device that reports a target can be set; HA takes whole percent.
     onTargetChange: entity.targetHumidity != null
-      ? (humidity) => {
-        if (!actionable()) return;
+      ? async (humidity) => {
+        if (!actionable()) return "failed";
         if (!Number.isFinite(humidity)) {
           invalidInput(`${entity.entityId} humidity must be finite`);
-          return;
+          return "failed";
         }
         const value = Math.round(humidity);
         if (value < entity.minHumidity || value > entity.maxHumidity) {
           invalidInput(`${entity.entityId} humidity is outside its supported range`);
-          return;
+          return "failed";
         }
-        run("set_humidity", { humidity: value });
+        return run("set_humidity", { humidity: value });
       }
       : undefined,
     onModeChange: entity.modes && entity.modes.length > 0

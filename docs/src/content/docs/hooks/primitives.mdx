@@ -31,6 +31,11 @@ touch only on a tap or once the finger moves sideways, so scrolling the page pas
 native range input carries the keyboard and the screen reader, with the value text you give. `useRangeSlider` is the
 same with two thumbs, a low and a high, as for a heat and cool range.
 
+Home Assistant takes a moment to answer, so the thumb doesn't wait for it: `value` stays at the last value asked for,
+and quick key presses add up from there. Place the thumb with `value`, and print `reported`, which is what the entity
+says. Pass one of the hooks' handlers as `onChange`, or return its promise from your own, and a refused value puts the
+thumb back at once; without an answer it goes back after a few seconds.
+
 <Example file="hooks/Slider.tsx" />
 
 <ApiMembers from="@dashhaus/core/primitives" name="SliderOptions" />

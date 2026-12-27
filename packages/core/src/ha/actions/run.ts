@@ -1,5 +1,5 @@
 import { HaActionError } from "../types";
-import type { HaActionOptions, HaStore } from "../types";
+import type { ActionOutcome, HaActionOptions, HaStore } from "../types";
 import { providerDetails } from "../util";
 
 export type ServiceCaller = Pick<HaStore, "callService">;
@@ -19,10 +19,15 @@ export function serviceRunner(caller: ServiceCaller, domain: string, entity: { e
       : new HaActionError("service_failed", `Home Assistant rejected ${domain}.${service}`, { domain, service, entityId, ...providerDetails(cause) })
   );
   return {
-    run(service: string, data: Record<string, unknown> = {}) {
-      void caller.callService(domain, service, { entity_id: entityId, ...data }).catch((cause) => {
+    /** Run a service, report its error, and answer once Home Assistant has. Never rejects. */
+    async run(service: string, data: Record<string, unknown> = {}): Promise<ActionOutcome> {
+      try {
+        await caller.callService(domain, service, { entity_id: entityId, ...data });
+        return "done";
+      } catch (cause) {
         onError?.(sanitized(service, cause));
-      });
+        return "failed";
+      }
     },
     /**
      * Run a service and answer when Home Assistant has: nothing once it took it, else the sanitized error. Never
