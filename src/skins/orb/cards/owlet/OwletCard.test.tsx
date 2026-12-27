@@ -131,10 +131,30 @@ describe("OwletCard", () => {
 
   it("says Charging, not Unavailable, while the sock is on its charger", () => {
     const { container } = render(<OwletCard entity={{ ...sock, state: "unavailable", heartRate: undefined, oxygen: undefined, charging: true, lastSeen: "07:12" }} />);
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Charging");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Nursery");
     // Home Assistant reports it unavailable: the slot says why.
     expect(container.querySelector(".hd-unav")?.textContent).toBe("ChargingLast seen 07:12");
     expect(screen.queryByText("Unavailable")).toBeNull();
+  });
+
+  it.each([true, false])("gives the offline state once per compact layout, charging %s", (charging) => {
+    const entity = { ...sock, state: "unavailable" as const, heartRate: undefined, oxygen: undefined, charging };
+    const word = charging ? "Charging" : "Unavailable";
+    const { container, rerender } = render(<OwletCard entity={entity} footprint="compact" />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Nursery");
+    expect(container.querySelector(".hd-unav")?.textContent).toBe(word);
+    expect(container.querySelector(".hd-sub")?.textContent).toBe(word);
+    rerender(<OwletCard entity={{ ...entity, alerts: ["sock_off"] }} footprint="compact" showControl={false} />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Sock off");
+    expect(container.querySelector(".hd-val")?.textContent).toBe(word);
+    expect(container.querySelector(".hd-sub")?.textContent).toBe("Sock off");
+  });
+
+  it("keeps a device warning in one place when a vitals alarm has no readings", () => {
+    const entity: OwletEntity = { ...sock, state: "unavailable", heartRate: undefined, oxygen: undefined, alerts: ["low_oxygen", "sock_off"] };
+    const { container } = render(<OwletCard entity={entity} variant="sheet" />);
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Unavailable");
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Sock off"]);
   });
 
   it("keeps vital alerts in the headline and device problems in their own list", () => {

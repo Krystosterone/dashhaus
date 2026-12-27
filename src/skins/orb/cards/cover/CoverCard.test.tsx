@@ -40,6 +40,12 @@ const button = (name: string) => screen.getByRole("button", { name }) as HTMLBut
 afterEach(() => { vi.useRealTimers(); });
 
 describe("CoverCard", () => {
+  it("keeps the time in the warning alone when a compact door hides its controls", () => {
+    const { container } = draw(garage, { footprint: "compact", showControl: false });
+    expect(container.querySelector(".hd-area .hd-warn")?.textContent).toMatch(/^Open since/);
+    expect(container.querySelector(".hd-val")?.textContent).toBe(garage.area);
+  });
+
   it("announces the named cover when it stops, without reading its state on load", () => {
     const card = (state: "closing" | "closed") => <CoverCard entity={{ ...garage, state }} onStopCover={vi.fn()} onCloseCover={vi.fn()} onOpenCover={vi.fn()} />;
     const { container, rerender } = render(card("closing"));

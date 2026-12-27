@@ -10,6 +10,46 @@
  */
 export const mutations = [
   {
+    id: "orb-camera-descenders-cut",
+    story: "orb-cards-camera--recording",
+    rule: "orb-caption-clipping",
+    inject(root) {
+      const label = root.querySelector(".cm-f");
+      label?.style.setProperty("line-height", "1");
+      return !!label;
+    },
+  },
+  {
+    id: "orb-detached-shield",
+    story: "orb-cards-alarm--view-only",
+    rule: "orb-name-alignment",
+    inject(root) {
+      const icon = root.querySelector(".hd-orb--static");
+      icon?.style.setProperty("width", "44px");
+      return !!icon;
+    },
+  },
+  {
+    id: "orb-small-cover-state",
+    story: "orb-cards-cover--shade-closed",
+    rule: "orb-state-type",
+    inject(root) {
+      const state = root.querySelector(".cv-bar > .hd-level-value");
+      state?.style.setProperty("font-size", "14px");
+      return !!state;
+    },
+  },
+  {
+    id: "orb-cover-sleep-colour",
+    story: "orb-cards-cover--curtains",
+    rule: "orb-function-tone",
+    inject(root) {
+      const cover = root.querySelector(".hd.cv");
+      cover?.style.setProperty("--tone", "var(--tone-sleep)");
+      return !!cover;
+    },
+  },
+  {
     id: "orb-oxygen-descenders-cut",
     story: "orb-cards-owlet--deep-sleep",
     rule: "orb-caption-clipping",

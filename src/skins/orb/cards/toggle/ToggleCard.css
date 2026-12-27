@@ -8,6 +8,7 @@
   .tw:not(.hd--compact) .tw-st-a { display: inline; }
 }
 
+.hd.tw { --tone: var(--tone-switch); }
 .hd.tw[data-icon="moon"] { --tone: var(--tone-sleep); }
 
 .hd.tw:is([data-icon="volume-off"], [data-icon="waves"]) { --tone: var(--tone-sound); }

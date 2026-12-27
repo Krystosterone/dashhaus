@@ -110,7 +110,9 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   // Urgent compact warnings already occupy the value slot. Keep the base and sleep state beside them.
   const showSleep = compact || standard || !!vital;
   const showLead = !(sheet && vital) && !(compact && level === "urgent" && !offline);
-  const status = offline ? (problem && showLead ? lead : e.charging ? CHARGING : "Unavailable")
+  // The slot already gives the offline state unless a vitals alarm takes its place.
+  const offlineWord = e.charging ? CHARGING : "Unavailable";
+  const status = offline ? (problem && showLead ? lead : vital ? offlineWord : card.area)
     : showLead && lead ? <>{lead}{showSleep && sleep && <><span className="ow-sep"> · </span><span className="ow-sl-l">{sleepWord}</span><span className="ow-sl-s">{SLEEP_FIGURE[sleep]}</span></>}</>
     : showSleep ? <>
         <span className="ow-sleep">{sleepWord}</span>
@@ -119,7 +121,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
   const live = e.live && !offline && !lead && !vital && !baseOff && !compact;
   // Under 320px a compact row keeps only this line, so it carries the alert, the sleep state and the readings.
   // Before a first reading the figures' place waits ("Waiting…"), as the readout does (spec/cards.md).
-  const subText = offline ? (problem ? ALERT_WORD[problem] : e.charging ? CHARGING : "Unavailable") : [sleep ? SLEEP_WORD[sleep] : null, readings || "Waiting…"].filter(Boolean).join(" · ");
+  const subText = offline ? (problem ? ALERT_WORD[problem] : offlineWord) : [sleep ? SLEEP_WORD[sleep] : null, readings || "Waiting…"].filter(Boolean).join(" · ");
   // The frame draws the trailing warning marker.
   const sub = vitalText ?? (problem ? ALERT_WORD[problem] : stale ? staleWords : subText);
   const subLabel = vitalText ? `Alert: ${e.name}: ${vitalSaid}` : problemLabel;
@@ -189,7 +191,7 @@ export function OwletCard({ entity: e, history, variant, footprint, showControl,
       alert={subLabel}
       // An urgent problem, or readings that stopped, takes a compact row's readout in its own words.
       warning={problem && URGENT_PROBLEMS.has(problem) ? ALERT_WORD[problem] : staleWords}
-      bareValue={offline ? subText : readings || "Waiting…"}
+      bareValue={offline ? offlineWord : readings || "Waiting…"}
       onClose={onClose}
       urgent={vital && focus ? (
         <div className="ow-alarm" role="alert" aria-label={vitals.map((a) => ALERT_SAID[a]).join(", ")}>

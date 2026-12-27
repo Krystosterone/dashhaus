@@ -4,9 +4,9 @@ const P = { fill: "none", stroke: "currentColor" } as const;
 const SHIELD = "M10 2.8 4.5 5v4.6c0 3.4 2.3 6.2 5.5 7.6 3.2-1.4 5.5-4.2 5.5-7.6V5Z";
 
 /** The badge: a shield, checked when armed, struck through when disarmed, with a mark when it needs attention. */
-export function ShieldIcon({ kind }: { kind: "off" | "armed" | "alert" | "unavailable" }) {
+export function ShieldIcon({ kind }: { kind: "off" | "armed" | "alert" | "unavailable" | "changing" }) {
   const extra = kind === "armed" ? "M7.6 10l1.7 1.7 3.2-3.4" : kind === "alert" ? "M10 7v3.4M10 13h.01" : "M3.5 3.5l13 13";
-  return <svg viewBox="0 0 20 20" aria-hidden="true" {...P}><path d={SHIELD} /><path d={extra} /></svg>;
+  return <svg viewBox="0 0 20 20" aria-hidden="true" {...P}><path d={SHIELD} />{kind !== "changing" && <path d={extra} />}</svg>;
 }
 
 const MODE_PATH: Record<AlarmMode | "off", string> = {

@@ -152,6 +152,7 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
       onOpen={onOpenDetails && (() => onOpenDetails())}
       status={alertLabel ? <AlertStatus label={alertLabel}>{warning}</AlertStatus> : status}
       value={subText}
+      bareValue={stateInWarning ? area ?? "" : subText}
       alert={alertLabel}
       readout={{ value: unav ? null : figure ? <>{pos}<span>%</span></> : word, duplicate: !pending || warned, word: !figure }}
       onClose={onClose}

@@ -38,11 +38,18 @@ This order is a proposal for review. The skin spec remains authoritative.
 - A card adapts to its own width at 260 px and 440 px, not to the screen's width.
 - A press answers in 160 ms. Movement uses only transform, opacity, clip-path and colour.
 
+## Comparing controls
+
+- An active switch uses slate unless the device identifies a function. Amber means light or heat. Teal means a cover. A gate never borrows the violet of a sleep control.
+- At 400 px and wider, compact controls and standard controls start their names at 72 px. A joined half-row keeps its smaller inset. Narrower rows need the room for the name and warning time.
+- A bare shield takes the same space as a reading icon. The view-only mode starts under the name. Only a confirmed armed state earns a green check.
+- A resting reading uses 24 px. From 260 px, a plain control state uses 17 px. A slider gives up some travel so Closed reads the same beside arrows or a rail.
+
 ## Strong examples
 
 **A locked door.** `Locked` is plain text at the left; `Unlock…` is a raised pill at the right. The ellipsis says that a question follows. On a 174 px card the pill keeps its whole verb and `Locked` moves under the name. A single pill that says `Locked` is weaker at every width, because it hides what the press does.
 
-**A sensor with a low battery.** `Battery 8%` takes the line under the name with an outlined marker, and `17.2°` keeps its normal ink. If the figure turned orange, the room would look too cold when only the battery needs attention.
+**A sensor with a low battery.** `Battery 8%` takes the line under the name with an outlined marker, and `17.2°` keeps its normal ink. If the figure turned coral, the room would look too cold when only the battery needs attention.
 
 **A leak in a compact row.** `Leak detected` with a solid marker stands where `Wet` was, once. The row keeps its 60 px. A jammed lock in a row keeps its button instead, because the button is what to do about it.
 
@@ -57,7 +64,7 @@ This order is a proposal for review. The skin spec remains authoritative.
 | Fixed heights | Extra detail for a card that has more to say | A state change never moves the card under a finger; Details holds the rest |
 | A quiet line in an empty featured card | A fuller picture when nothing plays | Decoration in an empty space would look like content |
 | No glow on compact rows | Some warmth in a dense column | Rows are scanned by icon, name and cue, and many small glows cancel each other |
-| One warn ink for two levels | A faster colour cue for urgent | Shape survives greyscale, and a second orange would be hard to tell from the first |
+| One warn ink for two levels | A faster colour cue for urgent | Shape survives greyscale, and coral stands apart from the amber of light and heat |
 | A question before risky actions | One press of speed | The cost of an extra press is small beside an open door |
 | The whole verb before the state on a narrow card | The state in its usual place | A cut verb is a guess; the state still shows under the name |
 | Problems stay in their section | A warning at the top of the page | The layout stays where people learned it. On a long wall panel this can leave a problem below the fold |

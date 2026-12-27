@@ -30,6 +30,18 @@ const decls = (path: string) =>
   }));
 
 describe("colour: tokens only", () => {
+  it("keeps coral warnings distinct from amber, slate and teal in every theme", () => {
+    const themes = [...css(`${SKIN}/styles/tokens.css`).matchAll(/\{([^{}]*--warn:[^{}]*)\}/g)];
+    expect(themes).toHaveLength(3);
+    for (const [, body] of themes) {
+      const tone = (role: string) => body.match(new RegExp(`--tone-${role}: ([^;]+);`))?.[1];
+      const colours = ["warm", "switch", "cover", "sleep", "air", "sound", "connected"].map(tone);
+      expect(colours).not.toContain(undefined);
+      expect(new Set(colours).size).toBe(colours.length);
+      expect(body).toMatch(/--warn: oklch\(0\.5 0\.18 30\)|--warn: oklch\(0\.74 0\.16 38\)/);
+    }
+  });
+
   it("no hex, named, or hsl/rgb colour anywhere outside tokens.css", () => {
     const bad: string[] = [];
     const named = /\b(red|green|blue|yellow|orange|purple|pink|brown|grey|gray|gold|silver|teal|navy|maroon|olive|lime|aqua|cyan|magenta|fuchsia|crimson|tomato|indigo|violet|coral|ivory|beige|tan|wheat|salmon|khaki|plum|lavender|azure|mint)\b/i;

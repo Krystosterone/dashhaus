@@ -171,12 +171,12 @@
 /* Static orb for read-only cards: a bare icon, so a reading never looks like a control switched off. */
 .hd-orb--static { cursor: default; color: var(--ink); }
 .hd-orb--static .hd-orb-i { background: transparent; box-shadow: none; }
-/* A bare reading icon has no disc to fill an orb's box: on cards and sheets it takes its glyph's width, so
+/* A bare static icon has no disc to fill an orb's box: on cards and sheets it takes its glyph's width, so
    its edge meets the content edge as a disc's does and it sits beside its name. Compact rows keep the box,
    so every row's icon shares one column. */
-.hd[data-role="reading"]:not(.hd--compact) .hd-orb--static:not([aria-disabled="true"]) { width: var(--read-icon); }
-.hd[data-role="reading"]:not(.hd--compact) .hd-orb--static:not([aria-disabled="true"]) .hd-orb-i { width: var(--read-icon); }
-.hd[data-role="reading"]:not(.hd--compact) .hd-orb--static:not([aria-disabled="true"]) svg { width: 100%; }
+.hd:not(.hd--compact, [data-state="triggered"]) .hd-orb--static:not([aria-disabled="true"]) { width: var(--read-icon); }
+.hd:not(.hd--compact, [data-state="triggered"]) .hd-orb--static:not([aria-disabled="true"]) .hd-orb-i { width: var(--read-icon); }
+.hd:not(.hd--compact, [data-state="triggered"]) .hd-orb--static:not([aria-disabled="true"]) svg { width: 100%; }
 /* A reading's figure is its slot, so a featured reading keeps it there at full size instead of repeating
    it as the header's large readout. */
 .hd--featured[data-role="reading"]:not(.hd--sheet) .hd-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "orb title"; }
@@ -190,10 +190,9 @@
   color: var(--warn);
 }
 .hd-alert-cue svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-/* Urgent is drawn apart from advisory by shape, never by a second ink: its marker is solid, the mark knocked out of it
-   in the ink an alarm's fill carries (spec/orb.md → Warn orange). */
-.hd-alert-cue[data-level="urgent"] circle { fill: currentColor; }
-.hd-alert-cue[data-level="urgent"] path { stroke: var(--on-warn); stroke-width: 1.8; }
+/* An alarm keeps a solid marker even when a narrow row hides the filled pill. */
+.hd-alert-cue:is([data-level="urgent"], [data-level="alarm"]) circle { fill: currentColor; }
+.hd-alert-cue:is([data-level="urgent"], [data-level="alarm"]) path { stroke: var(--on-warn); stroke-width: 1.8; }
 
 /* Control slot: one fixed height for every state. The pill is a toggle button: raised when off, tinted when on. */
 .hd-slot { display: grid; min-width: 0; }
@@ -214,7 +213,7 @@
 /* A known on/off state has a moving thumb. Keep the button's full hit area and accessible name. */
 .hd-pill[data-switch] { padding: 0; border-radius: 8px; background: none; box-shadow: none; }
 .hd:not(.hd--compact) .hd-pill[data-switch] { gap: 8px; justify-content: start; }
-.hd:not(.hd--compact) .hd-pill[data-switch] .hd-pill-w { flex: none; font-size: 17px; }
+.hd:not(.hd--compact) .hd-pill[data-switch] .hd-pill-w { flex: none; font-size: var(--type-state); }
 .hd-pill[data-switch] .hd-pill-x { color: var(--ink-2); font-size: 13px; }
 .hd-switch {
   display: grid; align-items: center; flex: none; width: 40px; height: 24px; padding: 3px;
@@ -251,7 +250,7 @@
 .hd-pill-x { display: none; flex-shrink: 1000; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 /* Only the verb responds to a press. Put the state under the name when the pair cannot fit. */
 .hd .hd-action {
-  padding: 0; cursor: default; background: none; box-shadow: none; overflow: visible; font-size: 17px;
+  padding: 0; cursor: default; background: none; box-shadow: none; overflow: visible; font-size: var(--type-state);
 }
 .hd .hd-action:active { scale: none; }
 .hd .hd-action > button {
@@ -264,7 +263,7 @@
 .hd-action > button:active:not(:disabled) { scale: 0.98; }
 .hd-said { display: none; }
 @container hd (min-width: 260px) {
-  .hd:not(.hd--compact) .hd-st { padding: 0; font-size: 17px; }
+  .hd:not(.hd--compact) .hd-st { padding: 0; font-size: var(--type-state); }
 }
 @container hd (max-width: 259px) {
   .hd:not(.hd--sheet) .hd-action .hd-pill-w { display: none; }
@@ -274,6 +273,7 @@
 /* The dashed orb identifies an unavailable device. Keep its words quiet. */
 .hd-unav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--pad-in); font-size: 13.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
 .hd--compact .hd-unav { justify-content: flex-end; }
+.hd:not(.hd--compact) .hd-unav { padding-inline: 0; }
 .hd[data-state="unavailable"]:not([data-level="urgent"], [data-level="alarm"]) .hd-name { color: var(--ink-2); }
 .hd-unav-t { display: none; font-weight: 500; }
 /* A time in a line of words (`timed`): one piece, so a clip's ellipsis drops it whole rather than cutting it. */
@@ -370,7 +370,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
    narrow card, the row's size in a compact row. A card colours its own resting word. */
 .hd-metric-w {
   overflow: hidden; text-overflow: ellipsis;
-  font-size: 30px; font-weight: var(--type-readout-weight); letter-spacing: -0.03em; line-height: 1.1;
+  font-size: 30px; font-weight: var(--type-readout-weight); letter-spacing: -0.03em; line-height: 1.3;
 }
 /* A reading's leading number as its figure (a temperature, now outside): the large readout's voice on a standard or
    featured card. A card sets its own size in its sheet and a narrower container; a compact row's is the row's (below). */
@@ -394,6 +394,8 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd--compact .hd-bar {
   display: flex; align-items: center; justify-content: flex-end; column-gap: 10px; padding-inline-end: var(--pad-in);
 }
+/* A resting reading is quieter than an active event. */
+.hd:not(.hd--compact, .hd--sheet):is([data-state="off"], [data-state="idle"]) .hd-metric-w { font-size: var(--type-resting); }
 .hd--compact .hd-label { display: none; }
 /* Every figure a compact row draws, a word or a number (a temperature, a heart rate), at the row's size. */
 .hd--compact :is(.hd-metric-w, .hd-metric-n, .hd-metric-v) { font-size: var(--type-figure-compact); font-weight: 700; letter-spacing: 0; }
@@ -470,8 +472,10 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-level { background: none; box-shadow: none; }
 /* Keep the native range thumb inside the hit area even at the bottom of a card. */
 .hd-track--slim .hd-track-in { bottom: 50%; }
-/* Align the standard card's visible handle with its bottom padding. Move the whole hit area with it. */
-.hd:not(.hd--compact, .hd--featured, .hd--sheet) .hd-level { top: 4px; }
+/* Stack the value over the rail on narrow cards. Wider controls share one centre line. */
+@container hd (max-width: 259px) {
+  .hd:not(.hd--compact, .hd--featured, .hd--sheet) .hd-level { top: 4px; }
+}
 .hd-level-value {
   display: block; position: absolute; inset: 0 0 auto; font: 600 14px/20px var(--font);
   color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap;
@@ -510,10 +514,9 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   .hd-level:has(.hd-track-hit:active):not([data-disabled]) .hd-level-at > span { scale: none; }
 }
 @container hd (min-width: 260px) {
-  .hd:not(.hd--compact, .hd--featured, .hd--sheet) .hd-track--slim { top: 12px; }
-  .hd:not(.hd--compact) .hd-level { margin-inline-start: 80px; }
+  .hd:not(.hd--compact) .hd-level { margin-inline-start: var(--level-label, 80px); }
   .hd:not(.hd--compact) .hd-level-value {
-    inset: 0 auto 0 -80px; display: flex; align-items: center; font-size: 16px; font-weight: 700;
+    inset: 0 auto 0 calc(-1 * var(--level-label, 80px)); display: flex; align-items: center; font-size: 16px; font-weight: 700;
   }
   .hd:not(.hd--compact) .hd-level-rail { top: calc(50% - 4px); bottom: auto; height: 8px; }
   /* Volume labels can include the reason for silence. */
@@ -588,17 +591,16 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 
 /* Compact footprint: one 60px row. Header children and the slot share the row, so mixed cards align. */
 .hd--compact {
-  --pad: 8px;
   --pad-in: 12px;
   --slot-h: 44px;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   grid-template-rows: none;
   grid-template-areas: "orb title slot";
   align-items: center;
-  column-gap: 10px;
+  column-gap: var(--head-gap);
   row-gap: 0;
   height: var(--hd-unit);
-  padding: 8px;
+  padding: 8px var(--pad);
   border-radius: var(--radius-card);
 }
 .hd--compact .hd-head { display: contents; }
@@ -614,6 +616,11 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd--compact .hd-slot { grid-area: slot; width: clamp(112px, 40cqi, 232px); }
 .hd--compact .hd-pill, .hd--compact .hd-unav { font-size: 13px; }
 .hd--compact .hd-pill { justify-content: center; }
+/* On wide rows both insets grow by 8px and both gaps by 2px. Flexible controls give that
+   space to the title. A verb, unlike a slider, needs its full width. */
+@container hd (min-width: 400px) {
+  .hd--compact .hd-slot:where(:not(:has(> .hd-action))) { width: min(40cqi - 20px, 232px); }
+}
 .hd--compact .hd-slot:has(> .hd-pill[data-switch]) { width: 54px; }
 .hd--compact .hd-pill[data-switch] .hd-pill-w { display: none; }
 .hd--compact .hd-pill[data-switch]:active { scale: 0.92; }
@@ -621,6 +628,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd--compact .hd-action { justify-content: end; gap: 10px; }
 .hd--compact .hd-action > button { min-width: 72px; padding-inline: 12px; font-size: 13px; }
 @container hd (max-width: 399px) {
+  .hd--compact { --pad: 8px; --head-gap: 10px; }
   .hd--compact .hd-action .hd-pill-w { display: none; }
   .hd--compact:not([data-control="off"]) .hd-said { display: inline; }
   .hd--compact .hd-slot:has(> .hd-action) { width: auto; }
@@ -642,7 +650,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd--compact[data-control="off"]:has(.hd-open:active) { scale: 0.985; }
 /* Under 320px the inline control yields to the compact value line. */
 @container hd (max-width: 319px) {
-  .hd--compact { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "orb title"; column-gap: 8px; }
+  .hd--compact { --head-gap: 8px; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "orb title"; }
   .hd--compact .hd-slot, .hd--compact .hd-area { display: none; }
   .hd--compact .hd-sub { display: block; }
   .hd--compact:is([data-state="unavailable"], [data-state="off"], [data-state="unknown"]) .hd-sub { color: var(--ink-3); }

@@ -3,8 +3,8 @@
 /* Position uses the same rail and handle as brightness. Allow room for the travel direction. */
 .cv-bar[data-disabled] .hd-level-at { visibility: hidden; }
 @container hd (min-width: 260px) {
-  .hd:not(.hd--compact) .cv-bar > .hd-level-value { font-size: 14px; }
-  .hd:not(.hd--compact) .cv-bar[data-moving] > .hd-level-value { font-size: 12.5px; }
+  .cv-bar { --level-label: 112px; }
+  .hd:not(.hd--compact) .cv-bar > .hd-level-value { font-size: var(--type-state); font-weight: 600; }
 }
 /* Home Assistant reports position about once a second. Glide between reports, never during a drag. */
 .cv-bar[data-moving] .hd-level-at { transition: transform 1000ms linear; }
@@ -19,8 +19,8 @@
 /* The shared stepper pairs its arrows to the right when a caption or Stop leads the row. */
 @container hd (min-width: 260px) {
   .cv:not(.hd--compact) :is(.cv-oc-v, .cv-oc-stop) { grid-area: 1 / 1; justify-self: start; text-align: start; }
+  .cv:not(.hd--compact) .cv-oc-v { font-size: var(--type-state); }
 }
-.cv.hd--sheet .cv-oc-v { font-size: 17px; }
 .cv-oc-stop {
   position: relative; justify-self: center; display: inline-flex; align-items: center; gap: 7px; height: calc(var(--slot-h) - 2 * var(--inset)); padding: 0 var(--pad-in);
   border: 0; border-radius: 99px; background: var(--inv-bg); color: var(--inv-fg); font: 600 13.5px var(--font); cursor: pointer;
@@ -29,8 +29,9 @@
 .cv-oc-stop i { width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
 .cv-oc-stop:active { scale: 0.96; }
 .cv-oc-stop:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-/* Reserve Stop's space in both states so neither arrow moves or shares a hit area with Stop. */
-.hd--compact .hd-slot:has(.cv-oc-b) { min-width: 154px; }
+/* A warning already gives the state. Let it use the space left by the missing caption. */
+.hd--compact .hd-slot:has(.cv-oc-b):has(.hd-step-label) { min-width: 154px; }
+.hd--compact .hd-slot:has(.cv-oc-b):not(:has(.hd-step-label)) { width: calc(2 * var(--slot-h) + 6px); }
 .hd--compact .cv-oc-v { font-size: 12.5px; }
 .hd--compact .cv-oc-stop { height: var(--slot-h); padding-inline: 7px; gap: 5px; font-size: 12px; }
 @container hd (max-width: 199px) {
@@ -43,4 +44,4 @@
 }
 
 
-.hd.cv { --tone: var(--tone-sleep); }
+.hd.cv { --tone: var(--tone-cover); }

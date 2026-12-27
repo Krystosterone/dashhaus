@@ -174,7 +174,7 @@ export function SheetClose({ label, onClick, focusOnOpen = true }: { label: stri
   );
 }
 
-/** The trailing warn marker: outlined, or solid for an urgent warning (`data-level`). Without a label it repeats one already said. */
+/** The trailing warn marker: outlined, or solid for an urgent warning or alarm (`data-level`). Without a label it repeats one already said. */
 function AlertCue({ label, level }: { label?: string; level?: Severity }) {
   return (
     <span className="hd-alert-cue" data-level={level} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
@@ -185,7 +185,7 @@ function AlertCue({ label, level }: { label?: string; level?: Severity }) {
 
 /**
  * A warning behind the warn marker, in warn ink. The marker is drawn by shape, never by a second ink: outlined, and
- * solid where the warning is urgent (spec/orb.md → Warn orange). Its level is the card's (`CardFrame`'s `level`) unless
+ * solid for urgent warnings and alarms (spec/orb.md → Warning colour). Its level is the card's (`CardFrame`'s `level`) unless
  * given, for a list of warnings each at its own (an owlet sheet's alerts).
  */
 export function AlertStatus({ label, level, children }: { label: string; level?: Severity; children: ReactNode }) {
@@ -782,7 +782,7 @@ export function Keypad({ prompt, text, onSubmit, onCancel }: KeypadProps) {
   const dots = Math.max(4, code.length);
   const entered = `${code.length} ${text ? "characters" : "digits"} entered`;
   return (
-    <div className="hd-kp" {...rootProps} aria-label={prompt}>
+    <div className="hd-kp" role="group" {...rootProps} aria-label={prompt}>
       <p className="hd-kp-p" id={`${id}-p`} role="status">{busy ? `${CHECKING_CODE}…`
         : error === "wrong" ? <span className="hd-warn">{`${WRONG_CODE}.`}</span>
         : error === "failed" ? <span className="hd-warn">{`${ACTION_FAILED}.`}</span>

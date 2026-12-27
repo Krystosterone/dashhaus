@@ -9,6 +9,9 @@
 export const GEOMETRY_RULES = [
   "orb-caption-clipping",
   "orb-reading-hierarchy",
+  "orb-name-alignment",
+  "orb-state-type",
+  "orb-function-tone",
   "orb-warning-alignment",
   "orb-warning-shape",
   "orb-stepper-alignment",
@@ -157,7 +160,7 @@ export function inspectDesign(root, patterns = []) {
     // Ellipsis clips vertically too. Compare the actual ink with the clip, including the tails of y and g.
     "orb-caption-clipping"(rule) {
       const pen = doc.createElement("canvas").getContext("2d");
-      for (const label of drawn(".ow-label")) {
+      for (const label of drawn(".ow-label, .cm-f:not([data-own]), .bs-f")) {
         const style = css(label);
         if (!/hidden|clip/.test(style.overflowY)) continue;
         const caption = words(label);
@@ -185,7 +188,49 @@ export function inspectDesign(root, patterns = []) {
       }
     },
 
-    // spec/orb.md → Warn orange: a warning starts on the name's text axis, its marker trailing the words.
+    // Wide controls share the same name column. Bare shields use the narrower reading column.
+    "orb-name-alignment"(rule) {
+      for (const card of drawn(".hd--compact, .al:not(.hd--compact)")) {
+        const name = card.querySelector(".hd-name");
+        if (!shown(name)) continue;
+        if (card.matches(".hd--compact")) {
+          if (box(card).width >= 400) level(rule, name, "the compact name", box(name).left, box(card).left + 72, "x");
+        } else if (!card.matches('[data-state="triggered"], [data-state="unavailable"]')) {
+          const shield = card.querySelector(".hd-orb--static");
+          if (!shown(shield)) continue;
+          const width = parseFloat(css(card).getPropertyValue("--read-icon"));
+          if (off(box(shield).width - width)) report(rule, shield, "the bare shield reserves a full disc", px(box(shield).width), px(width));
+          const mode = [...card.querySelectorAll(".al-st:not(.al-st--open) :is(.al-st-l, .al-st-s)")].find(shown);
+          if (mode) level(rule, mode, "the mode", box(mode).left, box(name).left, "x");
+        }
+      }
+    },
+
+    "orb-state-type"(rule) {
+      for (const card of drawn(".hd:not(.hd--compact, .hd--sheet)")) {
+        const checkSize = (selector, token) => {
+          const expected = css(card).getPropertyValue(token).trim();
+          for (const el of card.querySelectorAll(selector)) {
+            if (!shown(el) || css(el).fontSize === expected) continue;
+            report(rule, el, `"${words(el)}" should use ${token}`, css(el).fontSize, expected);
+          }
+        };
+        if (card.matches('[data-state="off"], [data-state="idle"]')) checkSize(".hd-metric-w", "--type-resting");
+        if (box(card).width >= 260) checkSize(".cv-oc-v, .cv-bar > .hd-level-value, .hd-action .hd-pill-w, .hd-pill[data-switch] .hd-pill-w, .al-st:not(.al-st--open)", "--type-state");
+      }
+    },
+
+    "orb-function-tone"(rule) {
+      for (const card of drawn(".hd.cv, .hd.tw")) {
+        const role = card.matches(".cv") ? "cover" : card.matches('[data-icon="moon"]') ? "sleep"
+          : card.matches('[data-icon="volume-off"], [data-icon="waves"]') ? "sound" : "switch";
+        const tone = css(card).getPropertyValue("--tone").trim();
+        const expected = css(card).getPropertyValue("--tone-" + role).trim();
+        if (!expected || tone !== expected) report(rule, card, `the active tint should use --tone-${role}`, tone, expected);
+      }
+    },
+
+    // spec/orb.md → Warning colour: a warning starts on the name's text axis, its marker trailing the words.
     // card.css .hd-warning: centred on them, 5px after.
     "orb-warning-alignment"(rule) {
       for (const warning of drawn(".hd-warning")) {
@@ -208,11 +253,11 @@ export function inspectDesign(root, patterns = []) {
       }
     },
 
-    // spec/orb.md → Warn orange: urgent is drawn apart from advisory by shape: solid, where every other is outlined.
+    // spec/orb.md → Warning colour: urgent is drawn apart from advisory by shape: solid, where every other is outlined.
     "orb-warning-shape"(rule) {
       for (const cue of drawn(".hd-alert-cue")) {
         const solid = css(cue.querySelector("circle")).fill !== "none";
-        const urgent = cue.getAttribute("data-level") === "urgent";
+        const urgent = ["urgent", "alarm"].includes(cue.getAttribute("data-level"));
         if (solid !== urgent) report(rule, cue, `${urgent ? "an urgent" : "a"} warning's marker is ${solid ? "solid" : "outlined"}`, solid ? "solid" : "outlined", urgent ? "solid" : "outlined");
       }
     },
@@ -254,7 +299,7 @@ export function inspectDesign(root, patterns = []) {
       for (const toggle of drawn(".hd-switch")) level(rule, toggle, "the switch", box(toggle).y, box(toggle.closest(".hd-pill")).y);
     },
 
-    // spec/orb.md → A pill says what a press does, Warn orange and Compact cards: a control keeps what to do about it.
+    // spec/orb.md → A pill says what a press does, Warning colour and Compact cards: a control keeps what to do about it.
     "orb-action-present"(rule) {
       const groups = [
         [".hd-action", ":scope > button", 1, "a state with an action"],

@@ -21,8 +21,8 @@
   .cm .cm-since[data-said] { display: none; }
 
   /* Standard: the still beside the words, as tall as the card's inside, up to 16:9 and cropped to it as the card narrows;
-     the state in words under the name, since when left to the sheet. */
-  .cm[data-still]:not(.hd--compact):not(.hd--featured):not(.hd--sheet) { grid-template-columns: minmax(0, 1fr) min(171px, 47cqi); column-gap: 12px; }
+     reserve the icon, indent and the width of Recording before sizing the picture. */
+  .cm[data-still]:not(.hd--compact):not(.hd--featured):not(.hd--sheet) { grid-template-columns: minmax(0, 1fr) min(171px, 47cqi, 100% - 158px); column-gap: 12px; }
   .cm[data-still]:not(.hd--compact):not(.hd--featured):not(.hd--sheet) .hd-head { grid-area: 1 / 1; }
   .cm[data-still]:not(.hd--compact):not(.hd--featured):not(.hd--sheet) .hd-slot { grid-area: 2 / 1; }
   .cm[data-still]:not(.hd--compact):not(.hd--featured):not(.hd--sheet) .cm-pic { grid-area: 1 / 2 / 3 / 3; }

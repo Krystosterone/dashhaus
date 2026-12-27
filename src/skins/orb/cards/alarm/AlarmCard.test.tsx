@@ -4,6 +4,16 @@ import { AlarmCard } from "./AlarmCard";
 import { ALARM_SEEDS } from "@dashhaus/core/seeds/alarm";
 
 describe("AlarmCard", () => {
+  it("shows the checked shield only after the alarm reports an armed mode", () => {
+    const { container, rerender } = render(<AlarmCard entity={ALARM_SEEDS.arming.entity} />);
+    for (const seed of [ALARM_SEEDS.arming, ALARM_SEEDS.disarming, ALARM_SEEDS.away]) {
+      rerender(<AlarmCard entity={seed.entity} />);
+      const armed = seed === ALARM_SEEDS.away;
+      expect(container.querySelector(".hd")?.hasAttribute("data-armed")).toBe(armed);
+      expect(container.querySelectorAll(".hd-orb svg path")).toHaveLength(armed ? 2 : 1);
+    }
+  });
+
   it("never disarms a coded alarm on a tap: the card asks the sheet for the code", () => {
     const onDisarm = vi.fn();
     const onOpenDetails = vi.fn();

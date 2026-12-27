@@ -22,7 +22,8 @@
   --tone-warm: #995300;
   --tone-air: #1864a6;
   --tone-connected: #097456;
-  --tone-pulse: #be3352;
+  --tone-cover: #006b77;
+  --tone-switch: #505867;
   --ink-2: oklch(0.44 0.006 80);
   --ink-3: oklch(0.52 0.006 80);
   --line: oklch(0.22 0.006 80 / 0.1);
@@ -32,7 +33,7 @@
   --inv-bg: oklch(0.235 0.004 80);
   --inv-fg: oklch(0.97 0.004 95);
   --on-accent: oklch(0.23 0.02 85);
-  --warn: oklch(0.5 0.16 40);
+  --warn: oklch(0.5 0.18 30);
   --on-warn: oklch(0.99 0.005 60);
   --accent-l: 0.89;
   --accent-strong-l: 0.59;
@@ -63,6 +64,8 @@
   --type-status-compact: 13px;
   --type-status-leading: 1.3;
   --type-caption: 10.5px;
+  --type-state: 17px;
+  --type-resting: 24px;
   --type-figure-sub: 15px;
   --type-figure-compact: 13.5px;
   --type-readout-weight: 600;
@@ -100,7 +103,8 @@
     --tone-warm: #ffc46f;
     --tone-air: #80c4ff;
     --tone-connected: #80dcad;
-    --tone-pulse: #ff818b;
+    --tone-cover: #69d6df;
+    --tone-switch: #c3c9d4;
     --ink-2: oklch(0.77 0.006 90);
     --ink-3: oklch(0.67 0.006 90);
     --line: oklch(1 0 0 / 0.1);
@@ -110,7 +114,7 @@
     --inv-bg: oklch(0.95 0.004 95);
     --inv-fg: oklch(0.2 0.005 85);
     --on-accent: oklch(0.23 0.02 85);
-    --warn: oklch(0.8 0.13 62);
+    --warn: oklch(0.74 0.16 38);
     --on-warn: oklch(0.2 0.03 50);
     --accent-l: 0.87;
     --accent-strong-l: 0.84;
@@ -137,7 +141,8 @@
   --tone-warm: #ffc46f;
   --tone-air: #80c4ff;
   --tone-connected: #80dcad;
-  --tone-pulse: #ff818b;
+  --tone-cover: #69d6df;
+  --tone-switch: #c3c9d4;
   --ink-2: oklch(0.77 0.006 90);
   --ink-3: oklch(0.67 0.006 90);
   --line: oklch(1 0 0 / 0.1);
@@ -147,7 +152,7 @@
   --inv-bg: oklch(0.95 0.004 95);
   --inv-fg: oklch(0.2 0.005 85);
   --on-accent: oklch(0.23 0.02 85);
-  --warn: oklch(0.8 0.13 62);
+  --warn: oklch(0.74 0.16 38);
   --on-warn: oklch(0.2 0.03 50);
   --accent-l: 0.87;
   --accent-strong-l: 0.84;

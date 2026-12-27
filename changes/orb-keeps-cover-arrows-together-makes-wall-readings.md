@@ -1,4 +1,6 @@
 ---
 type: fix
 ---
-Orb groups cover arrows, improves wall readings, removes repeated values and shows active heating in amber. Field centres text on keys without icons.
+Orb separates coral warnings from amber lights and heaters. Covers use teal and general switches use slate.
+Wall controls line up, cover arrows stay together and cards repeat fewer readings.
+The alarm shield shows a green check only when armed. Field centres text on keys without icons.
