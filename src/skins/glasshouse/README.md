@@ -40,14 +40,14 @@ A fresh agent built it from the Dashhaus 0.2.1 release packages (commit `bbc5dbc
 - [`design.md`](design.md) is the design rules it wrote.
 - [`captures/`](captures/) holds its preview snapshots and `deployed.png`, the dashboard it deployed.
 
-`npm run study:keep` then brought it into this repository: the agent's files over a shell from `npm run new-skin -- --study` and `npm run new-card -- <domain> --skin`, which add the stories, tests and Connected cards every skin has here. What only a standalone skin needs (its manifest, build and deploy config, preview and guide) stayed behind: the repository builds, previews and deploys its skins itself.
+`npm run study:keep` then brought it into this repository: the agent's files over a shell from `npm run new-skin -- --study` and `npm run new-card -- <domain> --skin`, which add the stories and Connected cards every skin has here. What only a standalone skin needs (its manifest, build and deploy config, preview and guide) stayed behind: the repository builds, previews and deploys its skins itself.
 
 Kept, it failed this repository's checks, so the study was changed (the checks were not):
 
 - The frame's sub line put the area and the state in one string, so an unavailable card had no "Unavailable" to read on its own; the state is now its own span. Its details now end with the entity's id (`entityId` on `GlasshouseCardFrame`), which every card passes.
 - The header's `h1` was the greeting; it is now the dashboard's title (the wordmark), and the greeting a paragraph styled as before.
 - Sensor and toggle each wrote the same figure-and-caption row; it is one part now, `.glasshouse-figure-row` in `shared/ui.css`.
-- The study's `styles/rules.test.ts` pinned the neutral shell's heights (176 and 72 px); it now pins the agent's own (236 px standard, 76 px compact), still one height per footprint and none per state.
+- The checks pinned the neutral shell's heights (176 and 72 px); they now hold the study to the agent's own, as `design.md` names them (236 px standard, 76 px compact), still one height per footprint and none per state.
 - The agent's own preview gallery (`preview/gallery.*`, `deployed.js`) stayed behind with the rest of its preview.
 - `captures/deployed.png` is a screenshot of the deployed dashboard taken by hand from the simulated Home Assistant, because `study:keep`'s own screenshot found no matching Chromium on the machine that kept it. The dark look in it is there because the agent saved `theme: dark` into the dashboard's config itself (its FRICTION, item 6).
 

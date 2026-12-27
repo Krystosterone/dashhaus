@@ -88,6 +88,6 @@ ${task.trim().split("\n").map((line) => `> ${line}`.trimEnd()).join("\n")}
 - [\`design.md\`](design.md) is the design rules it wrote.
 - [\`captures/\`](captures/) holds its preview snapshots and \`deployed.png\`, the dashboard it deployed.
 
-\`npm run study:keep\` then brought it into this repository: the agent's files over a shell from \`npm run new-skin -- --study\` and \`npm run new-card -- <domain> --skin\`, which add the stories, tests and Connected cards every skin has here. What only a standalone skin needs (its manifest, build and deploy config, preview and guide) stayed behind: the repository builds, previews and deploys its skins itself.
+\`npm run study:keep\` then brought it into this repository: the agent's files over a shell from \`npm run new-skin -- --study\` and \`npm run new-card -- <domain> --skin\`, which add the stories and Connected cards every skin has here. What only a standalone skin needs (its manifest, build and deploy config, preview and guide) stayed behind: the repository builds, previews and deploys its skins itself.
 `;
 }

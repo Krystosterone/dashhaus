@@ -16,7 +16,7 @@ The baseline is intentionally neutral. It proves the architecture before visual 
 
 ## The package surface
 
-`npm install` links the skin through the root `src/skins/*` workspace glob. The root apps import its package exports; they never reach into `src/skins/canvas/` by relative path. A Card added later stays inside the package: its components, tests, stories, registry row and entry exports; its demo seeds are the domain's, in `@dashhaus/core/seeds/<name>`. The only writes outside it are declared registration seams: the Storybook section order, the shared card documentation and the skin's design document. `scripts/packages.js` is the one map of package locations and specifiers for both generators, and `verify/generator-packages.test.ts` holds it to the root workspaces and the generated manifest.
+`npm install` links the skin through the root `src/skins/*` workspace glob. The root apps import its package exports; they never reach into `src/skins/canvas/` by relative path. A Card added later stays inside the package: its components, stories, registry row and entry exports, with a test of its own only for what is special to it (`verify/generated-skins.test.tsx` holds every generated skin and card to the rest); its demo seeds are the domain's, in `@dashhaus/core/seeds/<name>`. The only writes outside it are declared registration seams: the Storybook section order, the shared card documentation and the skin's design document. `scripts/packages.js` is the one map of package locations and specifiers for both generators, and `verify/generator-packages.test.ts` holds it to the root workspaces and the generated manifest.
 
 ## The page around the cards
 
@@ -103,7 +103,7 @@ npm run study:keep -- <name>                    # once the agent is done, while 
 Kept, a study is a skin in this repository with the same shape as every other study, at `src/skins/<skin>/`:
 
 - the agent's skin over a shell from `new-skin <skin> --study` and `new-card <domain> --skin <skin>`, which add the
-  stories, tests and Connected cards every skin here has. Its standalone files (manifest, build, preview, guide) stay
+  stories and Connected cards every skin here has. Its standalone files (manifest, build, preview, guide) stay
   behind: the repository builds and previews its skins itself.
 - `README.md`, drawn in Storybook as its **Read me first** page: what it is, where things are, how it was made (the run's
   reference and task) and how to make it a real skin.
@@ -147,7 +147,7 @@ the run teaches is the other half.
 ## Make it its own skin
 
 1. Replace `styles/tokens.css` and the neutral Parts in `shared/`, within [Rules every skin keeps](#rules-every-skin-keeps).
-2. Record the skin's rules in `spec/<skin>.md` and encode CSS-enforceable rules in `styles/rules.test.ts`.
+2. Record the skin's rules in `spec/<skin>.md` and encode its own CSS-enforceable rules in `styles/rules.test.ts`; `verify/generated-skins.test.tsx` holds the shared ones.
 3. Replace each Card's placeholder glyph, summary, actions, history and Details content without forking its domain model or Home Assistant hook.
 4. Keep presentational code out of `packages/core/src/ha`; only the skin's `ha/` and `lovelace/` folders, and its entry that re-exports their connected containers, cross that seam.
 5. Keep Storybook's standard state, width, footprint, compact, worst-case and Details stories while adding domain-specific stories.

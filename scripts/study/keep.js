@@ -5,7 +5,7 @@
  * Brings what the agent made into this repository as a study (spec/skins.md → Studies), in the shape every study has:
  *
  *   1. a study's shell at src/skins/<skin>/ from `new-skin <skin> --study`, and `new-card <domain> --skin <skin>` for
- *      each of its cards: the stories, tests and Connected cards every skin here has, registered in Storybook only;
+ *      each of its cards: the stories and Connected cards every skin here has, registered in Storybook only;
  *   2. the agent's skin laid over it, file for file, leaving behind what only a standalone skin needs (its package
  *      manifest, build, preview and guide), which the repository does itself;
  *   3. the run's own files: design.md (its DESIGN.md, drawn as Foundations → Design rules), REPORT.md, the reference,
@@ -56,7 +56,7 @@ const design = readFileSync(runFile(RUN_FILES.design), "utf8");
 const missingDesign = DESIGN_SECTIONS.filter((heading) => !new RegExp(`^${heading}\\s*$`, "m").test(design));
 if (missingDesign.length) fail(`${RUN_FILES.design} has no ${missingDesign.join(", ")} section: its Design rules page draws the palette, parts and dashboards after them`);
 
-// Its cards: each gets the repository's stories and tests, and a section of its own in the design rules.
+// Its cards: each gets the repository's stories, and a section of its own in the design rules.
 const domains = JSON.parse(readFileSync(join(root, domainsFile), "utf8"));
 const cardDirs = existsSync(join(from, "cards")) ? readdirSync(join(from, "cards"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name) : [];
 const unknown = cardDirs.filter((dir) => !domains[dir]);
@@ -68,7 +68,7 @@ const node = (script, args) => {
   if (result.status !== 0) fail(`${script} ${args.join(" ")} failed:\n${result.stdout}${result.stderr}`);
 };
 
-// 1. The study's shell, and each card's in-repo stories and tests, by the generators every skin here is made with.
+// 1. The study's shell, and each card's in-repo stories, by the generators every skin here is made with.
 console.log(`Making the ${skin} study's shell…`);
 node("scripts/new-skin/index.js", [skin, "--study"]);
 for (const domain of cardDirs.filter((dir) => domains[dir])) {
@@ -138,7 +138,7 @@ const failed = checks.filter(([label, command, args]) => {
 });
 
 console.log(`\nKept the ${name} run as the ${Section} study in ${relative(root, to)}: ${files.length - dropped.length} files of the agent's, its design rules, report and ${captures.length} capture(s).`);
-if (unknown.length) console.warn(`! cards/${unknown.join(", cards/")}: no domain the generators know, so copied with no stories or tests of the repository's`);
+if (unknown.length) console.warn(`! cards/${unknown.join(", cards/")}: no domain the generators know, so copied with no stories of the repository's`);
 if (dropped.some((path) => path.startsWith("preview/"))) console.log("  Its preview/ stayed behind: Storybook's Dashboards and Connected stories draw it here.");
 console.log(failed.length
   ? `\nTo fix before committing (${failed.map(([label]) => label).join(", ")} failed above): fix the study, not the checks, and say what you changed under "How it was made" in its README, so the agent's work and the fix stay apart. Then npm run test-storybook.`

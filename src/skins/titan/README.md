@@ -45,7 +45,7 @@ A fresh agent built it from the Dashhaus 0.2.1 release packages (commit `321186c
 - [`design.md`](design.md) is the design rules it wrote.
 - [`captures/`](captures/) holds its preview snapshots and `deployed.png`, the dashboard it deployed.
 
-`npm run study:keep` then brought it into this repository: the agent's files over a shell from `npm run new-skin -- --study` and `npm run new-card -- <domain> --skin`, which add the stories, tests and Connected cards every skin has here. What only a standalone skin needs (its manifest, build and deploy config, preview and guide) stayed behind: the repository builds, previews and deploys its skins itself.
+`npm run study:keep` then brought it into this repository: the agent's files over a shell from `npm run new-skin -- --study` and `npm run new-card -- <domain> --skin`, which add the stories and Connected cards every skin has here. What only a standalone skin needs (its manifest, build and deploy config, preview and guide) stayed behind: the repository builds, previews and deploys its skins itself.
 
 The agent ran as a subagent of the session that kept it, told to stay in its sandbox folder and off the web, rather
 than as a separate process: the session's permissions refused to start one. It had the same task, files and tarballs.
@@ -64,8 +64,8 @@ Kept, it failed this repository's checks, so the study was changed (the checks w
   the pale page, and the white label on an alert datum. Two light tokens are darker: `--titan-title` `#a8462e` →
   `#a3432c` and `--titan-alert` `#d63a22` → `#b82f1a`, all now at least 4.5:1. Dark mode, the reference's look, is
   unchanged. `design.md` keeps the agent's own values and its account of the font; this list is what differs.
-- The study's `styles/rules.test.ts` pinned the neutral shell's heights (176 and 72 px); it now pins the agent's own
-  (196 px standard, 48 px compact), still one height per footprint and none per state.
+- The checks pinned the neutral shell's heights (176 and 72 px); they now hold the study to the agent's own, as
+  `design.md` names them (196 px standard, 48 px compact), still one height per footprint and none per state.
 
 ## Make it a real skin
 

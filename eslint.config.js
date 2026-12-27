@@ -32,25 +32,25 @@ const noDashboard = [{
   group: ["@dashhaus/core/lovelace/schema", "@dashhaus/core/lovelace/layout", "@dashhaus/core/lovelace/skin", "@dashhaus/core/lovelace/vite"],
   message: "A card draws on @dashhaus/core/lovelace/card; the schema, layout and skin subpaths stay in a skin's lovelace/.",
 }];
-/** The conformance preset reads a skin's files, so only a card's test may import it; a card and its stories never do. */
+/** The conformance preset reads a skin's files, so only the checks in verify/ import it; a skin never does. */
 const noConformance = [{
   group: ["@dashhaus/core/lovelace/conformance"],
-  message: "The conformance preset is Node- and test-only; import it from a card's test, never from a card.",
+  message: "The conformance preset is Node- and test-only; import it from a check in verify/, never from a skin.",
 }];
-/** The imports a skin's files may not reach. A card's test adds the conformance preset back. */
-const skinImports = {
+/** The imports a skin's presentational files may not reach. */
+const skinPresentationImports = {
   paths: [...coreHa.paths, noDashboardEntry],
   patterns: [
     ...coreHa.patterns,
     { group: ["home-assistant-js-websocket", "home-assistant-js-websocket/*"], message: "Only @dashhaus/core/websocket imports the Home Assistant websocket client." },
     ...noOtherSkin,
     ...noDashboard,
+    ...noConformance,
     ...noIndex,
     ...noDeepCore,
     ...noPackageRelative,
   ],
 };
-const skinPresentationImports = { ...skinImports, patterns: [...skinImports.patterns, ...noConformance] };
 
 export default tseslint.config(
   { ignores: ["storybook-static/**", "dist/**", "docs/dist/**", "docs/.astro/**", "packages/*/dist/**", "src/skins/*/dist/**", "release/**", "node_modules/**", ".agents/**", ".claude/worktrees/**"] },
@@ -203,17 +203,10 @@ export default tseslint.config(
   {
     // A skin's cards, layout, foundations and stories never see the connected layer. Only its ha/ containers, its
     // lovelace/ card and its index.ts may import @dashhaus/core's Home Assistant subpaths, and only lovelace/ may import
-    // @dashhaus/core/lovelace (a card's test may import the Node-only conformance preset); verify/boundaries.test.ts
-    // checks the skin-to-skin half.
+    // @dashhaus/core/lovelace; verify/boundaries.test.ts checks the skin-to-skin half.
     files: ["src/skins/**/*.{ts,tsx}"],
     ignores: ["src/skins/*/ha/**", "src/skins/*/lovelace/**", "src/skins/*/index.ts"],
     rules: { "no-restricted-imports": ["error", skinPresentationImports] },
-  },
-  {
-    // A card's test runs the packaged conformance preset against its own folder. The preset reads files, so it stays
-    // out of cards, stories and the browser bundle.
-    files: ["src/skins/**/cards/**/*.test.{ts,tsx}"],
-    rules: { "no-restricted-imports": ["error", skinImports] },
   },
   {
     // A skin's connected containers and entry reach Home Assistant, but only through core's declared subpaths and

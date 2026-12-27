@@ -75,7 +75,7 @@ const fill = filler({
 const templateRoot = fileURLToPath(new URL("./templates/", import.meta.url));
 const change = changes({ templateRoot, onFail: fail });
 // The core every skin shares, from the scaffolder's templates, then what a skin in this repository adds: its stories,
-// tests, Storybook setup and entry.
+// Storybook setup and entry. verify/generated-skins.test.tsx finds it by its registry and tests it.
 change.fromTemplates([""], fill, join(root, skinTemplates.skin), dir);
 // A shipped skin also gets its resource, the one file its deploy uploads; a study never ships.
 change.fromTemplates(study ? ["repo", "study"] : ["repo", "shipped"], fill, templateRoot, dir);

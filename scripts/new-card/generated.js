@@ -76,12 +76,12 @@ export function newGeneratedCard({ skin, name, kind: askedKind, dryRun, change: 
     ...card.cardTokens(domain, skinNames, drawn),
     __Stories__: Stories, __demoProps__: demoProps,
     __DEMO__: hasHook ? `useDemo${Name}(seed)` : "seed", __demoImport__: hasHook ? `, useDemo${Name}` : "",
-    __testProps__: "", __seedConst__: seedConst, __worstConst__: worstConst, __seedType__: seedType,
+    __seedConst__: seedConst, __worstConst__: worstConst, __seedType__: seedType,
     __seedNameType__: seedNameType, __seeds__: packageSpecifier("core", `seeds/${name}`), __firstSeed__: firstSeed, __firstSeedWords__: seedWords(firstSeed),
     __unavailableSeed__: unavailableSeed, __transport__: transport[1], __transportPath__: transport[2],
-    __entityId__: entityId, __fixtureId__: domain.fixtureId,
+    __entityId__: entityId,
   });
-  // The card every skin shares, from the scaffolder's templates, then its stories and tests in this repository.
+  // The card every skin shares, from the scaffolder's templates, then its stories in this repository (verify/generated-skins.test.tsx tests it).
   change.fromTemplates([""], fill, join(root, skinTemplates.card), SKIN);
   change.fromTemplates(["repo-card"], fill, fileURLToPath(new URL("../new-skin/templates/", import.meta.url)), SKIN);
 
