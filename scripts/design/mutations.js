@@ -1,0 +1,257 @@
+/**
+ * Faults that prove geometry.js still sees: each breaks one drawn card the way a real change has, or easily could, and
+ * names the rule that must report it. Every rule in GEOMETRY_RULES has at least one.
+ *
+ * Render `story` at its own size, check that it reports nothing, run `inject` on `#storybook-root` in the page, then
+ * inspect again; a fault takes effect at once. `inject` uses nothing outside itself, so Playwright can send it as source. It returns whether it found
+ * its target: false is a broken seed, not a pass. Reload the story afterwards; a fault is never undone.
+ *
+ * @type {{ id: string, story: string, rule: string, inject: (root: ParentNode) => boolean }[]}
+ */
+export const mutations = [
+  {
+    id: "orb-oxygen-descenders-cut",
+    story: "orb-cards-owlet--deep-sleep",
+    rule: "orb-caption-clipping",
+    inject(root) {
+      const label = root.querySelector(".ow-metric--oxygen .ow-label");
+      label?.style.setProperty("line-height", "1");
+      return !!label;
+    },
+  },
+  {
+    id: "orb-calendar-caption-larger-than-time",
+    story: "orb-cards-calendar--next",
+    rule: "orb-reading-hierarchy",
+    inject(root) {
+      const label = root.querySelector(".ca-when .hd-label");
+      label?.style.setProperty("font-size", "18px");
+      return !!label;
+    },
+  },
+  {
+    // The marker sat on the baseline or the line's top while its words sat on the centre.
+    id: "orb-warning-marker-high",
+    story: "orb-cards-lock--jammed",
+    rule: "orb-warning-alignment",
+    inject(root) {
+      const cue = root.querySelector(".hd-warning .hd-alert-cue");
+      cue?.style.setProperty("align-self", "flex-start");
+      return !!cue;
+    },
+  },
+  {
+    // The marker led the words, which pushed them off the name's text axis.
+    id: "orb-warning-marker-leads",
+    story: "orb-cards-cover--garage-door",
+    rule: "orb-warning-alignment",
+    inject(root) {
+      const cue = root.querySelector(".hd-warning .hd-alert-cue");
+      cue?.style.setProperty("order", "-1");
+      return !!cue;
+    },
+  },
+  {
+    // An urgent warning told apart from an advisory one by nothing.
+    id: "orb-urgent-marker-outlined",
+    story: "orb-cards-lock--jammed",
+    rule: "orb-warning-shape",
+    inject(root) {
+      const circle = root.querySelector('.hd-alert-cue[data-level="urgent"] circle');
+      circle?.style.setProperty("fill", "none");
+      return !!circle;
+    },
+  },
+  {
+    // With no word left between them, a garage door's arrows stayed at the two ends of the row.
+    id: "orb-cover-arrows-apart",
+    story: "orb-cards-cover--garage-door",
+    rule: "orb-stepper-alignment",
+    inject(root) {
+      const step = root.querySelector(".hd-step");
+      step?.style.setProperty("grid-template-columns", "44px minmax(0, 1fr) 44px");
+      return !!step;
+    },
+  },
+  {
+    // A step's face slipped to the corner of its touch target.
+    id: "orb-step-face-off-target",
+    story: "orb-cards-climate--heating",
+    rule: "orb-stepper-alignment",
+    inject(root) {
+      const face = root.querySelector(".hd-step-b > span");
+      face?.style.setProperty("place-self", "start");
+      return !!face;
+    },
+  },
+  {
+    // The level's handle left its rail.
+    id: "orb-level-handle-off-rail",
+    story: "orb-cards-light--dimmable",
+    rule: "orb-control-centring",
+    inject(root) {
+      const handle = root.querySelector(".hd-level-at > span");
+      handle?.style.setProperty("top", "0");
+      return !!handle;
+    },
+  },
+  {
+    // The alarm asked for a press and had nothing to press.
+    id: "orb-entry-delay-without-disarm",
+    story: "orb-cards-alarm--entry-delay",
+    rule: "orb-action-present",
+    inject(root) {
+      const button = root.querySelector(".al-cd .al-cd-b");
+      button?.remove();
+      return !!button;
+    },
+  },
+  {
+    // A width rule hid the verb along with the state word it was meant to hide.
+    id: "orb-pill-verb-hidden",
+    story: "orb-cards-lock--locked",
+    rule: "orb-action-present",
+    inject(root) {
+      const verb = root.querySelector(".hd-action > button");
+      verb?.style.setProperty("display", "none");
+      return !!verb;
+    },
+  },
+  {
+    // The name's stretched tap area ran over the control, so a press on Unlock opened Details.
+    id: "orb-details-target-over-control",
+    story: "orb-cards-lock--compact",
+    rule: "orb-action-present",
+    inject(root) {
+      const card = [...root.querySelectorAll(".hd--compact:has(.hd-open)")].find((el) => el.querySelector(".hd-action > button")?.checkVisibility());
+      if (!card) return false;
+      card.setAttribute("data-design-fault", "");
+      const style = root.ownerDocument.createElement("style");
+      style.textContent = "[data-design-fault] .hd-open::after { inset-inline-end: -400px !important; z-index: 1; }";
+      card.append(style);
+      return true;
+    },
+  },
+  {
+    // The end a garage door can't act on looked as ready to press as the other.
+    id: "orb-disabled-step-raised",
+    story: "orb-cards-cover--garage-door",
+    rule: "orb-disabled-treatment",
+    inject(root) {
+      const face = root.querySelector(".hd-step-b:disabled > span");
+      face?.style.setProperty("transition", "none");
+      face?.style.setProperty("background", "var(--btn)");
+      face?.style.setProperty("box-shadow", "var(--btn-shadow)");
+      return !!face;
+    },
+  },
+  {
+    // An unavailable device kept the disc of one that is only off.
+    id: "orb-unavailable-orb-solid",
+    story: "orb-cards-light--unavailable",
+    rule: "orb-unavailable-treatment",
+    inject(root) {
+      const face = root.querySelector('.hd-orb[aria-disabled="true"] .hd-orb-i');
+      face?.style.setProperty("outline", "none");
+      return !!face;
+    },
+  },
+  {
+    // The countdown centred its line box, not its digits, so they stood high beside Disarm.
+    id: "orb-countdown-digits-high",
+    story: "orb-cards-alarm--entry-delay",
+    rule: "orb-alarm-timer-alignment",
+    inject(root) {
+      const time = root.querySelector(".al-cd-t");
+      time?.style.setProperty("text-box", "normal");
+      time?.style.setProperty("line-height", "1.45");
+      return !!time;
+    },
+  },
+  {
+    // Disarm changed height between the countdown and the alarm.
+    id: "orb-disarm-fills-alarm-pill",
+    story: "orb-cards-alarm--triggered",
+    rule: "orb-alarm-timer-alignment",
+    inject(root) {
+      const button = root.querySelector(".hd-alarm .al-cd-b");
+      button?.style.setProperty("height", "44px");
+      return !!button;
+    },
+  },
+  {
+    // A lock's Details said Locked on the status line and again as the large figure.
+    id: "orb-details-repeat-state",
+    story: "orb-cards-lock--details",
+    rule: "orb-details-state-once",
+    inject(root) {
+      const close = root.querySelector(".hd--sheet > .hd-head > .hd-circ");
+      if (!close) return false;
+      const figure = root.ownerDocument.createElement("p");
+      figure.className = "hd-num hd-num--word";
+      figure.textContent = "Locked";
+      close.before(figure);
+      return true;
+    },
+  },
+  {
+    // Details gave the last contact time in the slot and again in the footer.
+    id: "orb-details-repeat-last-seen",
+    story: "orb-cards-light--details-unavailable",
+    rule: "orb-details-state-once",
+    inject(root) {
+      const slot = root.querySelector(".hd--sheet .hd-unav");
+      const seen = root.querySelector(".hd--sheet .hd-info > span");
+      if (!slot || !seen) return false;
+      const again = root.ownerDocument.createElement("span");
+      again.className = "hd-unav-t";
+      again.textContent = seen.textContent;
+      slot.append(again);
+      return true;
+    },
+  },
+  {
+    id: "field-warning-marker-high",
+    story: "field-cards-alarm--door-open",
+    rule: "field-warning-alignment",
+    inject(root) {
+      const icon = root.querySelector(".fd-warn > svg");
+      icon?.style.setProperty("align-self", "flex-start");
+      return !!icon;
+    },
+  },
+  {
+    // What a key prints was laid out from its edge, not its middle.
+    id: "field-key-print-off-centre",
+    story: "field-cards-lock--locked",
+    rule: "field-key-centring",
+    inject(root) {
+      const print = root.querySelector(".fd-key-in");
+      print?.style.setProperty("translate", "4px 0");
+      return !!print;
+    },
+  },
+  {
+    // The question kept Cancel and lost what it asks about.
+    id: "field-question-without-action",
+    story: "field-cards-lock--details-unlock",
+    rule: "field-action-present",
+    inject(root) {
+      const action = root.querySelector(".fd-cf-keys > .fd-key:last-child");
+      action?.style.setProperty("display", "none");
+      return !!action;
+    },
+  },
+  {
+    // An unavailable light's key looked ready to press.
+    id: "field-unavailable-key-lifted",
+    story: "field-cards-light--unavailable",
+    rule: "field-disabled-treatment",
+    inject(root) {
+      const key = root.querySelector('.fd-key[aria-disabled="true"]');
+      key?.style.setProperty("transition", "none");
+      key?.style.setProperty("box-shadow", "var(--fd-key-lift)");
+      return !!key;
+    },
+  },
+];

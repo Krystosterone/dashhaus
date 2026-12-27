@@ -108,4 +108,15 @@ describe("CameraCard", () => {
     const { container } = render(<CameraCard entity={{ ...entity, state: "unavailable", lastSeen: "08:20" }} variant="sheet" />);
     expect(container.querySelector(".hd-info")?.firstElementChild?.textContent).toBe("Last seen 08:20");
   });
+
+  it("marks the readout's since when as said only where the status line gives it", () => {
+    const said = (camera: CameraEntity) => {
+      const { container, unmount } = render(<CameraCard entity={camera} still={false} />);
+      const answer = { status: container.querySelector(".hd-area")?.textContent, said: container.querySelector(".cm-since")?.hasAttribute("data-said") };
+      unmount();
+      return answer;
+    };
+    expect(said({ ...entity, area: undefined })).toEqual({ status: "Since 08:16", said: true });
+    expect(said(entity)).toEqual({ status: "Porch", said: false });
+  });
 });

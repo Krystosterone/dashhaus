@@ -37,7 +37,7 @@ export interface ClimateCardProps extends CardProps {
  */
 export function ClimateCard({ entity: e, history, variant, footprint, showControl, onToggle, onTargetChange, onRangeChange, onModeChange, onPresetChange, onFanChange, onOpenDetails, onClose }: ClimateCardProps) {
   const card = useCard("cw", { variant, footprint, showControl, area: e.area });
-  const { uid, sheet, compact, bare, area } = card;
+  const { uid, sheet, compact, featured, bare, area } = card;
   const unav = e.state === "unavailable";
   const mode: HvacMode = unav ? "off" : (e.state as HvacMode);
   const on = !unav && mode !== "off";
@@ -58,6 +58,8 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
   const missing = cur == null ? roomTemperatureBlank(e) : undefined;
   const room = cur != null ? (compact ? `${fmtCurrent(cur)}°` : nowText(`${fmtCurrent(cur)}°`)) : missing === NOT_REPORTED ? null : missing;
   const status = unav ? area ?? (compact ? lastSeenFact(e.lastSeen) : "Unavailable") : [room, ACTION_LABEL[action]].filter(Boolean).join(" · ");
+  // A featured card's large readout says the temperature; the status line's copy shows where the card is too narrow for it.
+  const large = featured && !sheet && !unav && cur != null;
   // The compact cue: the mode and its setpoint, in figures, so no word is said twice.
   const modePrefix = compact && on ? `${modeLabel(mode)} · ` : "";
   const setText = unav ? "Unavailable" : !on ? "Off" : range ? `${modePrefix}${e.targetLow === e.targetHigh ? `${fmtTarget(e.targetLow!)}°` : `${fmtTarget(e.targetLow!)}–${fmtTarget(e.targetHigh!)}°`}` : single ? `${modePrefix}${fmtTarget(e.targetTemperature!)}°` : modeLabel(mode);
@@ -101,10 +103,10 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
-      status={sheet && area && !unav ? `${area} · ${status}` : status}
+      status={large ? <><span className="cw-now">{room} · </span>{ACTION_LABEL[action]}</> : sheet && area && !unav ? `${area} · ${status}` : status}
       value={<>{cur != null && !unav && <span className="hd-sub-optional">{fmtCurrent(cur)}° · </span>}{setText}</>}
       bareValue={valText}
-      readout={{ duplicate: sheet, value: unav || cur == null ? null : <>{fmtCurrent(cur)}<span>°</span></> }}
+      readout={{ duplicate: sheet, label: large ? nowText(`${fmtCurrent(cur)}°`) : undefined, value: unav || cur == null ? null : <>{fmtCurrent(cur)}<span>°</span></> }}
       onClose={onClose}
       control={slot}
       slotKind={slotKind}

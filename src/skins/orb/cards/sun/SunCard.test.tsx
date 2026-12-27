@@ -84,6 +84,13 @@ describe("SunCard", () => {
     expect(container.querySelector(".su-now")).toBeNull();
   });
 
+  it("gives the last contact once in Details", () => {
+    const seed = SUN_SEEDS.unavailable;
+    const { container } = render(<SunCard entity={seed.entity} history={seed.history} variant="sheet" />);
+    expect(container.querySelector(".su-path .hd-blk-v")?.textContent).toBe("");
+    expect(container.querySelector(".hd-info")?.textContent).toContain("08:20");
+  });
+
   it("lists every time to come in the sheet, and where the sun is", () => {
     const { container } = render(<SunCard entity={entity} variant="sheet" />);
     expect([...container.querySelectorAll(".su-ev")].map((li) => li.textContent)).toEqual([

@@ -1,0 +1,1 @@
+export function score(key: Record<string,{fault:string|null;rule:string|null}>, answers: Record<string,string|null>): {faults:number; detected:number; controls:number; falsePositives:number; missed:string[]};

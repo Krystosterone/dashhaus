@@ -27,7 +27,7 @@ const STEP = 1;
  */
 export function HumidifierCard({ entity: e, history, variant, footprint, showControl, onToggle, onTargetChange, onModeChange, onOpenDetails, onClose }: HumidifierCardProps) {
   const card = useCard("hu", { variant, footprint, showControl, area: e.area });
-  const { uid, sheet, compact, area } = card;
+  const { uid, sheet, compact, featured, area } = card;
   const unav = e.state === "unavailable";
   const on = e.state === "on";
   // A state: on tints the orb, with no glow. Humidifying is not light or heat, so it never claims the
@@ -41,6 +41,10 @@ export function HumidifierCard({ entity: e, history, variant, footprint, showCon
   // With nothing measured or reported, the status line names the room, as a toggle's does; so does an unavailable
   // unit, a control keeping its room while the slot says Unavailable (spec/orb.md → One state vocabulary).
   const status = statusParts.length ? statusParts.join(" · ") : unav ? area ?? "Unavailable" : area;
+  // A featured card's large readout says the humidity; the status line's copy shows where the card is too narrow for it.
+  // What the unit is doing follows it, else its room. With neither, the large figure stands alone.
+  const large = featured && !sheet && cur != null;
+  const after = large ? (action ? ACTION_LABEL[action] : !on ? ACTION_LABEL.off : area) : undefined;
   const setText = unav ? "Unavailable" : !on ? "Off" : target != null ? `${targetVerb(e.kind)} ${fmtHumidity(target)}%` : e.mode ? modeLabel(e.mode) : "On";
 
   let slot;
@@ -65,10 +69,10 @@ export function HumidifierCard({ entity: e, history, variant, footprint, showCon
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
-      status={sheet && area && status !== area && !unav ? `${area} · ${status}` : status}
+      status={large ? <><span className="hu-now">{nowText(`${fmtHumidity(cur)}%`)}{after && " · "}</span>{after}</> : sheet && area && status !== area && !unav ? `${area} · ${status}` : status}
       value={subText}
       bareValue={setText}
-      readout={{ duplicate: sheet, value: cur == null ? null : <>{fmtHumidity(cur)}<span>%</span></> }}
+      readout={{ duplicate: sheet, label: large ? nowText(`${fmtHumidity(cur)}%`) : undefined, value: cur == null ? null : <>{fmtHumidity(cur)}<span>%</span></> }}
       onClose={onClose}
       control={slot}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : lastChangedFact(e.lastChanged), end: humidifierFacts(e, unav) }}

@@ -106,6 +106,7 @@
   .fd-key:hover:not(:disabled, [aria-disabled="true"], [data-chosen]) { border-color: var(--fd-ink-3); }
 }
 .fd-key-glyph { display: inline-flex; }
+.fd-key-glyph:empty { display: none; }
 .fd-key-glyph svg { width: 20px; height: 20px; }
 .fd-key-fig { font-size: 15px; font-weight: 400; letter-spacing: 0; }
 /* A colour on a key: a small square of it, edged so white still shows on a light key. */

@@ -17,6 +17,9 @@
 @container hd (min-width: 260px) {
   .cm:not(.hd--compact):not(.hd--sheet) .hd-slot { padding-inline-start: var(--read-indent); }
 
+  /* The status line already says since when. Narrower, that line may clip it, so the readout keeps its own. */
+  .cm .cm-since[data-said] { display: none; }
+
   /* Standard: the still beside the words, as tall as the card's inside, up to 16:9 and cropped to it as the card narrows;
      the state in words under the name, since when left to the sheet. */
   .cm[data-still]:not(.hd--compact):not(.hd--featured):not(.hd--sheet) { grid-template-columns: minmax(0, 1fr) min(171px, 47cqi); column-gap: 12px; }

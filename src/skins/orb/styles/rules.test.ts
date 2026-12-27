@@ -218,6 +218,60 @@ describe("type: a readout's word has one size in the sheet", () => {
   });
 });
 
+describe("type: far enlarges the figures, not only their captions", () => {
+  const tokens = css(`${SKIN}/styles/tokens.css`);
+  const far = tokens.match(/\[data-viewing="far"\] \{([^}]*)\}/)![1];
+  /** A far token's size in px on a card `width` px wide: a plain length, or a clamp on the card's width. */
+  const size = (name: string, width: number): number => {
+    const value = far.match(new RegExp(`${name}: ([^;]+);`))?.[1] ?? "";
+    const c = value.match(/^clamp\(([\d.]+)px, ([\d.]+)cqi - ([\d.]+)px, ([\d.]+)px\)$/)?.slice(1).map(Number);
+    return c ? Math.max(c[0], Math.min(c[3], (c[1] * width) / 100 - c[2])) : Number(value.match(/^([\d.]+)px$/)?.[1]);
+  };
+
+  it("a caption stays legible, and smaller than the figure under it, at every card width (spec/orb.md → viewing distance)", () => {
+    for (let width = 160; width <= 640; width += 5) {
+      const caption = size("--type-caption", width);
+      expect(caption, `${width}px`).toBeGreaterThanOrEqual(12);
+      expect(size("--type-figure-sub", width), `${width}px`).toBeGreaterThanOrEqual(caption + 3);
+    }
+    expect(size("--type-figure-sub", 405)).toBe(24);
+  });
+
+  it("the Owlet's vitals keep their near size on a wall: the caption leaves them the slot", () => {
+    const slot = Number(css(`${SKIN}/shared/card.css`).match(/--slot-h: (\d+)px/)![1]);
+    expect(css(`${SKIN}/cards/owlet/OwletCard.css`)).toContain("--ow-fig: min(clamp(26px, 6.8cqi, 30px), var(--slot-h) - var(--ow-caption) - var(--ow-gap));");
+    expect(slot - size("--type-caption", 405) - 2).toBeGreaterThanOrEqual(0.068 * 405);
+  });
+
+  it("second and compact figures take their size from the type roles", () => {
+    const uses = (file: string, selector: string, token: string) => {
+      const rules = [...css(`${SKIN}/${file}`).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, s]) => s.trim() === selector);
+      expect(rules.some(([, , body]) => body.includes(`var(${token})`)), `${file}: ${selector}`).toBe(true);
+    };
+    uses("shared/card.css", ".hd-metric-t", "--type-figure-sub");
+    uses("shared/card.css", ".hd-bar--pair .hd-metric-t", "--type-figure-sub");
+    uses("cards/sensor/SensorCard.css", ".sw-h .sw-value", "--type-figure-sub");
+    uses("cards/numeric/NumericCard.css", ".nm-t", "--type-figure-sub");
+    uses("cards/calendar/CalendarCard.css", ".ca-t", "--type-figure-sub");
+    uses("shared/card.css", ".hd--compact .hd-step-v", "--type-figure-compact");
+  });
+});
+
+describe("type: whole letters in the skin's own font", () => {
+  const rule = (file: string, selector: string) =>
+    [...css(`${SKIN}/${file}`).matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, s]) => s.trim() === selector)?.[2] ?? "";
+
+  it("the Owlet's clipped caption has a line tall enough for its descenders", () => {
+    const body = rule("cards/owlet/OwletCard.css", ".ow-label");
+    expect(body).toContain("overflow: hidden");
+    expect(Number(body.match(/line-height: ([\d.]+)/)?.[1])).toBeGreaterThanOrEqual(1.2);
+  });
+
+  it("the narrow alarm's button inherits the font: a button's own is the browser's", () => {
+    expect(rule("cards/alarm/AlarmCard.css", ".al-st--open")).toMatch(/font-family: inherit/);
+  });
+});
+
 describe("type: the status line keeps its size on every card", () => {
   it("no card or bundle sizes the status line, its warning or its warn marker (spec/orb.md → The status line keeps its type)", () => {
     const sizes = /(?:^|;)\s*(?:font-size|font|width|height|inline-size|block-size|min-width|min-height|max-width|max-height|scale|zoom)\s*:/;

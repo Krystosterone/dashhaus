@@ -1,6 +1,7 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 
 const config: StorybookConfig = {
+  staticDirs: [{ from: "../design", to: "/design" }],
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
   // The axe gate is the test runner's own pass over axe-playwright (.storybook/test-runner.ts), so the a11y addon
   // would only add its panel and a 650 kB axe bundle to every build.

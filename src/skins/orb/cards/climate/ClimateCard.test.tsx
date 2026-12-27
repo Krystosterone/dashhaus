@@ -33,4 +33,15 @@ describe("ClimateCard", () => {
     // Its target is still set.
     expect(screen.getByRole("group", { name: "Radiators target temperature" })).toBeTruthy();
   });
+
+  it("says a featured card's room temperature in its large readout, with the status line's copy for a narrow card", () => {
+    const draw = (props: object) => render(<ClimateCard entity={heating} onToggle={vi.fn()} onTargetChange={vi.fn()} {...props} />).container;
+    const featured = draw({ footprint: "featured" });
+    expect(featured.querySelector(".hd-num")?.getAttribute("aria-label")).toBe("20.4° now");
+    expect(featured.querySelector(".hd-area")?.textContent).toBe("20.4° now · Heating");
+    expect(featured.querySelector(".cw-now")?.textContent).toBe("20.4° now · ");
+    // A standard card and the sheet draw no large readout, so nothing on their status line gives way.
+    expect(draw({}).querySelector(".cw-now")).toBeNull();
+    expect(draw({ variant: "sheet", footprint: "featured" }).querySelector(".cw-now")).toBeNull();
+  });
 });

@@ -54,8 +54,8 @@ export function OpenCloseControl({ name, open, moving, either = false, asks = fa
       <button type="button" className="hd-btn hd-step-b cv-oc-b" aria-label={`Close ${name}${more}`} disabled={flat || (!open && !moving && !either)} onClick={onClose}><span><IconDown /></span></button>
       <AnnounceChange label={name} value={text} />
       {moving && canStop
-        ? <button type="button" className="cv-oc-stop hd-inset-hit" onClick={onStop}><i aria-hidden="true" />Stop</button>
-        : caption && <span className="cv-oc-v">{caption}</span>}
+        ? <button type="button" className="cv-oc-stop hd-step-label hd-inset-hit" onClick={onStop}><i aria-hidden="true" />Stop</button>
+        : caption && <span className="cv-oc-v hd-step-label">{caption}</span>}
       <button type="button" className="hd-btn hd-step-b cv-oc-b" aria-label={`Open ${name}${more}`} disabled={flat || (open && !moving && !either)} onClick={onOpen}><span><IconUp /></span></button>
     </div>
   );

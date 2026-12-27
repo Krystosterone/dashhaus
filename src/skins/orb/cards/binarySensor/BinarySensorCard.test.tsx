@@ -94,4 +94,25 @@ describe("BinarySensorCard", () => {
     rerender(<BinarySensorCard entity={{ ...door, state: "unavailable", lastSeen: "08:20" }} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Unavailable");
   });
+
+  it("marks the readout's since when as said only where the status line gives it", () => {
+    const said = (entity: BinarySensorEntity) => {
+      const { container, unmount } = render(<BinarySensorCard entity={entity} />);
+      const answer = { status: container.querySelector(".hd-area")?.textContent, said: container.querySelector(".bs-since")?.hasAttribute("data-said") };
+      unmount();
+      return answer;
+    };
+    expect(said({ ...door, area: undefined })).toEqual({ status: "Since 11:31", said: true });
+    expect(said({ ...door, deviceClass: "garage_door", lastChanged: "18:30" })).toEqual({ status: "Open since 18:30", said: true });
+    expect(said(door)).toEqual({ status: "Hall", said: false });
+    // A warning without the time leaves it to the readout, area or not.
+    expect(said({ ...door, area: undefined, deviceClass: "moisture" })).toEqual({ status: "Leak detected", said: false });
+    expect(said({ ...door, area: undefined, state: "off", battery: 9 }).said).toBe(false);
+  });
+
+  it("keeps an alarm's since when on its pill, and on the status line only as the narrow card's copy", () => {
+    const { container } = render(<BinarySensorCard entity={{ ...door, area: undefined, deviceClass: "smoke" }} />);
+    expect(container.querySelector(".hd-alarm")?.textContent).toBe("Smoke alarm Since 11:31");
+    expect(container.querySelector(".hd-area .bs-al-s")?.textContent).toBe("Since 11:31");
+  });
 });

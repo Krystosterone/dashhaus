@@ -79,3 +79,8 @@
 .cw[data-action="heating"] .cw-rb-zone--heat, .cw[data-action="cooling"] .cw-rb-zone--cool { background: var(--accent); }
 
 .hd.cw[data-action="cooling"] { --tone: var(--tone-air); }
+
+/* A featured card says the room's temperature once, in its large readout; under 260 px that yields to the status line. */
+@container hd (min-width: 260px) {
+  .cw .cw-now { display: none; }
+}

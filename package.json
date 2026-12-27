@@ -18,6 +18,9 @@
   },
   "scripts": {
     "preinstall": "node scripts/check-npm.js",
+    "design": "echo Design Observatory http://localhost:6006/design/index.html && storybook dev -p 6006 --no-open",
+    "design:score": "node scripts/design/score.js",
+    "design:check": "storybook build --test --quiet && node scripts/design/check.js",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "build:ha": "node scripts/build-resources.js",

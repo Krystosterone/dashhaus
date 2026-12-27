@@ -57,6 +57,8 @@ export function CameraCard({ entity: e, still = true, refresh = STILL_REFRESH, p
   const since = !unav && e.lastChanged ? e.lastChanged : undefined;
   // Unavailable says the core word, as the slot does; else the still's note, the area, or since when.
   const status = unav ? word : note ?? area ?? sinceFact(since);
+  // With no note and no area the status line says since when, so the readout's own gives way where that line has room.
+  const said = !unav && !note && !area;
   const spoken = `${word}${since ? `, since ${since}` : ""}`;
   const live = !!onOpenLive;
   // An integration's own word may wrap where its column is narrow rather than be cut (Motion alert).
@@ -66,7 +68,7 @@ export function CameraCard({ entity: e, still = true, refresh = STILL_REFRESH, p
     <span className="hd-bar hd-bar--pair cm-bar">
       <span className="hd-metric hd-metric-w cm-f" data-own={own || undefined}>{word}</span>
       {since && (
-        <span className="hd-metric hd-metric--sub cm-since">
+        <span className="hd-metric hd-metric--sub cm-since" data-said={said || undefined}>
           <span className="hd-label">Since</span>
           <span className="hd-metric-t">{since}</span>
         </span>

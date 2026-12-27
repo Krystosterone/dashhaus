@@ -1,0 +1,65 @@
+* { box-sizing:border-box }
+:root { font:15px/1.5 system-ui,sans-serif; color-scheme:dark; --paper:#141617; --ink:#f4f4ee; --muted:#b4b8b8; --line:#383c3d; --accent:#bcf7c2; --well:#222627 }
+:root[data-theme=light] { color-scheme:light; --paper:#f4f4ef; --ink:#202220; --muted:#535653; --line:#cbceca; --accent:#12613c; --well:white }
+body { margin:0; background:var(--paper); color:var(--ink) }
+header,form,.section,.row,.brand { display:flex; align-items:center; gap:16px }
+header { border-bottom:1px solid var(--line); padding:18px 4%; color:var(--muted) }
+header>a:last-child,.row>a,.section button { margin-left:auto; white-space:nowrap }
+.brand { font-weight:680; font-size:19px; letter-spacing:-.04em; gap:9px; color:var(--ink) }
+svg { fill:none; stroke:var(--accent); stroke-width:1.6 }
+main { margin:auto; padding:0 4% 80px; max-width:1760px }
+a,button,summary { cursor:pointer; color:var(--accent); text-decoration:none }
+a:hover,button:hover,summary:hover { text-decoration:underline }
+button { font:inherit; border:none; padding:6px 0; background:none }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+form { flex-wrap:wrap; padding:14px 0; border-bottom:1px solid var(--line); gap:12px }
+label { display:grid; gap:6px; font-size:13px; color:var(--muted); min-width:0 }
+form label { flex:1 1 auto }
+select { background:var(--well); border:1px solid var(--line); padding:9px; border-radius:6px; color:var(--ink); font:500 14px system-ui; min-width:0; max-width:100% }
+#brief { display:grid; grid-template-columns:1fr 1fr; align-items:start; padding:24px 0; gap:8%; border-bottom:1px solid var(--line) }
+h1,h2,p { margin:0 }
+h1 { font-size:34px; letter-spacing:-.04em; line-height:1.14; font-weight:590; margin-bottom:10px }
+h2 { font-size:20px; letter-spacing:-.025em; font-weight:560 }
+p { max-width:66ch; text-wrap:pretty }
+#meaning,details p,.metrics,#status { color:var(--muted) }
+details { margin-top:12px }
+details p { margin:8px 0 }
+.section { margin:22px 0 0 }
+#status { font-size:14px; margin:4px 0 18px }
+#matrix { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--width,400px)),1fr)); gap:28px 24px }
+article { min-width:0; border-top:1px solid var(--line); padding-top:12px }
+.row { margin-bottom:12px; font-size:14px }
+.row label { flex:auto; display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px }
+.row span { color:var(--ink); font-size:16px; font-weight:590 }
+.row select { padding:6px; max-width:min(230px,100%); font-size:13px }
+.frame { overflow:auto; background:var(--well); border-radius:8px; display:grid; justify-items:safe center }
+iframe { display:block; border:0 }
+.metrics { display:block; margin-top:10px; font:12px/1.6 ui-monospace,monospace; white-space:pre-wrap }
+.metrics[data-error] { color:#e78d45 }
+img { width:100%; max-width:500px }
+@media(max-width:720px) { #brief { grid-template-columns:1fr; gap:16px; padding:24px 0 } header span { display:none } form label { max-width:100% } h1 { font-size:28px } }
+
+form { position:sticky; top:0; z-index:2; background:var(--paper) }
+#filters { display:none }
+#legend:not(:empty) { margin:-8px 0 16px; font-size:14px; color:var(--accent) }
+#matrix.paired { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#brief details { margin:0 }
+#brief details summary { padding:8px 0 }
+#brief #rule { color:var(--ink) }
+#reset { color:var(--muted); margin-left:0 }
+.row a { display:flex; align-items:center; min-height:40px }
+.row select { min-height:38px }
+:root[data-theme=light] .metrics[data-error] { color:#9e340c }
+@media(max-width:800px) {
+  #filters { display:block; order:3; font-size:14px }
+  form { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:8px; padding:10px 0 }
+  form:not(.expanded) label:not(:has([name=pattern],[name=layer])) { display:none }
+  form.expanded { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:60dvh; overflow:auto }
+  #brief { padding:16px 0; gap:6px }
+  #brief h1 { font-size:23px }
+  .section { margin-top:10px; gap:12px; flex-wrap:wrap; font-size:13px }
+  .section h2 { font-size:16px }
+  #matrix.paired { grid-template-columns:1fr }
+  .row { flex-wrap:wrap; gap:6px }
+  .row select { max-width:175px }
+}

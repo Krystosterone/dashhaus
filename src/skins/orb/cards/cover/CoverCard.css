@@ -16,9 +16,11 @@
   grid-template-columns: repeat(2, var(--slot-h)); justify-content: end; gap: 6px;
 }
 .cv-oc-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 14px; font-weight: 600; }
-/* Use the sheet’s extra space for the room beside the arrows, like a setpoint beside its steps. */
-.cv.hd--sheet .hd-step:has(.cv-oc-v) { grid-template-columns: minmax(0, 1fr) repeat(2, calc(var(--slot-h) + 6px)); }
-.cv.hd--sheet .cv-oc-v { grid-area: 1 / 1; text-align: start; font-size: 17px; }
+/* The shared stepper pairs its arrows to the right when a caption or Stop leads the row. */
+@container hd (min-width: 260px) {
+  .cv:not(.hd--compact) :is(.cv-oc-v, .cv-oc-stop) { grid-area: 1 / 1; justify-self: start; text-align: start; }
+}
+.cv.hd--sheet .cv-oc-v { font-size: 17px; }
 .cv-oc-stop {
   position: relative; justify-self: center; display: inline-flex; align-items: center; gap: 7px; height: calc(var(--slot-h) - 2 * var(--inset)); padding: 0 var(--pad-in);
   border: 0; border-radius: 99px; background: var(--inv-bg); color: var(--inv-fg); font: 600 13.5px var(--font); cursor: pointer;

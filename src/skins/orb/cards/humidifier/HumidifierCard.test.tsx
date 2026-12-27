@@ -78,4 +78,16 @@ describe("HumidifierCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Eco" }));
     expect(onModeChange).toHaveBeenCalledWith("eco");
   });
+
+  it("says a featured card's humidity in its large readout, with the status line's copy for a narrow card", () => {
+    const draw = (props: object) => render(<HumidifierCard entity={entity} onToggle={() => {}} {...props} />).container;
+    const featured = draw({ footprint: "featured" });
+    expect(featured.querySelector(".hd-num")?.getAttribute("aria-label")).toBe("38% now");
+    expect(featured.querySelector(".hd-area")?.textContent).toBe("38% now · Humidifying");
+    expect(featured.querySelector(".hu-now")?.textContent).toBe("38% now · ");
+    // With no action reported, the room follows, so the line is never left blank.
+    expect(draw({ footprint: "featured", entity: { ...entity, action: undefined } }).querySelector(".hd-area")?.textContent).toBe("38% now · Upstairs");
+    expect(draw({}).querySelector(".hu-now")).toBeNull();
+    expect(draw({ variant: "sheet", footprint: "featured" }).querySelector(".hu-now")).toBeNull();
+  });
 });

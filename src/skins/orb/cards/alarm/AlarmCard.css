@@ -93,7 +93,7 @@
 .al-st--open {
   display: none; width: 100%; padding: 0 var(--pad-in); border: 0; border-radius: 99px;
   background: var(--btn); box-shadow: var(--btn-shadow);
-  text-align: left; cursor: pointer; transition: opacity var(--press) var(--ease-out);
+  font-family: inherit; text-align: left; cursor: pointer; transition: opacity var(--press) var(--ease-out);
 }
 .al-st--open:active { opacity: 0.6; }
 .al-st--open:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

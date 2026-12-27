@@ -5,7 +5,7 @@ import { batteryAdvice, batteryText, isLowBattery } from "@dashhaus/core/entitie
 import { lastChangedFact, lastSeenFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { BinarySensorIcon } from "./icons";
-import { AlarmPill, AlertStatus, CardFrame, Readout, Today, detailsSheet, paint, useCard } from "../../shared/ui";
+import { AlarmPill, AlertStatus, CardFrame, Readout, Today, detailsSheet, paint, timed, useCard } from "../../shared/ui";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./BinarySensorCard.css";
 
@@ -52,14 +52,19 @@ export function BinarySensorCard({ entity: e, history, variant, footprint, showC
   // An alarm fills the slot, so the status line keeps its plain words and no second marker.
   const status = unav ? "Unavailable"
     : alertLabel && !alarm ? <AlertStatus label={alertLabel}>{warning}</AlertStatus>
+    // The pill says since when; its line here shows only where a narrow pill drops it.
+    : alarm && !area && sinceText ? <span className="bs-al-s">{timed(sinceText)}</span>
     : plain;
+  // The status line already says since when, plain or in the state's warning (Open since 18:30), so the readout's own
+  // gives way where that line has room.
+  const said = !!since && (warning ? !!stateAlert?.includes(since) : !area);
   const spoken = `${word}${since ? `, since ${since}` : ""}`;
 
   const bar = (
     <span className="hd-bar hd-bar--pair bs-bar">
       <span className="hd-metric hd-metric-w bs-f">{word}</span>
       {since && (
-        <span className="hd-metric hd-metric--sub bs-since">
+        <span className="hd-metric hd-metric--sub bs-since" data-said={said || undefined}>
           <span className="hd-label">Since</span>
           <span className="hd-metric-t">{since}</span>
         </span>

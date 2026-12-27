@@ -14,15 +14,18 @@ describe("DysonCard", () => {
     expect(card?.getAttribute("data-role")).toBe("state");
     expect(card?.getAttribute("data-glow")).toBeNull();
     expect(card?.className).toBe("hd dy");
+    expect(card?.hasAttribute("data-action")).toBe(false);
     rerender(<DysonCard entity={heater} onToggle={() => {}} />);
     expect(container.querySelector("article")?.getAttribute("data-role")).toBe("energy");
     expect(container.querySelector("article")?.getAttribute("data-glow")).toBe("");
+    expect(container.querySelector("article")?.getAttribute("data-action")).toBe("heating");
   });
 
   it("keeps its energy colour, without its glow, while it heats and warns", () => {
     const { container } = render(<DysonCard entity={DYSON_SEEDS.heatingWarning.entity} onToggle={() => {}} />);
     const card = container.querySelector("article");
     expect(card?.getAttribute("data-role")).toBe("energy");
+    expect(card?.getAttribute("data-action")).toBe("heating");
     expect(card?.getAttribute("data-level")).toBe("advisory");
     expect(card?.getAttribute("data-glow")).toBeNull();
   });

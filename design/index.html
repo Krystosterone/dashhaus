@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design Observatory · Dashhaus</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="../" class="brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="8"/><path d="M2 16h28M16 2v28"/></svg>Dashhaus</a><span>Design Observatory</span><a href="../index.html">Storybook ↗</a></header>
+<main>
+<form id="settings">
+<button type="button" aria-expanded="false" id="filters">Filters</button>
+<label>Skin<select name="skin"><option value="orb">Orb</option><option value="field">Field</option></select></label>
+<label>Pattern<select name="pattern"></select></label>
+<label>State<select name="state"><option value="">Examples</option><option value="unavailable">Unavailable</option><option value="details">Details</option><option value="details-unavailable">Details, unavailable</option><option value="worst-case">Worst case</option><option value="all-states">All states</option></select></label>
+<label>Width<select name="width"><option>360</option><option>200</option><option>280</option><option>464</option></select></label>
+<label>Footprint<select name="size"><option>Standard</option><option>Compact</option><option>Featured</option></select></label>
+<label>Theme<select name="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+<label>Overlay<select name="layer"><option value="">None</option><option value="pattern">Pattern</option><option value="axes">Alignment</option><option value="base">Text baselines</option><option value="type">Typography</option><option value="targets">Hit areas</option><option value="space">Padding</option><option value="surfaces">Elevation</option><option value="attention">Emphasis</option><option value="repeat">Repeated text</option></select></label>
+</form>
+<section id="brief"><div><h1></h1><p id="meaning"></p></div><div><details><summary>Rule and counterexample</summary><p id="rule"></p><p id="why"></p><p id="avoid"></p><a id="spec">Skin principles ↗</a></details></div></section>
+<div class="section"><h2>Comparison</h2><button id="compare">Compare themes</button><button id="reset">Reset examples</button></div>
+<p id="status" role="status"></p><p id="legend"></p>
+<div id="matrix"></div>
+</main>
+<template id="sample"><article><div class="row"><label><span></span><select aria-label="Story"></select></label><a target="_blank" rel="noopener">Inspect ↗</a></div><div class="frame" tabindex="0" role="region"><iframe></iframe></div><div class="metrics"></div><details hidden><summary>Reference capture</summary><img alt=""></details></article></template>
+<script type="module" src="observatory.js"></script>
+</html>

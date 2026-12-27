@@ -67,7 +67,8 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
   const switchable = unav || canSwitchFan(e);
   // Core ranks its warning; a card with a level never glows, so a heater that warns keeps its colour, not its glow.
   const level = dysonSeverity(e);
-  const colors = on && e.heating ? paint("energy", level ? 0 : 0.9) : paint("state", 0);
+  const heating = on && !!e.heating;
+  const colors = heating ? paint("energy", level ? 0 : 0.9) : paint("state", 0);
 
   const count = e.speedCount ?? 0;
   const groove = !!(e.supportsSpeed && count >= 2 && onPercentageChange);
@@ -120,7 +121,7 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
     <CardFrame
       card={card}
       name={e.name}
-      attrs={{ "data-state": e.state, ...colors }}
+      attrs={{ "data-state": e.state, "data-action": heating ? "heating" : undefined, ...colors }}
       level={level}
       orb={switchable ? { label: e.name, pressed: on, intensity: 0.7, onToggle, children: <DysonIcon /> } : undefined}
       glyph={switchable ? undefined : <DysonIcon />}

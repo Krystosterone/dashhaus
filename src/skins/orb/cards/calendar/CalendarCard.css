@@ -9,7 +9,7 @@
 }
 /* Free, with nothing to the horizon, in the second ink, as a closed door is. */
 .ca[data-state="off"] .ca-f { color: var(--ink-2); }
-.ca-t { font-family: var(--font-figure); overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; line-height: 1; }
+.ca-t { font-family: var(--font-figure); overflow: hidden; text-overflow: ellipsis; font-size: var(--type-figure-sub); font-weight: 600; line-height: 1; }
 /* The compact row's one cue; the card and the sheet say it as the caption and its value. */
 .ca-cue { display: none; }
 
@@ -25,7 +25,7 @@
 
 /* Compact rows name the event on the status line and cue when on the right: the title waits for the card. */
 .hd--compact .ca-f, .hd--compact .ca-when { display: none; }
-.hd--compact .ca-cue { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; font-weight: 700; }
+.hd--compact .ca-cue { display: block; overflow: hidden; text-overflow: ellipsis; font-size: var(--type-figure-compact); font-weight: 700; }
 .hd--compact[data-state="off"] .ca-cue { color: var(--ink-2); font-weight: 600; }
 
 /* The sheet's lists: when in a fixed column, then what, where and on which calendar. */

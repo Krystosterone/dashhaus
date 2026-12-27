@@ -35,7 +35,7 @@ function Clock({ at, hourCycle }: { at: number; hourCycle: HourCycle }) {
  * and timed under it, and now the accent's stick, the sun a ring on its path. While unavailable the path stays, since
  * it is the place's, but neither now nor the sun is drawn.
  */
-function SunPath({ day, unavailable, lastSeen }: { day: SunHistory; unavailable: boolean; lastSeen?: string }) {
+function SunPath({ day, unavailable, since }: { day: SunHistory; unavailable: boolean; since?: string }) {
   const drawing = sunPathDrawing(day);
   const hourCycle = useHourCycle();
   const line = (points: Array<[number, number]>) => points.map(([x, y], i) => `${i ? "L" : "M"}${(x * 240).toFixed(1)} ${(y * 100).toFixed(1)}`).join("");
@@ -51,7 +51,7 @@ function SunPath({ day, unavailable, lastSeen }: { day: SunHistory; unavailable:
   ].filter(Boolean).join(", ");
   return (
     <div className="hd-blk su-path">
-      <p className="hd-blk-h"><span>Today</span><span className="hd-blk-v">{unavailable ? unavailableSince(lastSeen) : daylightSummary(day)}</span></p>
+      <p className="hd-blk-h"><span>Today</span><span className="hd-blk-v">{unavailable ? since : daylightSummary(day)}</span></p>
       <div className="su-plot" role="img" aria-label={said} data-unavailable={unavailable || undefined}>
         <svg viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">
           <path className="su-hz" d={`M0 ${(drawing.horizon * 100).toFixed(1)}H240`} />
@@ -137,7 +137,7 @@ export function SunCard({ entity: e, history, variant, footprint, showControl, o
         : <Readout label={`${e.name}: ${spoken}`} onOpen={onOpenDetails}>{bar}</Readout>}
       facts={{ start: unav ? lastSeenFact(e.lastSeen) : updatedFact(e.lastUpdated), end: unav ? undefined : positionFact(e) }}
     >
-      {history && !compact && <SunPath day={history} unavailable={unav} lastSeen={e.lastSeen} />}
+      {history && !compact && <SunPath day={history} unavailable={unav} since={unav && !sheet ? unavailableSince(e.lastSeen) : undefined} />}
       <SheetBlock>
         {schedule.length > 0 && (
           <section className="hd-blk" aria-labelledby={`${card.nameId}-next`}>

@@ -20,5 +20,7 @@ house and saying how it went is worth as much as a pull request: open a **Test r
    card's stories at every width and footprint. Document a change in behaviour in the spec, and in the docs when a
    person deploying or choosing a skin would notice it.
 
+Use the [Design Observatory](design/README.md) to compare related cards and inspect the visual review report.
+
 By contributing you agree your work is released under the repository's [MIT license](LICENSE), and to follow the
 [code of conduct](CODE_OF_CONDUCT.md).
