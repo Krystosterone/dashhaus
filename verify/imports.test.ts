@@ -55,6 +55,7 @@ const MAY_IMPORT: Record<string, string[]> = {
 const TESTS_MAY_IMPORT: Record<string, string[]> = {
   "core/ha": ["core/index", "core/testing", "core/demo", "core/lovelace"],
   "core/demo": ["core/lovelace"],
+  "skin/styles": ["skin/shared"],
   "skin/shared": ["core/seeds", "skin/cards", "skin/dashboards"],
   "skin/cards": ["core/seeds", "skin/stories"],
   "skin/bundles": ["core/seeds", "skin/cards"],
@@ -230,6 +231,7 @@ describe("the import check", () => {
     ["a package and a Node builtin", CARD, 'import { useState } from "react";\nimport "node:fs";'],
     ["core's headless entries and the skin's shared parts", CARD, 'import { x } from "@dashhaus/core/entities/light/types";\nimport { y } from "../../shared/ui";\nimport "./LightCard.css";'],
     ["a card's story on its seeds", "src/skins/orb/cards/light/Light.stories.tsx", 'import { x } from "@dashhaus/core/seeds/light";'],
+    ["a skin's style rules on its shared parts", "src/skins/orb/styles/rules.test.ts", 'import { x } from "../shared/ui";'],
     ["a container on core's store and its card", "src/skins/orb/ha/HaLightTile.tsx", 'import { x } from "@dashhaus/core";\nimport { y } from "../cards/light/LightTile";'],
     ["an import that is only a string or a comment", CARD, '// import { x } from "../climate/ClimateCard";\nconst x = \'import { x } from "../climate/ClimateCard"\';'],
   ])("leaves alone %s", (_, file, source) => {
