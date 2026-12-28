@@ -9,7 +9,7 @@ import { WALL_COLUMNS } from "./auto";
 import { columnAreas, wallFootprint } from "@dashhaus/core/lovelace/layout";
 import type { TrackPolicy } from "@dashhaus/core/lovelace/layout";
 import { JoinedBundle, LeadBundle, TitledBundle, joinedUnits } from "../bundles/Bundle";
-import { AreaHeading, CardHeadingLevelContext, sameArea } from "../shared/ui";
+import { AreaHeading, CardColorContext, CardHeadingLevelContext, sameArea } from "../shared/ui";
 import type { CardFootprint } from "../shared/ui";
 import { HaLockTile } from "../ha/HaLockTile";
 import { HaFanTile } from "../ha/HaFanTile";
@@ -99,7 +99,12 @@ const TILES: CardRenderers<Kind, CardConfig, ReactElement<{ footprint?: CardFoot
 
 /** One configured card as its connected tile. */
 function tile(card: CardConfig, key?: string): ReactElement<{ footprint?: CardFootprint }> {
-  return renderCard(TILES, card, key);
+  return card.color ? <ColoredTile key={key} card={card} /> : renderCard(TILES, card, key);
+}
+
+/** A card with a colour of its own (YAML `color`). A bundle sets its members' `footprint` on the tile, so it passes one on. */
+function ColoredTile({ card, footprint = card.footprint }: { card: CardConfig; footprint?: CardFootprint }) {
+  return <CardColorContext.Provider value={card.color}>{renderCard(TILES, { ...card, footprint })}</CardColorContext.Provider>;
 }
 
 /** A room heading already gives the location. Keep explicit YAML names and distinct device names. */

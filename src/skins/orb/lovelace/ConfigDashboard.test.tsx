@@ -243,3 +243,27 @@ describe("ConfigDashboard area", () => {
     expect(await areasOf({ area: "Office", rows: [{ area: "Nursery", cards: [desk] }, { cards: [desk] }], nav: false })).toEqual([false, true]);
   });
 });
+
+describe("ConfigDashboard card colours", () => {
+  const card = (name: string, within: ParentNode = document) => [...within.querySelectorAll("article.hd")].find((el) => el.querySelector("h2, h3")?.textContent?.startsWith(name))!;
+
+  it("colours the card that names one, its sheet with it, and leaves the rest to the accent", async () => {
+    draw({ cards: [{ entity: "light.a", color: "lilac" }, "light.b"] });
+    await waitFor(() => expect(card("Desk")).toBeTruthy());
+    expect(card("Desk").getAttribute("data-color")).toBe("lilac");
+    expect(card("Pendant").hasAttribute("data-color")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Desk details" }));
+    expect((await screen.findByRole("dialog")).querySelector("article.hd--sheet")!.getAttribute("data-color")).toBe("lilac");
+  });
+
+  it("keeps a bundle's footprint on a coloured member, and the lead's colour off the members in its sheet", async () => {
+    draw({ cards: [{ bundle: "lead", cards: [{ entity: "light.a", color: "pink" }, "light.b"] }, { bundle: "joined", cards: [{ entity: "light.a", name: "First", color: "sage" }, { entity: "light.b", name: "Second" }] }] });
+    await waitFor(() => expect(card("Desk")).toBeTruthy());
+    expect(card("First").classList.contains("hd--compact")).toBe(true);
+    expect(card("First").getAttribute("data-color")).toBe("sage");
+    fireEvent.click(screen.getByRole("button", { name: "Desk details" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(card("Desk", sheet).getAttribute("data-color")).toBe("pink");
+    expect(card("Pendant", sheet).hasAttribute("data-color")).toBe(false);
+  });
+});

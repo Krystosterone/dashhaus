@@ -35,6 +35,7 @@ describe("parseFieldConfig: the page", () => {
       '"theme" is the main card\'s: field\'s finish is "finish": home-assistant, auto, alloy or black',
       '"accent" is the main card\'s: field has no accent: colour names a parameter (spec/field.md)',
     ]);
+    expect(problems({ cards: [{ entity: "light.a", color: "lilac" }] })).toEqual([expect.stringContaining("field has no card colours")]);
   });
 });
 

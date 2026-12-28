@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { LOCK_WAITING, lockAskAction, lockAskDetail, lockCodeFor, lockQuestion } from "@dashhaus/core/entities/lock/words";
 import { useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { usePicture } from "@dashhaus/core/hooks";
 import type { PictureStatus } from "@dashhaus/core/hooks";
 import { ARTWORK_SUNDAY, ARTWORK_TALL, PICTURE_DOORSTEP, PICTURE_NURSERY, PICTURE_WIDE } from "@dashhaus/core/seeds/pictures";
@@ -241,18 +241,18 @@ function AllParts() {
       </Part>
 
       <Part name="Track, each card's fill" rule="Brightness, volume and shade position share one handle. Curtains open from the middle. The heat/cool range fills the zone between its handles. The warmth ruler has no groove.">
-        <State label="Light: brightness" width={280}><div style={{ "--tone": "var(--tone-warm)" } as CSSProperties}><BrightnessBar id="parts-light" label="Brightness" value={level} on onChange={setLevel} /></div></State>
-        <State label="Sound: volume" width={280}><div style={{ "--tone": "var(--tone-sound)" } as CSSProperties}><VolumeBar id="parts-sound" value={volume} on onChange={setVolume} /></div></State>
+        <State label="Light: brightness" width={280}><BrightnessBar id="parts-light" label="Brightness" value={level} on onChange={setLevel} /></State>
+        <State label="Sound: volume" width={280}><VolumeBar id="parts-sound" value={volume} on onChange={setVolume} /></State>
         <State label="Cover: curtains" width={280}><PositionBar id="parts-curtain" label="Curtains position" origin="center" position={curtain} moving={false} text={`${curtain}% open`} onChange={setCurtain} /></State>
         <State label="Cover: shade" width={280}><PositionBar id="parts-shade" label="Shade position" position={shade} moving={false} text={`${shade}% open`} onChange={setShade} /></State>
         <State label="Climate: heat/cool range, cooling" width={280}>
-          <div data-action="cooling" className="cw" style={{ "--tone": "var(--tone-air)" } as CSSProperties}><RangeBar id="parts-range" name="Thermostat" low={range[0]} high={range[1]} current={22.5} min={16} max={30} step={0.5} onChange={setRangePair} /></div>
+          <div data-action="cooling" className="cw"><RangeBar id="parts-range" name="Thermostat" low={range[0]} high={range[1]} current={22.5} min={16} max={30} step={0.5} onChange={setRangePair} /></div>
         </State>
         <State label="Light: warmth" width={280}><WarmthRuler id="parts-warmth" kelvin={kelvin} min={2200} max={6500} onChange={setKelvin} /></State>
         <State label="Light: warmth, lamp off" width={280}><WarmthRuler id="parts-warmth-off" kelvin={2700} min={2200} max={6500} disabled onChange={() => {}} /></State>
       </Part>
 
-      <Part name="Level bar" rule="One level in a groove (LevelBar): a fan's speed, a sound's volume. The device colour reaches the handle when on. The value sits beside the groove or above it on narrow cards. One that asks first draws where it is slid and asks once a tap or a drag lets go (onCommit), then takes no press while its question stands (disabled), so a second tap can't ask again.">
+      <Part name="Level bar" rule="One level in a groove (LevelBar): a fan's speed, a sound's volume. The card's colour reaches the handle when on. The value sits beside the groove or above it on narrow cards. One that asks first draws where it is slid and asks once a tap or a drag lets go (onCommit), then takes no press while its question stands (disabled), so a second tap can't ask again.">
         <State label="On, slide it" width={280}><LevelBar id="parts-level" label="Fan speed" value={speed} min={1} max={100} on text={(v) => `${v}%`} valueText={(v) => `${v} percent`} onChange={setSpeed} /></State>
         <State label={gateAsked == null ? "Asks first, once let go: slide it" : `Asks first: Move to ${gateAsked}%?`} width={280}>
           <LevelBar id="parts-level-asks" label="Front gate position…" value={gate} min={0} max={100} on text={(v) => `${v}%`} valueText={(v) => `${v} percent`} onChange={setGate} onCommit={setGateAsked} />

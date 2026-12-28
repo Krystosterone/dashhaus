@@ -9,5 +9,3 @@
 @container hd (max-width: 259px) {
   .hd--featured:not(.hd--sheet) .sn-vol { display: inline; }
 }
-
-.hd.sn { --tone: var(--tone-sound); }

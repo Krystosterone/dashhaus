@@ -6,7 +6,7 @@ import { ModeIcon } from "./icons";
 
 /**
  * The mode switch: Off and each arm mode, one segment each. The current one sits on a thumb that slides
- * along a groove: mint when armed (on), a raised button when off.
+ * along a groove: tinted when armed (on), a raised button when off.
  * Labels from 260px up (six choices: from 340px, under their icons); icons only in compact cards.
  */
 export function ModeSwitch({ name, modes, current, onPick }: { name: string; modes: AlarmMode[]; current: AlarmMode | "off"; onPick: (m: AlarmMode | "off") => void }) {

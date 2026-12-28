@@ -24,5 +24,3 @@
   /* Gentler, not gone: the waiting words fade slowly */
   .lk-st[data-moving] { animation-duration: 1.6s; }
 }
-
-.hd.lk { --tone: var(--tone-security); }

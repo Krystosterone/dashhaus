@@ -1,12 +1,12 @@
 /* Security alarm. Shell, header, badge, today strip and sheet come from src/shared/card.css. */
 
 /* A bare shield reports state. Only a triggered alarm fills it. */
-.al[data-armed] .hd-orb--static { color: var(--security-ink); }
+.al[data-armed] .hd-orb--static { color: var(--accent-strong); }
 .al[data-state="triggered"] .hd-orb--static .hd-orb-i { background: var(--warn); color: var(--on-warn); box-shadow: none; }
 /* The readout says the mode in words, the shared hd-num--word: only the sheet shows it, the switch saying it on the card. */
 
 /* ---------- Mode switch: a groove with Off and each arm mode; the current one on a sliding thumb ----------
-   The thumb is raised while disarmed and mint while armed. */
+   The thumb is raised while disarmed and tinted while armed. */
 .al-sw {
   position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   height: var(--slot-h); min-width: 0; padding: var(--inset); border-radius: 99px;
@@ -185,5 +185,3 @@
   .al-thumb { transition: background-color 200ms var(--ease-out); }
   .al-seg, .al-cd-b { scale: none !important; }
 }
-
-.hd.al { --tone: var(--tone-security); }

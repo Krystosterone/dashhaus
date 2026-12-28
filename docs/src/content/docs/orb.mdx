@@ -28,10 +28,9 @@ Each sign means one thing on every card:
 
 <Signs skin="orb" />
 
-Tap the round button for a card's main action. Active controls and their sliders share a colour.
-Lights and heating use golden orange. Fans and cooling use sky blue.
-Sound uses pink, sleep uses lavender and security uses mint.
-General switches, covers and valves use grey. The switch position shows which devices are on at every card size.
+Tap the round button for a card's main action. Active controls and their sliders share one colour,
+sky blue unless you [choose another](#colours). Active heating is always orange and warnings are always coral, so both stand out.
+The switch position shows which devices are on at every card size.
 
 On wider cards, the thermostat and humidifier show the target beside a pair of buttons.
 The media player, vacuum and lock put the action on the button. Narrow cards show the state under the name.
@@ -75,6 +74,7 @@ configuration in YAML; add to it and save:
 | --- | --- |
 | `viewing` | `near` (default): a phone or tablet in the hand. `far`: a wall panel read from across the room. |
 | `theme` | `home-assistant` (default) follows Home Assistant's light or dark mode; `auto` follows the device; `light` and `dark` hold one. |
+| `accent` | The colour of everything active: `sky` (default), `sage`, `yellow`, `orange`, `pink` or `lilac`. |
 | `layout` | `wall`: the house one column per room, for a panel on a wall (below). Left out, the most pressing first: actions, then security, cameras, household status and the glance. |
 | `title` | The title the page prints in its header. `Home` by default. |
 
@@ -84,6 +84,19 @@ you take control of no longer lays itself out.
 
 From a terminal or CI, `@dashhaus/orb` and the deploy tool create Orb's dashboard and one of your own rows in one
 command: [Deploy from the command line](/dashhaus/start/deploy/). Pick one way: each loads its own copy of Orb.
+
+## Colours
+
+One colour marks everything that is on, on every card. Set it for the whole dashboard with `accent`, and give a single
+card its own with `color`:
+
+<Example file="user/colours.yaml" />
+
+Both take `sky`, `sage`, `yellow`, `orange`, `pink` and `lilac`. Two things never change: active heating is orange, so a
+heater never looks like it cools, and a warning is coral. `color` belongs to a card, so take control of the dashboard
+first (above); `accent` works either way.
+
+<LiveStory id="orb-foundations-palette--card-colours" title="Orb cards in the default colour and in each palette colour" device="Palette" width={1180} height={1060} light="theme:light" dark="theme:dark" />
 
 ## A dashboard for each device
 

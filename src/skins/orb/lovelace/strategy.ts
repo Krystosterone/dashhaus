@@ -14,5 +14,5 @@ export const ORB_STRATEGY: SkinStrategy = {
   icon: "mdi:home-variant",
   // `custom:` and card.tsx's CARD_TYPE, written out: card.tsx re-exports this module, so it can't import that one.
   card: "custom:dashhaus-orb",
-  options: ["viewing", "theme", "layout"],
+  options: ["viewing", "theme", "accent", "layout"],
 };

@@ -5,6 +5,9 @@ import "./styles/tokens.css";
 // Shared card system
 export { Orb, CardTitle, CircleButton, SheetClose, TogglePill, UnavailableSlot, Readout, TodayStrip, ChoiceChips, Sheet, fmtDuration, fmt1, paint } from "./shared/ui";
 export { useCard, detailsSheet, detailsTile, normalizeReadings } from "./shared/ui";
+export { CardColorContext } from "./shared/ui";
+export { CARD_COLORS } from "./shared/palette";
+export type { CardColor } from "./shared/palette";
 export type { HourSample, ChoiceOption, Role, CardFootprint, CardProps, SheetProps, TileProps, Reading } from "./shared/ui";
 
 // The orb skin's connected tiles: each useHa<Kind> hook above its tile.

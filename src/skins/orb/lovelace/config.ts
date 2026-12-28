@@ -25,6 +25,8 @@ import {
 } from "@dashhaus/core/lovelace/schema";
 import type { CardKindSpec, CardReadSchema, LayoutSchema, Raw, RowConfig } from "@dashhaus/core/lovelace/schema";
 import { readAutoLayout } from "@dashhaus/core/lovelace/layout";
+import { CARD_COLORS, PALETTE } from "../shared/palette";
+import type { CardColor, Hue } from "../shared/palette";
 import type { CardFootprint } from "../shared/ui";
 import type { ToggleIcon } from "@dashhaus/core/entities/toggle/types";
 import type { AlarmTileProps } from "../cards/alarm/AlarmTile";
@@ -109,6 +111,8 @@ interface CardBase {
   area?: string;
   footprint?: CardFootprint;
   showControl?: boolean;
+  /** Its own colour from the palette, in place of the dashboard's `accent`. */
+  color?: CardColor;
   /** False skips the Today history read. */
   history: boolean;
   /** Nothing chose its card but its domain (`ReadCard.defaulted`): a `sensor.*` listed on its own may draw the numeric card. */
@@ -154,7 +158,7 @@ export type ItemConfig = CardConfig | BundleConfig;
 export type RowLayoutConfig = RowConfig<ItemConfig>;
 
 export type ThemeSetting = "home-assistant" | "auto" | "light" | "dark";
-export interface Accent { chroma: number; hue: number }
+export type Accent = Hue;
 
 export interface DashboardConfig {
   title: string;
@@ -182,22 +186,13 @@ export interface DashboardConfig {
 /** A page of the card's own: its id (for `page:` in the nav and the URL hash), its title, its rows. */
 export interface PageConfig { id: string; title: string; rows: RowLayoutConfig[] }
 
-/** The accents tried in Storybook's toolbar; `sky` is tokens.css's own. */
-export const ACCENTS: Record<string, Accent> = {
-  yellow: { chroma: 0.145, hue: 92 },
-  sage: { chroma: 0.08, hue: 150 },
-  coral: { chroma: 0.12, hue: 35 },
-  sky: { chroma: 0.09, hue: 235 },
-  lilac: { chroma: 0.08, hue: 300 },
-};
-
 const OWLET_ALERTS = Object.keys(OWLET_ALERT_SUFFIX) as OwletAlert[];
 const TOGGLE_ICONS: readonly ToggleIcon[] = ["bell-off", "moon", "volume-off", "guest", "away", "power", "waves"];
 const FOOTPRINTS: readonly CardFootprint[] = ["compact", "standard", "featured"];
 /** The classes a cover's `device_class` may give it: the covers that let a person in, which ask first. */
 const COVER_CLASSES = ["garage", "door", "gate"] as const;
 
-const COMMON_KEYS = ["entity", "card", "name", "area", "footprint", ...PLACEMENT_KEYS, "show_control", "history"];
+const COMMON_KEYS = ["entity", "card", "name", "area", "footprint", ...PLACEMENT_KEYS, "color", "show_control", "history"];
 /** The most columns a row may have. */
 const MAX_COLUMNS = 12;
 
@@ -289,10 +284,15 @@ const KINDS = (Object.keys(KIND_SPECS) as Kind[]).reduce((table, kind) => {
   return table;
 }, {} as Record<Kind, CardKindSpec>);
 
-/** Keys a card once took and no longer does, each with what to write instead, said in place of "did you mean". */
-const RETIRED_KEYS: Record<string, string> = {
-  color: "\"color\" is gone: The dashboard's \"accent\" sets the colour for navigation, selections and the current hour. Device functions determine control colours.",
-};
+/** Coral was an accent until it came to mean a warning alone: what to write instead, said in place of the choices. */
+const CORAL_GONE = `"coral" is gone: it looks like a warning. Pick one of ${oneOf(CARD_COLORS)}`;
+
+/** A card's `color`: one of the palette's names. */
+function readCardColor(read: YamlReader, raw: Raw, at: string): CardColor | undefined {
+  if (raw.color !== "coral") return read.choice(raw, "color", at, CARD_COLORS);
+  read.problem(at, `"color": ${CORAL_GONE}`);
+  return undefined;
+}
 
 const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {
   noun: "card",
@@ -300,15 +300,12 @@ const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {
   order: KIND_ORDER,
   kinds: KINDS,
   stopOnInvalidCard: true,
-  checkKeys: (read, raw, at, allowed) => {
-    for (const key of Object.keys(RETIRED_KEYS)) if (key in raw) read.problem(at, RETIRED_KEYS[key]);
-    read.keys(raw, at, [...allowed, ...Object.keys(RETIRED_KEYS)]);
-  },
   base: (read, raw, at) => ({
     name: read.string(raw, "name", at),
     area: read.string(raw, "area", at),
     footprint: read.choice(raw, "footprint", at, FOOTPRINTS),
     showControl: read.boolean(raw, "show_control", at),
+    color: readCardColor(read, raw, at),
     history: read.boolean(raw, "history", at) ?? true,
   }),
   missing: () => "a card needs an \"entity\"",
@@ -419,10 +416,12 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
 
   let accent: Accent | undefined;
   if (typeof value.accent === "string") {
-    accent = ACCENTS[value.accent];
-    if (!accent) {
-      const near = suggest(value.accent, Object.keys(ACCENTS));
-      read.problem("accent", `must be one of ${oneOf(Object.keys(ACCENTS))}, or { chroma, hue }${near ? ` — did you mean "${near}"?` : ""}`);
+    const name = CARD_COLORS.find((color) => color === value.accent);
+    if (name) accent = PALETTE[name];
+    else if (value.accent === "coral") read.problem("accent", `${CORAL_GONE}, or { chroma, hue }`);
+    else {
+      const near = suggest(value.accent, CARD_COLORS);
+      read.problem("accent", `must be one of ${oneOf(CARD_COLORS)}, or { chroma, hue }${near ? ` — did you mean "${near}"?` : ""}`);
     }
   } else if (isRaw(value.accent)) {
     read.keys(value.accent, "accent", ["chroma", "hue"]);
@@ -431,7 +430,7 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
     if (chroma !== undefined && hue !== undefined) accent = { chroma, hue };
     else for (const key of ["chroma", "hue"]) if (value.accent[key] === undefined) read.problem(`accent.${key}`, "is required with the other");
   } else if (value.accent != null) {
-    read.problem("accent", `must be one of ${oneOf(Object.keys(ACCENTS))}, or { chroma, hue }`);
+    read.problem("accent", `must be one of ${oneOf(CARD_COLORS)}, or { chroma, hue }`);
   }
 
   const rows = read.body(value);
