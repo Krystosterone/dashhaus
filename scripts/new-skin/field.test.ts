@@ -82,7 +82,7 @@ describe("new-skin", () => {
       expect(typecheck.status, typecheck.output).toBe(0);
       const lint = await run(copy, "npx", ["eslint", "src/skins/field", "scripts/new-skin", "scripts/new-card/generated.js"]);
       expect(lint.status, lint.output).toBe(0);
-      const tests = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts", "src/skins/field", "verify/generated-skins.test.tsx", "verify/storybook.test.ts", "verify/boundaries.test.ts", "verify/skin-surface.test.ts"]);
+      const tests = await run(copy, "npx", ["vitest", "run", "--config", "config/vitest.config.ts", "src/skins/field", "verify/generated-skins.test.tsx", "verify/storybook.test.ts", "verify/boundaries.test.ts", "verify/imports.test.ts", "verify/skin-surface.test.ts"]);
       expect(tests.status, tests.output).toBe(0);
       const storybook = await run(copy, "npm", ["run", "build-storybook"]);
       expect(storybook.status, storybook.output).toBe(0);

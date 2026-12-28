@@ -44,7 +44,9 @@ docs/                    this site (Astro Starlight); its code samples are in do
 
 Imports go one way: an entity model imports nothing of Home Assistant, the Home Assistant layer imports no skin, a
 skin imports no other skin, and a skin's cards never import the Home Assistant layer, only its `ha/` and `lovelace/`
-folders do. ESLint and `verify/boundaries.test.ts` hold it.
+folders do. `verify/imports.test.ts` lists what each folder may import, and fails an import that isn't on the list and
+files that import each other in a loop. ESLint holds how an import is written and who may use Home Assistant's websocket
+client, and `verify/boundaries.test.ts` holds CSS imports between skins.
 
 ## Commands
 

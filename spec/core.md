@@ -23,7 +23,8 @@ release notes; an additive change is a minor one.
 The package also carries the Lovelace framework a skin's card draws on, under `./lovelace` and its subpaths; what of it
 is frozen is [contract.md](contract.md), not this page. It sits in core so that a skin author installs one package, and
 it stays apart from the entries above: none of them reaches `./lovelace` or `react-dom`
-(`verify/core-package.test.ts`), so a React app that only uses the hooks needs neither.
+(`verify/core-package.test.ts`), so a React app that only uses the hooks needs neither. Which folder in core may import
+which is one list, `MAY_IMPORT` in `verify/imports.test.ts`.
 
 React 18.3+ and React 19 are both supported peers; the repo's own suites run React 18, and a clean consumer install,
 typecheck and build on React 19 holds the wider range.
@@ -279,7 +280,7 @@ rate.
   its service table alone (`onOffServices` for switching), and the mixed `createDemoHaTransport` composes the
   domains' tables.
 - `./seeds/pictures` is the demo pictures every skin's camera and media stories share and the demo transports serve:
-  local inline SVG stills and sleeves, so no story fetches the network.
+  local inline SVG stills, sleeves and join QR codes, so no story fetches the network.
 - `./seeds/<name>` is one domain's demo seeds for every skin's card stories: its examples (`<NAME>_SEEDS`, with an
   unavailable one), its worst cases (`<NAME>_WORST_CASE`), their types, and `useDemo<Name>`, local state that behaves
   like the entity for a story to press. A card's stories draw on them, so every skin shows the same examples; a skin
