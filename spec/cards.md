@@ -224,3 +224,6 @@ Not a card: `Header` (`src/skins/orb/dashboards/`, `hh-`) is type on the page, f
 
 - **It never animates,** and its digits are tabular, so nothing shifts when the minute changes.
 - **Its clock is the page's:** `DashboardPage` puts every card under it on the same hour cycle.
+- **Its one button is a shortcut to a camera** (`shortcut`, YAML too), for a page opened to look in on a room. It opens the live stream in one tap, or the camera's details where the host has no such dialog. It draws no still, so `stills: false` changes nothing on it.
+- **An unavailable camera keeps its button,** dashed, the same size and still pressed: it is the page's only way to that camera's details, as a card's name is.
+- **It says what it shows, then what it opens,** as a camera's still does (`Nursery: Recording. Open live view`). An unavailable one says `Nursery: Unavailable. Open details`.

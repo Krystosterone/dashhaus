@@ -167,6 +167,8 @@ export interface DashboardConfig {
   layout?: "wall";
   theme: ThemeSetting;
   accent?: Accent;
+  /** The main page's header button; its other pages name their own. */
+  shortcut?: ShortcutConfig;
   /** The main page's rows (its `cards` are one untitled row). Absent: lay the house out automatically. */
   rows?: RowLayoutConfig[];
   /** The bottom nav's destinations; absent: the pages, or else the titled rows; false: no nav. */
@@ -179,8 +181,11 @@ export interface DashboardConfig {
   quiet: boolean;
 }
 
-/** A page of the card's own: its id (for `page:` in the nav and the URL hash), its title, its rows. */
-export interface PageConfig { id: string; title: string; rows: RowLayoutConfig[] }
+/** A page of the card's own: its id (for `page:` in the nav and the URL hash), its title, its header button, its rows. */
+export interface PageConfig { id: string; title: string; shortcut?: ShortcutConfig; rows: RowLayoutConfig[] }
+
+/** A page's header button: the camera it opens, and its name in place of Home Assistant's. */
+export interface ShortcutConfig { entity: string; name?: string }
 
 /** The accents tried in Storybook's toolbar; `sky` is tokens.css's own. */
 export const ACCENTS: Record<string, Accent> = {
@@ -315,8 +320,9 @@ const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {
   noKind: (entity, domain) => `${entity}: ${domain}.* entities have no card yet (supported: ${Object.keys(DOMAIN_KIND).join(", ")})`,
 };
 
-/** A page's keys: the shared body's, and the room it is about. */
-const PAGE_BODY_KEYS = [...BODY_KEYS, "area"];
+/** The keys orb adds to a page: the room it is about, and its header button. */
+const ORB_PAGE_KEYS = ["area", "shortcut"];
+const PAGE_BODY_KEYS = [...BODY_KEYS, ...ORB_PAGE_KEYS];
 const TOP_KEYS = ["type", "title", "subtitle", "show_time", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
 const BUNDLES = ["joined", "lead", "titled"] as const;
 type BundleKind = (typeof BUNDLES)[number];
@@ -333,7 +339,7 @@ const BUNDLE_SPECS: Record<BundleKind, { keys: string[]; fewest: number; what: s
  */
 export const YAML_KEYS = {
   card: TOP_KEYS.filter((key) => !PAGE_BODY_KEYS.includes(key) && !LOVELACE_KEYS.includes(key)),
-  page: [...PAGE_KEYS, "area"],
+  page: [...PAGE_KEYS, ...ORB_PAGE_KEYS],
   maxColumns: MAX_COLUMNS,
   row: [...ROW_KEYS, "area"],
   anyCard: COMMON_KEYS,
@@ -406,6 +412,18 @@ class Reader extends YamlReader {
     return { kind, title, area: this.string(value, "area", path), rows: cards };
   }
 
+  /** A page's `shortcut`: a camera's entity id, or a map of it and its name. */
+  shortcut(raw: Raw, path = ""): ShortcutConfig | undefined {
+    const value = raw.shortcut;
+    if (value == null) return undefined;
+    const at = path ? `${path}.shortcut` : "shortcut";
+    const map: Raw = isRaw(value) ? value : { entity: value };
+    this.keys(map, at, ["entity", "name"]);
+    const name = this.string(map, "name", at);
+    if (typeof map.entity === "string" && /^camera\.[a-z0-9_]+$/.test(map.entity)) return { entity: map.entity, name };
+    this.problem(isRaw(value) ? `${at}.entity` : at, "must be a camera, like camera.front_door");
+  }
+
   body(raw: Raw, path = ""): RowLayoutConfig[] | undefined {
     return readBody(this, this.layout, raw, path);
   }
@@ -435,7 +453,12 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
   }
 
   const rows = read.body(value);
-  const pages: PageConfig[] | undefined = read.pages(value, (raw, path) => read.body(raw, path), PAGE_BODY_KEYS)?.map(({ id, title, body }) => ({ id, title, rows: body }));
+  const shortcut = read.shortcut(value);
+  const pages: PageConfig[] | undefined = read.pages(value, (raw, path) => {
+    const shortcut = read.shortcut(raw, path);
+    const rows = read.body(raw, path);
+    return rows && { shortcut, rows };
+  }, PAGE_BODY_KEYS)?.map(({ id, title, body }) => ({ id, title, ...body }));
   // An automatic layout's rows can't be named ahead; authored ones can.
   const nav = read.nav(value, pages ?? [], rows ? rowTitles(rows) : undefined);
 
@@ -448,6 +471,7 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
     layout: readAutoLayout(read, value),
     theme: read.choice(value, "theme", "", ["home-assistant", "auto", "light", "dark"] as const) ?? "home-assistant",
     accent,
+    shortcut,
     rows,
     nav,
     pages,

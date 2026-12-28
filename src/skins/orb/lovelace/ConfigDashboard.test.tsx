@@ -1,7 +1,8 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HaProvider, createHaStore } from "@dashhaus/core";
 import type { HassEntities } from "@dashhaus/core";
-import { renderConnected } from "@dashhaus/core/testing";
+import { fakeTransport, renderConnected } from "@dashhaus/core/testing";
 import { parseDashboardConfig } from "./config";
 import { ConfigDashboard } from "./ConfigDashboard";
 
@@ -241,5 +242,64 @@ describe("ConfigDashboard area", () => {
 
   it("follows a row's own area before the page's, and keeps another room's name", async () => {
     expect(await areasOf({ area: "Office", rows: [{ area: "Nursery", cards: [desk] }, { cards: [desk] }], nav: false })).toEqual([false, true]);
+  });
+});
+
+describe("ConfigDashboard shortcut", () => {
+  const camera = (id: string, name: string, state = "idle") => ({ entity_id: id, state, attributes: { friendly_name: name, entity_picture: `/api/camera_proxy/${id}?token=demo` } });
+  const house: HassEntities = { ...raw, "camera.nursery": camera("camera.nursery", "Nursery"), "camera.living_room": camera("camera.living_room", "Living room") };
+  const yaml = {
+    title: "Nursery",
+    shortcut: "camera.nursery",
+    rows,
+    pages: [
+      { id: "living", title: "Living room", shortcut: { entity: "camera.living_room", name: "Living room camera" }, cards: ["light.b"] },
+      { id: "office", title: "Office", cards: ["light.b"] },
+    ],
+  };
+  const button = () => document.querySelector<HTMLButtonElement>(".hh-shortcut");
+  const go = (name: string) => fireEvent.click(within(nav()!).getByRole("button", { name }));
+
+  it("draws each page's own camera in its header, and none on a page that names none", async () => {
+    draw(yaml, house);
+    expect(await screen.findByRole("button", { name: "Nursery: Idle. Open details" })).toBe(button());
+    go("Living room");
+    expect(button()!.getAttribute("aria-label")).toBe("Living room camera: Idle. Open details");
+    go("Office");
+    expect(button()).toBeNull();
+  });
+
+  it("opens the host's own dialog in one tap, and no sheet of Orb's", async () => {
+    const moreInfo = vi.fn();
+    const config = parseDashboardConfig(yaml);
+    render(<HaProvider store={createHaStore(fakeTransport(house).transport)} moreInfo={moreInfo}><ConfigDashboard config={{ ...config, rows: config.rows! }} /></HaProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Nursery: Idle. Open live view" }));
+    expect(moreInfo.mock.calls).toEqual([["camera.nursery"]]);
+    expect(screen.queryByRole("dialog", { name: "Nursery details" })).toBeNull();
+  });
+
+  it("opens the camera's details where the host has no dialog, with a still only where the dashboard draws them", async () => {
+    for (const stills of [true, false]) {
+      const view = draw({ ...yaml, stills }, house);
+      const opener = await screen.findByRole("button", { name: "Nursery: Idle. Open details" });
+      expect(document.querySelector(".hd-pic")).toBeNull();
+      fireEvent.click(opener);
+      const sheet = screen.getByRole("dialog", { name: "Nursery details" });
+      expect(!!sheet.querySelector(".hd-pic")).toBe(stills);
+      view.unmount();
+    }
+  });
+
+  it("keeps the same button, focused and pressable, while its camera is unavailable or missing", async () => {
+    const { emitEntity } = draw(yaml, house);
+    const opener = await screen.findByRole("button", { name: "Nursery: Idle. Open details" });
+    opener.focus();
+    act(() => emitEntity("camera.nursery", { state: "unavailable" }));
+    expect(button()).toBe(opener);
+    expect(document.activeElement).toBe(opener);
+    expect(opener.getAttribute("aria-label")).toBe("Nursery: Unavailable. Open details");
+    expect(opener.dataset.state).toBe("unavailable");
+    fireEvent.click(opener);
+    expect(screen.getByRole("dialog", { name: "Nursery details" })).toBeTruthy();
   });
 });

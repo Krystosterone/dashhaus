@@ -205,13 +205,14 @@ function OneTrack() {
 const NAV_YAML = {
   type: "custom:dashhaus-orb",
   title: "Home",
+  shortcut: { entity: "camera.front_door", name: "Front door camera" },
   rows: [
     { title: "Quick actions", cards: [{ entity: "light.living_room", footprint: "compact" }, { entity: "switch.office", footprint: "compact" }] },
     { title: "Home status", cards: [{ entity: "alarm_control_panel.house", footprint: "compact" }, { entity: "climate.living_room", footprint: "compact" }] },
   ],
   pages: [
     { id: "living", title: "Living room", area: "Living room", rows: [{ title: "Comfort", cards: ["climate.living_room"] }, { title: "Lights and blinds", cards: ["light.living_room", { entity: "cover.living_room", footprint: "compact" }] }] },
-    { id: "nursery", title: "Nursery", cards: [{ entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova" }] },
+    { id: "nursery", title: "Nursery", shortcut: "camera.nursery", cards: [{ entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova" }] },
   ],
   nav: [{ page: "home" }, { page: "living" }, { page: "nursery" }, { navigate: "/baby-view/0", label: "Baby view" }],
 };
@@ -220,6 +221,41 @@ const NAV_YAML = {
 function WithNav() {
   const config = parseDashboardConfig(NAV_YAML);
   return <ConfigDashboard config={{ ...config, rows: config.rows ?? [] }} now={NOW} navigate={() => undefined} />;
+}
+
+/** A page's `shortcut`: its camera, one tap from the top. It opens the details here; in Home Assistant, the live stream. */
+const SHORTCUT_YAML = {
+  type: "custom:dashhaus-orb",
+  title: "Nursery",
+  shortcut: { entity: "camera.nursery", name: "Nursery camera" },
+  area: "Nursery",
+  rows: [
+    { cards: [{ entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova", footprint: "featured" }] },
+    { title: "Bedtime", cards: [{ entity: "input_boolean.dnd", area: "Nursery", footprint: "compact" }, { entity: "light.living_room", name: "Night light", area: "Nursery", footprint: "compact" }] },
+  ],
+  nav: false,
+};
+
+/** The header at its tightest and its widest: a long title and a 12-hour clock beside the button, and a camera that is gone. */
+function ShortcutWorstCase() {
+  const yaml = {
+    ...SHORTCUT_YAML,
+    title: "Résidence secondaire, Sainte-Anne-des-Plaines",
+    show_time: true,
+    hour_cycle: "h12",
+    rows: [{ cards: [{ entity: "input_boolean.dnd", footprint: "compact" }] }],
+  };
+  return (
+    <>
+      {[320, 390, 820, 1280].map((width) => (
+        <div key={width} style={{ width, maxWidth: "100%", marginInline: "auto", display: "grid", gap: 8 }}>
+          <Configured yaml={yaml} />
+          <Configured yaml={{ ...yaml, title: "Nursery", shortcut: "camera.gone" }} />
+          <Configured yaml={{ ...yaml, viewing: "far", subtitle: "" }} />
+        </div>
+      ))}
+    </>
+  );
 }
 
 export const FromYaml: Story = { name: "From YAML", render: () => <House><Configured /></House> };
@@ -252,5 +288,7 @@ export const CompositionPhone: Story = { name: "Composition, phone", render: () 
 export const CompositionTablet: Story = { name: "Composition, tablet", render: () => <House width={820}><Configured yaml={COMPOSED_YAML} /></House> };
 export const CompositionWall: Story = { name: "Composition, wall panel", render: () => <House width={1280}><Configured yaml={COMPOSED_YAML} /></House> };
 export const NavAndPages: Story = { name: "Nav and pages", render: () => <House><WithNav /></House> };
+export const Shortcut: Story = { name: "Header shortcut", render: () => <House width={390}><Configured yaml={SHORTCUT_YAML} /></House> };
+export const ShortcutWorst: Story = { name: "Header shortcut, worst case", render: () => <House width={1280}><ShortcutWorstCase /></House> };
 /** A Lovelace row on a phone is one track, and keeps the same budget: the lamp full, the open curtains after the jam at half. */
 export const OneTrackRow: Story = { name: "One-track row", render: () => <OneTrack /> };
