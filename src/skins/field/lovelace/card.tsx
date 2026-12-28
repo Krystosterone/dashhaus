@@ -71,7 +71,9 @@ export function createFieldCard(css: string): CustomElementConstructor {
       return (
         <FieldDashboard
           title={config.title}
+          showTitle={config.showTitle}
           subtitle={config.subtitle}
+          showSubtitle={config.showSubtitle}
           showTime={config.showTime}
           hourCycle={config.hourCycle}
           viewing={config.viewing}

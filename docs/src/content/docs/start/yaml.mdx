@@ -202,6 +202,10 @@ Each card adds its own:
 `viewing: far` is for a wall panel read from across the room: larger status lines and captions, heavier figures,
 the same card heights.
 
+`show_title: false` leaves the title out of the header, and `show_subtitle: false` the line under it (your `subtitle`,
+or the date). Each holds on every page of the card. With both off, no clock and no `shortcut`, the cards start at
+the top.
+
 `hour_cycle: h12` or `h23` sets the dashboard's clock, the header's and every card's: `Since 2:05 PM` and
 `Tomorrow 9:30 AM`, or `Since 14:05` and `Tomorrow 09:30`. Leave it out for your browser's locale. Field's screens
 keep their four places on 12 hours (`2:00`, its first place unlit) and say AM or PM in the words beside them. A key Orb takes and Field doesn't (<YamlKeys show="refused" />, bundles) is

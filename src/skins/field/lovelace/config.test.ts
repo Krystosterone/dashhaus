@@ -20,6 +20,11 @@ describe("parseFieldConfig: the page", () => {
     expect(problems({ viewing: "distant" })).toEqual(['"viewing" must be one of "near", "far"']);
   });
 
+  it("takes show_title and show_subtitle, true or false", () => {
+    expect(parseFieldConfig({ title: "Home", show_title: false, show_subtitle: false })).toMatchObject({ title: "Home", showTitle: false, showSubtitle: false });
+    expect(problems({ show_subtitle: "no" })).toEqual(['"show_subtitle" must be true or false']);
+  });
+
   it("takes layout: wall for the automatic layout, and refuses it beside a layout of its own, as the main card does", () => {
     expect(parseFieldConfig({ layout: "wall", viewing: "far" })).toMatchObject({ layout: "wall", viewing: "far", rows: undefined });
     expect(parseFieldConfig({}).layout).toBeUndefined();

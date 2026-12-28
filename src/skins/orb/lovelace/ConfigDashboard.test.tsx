@@ -201,6 +201,37 @@ describe("ConfigDashboard hour_cycle", () => {
   });
 });
 
+describe("ConfigDashboard header", () => {
+  const pages = [{ id: "living", title: "Living room", cards: ["light.b"] }];
+  const h1 = (name: string) => screen.getByRole("heading", { level: 1, name });
+
+  it("leaves out the title, on every page, and keeps its name for a screen reader and the nav", () => {
+    draw({ title: "Upstairs", show_title: false, rows, pages });
+    expect(document.querySelector(".hh-title")).toBeNull();
+    expect(h1("Upstairs").className).toBe("hd-sr");
+    expect(document.querySelector(".hh-sub")).not.toBeNull();
+    fireEvent.click(within(nav()!).getByRole("button", { name: "Living room" }));
+    expect(h1("Living room").className).toBe("hd-sr");
+  });
+
+  it("leaves out the subtitle and the date, on every page", () => {
+    draw({ title: "Upstairs", subtitle: "Everyone home", show_subtitle: false, rows, pages });
+    expect(h1("Upstairs").className).toBe("hh-title");
+    expect(document.querySelector(".hh-sub")).toBeNull();
+    fireEvent.click(within(nav()!).getByRole("button", { name: "Living room" }));
+    expect(document.querySelector(".hh-sub")).toBeNull();
+  });
+
+  it("draws no header with both left out, and only the clock when there is one", () => {
+    const { unmount } = draw({ title: "Upstairs", show_title: false, show_subtitle: false, rows });
+    expect(document.querySelector(".hh")).toBeNull();
+    expect(h1("Upstairs")).toBeTruthy();
+    unmount();
+    draw({ show_title: false, show_subtitle: false, show_time: true, rows });
+    expect(document.querySelector(".hh .hh-time")).not.toBeNull();
+  });
+});
+
 describe("ConfigDashboard sensors listed on their own", () => {
   const sensors: HassEntities = {
     "sensor.office_co2": { entity_id: "sensor.office_co2", state: "812", attributes: { friendly_name: "Office air", device_class: "carbon_dioxide", unit_of_measurement: "ppm", state_class: "measurement" } },
@@ -312,6 +343,14 @@ describe("ConfigDashboard shortcut", () => {
       expect(!!sheet.querySelector(".hd-pic")).toBe(stills);
       view.unmount();
     }
+  });
+
+  it("keeps the button, alone in the header, with the title and the subtitle left out", async () => {
+    draw({ ...yaml, show_title: false, show_subtitle: false }, house);
+    expect(await screen.findByRole("button", { name: "Nursery: Idle. Open details" })).toBe(button());
+    expect(document.querySelector(".hh-title, .hh-sub")).toBeNull();
+    go("Office");
+    expect(document.querySelector(".hh")).toBeNull();
   });
 
   it("keeps the same button, focused and pressable, while its camera is unavailable or missing", async () => {

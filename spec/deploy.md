@@ -373,6 +373,7 @@ A `sensor.*` listed on its own, with no `card:`, no id pattern picking it and no
 | Where | Key | Meaning |
 | --- | --- | --- |
 | Lovelace card | `title`, `subtitle` | The page header. `title` defaults to "Home". |
+| Lovelace card | `show_title`, `show_subtitle` | `false`: the header leaves out the title, or the line under it (the subtitle or the date), on every page. The title still names the page in the nav and for a screen reader. With both off and nothing else in the header, it takes no room. Default `true`. |
 | Lovelace card | `show_time`, `hour_cycle` | A clock in the header; `h12` or `h23`, the locale's when left out. `hour_cycle` is the whole dashboard's clock: every card says its times on it (`Since 2:05 PM`, `Tomorrow 9:30 AM`; spec/cards.md → Clock words follow the dashboard's hour cycle), whether or not the header shows the time. |
 | Lovelace card | `viewing` | `near` (default: a phone or tablet in the hand) or `far`, for a wall panel read from across the room: larger status lines, captions and warn cues, and heavier figures. Card heights don't change. |
 | Lovelace card | `layout` | `wall`: the automatic layout one column per area, for a panel on a wall ([The wall layout](#the-wall-layout)). Left out, its titled bands. Refused beside `cards`, `rows` or `pages`, which lay the page out themselves. Not Home Assistant's `view_layout`, which places the card in a sections view. |
@@ -606,6 +607,8 @@ cards:                   # optional; leave out (and leave out rows) for every su
 | --- | --- | --- |
 | `title` | text | none |
 | `subtitle` | text, in place of the date under the title on the main page | today's date |
+| `show_title` | `true`, `false`: the title in the header, on every page; off, it still names the page in the nav and for a screen reader | `true` |
+| `show_subtitle` | `true`, `false`: the line under the title, the subtitle or the date, on every page | `true` |
 | `show_time` | `true`, `false`: a clock in the header, beside the title | `false` |
 | `hour_cycle` | `h12`, `h23`: the header's clock and every time a module says (`Since 2:05 PM`; a screen's clock keeps four places, `2:00`, the period on its meta line) | the locale's |
 | `viewing` | `near`, `far`: a wall panel read from across the room, its modules' print and screens a step up and no nav unless `nav` lists one | `near` |

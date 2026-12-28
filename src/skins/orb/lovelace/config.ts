@@ -162,7 +162,11 @@ export type Accent = Hue;
 
 export interface DashboardConfig {
   title: string;
+  /** False: the header leaves the title out, on every page. */
+  showTitle?: boolean;
   subtitle?: string;
+  /** False: the header leaves out the subtitle and the date, on every page. */
+  showSubtitle?: boolean;
   showTime: boolean;
   hourCycle?: "h12" | "h23";
   /** "far": a wall panel read from across the room. */
@@ -320,7 +324,7 @@ const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {
 /** The keys orb adds to a page: the room it is about, and its header button. */
 const ORB_PAGE_KEYS = ["area", "shortcut"];
 const PAGE_BODY_KEYS = [...BODY_KEYS, ...ORB_PAGE_KEYS];
-const TOP_KEYS = ["type", "title", "subtitle", "show_time", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
+const TOP_KEYS = ["type", "title", "show_title", "subtitle", "show_subtitle", "show_time", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
 const BUNDLES = ["joined", "lead", "titled"] as const;
 type BundleKind = (typeof BUNDLES)[number];
 /** Each bundle's keys, and the fewest cards it takes. */
@@ -463,7 +467,9 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
 
   const config: DashboardConfig = {
     title: read.string(value, "title", "") ?? "Home",
+    showTitle: read.boolean(value, "show_title", ""),
     subtitle: read.string(value, "subtitle", ""),
+    showSubtitle: read.boolean(value, "show_subtitle", ""),
     showTime: read.boolean(value, "show_time", "") ?? false,
     hourCycle: read.choice(value, "hour_cycle", "", ["h12", "h23"] as const),
     viewing: read.choice(value, "viewing", "", ["near", "far"] as const),

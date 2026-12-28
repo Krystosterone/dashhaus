@@ -91,6 +91,18 @@ describe("dashhaus-field card", () => {
     }
   });
 
+  it("leaves the title, the date or both out of the header, keeping the page's name for a screen reader", async () => {
+    const parts = async (config: Record<string, unknown>) => {
+      const shadow = (await mount({ title: "Home", ...config })).shadowRoot!;
+      expect(shadow.querySelector("h1")?.textContent).toBe("Home");
+      return [".fd-hh", ".fd-hh-title", ".fd-hh-sub", ".fd-hh-clock"].filter((part) => shadow.querySelector(part));
+    };
+    expect(await parts({ show_title: false })).toEqual([".fd-hh", ".fd-hh-sub"]);
+    expect(await parts({ show_subtitle: false })).toEqual([".fd-hh", ".fd-hh-title"]);
+    expect(await parts({ show_title: false, show_subtitle: false })).toEqual([]);
+    expect(await parts({ show_title: false, show_subtitle: false, show_time: true })).toEqual([".fd-hh", ".fd-hh-clock"]);
+  });
+
   it("draws only the configured cards when given, in YAML order, omitting an area that repeats the name", async () => {
     const card = await mount({ cards: [{ entity: "light.desk", name: "Desk lamp", area: "Study" }, "light.kitchen"] });
     expect(names(card)).toEqual(["Desk lamp", "Kitchen"]);

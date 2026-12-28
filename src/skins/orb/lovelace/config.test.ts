@@ -21,6 +21,11 @@ describe("parseDashboardConfig", () => {
     });
   });
 
+  it("takes show_title and show_subtitle, true or false", () => {
+    expect(parseDashboardConfig({ show_title: false, show_subtitle: false })).toMatchObject({ title: "Home", showTitle: false, showSubtitle: false });
+    expect(problems({ show_title: "no" })).toEqual(['"show_title" must be true or false']);
+  });
+
   it("takes layout: wall for the automatic layout, and refuses it beside a layout of its own", () => {
     expect(parseDashboardConfig({ layout: "wall", viewing: "far" })).toMatchObject({ layout: "wall", viewing: "far", rows: undefined });
     expect(parseDashboardConfig({}).layout).toBeUndefined();
