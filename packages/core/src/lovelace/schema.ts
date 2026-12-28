@@ -1,4 +1,4 @@
-import type { NavEntry } from "./nav";
+import type { NavEntry } from "./navTypes";
 
 /*
  * Reading a Lovelace card's YAML, for every skin's Lovelace card: the reader every card extends, the table that

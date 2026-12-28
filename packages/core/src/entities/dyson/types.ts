@@ -1,5 +1,4 @@
 import type { FanEntity, FanHistory } from "../fan/types";
-import type { DysonAngles } from "./labels";
 
 /** What a Dyson's air sensors measure: fine and coarse particles, VOC and NO₂ on Dyson's own 0-10 index, formaldehyde. */
 export type DysonPollutant = "pm25" | "pm10" | "voc" | "no2" | "hcho";
@@ -22,6 +21,17 @@ export type DysonFilterKind = "hepa" | "carbon" | "combined";
 export interface DysonFilter {
   kind: DysonFilterKind;
   percent: number | null;
+}
+
+/**
+ * Where a Pure Cool or Hot+Cool turns, as its integration counts it, round its own base: the lowest and highest angle,
+ * and the one straight out of the front of the base, opposite its cable, where its presets centre their sweeps. A lower
+ * angle turns it to its left, seen from behind.
+ */
+export interface DysonAngles {
+  min: number;
+  max: number;
+  ahead: number;
 }
 
 /**

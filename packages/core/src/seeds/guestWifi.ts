@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { GuestWifiEntity } from "../entities/guestWifi/types";
-import { QR_LONG, QR_MAPLE, QR_PASSWORD } from "../demo/qr";
+import { QR_LONG, QR_MAPLE, QR_PASSWORD } from "./pictures";
 
 /** Example data for stories. The clock is fixed at 11:54 so screenshots stay stable. */
 const stamp = "11:54";

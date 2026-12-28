@@ -1,7 +1,7 @@
 import type { HaTransport, HassEntities, HassEntity } from "../ha/types";
 import { createDemoTransport } from "./transport";
 import type { DemoService } from "./transport";
-import { QR_MAPLE, QR_PASSWORD } from "./qr";
+import { QR_MAPLE, QR_PASSWORD } from "../seeds/pictures";
 
 const SITE = "guest_wifi";
 /** The demo's code sensor: UniFi Hotspot Manager names its entities after the site, `sensor.<site>_voucher`. */
