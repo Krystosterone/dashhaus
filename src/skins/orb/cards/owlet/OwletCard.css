@@ -75,8 +75,8 @@
   font-weight: 700; overflow: hidden; text-overflow: ellipsis;
 }
 .ow-headline span { font-size: 14px; font-weight: 550; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-.ow-moon { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 30%; max-width: 110px; color: var(--moon); }
-.ow-live { color: var(--tone-connected); font-weight: 650; }
+.ow-moon { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 30%; max-width: 110px; color: var(--tone-sleep); }
+.ow-live { color: var(--ink-2); font-weight: 650; }
 .ow-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 2px; }
 .ow[data-focus-reading] .ow-vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 16px; }
 .ow[data-focus-reading] .ow-metric { row-gap: 5px; }
@@ -84,7 +84,6 @@
 .ow[data-focus-reading] .ow-label { font-size: var(--type-status); }
 .ow[data-focus-reading] .ow-heart { width: 15px; }
 .ow[data-focus-reading] .hd-none { grid-column: 1 / -1; }
-.ow.hd--sheet { --tone: var(--tone-sleep); }
 .ow[data-stale] .ow-headline { color: var(--ink-3); }
 .ow-alarm .ow-headline :is(b, span), .ow .ow-alarm [data-alarm] :is(.ow-value, .ow-label, small) { color: var(--warn); }
 .ow-alarm .ow-headline b { font-size: clamp(20px, 8cqi, 38px); }
@@ -125,3 +124,5 @@
 /* The sheet's list of what is sounding now */
 .ow-alerts { display: grid; gap: 8px; }
 .ow-alerts ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 600; }
+
+.hd.ow { --tone: var(--tone-sleep); }

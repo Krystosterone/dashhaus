@@ -183,10 +183,15 @@ describe("parseDashboardConfig", () => {
     ]);
   });
 
+  it("keeps explicit yellow and sky accents when the default changes", () => {
+    expect(parseDashboardConfig({ accent: "yellow" }).accent).toEqual({ chroma: 0.145, hue: 92 });
+    expect(parseDashboardConfig({ accent: "sky" }).accent).toEqual({ chroma: 0.09, hue: 235 });
+  });
+
   it("explains what the dashboard accent controls when refusing a card colour", () => {
     expect(problems({ cards: [{ entity: "light.a", color: "lavender" }, { bundle: "joined", cards: ["input_boolean.a", { entity: "input_boolean.b", color: "rose" }] }] })).toEqual([
-      'cards[0] (light.a): "color" is gone: Orb colours active controls by function. The dashboard\'s "accent" sets the colour for levels and selections',
-      'cards[1].cards[1] (input_boolean.b): "color" is gone: Orb colours active controls by function. The dashboard\'s "accent" sets the colour for levels and selections',
+      'cards[0] (light.a): "color" is gone: The dashboard\'s "accent" sets the colour for navigation, selections and the current hour. Device functions determine control colours.',
+      'cards[1].cards[1] (input_boolean.b): "color" is gone: The dashboard\'s "accent" sets the colour for navigation, selections and the current hour. Device functions determine control colours.',
     ]);
   });
 

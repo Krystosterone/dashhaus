@@ -2,9 +2,9 @@
    comes from src/shared/card.css; the readout is the room's humidity, a number like any other.
    Classes here start with hu-; colours only from tokens.css. */
 
-.hd.hu { --tone: var(--tone-air); }
-
 /* A featured card says the room's humidity once, in its large readout; under 260 px that yields to the status line. */
 @container hd (min-width: 260px) {
   .hu .hu-now { display: none; }
 }
+
+.hd.hu { --tone: var(--tone-air); }

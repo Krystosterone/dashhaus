@@ -30,16 +30,27 @@ const decls = (path: string) =>
   }));
 
 describe("colour: tokens only", () => {
-  it("keeps coral warnings distinct from amber, slate and teal in every theme", () => {
-    const themes = [...css(`${SKIN}/styles/tokens.css`).matchAll(/\{([^{}]*--warn:[^{}]*)\}/g)];
+  it("keeps device colours distinct from coral and uses a neutral fallback", () => {
+    const tokens = css(`${SKIN}/styles/tokens.css`);
+    const roles = ["warm", "air", "sleep", "sound", "security", "neutral"];
+    const palette = roles.map(role => tokens.match(new RegExp(`--tone-${role}: (#[0-9a-f]{6});`))?.[1]);
+    expect(palette).not.toContain(undefined);
+    expect(new Set(palette).size).toBe(roles.length);
+    expect(palette[0]).toBe("#ffb020");
+    const themes = [...tokens.matchAll(/\{([^{}]*--warn:[^{}]*)\}/g)];
     expect(themes).toHaveLength(3);
     for (const [, body] of themes) {
-      const tone = (role: string) => body.match(new RegExp(`--tone-${role}: ([^;]+);`))?.[1];
-      const colours = ["warm", "switch", "cover", "sleep", "air", "sound", "connected"].map(tone);
-      expect(colours).not.toContain(undefined);
-      expect(new Set(colours).size).toBe(colours.length);
-      expect(body).toMatch(/--warn: oklch\(0\.5 0\.18 30\)|--warn: oklch\(0\.74 0\.16 38\)/);
+      const warn = body.match(/--warn: (#[0-9a-f]{6});/)?.[1];
+      expect(["#c8293a", "#ff595e"]).toContain(warn);
+      expect(palette).not.toContain(warn);
+      for (const surface of ["bg-a", "bg-b", "bg-c", "card", "card-solid", "btn"]) {
+        expect(body).toMatch(new RegExp(`--${surface}: oklch\\([0-9.]+ 0 0\\);`));
+      }
     }
+    const card = css(`${SKIN}/shared/card.css`);
+    expect(card).toContain("--tone: var(--tone-neutral)");
+    expect(card).toMatch(/\.hd-level-fill \{[^}]*background: var\(--tone\)[^}]*var\(--level-edge\)/);
+    expect(card).toMatch(/\.hd-level-at > span \{[^}]*background: var\(--tone\)/);
   });
 
   it("no hex, named, or hsl/rgb colour anywhere outside tokens.css", () => {

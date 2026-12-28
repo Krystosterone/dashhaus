@@ -2,28 +2,24 @@
    A reading: neutral and without glow. The condition icon is the badge at every size. */
 
 /* Keep the forecast symbols small. The current condition takes the space beside the temperature. */
-.wx { --sky: var(--tone-air); --sun: var(--tone-warm); }
-.wx[data-night] { --sky: var(--tone-sleep); --sun: var(--moon); }
-.wx[data-sky="clear"]:not([data-night]) { --sky: var(--tone-warm); }
-.wx .wx-stars { stroke: none; fill: var(--tone-sleep); }
-.wx svg[data-sky="clear"] { color: var(--tone-warm); }
-.wx svg[data-sky="clear"][data-night] { color: var(--moon); }
-.wx :is(.wx-hr-i, .wx-day-i) :is([data-sky="rain"], [data-sky="snow"]) { color: var(--tone-air); }
+.wx .wx-stars { stroke: none; fill: var(--ink-2); }
+.wx svg[data-sky="clear"] { color: var(--ink-2); }
+.wx :is(.wx-hr-i, .wx-day-i) :is([data-sky="rain"], [data-sky="snow"]) { color: var(--ink-2); }
 .wx :is(.wx-hr-i, .wx-day-i) .wx-cloud { stroke: var(--ink-2); }
 @container hd (min-width: 310px) {
   .wx[data-sky]:not(.hd--compact, .hd--sheet) {
     --read-icon: clamp(72px, 22cqi, 92px);
-    background-image: radial-gradient(ellipse at 95% 0%, color-mix(in oklab, var(--sky) 16%, transparent), transparent 65%);
+    background-image: radial-gradient(ellipse at 95% 0%, color-mix(in oklab, var(--ink-2) 16%, transparent), transparent 65%);
     & .hd-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title"; padding-inline-end: var(--read-icon); }
     & .hd-orb {
       grid-area: auto; position: absolute; right: -5px; top: 48px; translate: 0 -50%;
-      height: var(--read-icon); color: var(--tone-air); pointer-events: none;
+      height: var(--read-icon); color: var(--ink-2); pointer-events: none;
     }
     & .hd-orb-i { height: auto; }
     & .hd-orb svg { height: auto; stroke-width: 0.85; }
-    & .hd-orb [data-sky="partly"] { color: var(--sun); }
-    & .hd-orb .wx-cloud { fill: color-mix(in oklab, var(--tone-air) 24%, var(--card-solid)); stroke: var(--tone-air); }
-    & .hd-orb :is([data-sky="clear"], [data-sky="partly"]) :first-child { fill: var(--sun); stroke: var(--sun); }
+    & .hd-orb .wx-cloud { fill: color-mix(in oklab, var(--ink-2) 24%, var(--card-solid)); stroke: var(--ink-2); }
+    & .hd-orb :is([data-sky="clear"], [data-sky="partly"]) :first-child { fill: var(--tone-warm); stroke: var(--ink-2); }
+    & .hd-orb :is([data-sky="clear"], [data-sky="partly"])[data-night] :first-child { fill: var(--tone-sleep); }
     & .wx-rd { padding-inline-end: var(--read-icon); }
     & .wx-rd-t { font-size: clamp(36px, 10.8cqi, 42px); }
   }
@@ -59,7 +55,7 @@
 .wx-hr-t { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
 .wx-hr-i svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--ink); }
 .wx-hr-v { font: 600 15px var(--font-figure); color: var(--ink); }
-.wx-hr-p { min-height: 1.3em; font-size: 11.5px; font-weight: 600; color: var(--tone-air); }
+.wx-hr-p { min-height: 1.3em; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
 .wx-hrs-none { font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
 
 /* Sheet: align the readings and the five days in open columns. */

@@ -4,10 +4,10 @@ import { ORB_FONT_HREF, ORB_THEME_ATTRIBUTE } from "./shared/surface";
 
 /** Accents to try. The default is tokens.css; the others only override --brand-c and --brand-h. */
 const ACCENTS: Record<string, [number, number] | null> = {
-  yellow: null,
+  yellow: [0.145, 92],
   sage: [0.08, 150],
   coral: [0.12, 35],
-  sky: [0.09, 235],
+  sky: null,
   lilac: [0.08, 300],
 };
 
@@ -41,17 +41,17 @@ export const orbStorybook = {
         title: "Accent",
         icon: "paintbrush",
         items: [
-          { value: "yellow", title: "Crextio yellow (default)" },
+          { value: "yellow", title: "Yellow" },
           { value: "sage", title: "Sage" },
           { value: "coral", title: "Coral" },
-          { value: "sky", title: "Sky" },
+          { value: "sky", title: "Sky (default)" },
           { value: "lilac", title: "Lilac" },
         ],
         dynamicTitle: true,
       },
     },
   },
-  initialGlobals: { theme: "auto", accent: "yellow" },
+  initialGlobals: { theme: "auto", accent: "sky" },
   decorator: ((Story, ctx) => {
     const theme = ctx.globals.theme as "auto" | "light" | "dark";
     const root = document.documentElement;

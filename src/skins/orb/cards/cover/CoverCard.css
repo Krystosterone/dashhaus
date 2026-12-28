@@ -1,3 +1,2 @@
 /* Cover card. Everything it draws (orb, position bar, open and close, chips, today strip, sheet) comes from
    shared/card.css. */
-.hd.cv { --tone: var(--tone-cover); }

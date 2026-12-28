@@ -1,12 +1,12 @@
 /* Security alarm. Shell, header, badge, today strip and sheet come from src/shared/card.css. */
 
 /* A bare shield reports state. Only a triggered alarm fills it. */
-.al[data-armed] .hd-orb--static { color: var(--tone); }
+.al[data-armed] .hd-orb--static { color: var(--security-ink); }
 .al[data-state="triggered"] .hd-orb--static .hd-orb-i { background: var(--warn); color: var(--on-warn); box-shadow: none; }
 /* The readout says the mode in words, the shared hd-num--word: only the sheet shows it, the switch saying it on the card. */
 
 /* ---------- Mode switch: a groove with Off and each arm mode; the current one on a sliding thumb ----------
-   The thumb is raised while disarmed and the accent while armed. */
+   The thumb is raised while disarmed and mint while armed. */
 .al-sw {
   position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   height: var(--slot-h); min-width: 0; padding: var(--inset); border-radius: 99px;
@@ -18,7 +18,7 @@
   transform: translateX(calc(var(--i) * 100%));
   transition: transform 240ms var(--ease-out), background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
-.al-sw[data-armed] .al-thumb { background: var(--accent); box-shadow: none; }
+.al-sw[data-armed] .al-thumb { background: var(--tone); box-shadow: none; }
 .al-seg {
   position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 6px;
   border: 0; border-radius: 99px; background: none; color: var(--ink-2); font: 600 13.5px var(--font); cursor: pointer;
@@ -186,4 +186,4 @@
   .al-seg, .al-cd-b { scale: none !important; }
 }
 
-.hd.al { --tone: var(--tone-connected); }
+.hd.al { --tone: var(--tone-security); }

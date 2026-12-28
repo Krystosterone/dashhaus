@@ -182,7 +182,7 @@ export interface DashboardConfig {
 /** A page of the card's own: its id (for `page:` in the nav and the URL hash), its title, its rows. */
 export interface PageConfig { id: string; title: string; rows: RowLayoutConfig[] }
 
-/** The accents tried in Storybook's toolbar; `yellow` is tokens.css's own. */
+/** The accents tried in Storybook's toolbar; `sky` is tokens.css's own. */
 export const ACCENTS: Record<string, Accent> = {
   yellow: { chroma: 0.145, hue: 92 },
   sage: { chroma: 0.08, hue: 150 },
@@ -291,7 +291,7 @@ const KINDS = (Object.keys(KIND_SPECS) as Kind[]).reduce((table, kind) => {
 
 /** Keys a card once took and no longer does, each with what to write instead, said in place of "did you mean". */
 const RETIRED_KEYS: Record<string, string> = {
-  color: "\"color\" is gone: Orb colours active controls by function. The dashboard's \"accent\" sets the colour for levels and selections",
+  color: "\"color\" is gone: The dashboard's \"accent\" sets the colour for navigation, selections and the current hour. Device functions determine control colours.",
 };
 
 const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {

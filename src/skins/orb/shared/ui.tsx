@@ -21,8 +21,7 @@ import "./card.css";
 export type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 /* ---------- Colour ----------
-   The model determines active state. A shared tone tints active controls by function.
-   The dashboard accent marks levels and selections. */
+   The model determines active state. Active controls use the colour of their function. */
 
 /** `CardProps` are the props every card takes, whatever its entity: the frame's. */
 export type { CardFootprint, CardProps, SheetProps, TileProps };
@@ -539,7 +538,7 @@ export interface LevelBarProps {
 }
 
 /**
- * A level in a groove: a light's brightness, a sound's volume, a fan's speed. The accent fills the groove up to the
+ * A level in a groove: a light's brightness, a sound's volume, a fan's speed. The active colour fills the groove up to the
  * handle while the entity is on. Keep the value clear of the handle at every position.
  */
 export function LevelBar({ id, label, heading, value, min, max, on, wakes, text, offText = () => "Off", valueText, onChange, onCommit, disabled }: LevelBarProps) {

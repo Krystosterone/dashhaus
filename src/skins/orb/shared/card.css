@@ -5,7 +5,7 @@
    UI language: three channels, one meaning each.
    - Shape says what you can do. A button is raised (--btn, --btn-shadow): tap it. A groove is recessed
      (--groove, --groove-shadow): slide or set along it. A readout has no container: look at it.
-   - Tint identifies the function of an active control. A switch moves, a level fills, a pill says its state.
+   - Tint marks an active control. A switch moves, a level fills, a pill says its state.
    - A dashed outline with muted text is unavailable, and nothing else.
    Values sit on their control; where a fill passes under a label, the label flips to --on-accent.
    Inverse (--inv-*) is the one urgent action (Stop, Disarm, Enter), never a state.
@@ -28,7 +28,9 @@
 .hd {
   --accent: oklch(var(--accent-l) var(--brand-c) var(--brand-h));
   --accent-strong: oklch(var(--accent-strong-l) var(--brand-c) var(--brand-h));
-  --tone: var(--tone-warm);
+  --tone: var(--tone-neutral);
+  --active-face: color-mix(in oklab, var(--tone) var(--disc-fill), var(--card-solid));
+  --active-ink: color-mix(in oklab, var(--tone) var(--disc-ink), var(--ink));
   --tint: color-mix(in oklab, var(--tone) 15%, var(--card-solid));
   --pad: 16px;
   /* Bare readout icons and their title gap define the shared text axis for measurement cards. */
@@ -166,9 +168,9 @@
 .hd-orb[data-holding] .hd-orb-i { scale: 0.88; transition: scale 450ms linear, background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
 .hd-orb[aria-disabled="true"]:active .hd-orb-i { scale: 1; }
 .hd-orb svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-/* The disc and the switch use the same function colour. Energy adds a small halo outside compact rows. */
-.hd-orb[aria-pressed="true"] { color: var(--tone); }
-.hd-orb[aria-pressed="true"] .hd-orb-i { background: var(--tint); }
+/* The disc and the switch use the same active tint. Energy adds a small halo outside compact rows. */
+.hd-orb[aria-pressed="true"] { color: var(--active-ink); }
+.hd-orb[aria-pressed="true"] .hd-orb-i { background: var(--active-face); }
 .hd[data-role="energy"]:not(.hd--compact) .hd-orb[aria-pressed="true"] .hd-orb-i {
   box-shadow: var(--btn-shadow), 0 3px calc(8px + 12px * var(--b)) color-mix(in oklab, var(--tone) 24%, transparent);
 }
@@ -238,8 +240,8 @@
   transition: transform var(--press) var(--ease-out);
 }
 .hd:not(.hd--compact) .hd-switch::after { width: 22px; height: 22px; }
-.hd-pill[aria-pressed="true"] .hd-switch { background: color-mix(in oklab, var(--tone) 24%, var(--card-solid)); }
-.hd-pill[aria-pressed="true"] .hd-switch::after { background: var(--tone); transform: translateX(16px); }
+.hd-pill[aria-pressed="true"] .hd-switch { background: var(--active-face); }
+.hd-pill[aria-pressed="true"] .hd-switch::after { background: var(--active-ink); transform: translateX(16px); }
 .hd:not(.hd--compact) .hd-pill[aria-pressed="true"] .hd-switch::after { transform: translateX(18px); }
 @media (prefers-reduced-motion: reduce) {
   .hd-switch::after { transition: none; }
@@ -509,7 +511,8 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
   border-radius: 99px; background: var(--line); box-shadow: var(--groove-shadow);
 }
 .hd-level-fill {
-  position: absolute; inset: 0; background: var(--accent-strong); border-radius: inherit;
+  position: absolute; inset: 0; background: var(--tone); border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--level-edge);
   clip-path: inset(0 calc(100% * (1 - var(--v))) 0 0 round 99px);
 }
 .hd-level-at { position: absolute; inset: 0 100% 0 auto; width: 100%; transform: translateX(calc(100% * var(--v))); pointer-events: none; }
@@ -519,7 +522,7 @@ button.hd-read:active .hd-read-i { scale: 0.98; }
 .hd-level[data-origin="center"] .hd-level-at--left { transform: translateX(var(--edge)); }
 .hd-level-at > span {
   position: absolute; left: 100%; top: 50%; translate: -50% -50%; width: 18px; height: 18px;
-  border-radius: 50%; background: var(--accent); border: 3px solid var(--btn); box-shadow: 0 0 0 1px var(--ink-2), var(--btn-shadow);
+  border-radius: 50%; background: var(--tone); border: 3px solid var(--btn); box-shadow: 0 0 0 1px var(--ink-2), var(--btn-shadow);
 }
 /* An empty groove can still accept a level. Keep its handle visible without the active fill. */
 .hd-level[data-lit="false"] .hd-level-fill,

@@ -330,7 +330,7 @@ misspelt key (with the key it probably meant), a card where a row belongs, `alig
 row, `span`, `gap`, `sections` and `modules` (not keys; the message says what to write), `width: full` with a `column`,
 an empty `cards`, a page with neither `cards` nor `rows`, a misplaced or incomplete bundle, a footprint mix the skin
 doesn't take, another skin's keys (field says why `theme`, `accent`, `show_control` and bundles are orb's), and a
-card's `color`, which Orb no longer takes (Orb chooses active tones by function and `accent` sets the colour for levels and selections). A
+card's `color`, which Orb no longer takes (the device function sets the colour for active controls and levels, and `accent` sets the colour for selections, navigation and the current hour). A
 problem that depends on another (a `column` checked against a row whose `columns` is wrong) is not reported twice. What depends only on the screen's width (a row that collapses on a phone) is never an error.
 
 Home Assistant parses the YAML before the card sees it, so the card gets a value, not text: a YAML syntax error, a
@@ -376,7 +376,7 @@ A `sensor.*` listed on its own, with no `card:`, no id pattern picking it and no
 | Lovelace card | `viewing` | `near` (default: a phone or tablet in the hand) or `far`, for a wall panel read from across the room: larger status lines, captions and warn cues, and heavier figures. Card heights don't change. |
 | Lovelace card | `layout` | `wall`: the automatic layout one column per area, for a panel on a wall ([The wall layout](#the-wall-layout)). Left out, its titled bands. Refused beside `cards`, `rows` or `pages`, which lay the page out themselves. Not Home Assistant's `view_layout`, which places the card in a sections view. |
 | Lovelace card | `theme` | `home-assistant` (default: follows Home Assistant's dark mode), `auto` (follows the device), `light`, `dark`. |
-| Lovelace card | `accent` | `yellow` (default), `sage`, `coral`, `sky`, `lilac`, or `{ chroma, hue }` in OKLCH. |
+| Lovelace card | `accent` | `sky` (default), `sage`, `coral`, `yellow`, `lilac`, or `{ chroma, hue }` in OKLCH. |
 | Lovelace card | `stills` | `false`: no camera still is fetched or drawn on this dashboard, for privacy or cost; a camera card shows its state and glyph, and its details' Live view still opens its stream. Default `true`. |
 | Lovelace card | `quiet` | `true`: nothing on the page changes by itself. A camera's still loads when its card comes on screen and when the panel wakes, never on a timer, and the card says when it is from (`Still from 22:14`). A media player draws no progress line or clock. Default `false`. |
 | Lovelace card | `nav` | The bottom nav's destinations (see [Navigation](#navigation)), or `false` for none. |

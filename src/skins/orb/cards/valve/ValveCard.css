@@ -1,4 +1,2 @@
 /* Valve card. Everything it draws (orb, position bar, open and close, chips, today strip, sheet) comes from
-   shared/card.css. A valve lets something through, as a cover does, and shares its teal (spec/orb.md → Active controls
-   use shared tones). */
-.hd.vl { --tone: var(--tone-cover); }
+   shared/card.css. */

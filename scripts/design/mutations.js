@@ -80,12 +80,12 @@ export const mutations = [
     },
   },
   {
-    id: "orb-cover-sleep-colour",
+    id: "orb-cover-warning-colour",
     story: "orb-cards-cover--curtains",
     rule: "orb-function-tone",
     inject(root) {
       const cover = root.querySelector(".hd.cv");
-      cover?.style.setProperty("--tone", "var(--tone-sleep)");
+      cover?.style.setProperty("--tone", "var(--warn)");
       return !!cover;
     },
   },

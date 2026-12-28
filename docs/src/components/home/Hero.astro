@@ -3,7 +3,7 @@
  * Starlight's hero, replaced on the pages a reader arrives at: the home page and each skin's landing page. Every other
  * page with a `hero` keeps Starlight's own.
  *
- * - **Home**: the page's title and tagline, a way to each skin's page (Orb in its yellow, Field in its orange), and
+ * - **Home**: the page's title and tagline, a way to each skin's page (Orb in its sky blue, Field in its orange), and
  *   both skins' phone examples running live, each on its own shape (Orb's round button, Field's square key).
  * - **A skin's page** (`src/lib/skins.ts`): its name and tagline, the button that opens its repository in Home
  *   Assistant and the way to its install steps below, and its phone example alone. Nothing here names Dashhaus.
@@ -117,7 +117,7 @@ const note = page ? `It runs live on a demo house: press, slide and scroll it.` 
 <style>
   .home-hero {
     /* Orb's accent at each theme's lightness, and Field's parameter orange: the two skins' own colours. */
-    --orb: oklch(0.82 0.145 92);
+    --orb: oklch(0.82 0.09 235);
     --field: #ff5a1f;
     --pad: clamp(1rem, 4vw, 3rem);
     position: relative;
@@ -128,7 +128,7 @@ const note = page ? `It runs live on a demo house: press, slide and scroll it.` 
   }
 
   :global(:root[data-theme="light"]) .home-hero {
-    --orb: oklch(0.89 0.145 92);
+    --orb: oklch(0.89 0.09 235);
   }
 
   .home-hero-inner {
@@ -191,11 +191,11 @@ const note = page ? `It runs live on a demo house: press, slide and scroll it.` 
     transform: scale(0.98);
   }
 
-  /* Each skin's way in, in its own colour: Orb's yellow, Field's orange. On a skin's page, its install is the front
+  /* Each skin's way in, in its own colour: Orb's sky blue, Field's orange. On a skin's page, its install is the front
      door (spec/journeys.md), in that skin's colour. */
   .paths a[data-skin] {
-    --ink: oklch(0.22 0.006 80);
-    background: var(--path, oklch(0.86 0.145 92));
+    --ink: oklch(0.22 0 0);
+    background: var(--path, oklch(0.86 0.09 235));
     color: var(--ink);
   }
 

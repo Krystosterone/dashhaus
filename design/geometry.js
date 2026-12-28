@@ -232,9 +232,15 @@ export function inspectDesign(root, patterns = []) {
     },
 
     "orb-function-tone"(rule) {
-      for (const card of drawn(".hd.cv, .hd.vl, .hd.tw")) {
-        const role = card.matches(".cv, .vl") ? "cover" : card.matches('[data-icon="moon"]') ? "sleep"
-          : card.matches('[data-icon="volume-off"], [data-icon="waves"]') ? "sound" : "switch";
+      const tones = {
+        warm: '.lw, :is(.cw, .dy)[data-action="heating"]',
+        air: '.fn, .hu, .dy, .cw[data-action="cooling"]',
+        sound: '.sn, .mp, .tw:is([data-icon="volume-off"], [data-icon="waves"])',
+        sleep: '.ow, .tw[data-icon="moon"]',
+        security: ".al, .lk",
+      };
+      for (const card of drawn(".hd")) {
+        const role = Object.keys(tones).find(key => card.matches(tones[key])) ?? "neutral";
         const tone = css(card).getPropertyValue("--tone").trim();
         const expected = css(card).getPropertyValue("--tone-" + role).trim();
         if (!expected || tone !== expected) report(rule, card, `the active tint should use --tone-${role}`, tone, expected);

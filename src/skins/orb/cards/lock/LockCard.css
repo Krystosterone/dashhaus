@@ -25,4 +25,4 @@
   .lk-st[data-moving] { animation-duration: 1.6s; }
 }
 
-.hd.lk { --tone: var(--tone-connected); }
+.hd.lk { --tone: var(--tone-security); }

@@ -1,8 +1,8 @@
-/* Orb's yellow accent (--brand-h 92), held to text contrast on each theme's page. */
+/* Orb's sky blue accent (--brand-h 235), held to text contrast on each theme's page. */
 :root {
-  --sl-color-accent-low: oklch(0.3 0.06 92);
-  --sl-color-accent: oklch(0.82 0.145 92);
-  --sl-color-accent-high: oklch(0.93 0.09 92);
+  --sl-color-accent-low: oklch(0.3 0.06 235);
+  --sl-color-accent: oklch(0.82 0.09 235);
+  --sl-color-accent-high: oklch(0.93 0.09 235);
 
   /* Headings across the site, and the home page's display type. Body text stays in Starlight's system face. */
   --home-display: "Libre Franklin", var(--sl-font-system);
@@ -13,11 +13,11 @@
   --home-night: hsl(224, 12%, 7%);
   --home-ease: cubic-bezier(0.23, 1, 0.32, 1);
 
-  /* The two skins' own materials, for the home page's sections drawn in their language. Orb: its yellow button and
+  /* The two skins' own materials, for the home page's sections drawn in their language. Orb: its sky blue button and
      the ink on it. Field: its plate, raised key, printed label, always-dark screen and the orange mark of what a
      control sets; Black finish here, Alloy in the light theme. */
-  --home-orb: oklch(0.86 0.145 92);
-  --home-orb-ink: oklch(0.22 0.006 80);
+  --home-orb: oklch(0.86 0.09 235);
+  --home-orb-ink: oklch(0.22 0 0);
   --home-field-plate: hsl(220, 6%, 16%);
   --home-field-key: hsl(220, 5%, 23%);
   --home-field-print: hsl(220, 6%, 86%);
@@ -27,9 +27,9 @@
 }
 
 :root[data-theme="light"] {
-  --sl-color-accent-low: oklch(0.95 0.06 92);
-  --sl-color-accent: oklch(0.48 0.1 92);
-  --sl-color-accent-high: oklch(0.36 0.08 92);
+  --sl-color-accent-low: oklch(0.95 0.06 235);
+  --sl-color-accent: oklch(0.48 0.1 235);
+  --sl-color-accent-high: oklch(0.36 0.08 235);
 
   --home-tone: hsl(224, 20%, 96%);
   --home-tone-2: hsl(224, 16%, 91%);

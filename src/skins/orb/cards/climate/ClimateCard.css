@@ -75,10 +75,11 @@
   .cw-rb, .cw-fine-b { scale: none !important; }
 }
 
-/* Range: the zone the unit is working in fills with the accent; the rest is groove. */
-.cw[data-action="heating"] .cw-rb-zone--heat, .cw[data-action="cooling"] .cw-rb-zone--cool { background: var(--accent); }
-
+.hd.cw[data-action="heating"] { --tone: var(--tone-warm); }
 .hd.cw[data-action="cooling"] { --tone: var(--tone-air); }
+.cw[data-action="heating"] .cw-rb-zone--heat, .cw[data-action="cooling"] .cw-rb-zone--cool {
+  background: var(--tone); box-shadow: inset 0 0 0 1px var(--level-edge);
+}
 
 /* A featured card says the room's temperature once, in its large readout; under 260 px that yields to the status line. */
 @container hd (min-width: 260px) {
