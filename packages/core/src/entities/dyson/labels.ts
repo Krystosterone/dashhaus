@@ -1,23 +1,14 @@
 import type { FanDirection } from "../fan/types";
 import { namedSpeeds } from "../fan/speed";
-import type { DysonEntity } from "./types";
+import type { DysonAngles, DysonEntity } from "./types";
+
+export type { DysonAngles };
 
 /** Dyson's word for the fan's direction: its airflow out of the front, or out of the back (diffused). */
 export const AIRFLOW_LABEL: Record<FanDirection, string> = { forward: "Front", reverse: "Back" };
 
 /** The ranges a Pure Cool sweeps, as its app offers them, in degrees. */
 export const DYSON_SWEEPS = [45, 90, 180, 350] as const;
-
-/**
- * Where a Pure Cool or Hot+Cool turns, as its integration counts it, round its own base: the lowest and highest angle,
- * and the one straight out of the front of the base, opposite its cable, where its presets centre their sweeps. A lower
- * angle turns it to its left, seen from behind.
- */
-export interface DysonAngles {
-  min: number;
-  max: number;
-  ahead: number;
-}
 
 /** `dyson_local` (ha-dyson, on libdyson): 5-355°, 180° ahead. */
 export const DYSON_LOCAL_ANGLES: DysonAngles = { min: 5, max: 355, ahead: 180 };

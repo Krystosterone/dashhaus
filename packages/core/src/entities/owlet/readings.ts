@@ -57,15 +57,6 @@ export const fmtOxygen = (n: number) => String(Math.round(n));
 /** Scale readings for a Today strip; a day spans at least 1 bpm or 1 %. */
 export const normalize = (series: Reading[]) => normalizeReadings(series, 1);
 
-/** Most urgent first: the order alerts lead the card in. */
-export const ALERT_ORDER: OwletAlert[] = [
-  "critical_oxygen", "low_oxygen", "low_heart_rate", "high_heart_rate", "high_oxygen",
-  "sock_disconnected", "sock_off", "lost_power", "critical_battery", "low_battery",
-];
-
-/** Alerts about the baby, not the device: the alarm going off. */
-export const VITAL_ALERTS = new Set<OwletAlert>(["critical_oxygen", "low_oxygen", "high_oxygen", "low_heart_rate", "high_heart_rate"]);
-
 /**
  * Each alert as a warning's words: 13 characters at most (`WARNING_WORD_MAX`), so an Orb compact row's alarm pill and a
  * 340 px Field row keep them whole (spec/cards.md → a warning's words fit a row). `ALERT_SAID` says each in full.
@@ -97,16 +88,10 @@ export const ALERT_SAID: Record<OwletAlert, string> = {
   low_battery: "Battery low",
 };
 
-/** The active alerts, most urgent first, split into the alarm (vitals) and device problems. */
-export function rankAlerts(alerts: readonly OwletAlert[] = []) {
-  const active = ALERT_ORDER.filter((a) => alerts.includes(a));
-  return { vitals: active.filter((a) => VITAL_ALERTS.has(a)), problems: active.filter((a) => !VITAL_ALERTS.has(a)) };
-}
-
 /** A vitals alert in a word, beside the figure it is about: "Critical" beside 79% O₂. */
 export const ALERT_SHORT: Partial<Record<OwletAlert, string>> = {
   critical_oxygen: "Critical", low_oxygen: "Low", high_oxygen: "High", low_heart_rate: "Low", high_heart_rate: "High",
 };
 
-/** Ranked once, in `./severity.ts`; re-exported here, where it was first, for the code that imports it from the readings. */
-export { URGENT_PROBLEMS, owletSeverity } from "./severity";
+/** Ranked once, in `./severity.ts`; re-exported here, where they were first, for the code that imports them from the readings. */
+export { ALERT_ORDER, URGENT_PROBLEMS, VITAL_ALERTS, owletSeverity, rankAlerts } from "./severity";

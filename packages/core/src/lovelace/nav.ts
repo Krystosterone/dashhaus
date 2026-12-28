@@ -1,3 +1,4 @@
+import type { NavEntry, NavTarget } from "./navTypes";
 import { MAIN_PAGE } from "./schema";
 
 /*
@@ -7,15 +8,7 @@ import { MAIN_PAGE } from "./schema";
  */
 
 export { MAIN_PAGE };
-
-export type NavTarget =
-  /** A YAML entry names a section by title; resolved, it carries the section's id on the page. */
-  | { kind: "section"; title: string; id?: string }
-  | { kind: "page"; id: string }
-  | { kind: "navigate"; path: string };
-
-/** One configured destination, before its label is known. */
-export type NavEntry = NavTarget & { label?: string };
+export type { NavEntry, NavTarget };
 
 export interface NavItem {
   key: string;
