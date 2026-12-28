@@ -1,6 +1,7 @@
-import { createContext, useContext, useMemo, useRef } from "react";
+import { createContext, useContext, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { DashboardPage } from "../dashboards/layout";
+import { HeaderShortcut } from "../dashboards/Header";
 import { NavBar } from "../dashboards/NavBar";
 import { MAIN_PAGE, resolveNav, sectionAnchors, useRowLayout, useSensorCard } from "@dashhaus/core/lovelace";
 import type { PanelInfo } from "@dashhaus/core/lovelace";
@@ -16,6 +17,9 @@ import { HaFanTile } from "../ha/HaFanTile";
 import { HaGuestWifiTile } from "../ha/HaGuestWifiTile";
 import { HaBinarySensorTile } from "../ha/HaBinarySensorTile";
 import { HaCameraTile } from "../ha/HaCameraTile";
+import { CameraSheet } from "../cards/camera/CameraCard";
+import { CameraIcon } from "../cards/camera/icons";
+import { cameraWord, openStillWord } from "@dashhaus/core/entities/camera/words";
 import { HaMediaPlayerTile } from "../ha/HaMediaPlayerTile";
 import { HaNumericTile } from "../ha/HaNumericTile";
 import { HaVacuumTile } from "../ha/HaVacuumTile";
@@ -35,9 +39,9 @@ import { HaOwletTile } from "../ha/HaOwletTile";
 import { HaHumidifierTile } from "../ha/HaHumidifierTile";
 import { HaSoundTile } from "../ha/HaSoundTile";
 import { renderCard } from "@dashhaus/core/lovelace/schema";
-import { useHaRegistry, useHaSelector } from "@dashhaus/core";
+import { useHaCamera, useHaMoreInfo, useHaRegistry, useHaSelector } from "@dashhaus/core";
 import type { CardRenderers } from "@dashhaus/core/lovelace/schema";
-import type { CardConfig, DashboardConfig, ItemConfig, Kind, RowLayoutConfig } from "./config";
+import type { CardConfig, DashboardConfig, ItemConfig, Kind, RowLayoutConfig, ShortcutConfig } from "./config";
 import { ActionStatus } from "./ActionStatus";
 
 /**
@@ -50,6 +54,30 @@ const Stills = createContext({ stills: true, quiet: false });
 function ConfiguredCamera({ card }: { card: Extract<CardConfig, { kind: "camera" }> }) {
   const { stills, quiet } = useContext(Stills);
   return <HaCameraTile entityId={card.entity} name={card.name} footprint={card.footprint} showControl={card.showControl} area={card.area} still={stills && card.still !== false} refresh={card.refresh} paused={quiet} />;
+}
+
+/**
+ * A page's `shortcut`: the header button to a camera's live stream (Home Assistant's more-info), or to the camera's
+ * details where the host has no such dialog. The button draws no still; the details follow the dashboard's `stills` and
+ * `quiet`. It says what it shows, then what a press opens, as a camera's still does.
+ */
+function CameraShortcut({ shortcut }: { shortcut: ShortcutConfig }) {
+  const { stills, quiet } = useContext(Stills);
+  const [open, setOpen] = useState(false);
+  const { entity } = useHaCamera(shortcut.entity, { name: shortcut.name, still: stills });
+  const openLive = useHaMoreInfo(shortcut.entity);
+  const unavailable = entity.state === "unavailable";
+  return (
+    <>
+      <HeaderShortcut
+        label={`${entity.name}: ${cameraWord(entity)}. ${openStillWord(!!openLive && !unavailable)}`}
+        icon={<CameraIcon state={entity.state} />}
+        unavailable={unavailable}
+        onOpen={openLive ?? (() => setOpen(true))}
+      />
+      {!openLive && <CameraSheet entity={entity} still={stills} paused={quiet} open={open} onClose={() => setOpen(false)} />}
+    </>
+  );
 }
 
 /** A configured media player, under the dashboard's `quiet`: nothing on it runs by itself, so no line and no clock. */
@@ -276,6 +304,8 @@ export function ConfigDashboard({ config, panels, now, navigate }: ConfigDashboa
   const page = nav.page === MAIN_PAGE ? undefined : pages.find((p) => p.id === nav.page);
   const showNav = nav.buttons.length > 1 && (config.viewing !== "far" || Array.isArray(config.nav));
   const shown = page?.rows ?? config.rows;
+  // A page with no shortcut of its own has none: the main page's camera is another room's.
+  const shortcut = page ? page.shortcut : config.shortcut;
   const ids = page ? anchorsOf(page.rows).ids : main.ids;
   const stills = useMemo(() => ({ stills: config.stills !== false, quiet: config.quiet === true }), [config.stills, config.quiet]);
   return (
@@ -284,6 +314,7 @@ export function ConfigDashboard({ config, panels, now, navigate }: ConfigDashboa
         pageRef={root}
         title={page?.title ?? config.title}
         subtitle={page ? undefined : config.subtitle}
+        shortcut={shortcut && <CameraShortcut key={page?.id ?? MAIN_PAGE} shortcut={shortcut} />}
         showTime={config.showTime}
         hourCycle={config.hourCycle}
         viewing={config.viewing}

@@ -5,7 +5,8 @@
   display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
   padding-inline: 4px; color: var(--ink); font-family: var(--font);
 }
-.hh-t { min-width: 0; }
+/* It takes the slack, so the clock and the shortcut stay together at the end. */
+.hh-t { flex: 1; min-width: 0; }
 .hh-title {
   margin: 0; font-size: clamp(30px, 4.2cqi, 48px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -23,6 +24,11 @@
 .hh-time small { margin-left: 0.2em; font-size: max(13px, 0.27em); font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
 
 .hh:has(.hh-shortcut) { align-items: center; }
+/* On the narrowest phone the clock and the button leave a short name too little room, so the clock gives way first. */
+@container hh (max-width: 319px) {
+  .hh:has(.hh-shortcut) { gap: 10px; }
+  .hh:has(.hh-shortcut) .hh-time { font-size: 26px; }
+}
 .hh-shortcut {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
   background: var(--btn); color: var(--ink); box-shadow: var(--btn-shadow); border: none; border-radius: 50%;
@@ -30,6 +36,8 @@
   transition: scale var(--press) var(--ease-out);
 }
 .hh-shortcut svg { width: 24px; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Dashed is unavailable, as on every orb. The details still open, so the press still answers. */
+.hh-shortcut[data-state="unavailable"] { background: transparent; color: var(--ink-3); box-shadow: none; outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; }
 .hh-shortcut:active { scale: 0.94; }
 .hh-shortcut:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {

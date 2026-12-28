@@ -1,16 +1,27 @@
-import type { ReactNode } from "react";
+import { isValidElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useHourCycle, useNow } from "@dashhaus/core/hooks";
 import { clockFace } from "@dashhaus/core/entities/clock";
 import type { HourCycle } from "@dashhaus/core/entities/clock";
 import "./Header.css";
+
+/** The header's one round button, a shortcut to details: a room's camera. */
+export interface HeaderShortcutProps {
+  /** Its spoken name. Say the state here too where the icon shows one: "Nursery: Recording. Open live view". */
+  label: string;
+  icon: ReactNode;
+  onOpen: () => void;
+  /** What it opens is unavailable: the dashed circle, the same size and still pressed, since the details say more. */
+  unavailable?: boolean;
+}
 
 export interface HeaderProps {
   /** The dashboard's name: "Home", "Living room". */
   title: string;
   /** Replaces the date under the title, e.g. "Comfortable · 21.4°". */
   subtitle?: ReactNode;
-  /** Optional shortcut to details, for example a room camera. */
-  shortcut?: { label: string; icon: ReactNode; onOpen: () => void };
+  /** Optional shortcut to details, for example a room camera: its settings, or an element that draws a `HeaderShortcut` from live data. */
+  shortcut?: HeaderShortcutProps | ReactElement;
   /** Show the clock on the right. */
   showTime?: boolean;
   /** 12 or 24 hour clock, the page's (`DashboardPage` says every card's times on it). Defaults to the dashboard's, else the locale's. */
@@ -21,6 +32,15 @@ export interface HeaderProps {
   timeZone?: string;
   /** Freeze the time (stories, screenshots). Live otherwise. */
   now?: Date;
+}
+
+/** The shortcut's button. Its size never changes, so neither its state nor the camera's moves the header. */
+export function HeaderShortcut({ label, icon, onOpen, unavailable }: HeaderShortcutProps) {
+  return (
+    <button className="hh-shortcut" type="button" aria-label={label} aria-haspopup="dialog" data-state={unavailable ? "unavailable" : undefined} onClick={onOpen}>
+      {icon}
+    </button>
+  );
 }
 
 /**
@@ -49,11 +69,7 @@ export function Header({ title, subtitle, shortcut, showTime, hourCycle, locale,
             {period && <small>{period}</small>}
           </p>
         )}
-        {shortcut && (
-          <button className="hh-shortcut" type="button" aria-label={shortcut.label} aria-haspopup="dialog" onClick={shortcut.onOpen}>
-            {shortcut.icon}
-          </button>
-        )}
+        {shortcut && (isValidElement(shortcut) ? shortcut : <HeaderShortcut {...shortcut} />)}
       </header>
     </div>
   );

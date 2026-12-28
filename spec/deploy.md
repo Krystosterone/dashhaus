@@ -205,6 +205,7 @@ rows:
 | page | `columns` | a whole number from 1 to the skin's most (orb 12, field 4, a generated skin 4), or `auto`; default `auto` | The default for every row; a row's own `columns` replaces it. |
 | page | `flow` | `normal` or `dense`; default `normal` | The default for every row. |
 | page or row | `area` | text; a row's default is the page's | Orb and Field: the room the page or the row is about. A card in it leaves its own area off, and its details keep it. It wins over the row's title, which does the same where it names the room. It prints nothing itself, so name the room in the page's or the row's `title`. An error on a page with no `cards` or `rows`, and an unknown key in a generated skin. |
+| page | `shortcut` | a `camera.*` id, or a map of `entity` and `name` (default the name in Home Assistant); default none | Orb: a round camera button at the end of the page's header, beside its `title`. A tap opens Home Assistant's live stream dialog, or the camera's details where the host has none. A page never takes the main page's. Cameras only, and an unknown key in every other skin. |
 | row | `title`, `note` | text | A heading over the row, its note at the heading's end. A titled row is a section of the page: the nav can jump to it. An untitled row is a plain grid. |
 | row | `columns` | as the page's; default the page's | The most columns the row takes. `auto` fits as many as the row's width holds at the skin's preferred track. |
 | row | `flow` | `normal` or `dense`; default the page's | How the row packs its cards (Placement, below). |
@@ -377,10 +378,11 @@ A `sensor.*` listed on its own, with no `card:`, no id pattern picking it and no
 | Lovelace card | `layout` | `wall`: the automatic layout one column per area, for a panel on a wall ([The wall layout](#the-wall-layout)). Left out, its titled bands. Refused beside `cards`, `rows` or `pages`, which lay the page out themselves. Not Home Assistant's `view_layout`, which places the card in a sections view. |
 | Lovelace card | `theme` | `home-assistant` (default: follows Home Assistant's dark mode), `auto` (follows the device), `light`, `dark`. |
 | Lovelace card | `accent` | The one colour of every active control, selection and the current hour: `sky` (default), `sage`, `yellow`, `orange`, `pink`, `lilac`, or `{ chroma, hue }` in OKLCH. Active heating stays orange and warnings stay coral. |
-| Lovelace card | `stills` | `false`: no camera still is fetched or drawn on this dashboard, for privacy or cost; a camera card shows its state and glyph, and its details' Live view still opens its stream. Default `true`. |
+| Lovelace card | `stills` | `false`: no camera still is fetched or drawn on this dashboard, for privacy or cost; a camera card shows its state and glyph, its details' Live view still opens its stream, and so does a page's `shortcut`. Default `true`. |
 | Lovelace card | `quiet` | `true`: nothing on the page changes by itself. A camera's still loads when its card comes on screen and when the panel wakes, never on a timer, and the card says when it is from (`Still from 22:14`). A media player draws no progress line or clock. Default `false`. |
 | Lovelace card | `nav` | The bottom nav's destinations (see [Navigation](#navigation)), or `false` for none. |
-| Lovelace card | `pages` | More pages in the card, each `id`, `title` and `cards` or `rows` (see [Navigation](#navigation)). |
+| Lovelace card | `shortcut` | The main page's camera button in the header (The page and its rows, above). |
+| Lovelace card | `pages` | More pages in the card, each `id`, `title`, `shortcut` and `cards` or `rows` (see [Navigation](#navigation)). |
 | Lovelace card | `cards`, `rows`, `columns`, `flow` | The main page's layout (The page and its rows, above). Leave out `cards` and `rows` and the house is laid out automatically, kept up to date as you add devices. |
 | any card | `entity` | Required. |
 | any card | `card` | Picks one of the domain's cards (see above). |
@@ -514,6 +516,9 @@ A destination is one of three kinds, each with an optional `label`:
 ```yaml
 type: custom:dashhaus-orb
 title: Home
+shortcut:                     # the header's camera button
+  entity: camera.front_door
+  name: Front door camera
 rows:                         # the main page, `home`
   - title: Quick actions
     cards: [...]
@@ -528,6 +533,7 @@ pages:
         cards: [climate.living_room]
   - id: nursery
     title: Nursery
+    shortcut: camera.nursery  # each page names its own
     cards: [sensor.owlet_sock_ac000w0123_sleep_state]
 nav:
   - page: home
@@ -537,7 +543,7 @@ nav:
     label: Baby view
 ```
 
-**Storybook → Orb / Dashboards / Lovelace card → Nav and pages** shows this config on the demo data. Pages take the same `cards` or `rows` (and `columns`, `flow` and `area`) as the main page, so a room, a floor or a task can each have its own. Home Assistant shows its own tabs when a dashboard has several views, and each view would need its own card and `nav`; `pages` keeps one card and one nav, and `navigate:` stays for the dashboards that really are separate.
+**Storybook → Orb / Dashboards / Lovelace card → Nav and pages** shows this config on the demo data. Pages take the same `cards` or `rows` (and `columns`, `flow`, `area` and, in Orb, `shortcut`) as the main page, so a room, a floor or a task can each have its own. Home Assistant shows its own tabs when a dashboard has several views, and each view would need its own card and `nav`; `pages` keeps one card and one nav, and `navigate:` stays for the dashboards that really are separate.
 
 ## The field dashboard
 

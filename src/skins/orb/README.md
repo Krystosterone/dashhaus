@@ -63,7 +63,7 @@ npx dashhaus-deploy --skip-build
 
 It uploads `orb-dashboard.js` to `www/orb-dashboard/`, registers `/local/orb-dashboard/orb-dashboard.js` as a dashboard resource and
 creates both dashboards; run it again after an update. The strategy takes `title`, `viewing`, `theme`, `accent` and `layout`; the card takes
-`title`, `cards` or `rows`, `columns`, `flow`, `area`, `pages`, `nav`, `theme` and `accent`; without `cards` or `rows` it lays the house out automatically,
+`title`, `shortcut`, `cards` or `rows`, `columns`, `flow`, `area`, `pages`, `nav`, `theme` and `accent`; without `cards` or `rows` it lays the house out automatically,
 or one column per room with `layout: wall`, for a panel on a wall.
 
 Every active control is drawn in the dashboard's `accent` (`sky` by default); a card's `color` gives that card its own, from

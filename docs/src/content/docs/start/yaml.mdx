@@ -222,8 +222,12 @@ When a page is about one room, name the room in `area`, as Home Assistant spells
 its name off, and their details keep it. A row takes its own `area` too, for a page of several rooms. A row titled with
 the room's name needs none.
 
+In Orb, `shortcut` puts a camera button at the top right of a page. One tap opens Home Assistant's live stream. Give it a
+camera's entity id, or a map of `entity` and `name` to choose the name a screen reader says. Each page has its own, and
+the main page's goes at the top of the YAML beside `title`.
+
 A destination is a `section:` of the main page, a titled row by its title, a `page:` by its `id` (`home` is the main page), or
 `navigate:` to another Home Assistant dashboard by its path. `nav: false` turns the nav off; a wall panel has none
 unless `nav` lists one.
 
-Both skins take the same `pages`, `area` and `nav`.
+Both skins take the same `pages`, `area` and `nav`. Only Orb takes `shortcut`.

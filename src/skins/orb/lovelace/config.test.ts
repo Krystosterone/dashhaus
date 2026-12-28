@@ -351,6 +351,33 @@ describe("nav and pages", () => {
     ]);
   });
 
+  it("reads each page's own shortcut, as a camera's id or a map with its name", () => {
+    const config = parseDashboardConfig({
+      shortcut: "camera.nursery",
+      rows,
+      pages: [
+        { id: "living", title: "Living room", shortcut: { entity: "camera.living_room", name: "Living room camera" }, cards: ["light.b"] },
+        { id: "office", title: "Office", cards: ["light.c"] },
+      ],
+    });
+    expect(config.shortcut).toEqual({ entity: "camera.nursery" });
+    expect(config.pages!.map((page) => page.shortcut)).toEqual([{ entity: "camera.living_room", name: "Living room camera" }, undefined]);
+    // The automatic layout has a header too.
+    expect(parseDashboardConfig({ shortcut: "camera.nursery" })).toMatchObject({ shortcut: { entity: "camera.nursery" }, rows: undefined });
+  });
+
+  it("takes only a camera as a shortcut, and says where the mistake is", () => {
+    expect(problems({ shortcut: "light.a" })).toEqual(["shortcut: must be a camera, like camera.front_door"]);
+    expect(problems({ shortcut: ["camera.a"] })).toEqual(["shortcut: must be a camera, like camera.front_door"]);
+    expect(problems({ shortcut: { name: "Door" } })).toEqual(["shortcut.entity: must be a camera, like camera.front_door"]);
+    expect(problems({ shortcut: { entity: "camera.a", nam: "Door" } })).toEqual(['shortcut: unknown key "nam" — did you mean "name"?']);
+    expect(problems({ shortcutt: "camera.a", pages: [{ id: "a", title: "A", shorcut: "camera.a", shortcut: "lock.a", cards: ["light.a"] }] })).toEqual([
+      'unknown key "shortcutt" — did you mean "shortcut"?',
+      'pages[0]: unknown key "shorcut" — did you mean "shortcut"?',
+      "pages[0].shortcut: must be a camera, like camera.front_door",
+    ]);
+  });
+
   it("takes nav: false for no nav, and leaves both out by default", () => {
     expect(parseDashboardConfig({ nav: false }).nav).toBe(false);
     expect(parseDashboardConfig({})).toMatchObject({ nav: undefined, pages: undefined });

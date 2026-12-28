@@ -7,6 +7,7 @@ pages:
   - id: nursery
     title: Nursery
     area: Nursery
+    shortcut: camera.nursery
     rows:
       - title: Sleep
         cards: [sensor.owlet_sock_ac000w0123_sleep_state]
