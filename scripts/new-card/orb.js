@@ -265,7 +265,7 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
     __areaArg__: has("area") ? ", area: e.area" : "",
     __onConst__: kind === "control" && (toggle || values.levels.length) ? `  const on = ${domain.onOff ? 'e.state === "on"' : '!unav && e.state !== "off"'};` : "",
     __roleWhy__: kind === "control"
-      ? 'A state: on uses the neutral tone (--tone) unless the card sets a function colour, with no glow. "energy" (bloom and glow) is for light, heat or daylight (attention-budget skill).'
+      ? 'A state: on uses --tone (the dashboard accent, or the color a card is given), with no glow. "energy" (bloom and glow) is for light, heat or daylight (attention-budget skill).'
       : "A reading: neutral, a bare icon and no glow.",
     __role__: kind === "control" ? "state" : "reading",
     __summary__: domain.summary,

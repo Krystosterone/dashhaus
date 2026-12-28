@@ -5,12 +5,13 @@
    UI language: three channels, one meaning each.
    - Shape says what you can do. A button is raised (--btn, --btn-shadow): tap it. A groove is recessed
      (--groove, --groove-shadow): slide or set along it. A readout has no container: look at it.
-   - Tint marks an active control. A switch moves, a level fills, a pill says its state.
+   - Tint marks an active control. A switch moves, a level fills, a pill says its state. It is the dashboard's accent,
+     or the palette colour the card names (data-color).
    - A dashed outline with muted text is unavailable, and nothing else.
    Values sit on their control; where a fill passes under a label, the label flips to --on-accent.
    Inverse (--inv-*) is the one urgent action (Stop, Disarm, Enter), never a state.
    A card declares its role with data-role: "energy" (its orb blooms and its card glows), "state"
-   (on without energy: no bloom, no glow) or "reading" (no on/off: its orb is a bare icon). The glow follows the device tone.
+   (on without energy: no bloom, no glow) or "reading" (no on/off: its orb is a bare icon). The glow follows the card's tone.
    --hd-glow (0-1) is how much energy is flowing.
    Heights never change with state.
    Motion: only transform, opacity and clip-path animate; presses answer in 160ms; nothing animates
@@ -26,9 +27,12 @@
 }
 
 .hd {
-  --accent: oklch(var(--accent-l) var(--brand-c) var(--brand-h));
-  --accent-strong: oklch(var(--accent-strong-l) var(--brand-c) var(--brand-h));
-  --tone: var(--tone-neutral);
+  /* The card's hue: the accent's, or its own `color`'s (tokens.css). Every card sets it again, so a card inside another's sheet never takes that card's colour. */
+  --hue-c: var(--brand-c);
+  --hue-h: var(--brand-h);
+  --accent: oklch(var(--accent-l) var(--hue-c) var(--hue-h));
+  --accent-strong: oklch(var(--accent-strong-l) var(--hue-c) var(--hue-h));
+  --tone: oklch(var(--tone-l) min(var(--hue-c) * var(--tone-c), var(--tone-c-most)) var(--hue-h));
   --active-face: color-mix(in oklab, var(--tone) var(--disc-fill), var(--card-solid));
   --active-ink: color-mix(in oklab, var(--tone) var(--disc-ink), var(--ink));
   --tint: color-mix(in oklab, var(--tone) 15%, var(--card-solid));

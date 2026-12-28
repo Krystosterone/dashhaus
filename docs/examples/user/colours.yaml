@@ -1,0 +1,11 @@
+type: custom:dashhaus-orb
+title: Home
+accent: sage
+columns: 2
+cards:
+  - light.living_room
+  - entity: media_player.kitchen
+    color: lilac
+  - lock.front_door
+  - entity: light.porch
+    color: yellow

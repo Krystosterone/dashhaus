@@ -18,8 +18,8 @@
     & .hd-orb-i { height: auto; }
     & .hd-orb svg { height: auto; stroke-width: 0.85; }
     & .hd-orb .wx-cloud { fill: color-mix(in oklab, var(--ink-2) 24%, var(--card-solid)); stroke: var(--ink-2); }
-    & .hd-orb :is([data-sky="clear"], [data-sky="partly"]) :first-child { fill: var(--tone-warm); stroke: var(--ink-2); }
-    & .hd-orb :is([data-sky="clear"], [data-sky="partly"])[data-night] :first-child { fill: var(--tone-sleep); }
+    & .hd-orb :is([data-sky="clear"], [data-sky="partly"]) :first-child { fill: var(--tone-heat); stroke: var(--ink-2); }
+    & .hd-orb :is([data-sky="clear"], [data-sky="partly"])[data-night] :first-child { fill: var(--tone); }
     & .wx-rd { padding-inline-end: var(--read-icon); }
     & .wx-rd-t { font-size: clamp(36px, 10.8cqi, 42px); }
   }

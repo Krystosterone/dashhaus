@@ -1,15 +1,9 @@
 import type { Decorator } from "@storybook/react";
 import "./styles/tokens.css";
+import { CARD_COLORS, PALETTE } from "./shared/palette";
 import { ORB_FONT_HREF, ORB_THEME_ATTRIBUTE } from "./shared/surface";
 
-/** Accents to try. The default is tokens.css; the others only override --brand-c and --brand-h. */
-const ACCENTS: Record<string, [number, number] | null> = {
-  yellow: [0.145, 92],
-  sage: [0.08, 150],
-  coral: [0.12, 35],
-  sky: null,
-  lilac: [0.08, 300],
-};
+const DEFAULT_ACCENT = "sky";
 
 /**
  * The orb skin in Storybook: its section (every orb story's title starts with it), its toolbar, and a decorator
@@ -40,25 +34,20 @@ export const orbStorybook = {
       toolbar: {
         title: "Accent",
         icon: "paintbrush",
-        items: [
-          { value: "yellow", title: "Yellow" },
-          { value: "sage", title: "Sage" },
-          { value: "coral", title: "Coral" },
-          { value: "sky", title: "Sky (default)" },
-          { value: "lilac", title: "Lilac" },
-        ],
+        items: CARD_COLORS.map((color) => ({ value: color, title: `${color[0].toUpperCase()}${color.slice(1)}${color === DEFAULT_ACCENT ? " (default)" : ""}` })),
         dynamicTitle: true,
       },
     },
   },
-  initialGlobals: { theme: "auto", accent: "sky" },
+  initialGlobals: { theme: "auto", accent: DEFAULT_ACCENT },
   decorator: ((Story, ctx) => {
     const theme = ctx.globals.theme as "auto" | "light" | "dark";
     const root = document.documentElement;
     if (theme === "auto") root.removeAttribute(ORB_THEME_ATTRIBUTE);
     else root.setAttribute(ORB_THEME_ATTRIBUTE, theme);
-    const accent = ACCENTS[ctx.globals.accent as string] ?? null;
-    if (accent) { root.style.setProperty("--brand-c", String(accent[0])); root.style.setProperty("--brand-h", String(accent[1])); }
+    const accent = CARD_COLORS.find((color) => color === ctx.globals.accent);
+    // The default is tokens.css's own; the others only override --brand-c and --brand-h.
+    if (accent && accent !== DEFAULT_ACCENT) { root.style.setProperty("--brand-c", String(PALETTE[accent].chroma)); root.style.setProperty("--brand-h", String(PALETTE[accent].hue)); }
     else { root.style.removeProperty("--brand-c"); root.style.removeProperty("--brand-h"); }
     return <Story />;
   }) satisfies Decorator,

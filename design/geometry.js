@@ -11,7 +11,7 @@ export const GEOMETRY_RULES = [
   "orb-reading-hierarchy",
   "orb-name-alignment",
   "orb-state-type",
-  "orb-function-tone",
+  "orb-card-tone",
   "orb-warning-alignment",
   "orb-warning-shape",
   "orb-compact-warning",
@@ -231,19 +231,14 @@ export function inspectDesign(root, patterns = []) {
       }
     },
 
-    "orb-function-tone"(rule) {
-      const tones = {
-        warm: '.lw, :is(.cw, .dy)[data-action="heating"]',
-        air: '.fn, .hu, .dy, .cw[data-action="cooling"]',
-        sound: '.sn, .mp, .tw:is([data-icon="volume-off"], [data-icon="waves"])',
-        sleep: '.ow, .tw[data-icon="moon"]',
-        security: ".al, .lk",
-      };
+    "orb-card-tone"(rule) {
       for (const card of drawn(".hd")) {
-        const role = Object.keys(tones).find(key => card.matches(tones[key])) ?? "neutral";
-        const tone = css(card).getPropertyValue("--tone").trim();
-        const expected = css(card).getPropertyValue("--tone-" + role).trim();
-        if (!expected || tone !== expected) report(rule, card, `the active tint should use --tone-${role}`, tone, expected);
+        const token = name => css(card).getPropertyValue(name).trim();
+        const heating = card.matches(':is(.cw, .dy)[data-action="heating"]');
+        const source = card.dataset.color ? "--hue" : "--brand";
+        const expected = heating ? token("--tone-heat")
+          : `oklch(${token("--tone-l")} min(${token(`${source}-c`)} * ${token("--tone-c")}, ${token("--tone-c-most")}) ${token(`${source}-h`)})`;
+        if (token("--tone") !== expected) report(rule, card, `the active tint should be ${heating ? "--tone-heat" : "the accent or the card's color"}`, token("--tone"), expected);
       }
     },
 

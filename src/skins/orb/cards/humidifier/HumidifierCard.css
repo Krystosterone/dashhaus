@@ -6,5 +6,3 @@
 @container hd (min-width: 260px) {
   .hu .hu-now { display: none; }
 }
-
-.hd.hu { --tone: var(--tone-air); }
