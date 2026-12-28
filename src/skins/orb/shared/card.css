@@ -892,7 +892,7 @@ button.hd-pic:active .hd-pic-i { scale: 0.98; }
 .hd--compact .hd-slot:has(.hd-oc-b):has(.hd-step-label) { min-width: 154px; }
 .hd--compact .hd-slot:has(.hd-oc-b):not(:has(.hd-step-label)) { width: calc(2 * var(--slot-h) + 6px); }
 .hd--compact .hd-oc-v { font-size: 12.5px; }
-.hd--compact .hd-oc-stop { height: var(--slot-h); padding-inline: 7px; gap: 5px; font-size: 12px; }
+.hd--compact .hd-oc-stop { padding-inline: 7px; gap: 5px; font-size: 12px; }
 @container hd (max-width: 199px) {
   .hd-oc-stop { padding-inline: 5px; gap: 4px; font-size: 12px; }
 }

@@ -327,6 +327,14 @@ export function inspectDesign(root, patterns = []) {
         level(rule, buttons[1], "one step beside the other", b.y, a.y);
         const value = [...step.querySelectorAll(".hd-step-v, .hd-oc-v, .hd-oc-stop")].find(shown);
         if (value) level(rule, value, "the value beside its steps", box(value).y, a.y);
+        if (value?.matches(".hd-oc-stop")) {
+          const stop = box(value).height;
+          const face = box(buttons[0].firstElementChild).height;
+          if (off(stop - face)) report(rule, value, `Stop is ${px(stop)} tall beside steps of ${px(face)}`, px(stop), px(face));
+          const hit = css(value, "::after");
+          const target = hit.content === "none" ? stop : stop - parseFloat(hit.top) - parseFloat(hit.bottom);
+          if (off(target - a.height)) report(rule, value, `Stop takes a press over ${px(target)} of its row's ${px(a.height)}`, px(target), px(a.height));
+        }
         if (value && box(value).x > a.x) level(rule, value, "the value between its steps", content(value).x, (a.x + b.x) / 2, "x");
         else if (off(b.left - a.right - 6)) report(rule, step, `the two steps are ${px(b.left - a.right)} apart, with no value between them`, px(b.left - a.right), "6px");
       }

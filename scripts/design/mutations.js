@@ -165,6 +165,17 @@ export const mutations = [
     },
   },
   {
+    // A compact row's Stop filled its touch target, so it stood taller than the arrows on each side.
+    id: "orb-stop-taller-than-steps",
+    story: "orb-cards-valve--compact",
+    rule: "orb-stepper-alignment",
+    inject(root) {
+      const stop = root.querySelector(".hd--compact .hd-oc-stop");
+      stop?.style.setProperty("height", "44px");
+      return !!stop;
+    },
+  },
+  {
     // The level's handle left its rail.
     id: "orb-level-handle-off-rail",
     story: "orb-cards-light--dimmable",

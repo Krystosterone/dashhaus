@@ -632,7 +632,7 @@ export function OpenClose({ name, text, caption = text, close, open, onStop }: {
       <button type="button" className="hd-btn hd-step-b hd-oc-b" aria-label={`Close ${name}${close.asks ? "…" : ""}`} disabled={close.disabled} onClick={close.onPress}><span><IconDown /></span></button>
       <AnnounceChange label={name} value={text} />
       {onStop
-        ? <button type="button" className="hd-oc-stop hd-step-label hd-inset-hit" onClick={onStop}><i aria-hidden="true" />Stop</button>
+        ? <button type="button" className="hd-oc-stop hd-step-label hd-inset-hit--always" onClick={onStop}><i aria-hidden="true" />Stop</button>
         : caption && <span className="hd-oc-v hd-step-label">{caption}</span>}
       <button type="button" className="hd-btn hd-step-b hd-oc-b" aria-label={`Open ${name}${open.asks ? "…" : ""}`} disabled={open.disabled} onClick={open.onPress}><span><IconUp /></span></button>
     </div>
