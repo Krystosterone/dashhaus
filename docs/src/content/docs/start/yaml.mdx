@@ -98,6 +98,15 @@ row narrowed by its surroundings does the same. A state change never moves a car
   <figcaption>The same YAML on a phone: two columns fit, so the anchors let go and the cards flow in order, at their own heights.</figcaption>
 </figure>
 
+## Colours (Orb)
+
+`accent` colours everything active on the dashboard, and `color` gives one card its own:
+
+<Example file="user/colours.yaml" />
+
+[Orb's page](/dashhaus/orb/#colours) lists the colours and shows each one. Field has neither key: its colours say which
+setting a fader moves.
+
 ## Bundles (Orb)
 
 A bundle draws several cards as one outer card, so things that belong together read as one. It is an entry of a row's
@@ -192,6 +201,10 @@ Each card adds its own:
 
 `viewing: far` is for a wall panel read from across the room: larger status lines and captions, heavier figures,
 the same card heights.
+
+`show_title: false` leaves the title out of the header, and `show_subtitle: false` the line under it (your `subtitle`,
+or the date). Each holds on every page of the card. With both off, no clock and no `shortcut`, the cards start at
+the top.
 
 `hour_cycle: h12` or `h23` sets the dashboard's clock, the header's and every card's: `Since 2:05 PM` and
 `Tomorrow 9:30 AM`, or `Since 14:05` and `Tomorrow 09:30`. Leave it out for your browser's locale. Field's screens

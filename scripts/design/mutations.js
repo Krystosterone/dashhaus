@@ -82,7 +82,7 @@ export const mutations = [
   {
     id: "orb-cover-warning-colour",
     story: "orb-cards-cover--curtains",
-    rule: "orb-function-tone",
+    rule: "orb-card-tone",
     inject(root) {
       const cover = root.querySelector(".hd.cv");
       cover?.style.setProperty("--tone", "var(--warn)");

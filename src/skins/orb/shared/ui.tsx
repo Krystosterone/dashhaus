@@ -15,13 +15,14 @@ import { hourLabel, lineParts } from "@dashhaus/core/entities/clock";
 import { snapEnds } from "@dashhaus/core/entities/cover/position";
 import { positionText } from "@dashhaus/core/entities/cover/words";
 import type { Severity } from "@dashhaus/core/entities/severity";
+import type { CardColor } from "./palette";
 import "./card.css";
 
 /** CSS custom properties in a style prop. */
 export type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 /* ---------- Colour ----------
-   The model determines active state. Active controls use the colour of their function. */
+   The model determines active state. Active controls use the accent, or the card's own colour. */
 
 /** `CardProps` are the props every card takes, whatever its entity: the frame's. */
 export type { CardFootprint, CardProps, SheetProps, TileProps };
@@ -51,6 +52,12 @@ export const BundleLid = createContext<{ title: string; area?: string } | null>(
  */
 export const AreaHeading = createContext<string | null>(null);
 
+/**
+ * A card's own colour from the palette, in place of the dashboard's accent (YAML `color`). Wrap a tile in it; its
+ * details sheet takes it too. Active heating and warnings keep their own colours.
+ */
+export const CardColorContext = createContext<CardColor | undefined>(undefined);
+
 export const sameArea = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
@@ -64,6 +71,7 @@ export function useCard(code: string, { variant = "card", footprint = "standard"
   const { uid, nameId, sheet, compact, featured, bare } = useCardFrame({ variant, footprint, showControl });
   const lid = useContext(BundleLid);
   const heading = useContext(AreaHeading);
+  const color = useContext(CardColorContext);
   const inLidRoom = lid != null && (own == null || (lid.area != null && sameArea(own, lid.area)));
   const area = !lid ? (!sheet && own != null && heading != null && sameArea(own, heading) ? undefined : own)
     : sheet ? [lid.title, inLidRoom ? lid.area : own].filter(Boolean).join(" · ")
@@ -79,6 +87,7 @@ export function useCard(code: string, { variant = "card", footprint = "standard"
     article: {
       className: `hd ${code}${sheet ? " hd--sheet" : ""}${compact ? " hd--compact" : ""}${featured ? " hd--featured" : ""}`,
       "data-control": bare ? "off" : undefined,
+      "data-color": color,
       "aria-labelledby": nameId,
     },
   };
@@ -898,10 +907,13 @@ export function Sheet({ open, onClose, label, children }: { open: boolean; onClo
           {children}
           {extra && (
             <SheetExtra.Provider value={null}>
-              <section className="hd-more" aria-label={extra.title}>
-                <h3 className="hd-blk-h">{extra.title}</h3>
-                {extra.content}
-              </section>
+              {/* The lead's own colour is the lead's alone: a member under it keeps its own, or the accent. */}
+              <CardColorContext.Provider value={undefined}>
+                <section className="hd-more" aria-label={extra.title}>
+                  <h3 className="hd-blk-h">{extra.title}</h3>
+                  {extra.content}
+                </section>
+              </CardColorContext.Provider>
             </SheetExtra.Provider>
           )}
         </div>

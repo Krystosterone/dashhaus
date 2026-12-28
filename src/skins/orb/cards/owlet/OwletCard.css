@@ -61,7 +61,7 @@
 /* Featured and Details share the same reading. The name and status stay above the headline. */
 .ow[data-focus-reading] {
   --ow-fig: clamp(28px, 8cqi, 36px);
-  --ow-wash: var(--tone-sleep);
+  --ow-wash: var(--tone);
   background-image: radial-gradient(ellipse at 88% 0%, color-mix(in oklab, var(--ow-wash) 10%, transparent), transparent 68%);
 }
 .ow[data-focus-reading]:is([data-level="urgent"], [data-level="alarm"]) { --ow-wash: var(--warn); }
@@ -75,7 +75,7 @@
   font-weight: 700; overflow: hidden; text-overflow: ellipsis;
 }
 .ow-headline span { font-size: 14px; font-weight: 550; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-.ow-moon { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 30%; max-width: 110px; color: var(--tone-sleep); }
+.ow-moon { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 30%; max-width: 110px; color: var(--tone); }
 .ow-live { color: var(--ink-2); font-weight: 650; }
 .ow-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 2px; }
 .ow[data-focus-reading] .ow-vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 16px; }
@@ -124,5 +124,3 @@
 /* The sheet's list of what is sounding now */
 .ow-alerts { display: grid; gap: 8px; }
 .ow-alerts ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 600; }
-
-.hd.ow { --tone: var(--tone-sleep); }

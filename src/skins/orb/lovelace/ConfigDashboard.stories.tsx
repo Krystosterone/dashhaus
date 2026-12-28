@@ -252,6 +252,8 @@ function ShortcutWorstCase() {
           <Configured yaml={yaml} />
           <Configured yaml={{ ...yaml, title: "Nursery", shortcut: "camera.gone" }} />
           <Configured yaml={{ ...yaml, viewing: "far", subtitle: "" }} />
+          <Configured yaml={{ ...yaml, show_title: false, show_subtitle: false }} />
+          <Configured yaml={{ ...yaml, show_title: false, show_subtitle: false, show_time: false }} />
         </div>
       ))}
     </>

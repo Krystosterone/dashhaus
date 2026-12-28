@@ -16,6 +16,9 @@
   margin: 6px 0 0; font-size: clamp(14px, 1.3cqi, 16px); font-weight: 500; color: var(--ink-2); line-height: 1.3;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* A hidden title leaves no gap over the date; with no date, the clock's baseline is the title's. */
+.hd-sr + .hh-sub { margin-top: 0; }
+.hh:not(:has(.hh-sub)) { align-items: baseline; }
 /* The clock's baseline sits on the date line; digits are tabular so the minute never nudges the layout. */
 .hh-time {
   flex: none; margin: 0; font-size: clamp(32px, 5.4cqi, 68px); font-weight: 600; letter-spacing: -0.04em; line-height: 0.82;

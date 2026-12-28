@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { useHourCycle, useNow } from "@dashhaus/core/hooks";
 import { clockFace } from "@dashhaus/core/entities/clock";
 import type { HourCycle } from "@dashhaus/core/entities/clock";
+import "../shared/card.css";
 import "./Header.css";
 
 /** The header's one round button, a shortcut to details: a room's camera. */
@@ -18,8 +19,12 @@ export interface HeaderShortcutProps {
 export interface HeaderProps {
   /** The dashboard's name: "Home", "Living room". */
   title: string;
+  /** False: the title isn't drawn. It still names the page for a screen reader. */
+  showTitle?: boolean;
   /** Replaces the date under the title, e.g. "Comfortable · 21.4°". */
   subtitle?: ReactNode;
+  /** False: neither the subtitle nor the date is drawn. */
+  showSubtitle?: boolean;
   /** Optional shortcut to details, for example a room camera: its settings, or an element that draws a `HeaderShortcut` from live data. */
   shortcut?: HeaderShortcutProps | ReactElement;
   /** Show the clock on the right. */
@@ -47,21 +52,24 @@ export function HeaderShortcut({ label, icon, onOpen, unavailable }: HeaderShort
  * The top of a dashboard: its name, today's date under it, and an optional clock on the right.
  * Not a card: it sits on the page surface and frames the cards below. Sizes itself from its own
  * width (phone to wall panel). The clock ticks on the minute with no animation, in tabular figures,
- * so nothing shifts as the time changes.
+ * so nothing shifts as the time changes. With every part off, only the page's name for a screen reader is left, and it
+ * takes no room.
  */
-export function Header({ title, subtitle, shortcut, showTime, hourCycle, locale, timeZone, now: fixed }: HeaderProps) {
+export function Header({ title, showTitle = true, subtitle, showSubtitle = true, shortcut, showTime, hourCycle, locale, timeZone, now: fixed }: HeaderProps) {
   const now = useNow(fixed);
   // The page's clock, the one its cards say their times on.
   const cycle = useHourCycle({ hourCycle, locale });
   // The time large; AM/PM small beside it.
   const { date, day, time: main, period } = clockFace(now, { locale, hourCycle: cycle, timeZone });
 
+  const name = <h1 className={showTitle ? "hh-title" : "hd-sr"} title={showTitle ? title : undefined}>{title}</h1>;
+  if (!showTitle && !showSubtitle && !showTime && !shortcut) return name;
   return (
     <div className="hh-c">
       <header className="hh">
         <div className="hh-t">
-          <h1 className="hh-title" title={title}>{title}</h1>
-          <p className="hh-sub">{subtitle ?? <time dateTime={day}>{date}</time>}</p>
+          {name}
+          {showSubtitle && <p className="hh-sub">{subtitle ?? <time dateTime={day}>{date}</time>}</p>}
         </div>
         {showTime && (
           <p className="hh-time">

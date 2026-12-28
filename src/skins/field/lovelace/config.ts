@@ -118,8 +118,12 @@ export interface PageConfig { id: string; title: string; rows: FieldRow[] }
 
 export interface FieldConfig {
   title?: string;
+  /** False: the header leaves the title out, on every page. */
+  showTitle?: boolean;
   /** Replaces the date under the title on the main page. */
   subtitle?: string;
+  /** False: the header leaves out the subtitle and the date, on every page. */
+  showSubtitle?: boolean;
   /** A clock in the header. */
   showTime: boolean;
   /** The clock's 12 or 24 hours; the locale's when left out. */
@@ -220,7 +224,7 @@ const FINISHES: readonly FinishSetting[] = ["home-assistant", "auto", "alloy", "
 const FOOTPRINTS: readonly FieldFootprint[] = ["standard", "compact"];
 /** A page's keys: the shared body's, and the room it is about. */
 const PAGE_BODY_KEYS = [...BODY_KEYS, "area"];
-const TOP_KEYS = ["type", "title", "subtitle", "show_time", "hour_cycle", "viewing", "layout", "finish", "footprint", "quiet", "stills", ...PAGE_BODY_KEYS, "pages", "nav", "view_layout", "grid_options", "visibility"];
+const TOP_KEYS = ["type", "title", "show_title", "subtitle", "show_subtitle", "show_time", "hour_cycle", "viewing", "layout", "finish", "footprint", "quiet", "stills", ...PAGE_BODY_KEYS, "pages", "nav", "view_layout", "grid_options", "visibility"];
 const MODULE_KEYS = ["entity", "card", "name", "area", "footprint", ...PLACEMENT_KEYS, "history"];
 /** A field page is at most 1240 px wide: four modules across. */
 const MAX_ACROSS = 4;
@@ -288,6 +292,7 @@ const ORB_ONLY = {
     accent: "field has no accent: colour names a parameter (spec/field.md)",
   },
   module: {
+    color: "field has no card colours: colour names a parameter (spec/field.md)",
     show_control: "a field row shows its screen in place of a control",
   },
 } satisfies Record<string, Record<string, string>>;
@@ -369,7 +374,9 @@ export function parseFieldConfig(raw: unknown): FieldConfig {
   footprint = read.choice(top, "footprint", "", FOOTPRINTS) ?? "standard";
   const config: FieldConfig = {
     title: read.string(top, "title", ""),
+    showTitle: read.boolean(top, "show_title", ""),
     subtitle: read.string(top, "subtitle", ""),
+    showSubtitle: read.boolean(top, "show_subtitle", ""),
     showTime: read.boolean(top, "show_time", "") ?? false,
     hourCycle: read.choice(top, "hour_cycle", "", ["h12", "h23"] as const),
     viewing: read.choice(top, "viewing", "", ["near", "far"] as const),

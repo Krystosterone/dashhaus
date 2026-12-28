@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { PALETTE } from "../shared/palette";
 
 const walk = (dir: string, out: string[] = []): string[] => {
   for (const e of readdirSync(dir)) {
@@ -30,27 +31,54 @@ const decls = (path: string) =>
   }));
 
 describe("colour: tokens only", () => {
-  it("keeps device colours distinct from coral and uses a neutral fallback", () => {
-    const tokens = css(`${SKIN}/styles/tokens.css`);
-    const roles = ["warm", "air", "sleep", "sound", "security", "neutral"];
-    const palette = roles.map(role => tokens.match(new RegExp(`--tone-${role}: (#[0-9a-f]{6});`))?.[1]);
-    expect(palette).not.toContain(undefined);
-    expect(new Set(palette).size).toBe(roles.length);
-    expect(palette[0]).toBe("#ffb020");
+  const tokens = css(`${SKIN}/styles/tokens.css`);
+  const number = (name: string) => Number(tokens.match(new RegExp(`--${name}: ([0-9.]+);`))?.[1]);
+
+  it("gives every card one tone, the accent's or its own color's, and keeps orange for heat and coral for warnings", () => {
     const themes = [...tokens.matchAll(/\{([^{}]*--warn:[^{}]*)\}/g)];
     expect(themes).toHaveLength(3);
     for (const [, body] of themes) {
-      const warn = body.match(/--warn: (#[0-9a-f]{6});/)?.[1];
-      expect(["#c8293a", "#ff595e"]).toContain(warn);
-      expect(palette).not.toContain(warn);
+      expect(["#c8293a", "#ff595e"]).toContain(body.match(/--warn: (#[0-9a-f]{6});/)?.[1]);
       for (const surface of ["bg-a", "bg-b", "bg-c", "card", "card-solid", "btn"]) {
         expect(body).toMatch(new RegExp(`--${surface}: oklch\\([0-9.]+ 0 0\\);`));
       }
     }
+    expect(tokens.match(/--tone-heat:[^;]*/g)).toEqual(["--tone-heat: #ffb020"]);
     const card = css(`${SKIN}/shared/card.css`);
-    expect(card).toContain("--tone: var(--tone-neutral)");
+    expect(card).toContain("--tone: oklch(var(--tone-l) min(var(--hue-c) * var(--tone-c), var(--tone-c-most)) var(--hue-h));");
     expect(card).toMatch(/\.hd-level-fill \{[^}]*background: var\(--tone\)[^}]*var\(--level-edge\)/);
     expect(card).toMatch(/\.hd-level-at > span \{[^}]*background: var\(--tone\)/);
+    // A card sets its own tone only while it heats.
+    const own = nonTokens.filter((f) => f !== `${SKIN}/shared/card.css`).flatMap((f) => css(f).match(/[^{}]*\{[^{}]*--tone:[^{}]*\}/g) ?? []).map((rule) => rule.trim());
+    expect(own).toEqual([
+      '.hd.cw[data-action="heating"] { --tone: var(--tone-heat); }',
+      '.hd.dy[data-action="heating"] { --tone: var(--tone-heat); }',
+    ]);
+  });
+
+  it("draws the palette the YAML names, sky the default, and never coral", () => {
+    const drawn = [...tokens.matchAll(/\.hd\[data-color="(\w+)"\] \{ --hue-c: ([0-9.]+); --hue-h: ([0-9.]+); \}/g)]
+      .map(([, name, chroma, hue]) => [name, { chroma: Number(chroma), hue: Number(hue) }]);
+    expect(Object.fromEntries(drawn)).toEqual(PALETTE);
+    expect({ chroma: number("brand-c"), hue: number("brand-h") }).toEqual(PALETTE.sky);
+    expect(Object.keys(PALETTE)).not.toContain("coral");
+  });
+
+  it("keeps every palette colour legible: a dark symbol on it, and itself on the dark card", () => {
+    /** WCAG luminance of an OKLCH colour, clipped to sRGB as a screen draws it. */
+    const luminance = (l: number, c = 0, h = 0) => {
+      const [a, b] = [c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
+      const [L, M, S] = [l + 0.3963377774 * a + 0.2158037573 * b, l - 0.1055613458 * a - 0.0638541728 * b, l - 0.0894841775 * a - 1.291485548 * b].map((v) => v ** 3);
+      const rgb = [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S];
+      const [r, g, blue] = rgb.map((v) => Math.min(1, Math.max(0, v)));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * blue;
+    };
+    const contrast = (x: number, y: number) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    for (const [name, { chroma, hue }] of Object.entries(PALETTE)) {
+      const tone = luminance(number("tone-l"), Math.min(chroma * number("tone-c"), number("tone-c-most")), hue);
+      expect(contrast(tone, luminance(0.22)), `${name}: the light theme's ink on it`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(tone, luminance(0.244)), `${name}: on the dark theme's card`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("no hex, named, or hsl/rgb colour anywhere outside tokens.css", () => {

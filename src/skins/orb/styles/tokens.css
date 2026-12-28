@@ -1,10 +1,11 @@
 /* Design tokens. Light values on :root, dark values for system dark mode and for an explicit
    data-orb-theme="dark" on <html> (or the Lovelace card's host). data-orb-theme="light" forces light. The attribute
    is Orb's own (spec/skins.md → A theme attribute of its own).
-   Device colours mark active controls. The accent marks selections, time and navigation.
+   The accent colours every active control, selection and the current hour. A card's `color` swaps it for one of the
+   palette's hues on that card. Heat and warnings keep their own colours.
    An active control pairs its tint with a position, words or an icon. */
 :root {
-  /* The accent. Swap these two numbers (chroma, hue) to re-colour selections and navigation;
+  /* The accent. Swap these two numbers (chroma, hue) to re-colour the dashboard;
      lightness comes from the theme. Default: Sky. */
   --brand-c: 0.09;
   --brand-h: 235;
@@ -16,14 +17,13 @@
   --card-solid: oklch(0.982 0 0);
   --card-edge: oklch(1 0 0 / 0.85);
   --ink: oklch(0.22 0 0);
-  /* Bright fills carry dark symbols on light surfaces. In dark mode the symbol carries the colour. */
-  --tone-warm: #ffb020;
-  --tone-air: #50aeff;
-  --tone-sleep: #ac8cff;
-  --tone-sound: #f080b5;
-  --tone-security: #47cd95;
-  --tone-neutral: #bec4cb;
-  --security-ink: #087452;
+  /* An active control's fill: the accent's hue, deeper than a selection so it stands out from the card. The same in
+     both themes. Bright fills carry dark symbols on light surfaces. In dark mode the symbol carries the colour. */
+  --tone-l: 0.79;
+  --tone-c: 1.5;
+  --tone-c-most: 0.15;
+  /* Active heating, and the sun in the sky: never the accent. */
+  --tone-heat: #ffb020;
   --disc-fill: 100%;
   --disc-ink: 0%;
   --level-edge: oklch(0.38 0 0);
@@ -75,6 +75,14 @@
   --type-cue: 14px;
 }
 
+/* The palette: the colours `accent` and a card's `color` choose from, chroma and hue as in shared/palette.ts. */
+.hd[data-color="sky"] { --hue-c: 0.09; --hue-h: 235; }
+.hd[data-color="sage"] { --hue-c: 0.08; --hue-h: 150; }
+.hd[data-color="yellow"] { --hue-c: 0.145; --hue-h: 92; }
+.hd[data-color="orange"] { --hue-c: 0.11; --hue-h: 65; }
+.hd[data-color="pink"] { --hue-c: 0.09; --hue-h: 355; }
+.hd[data-color="lilac"] { --hue-c: 0.08; --hue-h: 300; }
+
 /* Far: a wall panel read from across the room (DashboardPage viewing="far", YAML `viewing: far`). Status,
    captions, second figures and the warn cue grow, and readouts gain a weight step so thin figures survive distance.
    A caption stays smaller than its figure. Card heights don't move: the status line's leading tightens as it grows. */
@@ -100,7 +108,6 @@
     --card-solid: oklch(0.244 0 0);
     --card-edge: oklch(1 0 0 / 0.025);
     --ink: oklch(0.96 0 0);
-    --security-ink: var(--tone-security);
     --disc-fill: 15%;
     --disc-ink: 100%;
     --level-edge: transparent;
@@ -134,7 +141,6 @@
   --card-solid: oklch(0.244 0 0);
   --card-edge: oklch(1 0 0 / 0.025);
   --ink: oklch(0.96 0 0);
-  --security-ink: var(--tone-security);
   --disc-fill: 15%;
   --disc-ink: 100%;
   --level-edge: transparent;

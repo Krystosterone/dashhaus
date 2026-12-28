@@ -24,7 +24,9 @@ const meta = {
   },
   argTypes: {
     title: { control: "text" },
+    showTitle: { control: "boolean" },
     subtitle: { control: "text", description: "Replaces the date" },
+    showSubtitle: { control: "boolean", description: "The subtitle, or the date in its place" },
     showTime: { control: "boolean" },
     hourCycle: { control: "inline-radio", options: [undefined, "h12", "h23"] },
     locale: { control: "select", options: [undefined, "en-CA", "en-US", "fr-CA", "de-DE"] },
@@ -43,6 +45,25 @@ export const DateOnly: Story = { name: "Date only", args: { showTime: false } };
 export const TwelveHour: Story = { name: "12-hour", args: { hourCycle: "h12", now: new Date(2026, 9, 17, 9, 5) } };
 export const Subtitle: Story = { args: { title: "Nursery", subtitle: "Night · quiet", showTime: false } };
 export const Live: Story = { args: { now: undefined } };
+
+/** `show_title` and `show_subtitle` off, together and apart: what is left keeps its place, and the clock its end. */
+export const HiddenParts: Story = {
+  name: "Hidden parts",
+  parameters: { controls: { include: ["title", "hourCycle", "locale"] } },
+  render: (args) => (
+    <div style={{ display: "grid", gap: 28 }}>
+      {[WIDTHS.Phone, WIDTHS.Tablet].map((w) => (
+        <div key={w} style={{ display: "grid", gap: 22, width: w, maxWidth: "100%" }}>
+          <Header {...args} showSubtitle={false} />
+          <Header {...args} showSubtitle={false} showTime={false} />
+          <Header {...args} showTitle={false} />
+          <Header {...args} showTitle={false} showTime={false} />
+          <Header {...args} showTitle={false} showSubtitle={false} />
+        </div>
+      ))}
+    </div>
+  ),
+};
 
 export const Sizes: Story = {
   parameters: { controls: { include: ["title", "showTime", "hourCycle", "locale"] } },

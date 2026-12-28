@@ -330,8 +330,8 @@ Also named, each with its repair: a quoted number (`columns: "2"`), a fractional
 misspelt key (with the key it probably meant), a card where a row belongs, `align` on the page, `width` or `column` on a
 row, `span`, `gap`, `sections` and `modules` (not keys; the message says what to write), `width: full` with a `column`,
 an empty `cards`, a page with neither `cards` nor `rows`, a misplaced or incomplete bundle, a footprint mix the skin
-doesn't take, another skin's keys (field says why `theme`, `accent`, `show_control` and bundles are orb's), and a
-card's `color`, which Orb no longer takes (the device function sets the colour for active controls and levels, and `accent` sets the colour for selections, navigation and the current hour). A
+doesn't take, another skin's keys (field says why `theme`, `accent`, `color`, `show_control` and bundles are orb's), and
+`coral`, which `accent` once took and which looks like a warning. A
 problem that depends on another (a `column` checked against a row whose `columns` is wrong) is not reported twice. What depends only on the screen's width (a row that collapses on a phone) is never an error.
 
 Home Assistant parses the YAML before the card sees it, so the card gets a value, not text: a YAML syntax error, a
@@ -373,11 +373,12 @@ A `sensor.*` listed on its own, with no `card:`, no id pattern picking it and no
 | Where | Key | Meaning |
 | --- | --- | --- |
 | Lovelace card | `title`, `subtitle` | The page header. `title` defaults to "Home". |
+| Lovelace card | `show_title`, `show_subtitle` | `false`: the header leaves out the title, or the line under it (the subtitle or the date), on every page. The title still names the page in the nav and for a screen reader. With both off and nothing else in the header, it takes no room. Default `true`. |
 | Lovelace card | `show_time`, `hour_cycle` | A clock in the header; `h12` or `h23`, the locale's when left out. `hour_cycle` is the whole dashboard's clock: every card says its times on it (`Since 2:05 PM`, `Tomorrow 9:30 AM`; spec/cards.md → Clock words follow the dashboard's hour cycle), whether or not the header shows the time. |
 | Lovelace card | `viewing` | `near` (default: a phone or tablet in the hand) or `far`, for a wall panel read from across the room: larger status lines, captions and warn cues, and heavier figures. Card heights don't change. |
 | Lovelace card | `layout` | `wall`: the automatic layout one column per area, for a panel on a wall ([The wall layout](#the-wall-layout)). Left out, its titled bands. Refused beside `cards`, `rows` or `pages`, which lay the page out themselves. Not Home Assistant's `view_layout`, which places the card in a sections view. |
 | Lovelace card | `theme` | `home-assistant` (default: follows Home Assistant's dark mode), `auto` (follows the device), `light`, `dark`. |
-| Lovelace card | `accent` | `sky` (default), `sage`, `coral`, `yellow`, `lilac`, or `{ chroma, hue }` in OKLCH. |
+| Lovelace card | `accent` | The one colour of every active control, selection and the current hour: `sky` (default), `sage`, `yellow`, `orange`, `pink`, `lilac`, or `{ chroma, hue }` in OKLCH. Active heating stays orange and warnings stay coral. |
 | Lovelace card | `stills` | `false`: no camera still is fetched or drawn on this dashboard, for privacy or cost; a camera card shows its state and glyph, its details' Live view still opens its stream, and so does a page's `shortcut`. Default `true`. |
 | Lovelace card | `quiet` | `true`: nothing on the page changes by itself. A camera's still loads when its card comes on screen and when the panel wakes, never on a timer, and the card says when it is from (`Still from 22:14`). A media player draws no progress line or clock. Default `false`. |
 | Lovelace card | `nav` | The bottom nav's destinations (see [Navigation](#navigation)), or `false` for none. |
@@ -390,6 +391,7 @@ A `sensor.*` listed on its own, with no `card:`, no id pattern picking it and no
 | any card | `name`, `area` | Override the friendly name and the registry area (a weather card shows no area, so it ignores `area`). |
 | any card | `width`, `column` | Its place in its row (The page and its rows, above). |
 | any card | `show_control` | `false` on a compact card: the value replaces the control and a tap opens details. |
+| any card | `color` | The card's own colour, in place of `accent`: `sky`, `sage`, `yellow`, `orange`, `pink` or `lilac`. Its details take it too. In a bundle, each member takes its own. Active heating and warnings keep theirs. |
 | any card | `history` | `false` skips today's history read. |
 | climate, sensor | `unit` | `°C` or `°F`, when the entity doesn't say. |
 | sensor | `humidity`, `battery`, `outdoor` | Companion `sensor.*` entities; `outdoor: true`. |
@@ -605,6 +607,8 @@ cards:                   # optional; leave out (and leave out rows) for every su
 | --- | --- | --- |
 | `title` | text | none |
 | `subtitle` | text, in place of the date under the title on the main page | today's date |
+| `show_title` | `true`, `false`: the title in the header, on every page; off, it still names the page in the nav and for a screen reader | `true` |
+| `show_subtitle` | `true`, `false`: the line under the title, the subtitle or the date, on every page | `true` |
 | `show_time` | `true`, `false`: a clock in the header, beside the title | `false` |
 | `hour_cycle` | `h12`, `h23`: the header's clock and every time a module says (`Since 2:05 PM`; a screen's clock keeps four places, `2:00`, the period on its meta line) | the locale's |
 | `viewing` | `near`, `far`: a wall panel read from across the room, its modules' print and screens a step up and no nav unless `nav` lists one | `near` |
@@ -625,7 +629,7 @@ than a count (tracks come from the width, so a module never narrows below its ow
 the gaps come from the footprint, and a row holds one footprint unless it stacks mixed footprints by column, each
 module given a `column`. Each module's plate names its own area, from `area` or Home Assistant's registries, unless its row, its page or its
 column has said it.
-Keys the main card takes and field doesn't (`theme`, `accent`, `show_control`, bundles) are refused with the
+Keys the main card takes and field doesn't (`theme`, `accent`, `color`, `show_control`, bundles) are refused with the
 reason, for YAML copied across.
 
 ```yaml

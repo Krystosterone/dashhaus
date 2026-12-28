@@ -241,8 +241,12 @@ function Row({ row, id, legend, label, footprint }: RowProps) {
 
 export interface FieldDashboardProps {
   title?: string;
+  /** False: the header leaves the title out, on every page (YAML `show_title`). */
+  showTitle?: boolean;
   /** Replaces the date under the title on the main page (YAML `subtitle`). */
   subtitle?: string;
+  /** False: the header leaves out the subtitle and the date, on every page (YAML `show_subtitle`). */
+  showSubtitle?: boolean;
   /** A clock in the header (YAML `show_time`), on 12 or 24 hours (`hour_cycle`). */
   showTime?: boolean;
   hourCycle?: "h12" | "h23";
@@ -284,7 +288,7 @@ const NO_PAGES: PageConfig[] = [];
  * dashboards. A wall panel (`viewing: far`) has no nav unless the YAML lists one; a nav with one destination isn't
  * drawn. A rejected command docks at the bottom, above the nav. It needs an `HaProvider` above it.
  */
-export function FieldDashboard({ title, subtitle, showTime, hourCycle, viewing, rows, pages = NO_PAGES, nav: navConfig, footprint, quiet, stills = true, panels, now, navigate }: FieldDashboardProps) {
+export function FieldDashboard({ title, showTitle, subtitle, showSubtitle, showTime, hourCycle, viewing, rows, pages = NO_PAGES, nav: navConfig, footprint, quiet, stills = true, panels, now, navigate }: FieldDashboardProps) {
   const root = useRef<HTMLDivElement>(null);
   const pageIds = useMemo(() => pages.map((p) => p.id), [pages]);
   const wall = typeof rows === "function";
@@ -311,7 +315,9 @@ export function FieldDashboard({ title, subtitle, showTime, hourCycle, viewing, 
       <FieldPage
         pageRef={root}
         title={page?.title ?? title}
+        showTitle={showTitle}
         subtitle={page ? undefined : subtitle}
+        showSubtitle={showSubtitle}
         showTime={showTime}
         hourCycle={hourCycle}
         viewing={viewing}

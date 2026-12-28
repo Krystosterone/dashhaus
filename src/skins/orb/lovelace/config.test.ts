@@ -21,6 +21,11 @@ describe("parseDashboardConfig", () => {
     });
   });
 
+  it("takes show_title and show_subtitle, true or false", () => {
+    expect(parseDashboardConfig({ show_title: false, show_subtitle: false })).toMatchObject({ title: "Home", showTitle: false, showSubtitle: false });
+    expect(problems({ show_title: "no" })).toEqual(['"show_title" must be true or false']);
+  });
+
   it("takes layout: wall for the automatic layout, and refuses it beside a layout of its own", () => {
     expect(parseDashboardConfig({ layout: "wall", viewing: "far" })).toMatchObject({ layout: "wall", viewing: "far", rows: undefined });
     expect(parseDashboardConfig({}).layout).toBeUndefined();
@@ -188,10 +193,18 @@ describe("parseDashboardConfig", () => {
     expect(parseDashboardConfig({ accent: "sky" }).accent).toEqual({ chroma: 0.09, hue: 235 });
   });
 
-  it("explains what the dashboard accent controls when refusing a card colour", () => {
-    expect(problems({ cards: [{ entity: "light.a", color: "lavender" }, { bundle: "joined", cards: ["input_boolean.a", { entity: "input_boolean.b", color: "rose" }] }] })).toEqual([
-      'cards[0] (light.a): "color" is gone: The dashboard\'s "accent" sets the colour for navigation, selections and the current hour. Device functions determine control colours.',
-      'cards[1].cards[1] (input_boolean.b): "color" is gone: The dashboard\'s "accent" sets the colour for navigation, selections and the current hour. Device functions determine control colours.',
+  it("takes a palette colour on any card, a bundle's members included", () => {
+    const { rows } = parseDashboardConfig({ cards: [{ entity: "light.a", color: "orange" }, { bundle: "joined", cards: ["input_boolean.a", { entity: "input_boolean.b", color: "pink" }] }] });
+    expect(rows?.[0].cards.map(({ item }) => item)).toMatchObject([{ color: "orange" }, { members: [{ color: undefined }, { color: "pink" }] }]);
+  });
+
+  it("names the palette for a colour it doesn't have, and says why coral is gone", () => {
+    const palette = '"sky", "sage", "yellow", "orange", "pink", "lilac"';
+    expect(problems({ accent: "coral", cards: [{ entity: "light.a", color: "coral" }, { entity: "light.b", color: "pnk" }, { entity: "light.c", color: { chroma: 0.1, hue: 20 } }] })).toEqual([
+      expect.stringMatching(/^accent.*"coral" is gone: it looks like a warning\. Pick one of .*, or \{ chroma, hue \}$/),
+      expect.stringMatching(/^cards\[0\] \(light\.a\): "color": "coral" is gone: it looks like a warning\. Pick one of /),
+      `cards[1] (light.b): "color" must be one of ${palette} — did you mean "pink"?`,
+      `cards[2] (light.c): "color" must be one of ${palette}`,
     ]);
   });
 
