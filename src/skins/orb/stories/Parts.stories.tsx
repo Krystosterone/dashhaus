@@ -109,10 +109,11 @@ function Frame({ footprint = "standard", variant = "card", showControl, ...props
 function SlotChange() {
   const [on, setOn] = useState(true);
   const [target, setTarget] = useState(21.5);
+  const { style, ...role } = paint("energy", 0);
   return (
     <Frame
       name="Hall thermostat"
-      attrs={{ "data-state": on ? "active" : "off", ...paint("energy", 0) }}
+      attrs={{ "data-state": on ? "active" : "off", ...role, style: { ...style, "--tone": "var(--tone-heat)" } }}
       orb={{ label: `Hall thermostat, ${on ? "heat" : "off"}`, pressed: on, onToggle: () => setOn(!on), children: <ModeIcon mode="heat" /> }}
       status={on ? "Heating" : "Off"}
       value={on ? `${target.toFixed(1)}°` : "Off"}
@@ -152,7 +153,7 @@ function AllParts() {
 
   return (
     <div style={{ maxWidth: 760, fontFamily: "var(--font)", color: "var(--ink)" }}>
-      <Part name="Orb" surface="lw" rule="The round main toggle, raised: tap it to switch, press and hold for details. The colour identifies the function. Energy adds a glow that follows the level. Unavailable is dashed.">
+      <Part name="Orb" surface="lw" rule="The round main toggle, raised: tap it to switch, press and hold for details. On takes the card's colour: the accent, or its own. Energy adds a glow that follows the level. Unavailable is dashed.">
         <State label="Off"><Orb label="Lamp off" pressed={false} onToggle={() => {}}><IconBulb /></Orb></State>
         <State label="On, tap it"><Orb label="Lamp" pressed={lamp} onToggle={() => setLamp(!lamp)}><IconBulb /></Orb></State>
         <State label="On, dim"><Orb label="Lamp at 10%" pressed intensity={0.1} onToggle={() => {}}><IconBulb /></Orb></State>
