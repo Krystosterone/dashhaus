@@ -132,7 +132,7 @@ function Wall({ house }: { house: DemoWallHouse }) {
   const config = useMemo(() => parseDashboardConfig({
     ...autoDashboard(demoWallInput(entities, house), "Home", { layout: "wall" }),
     viewing: "far",
-    show_time: true,
+    header: { left: "title", right: "time" },
   }), [entities, house]);
   return <ConfigDashboard config={{ ...config, rows: config.rows ?? [] }} now={NOW} />;
 }
@@ -236,14 +236,12 @@ const SHORTCUT_YAML = {
   nav: false,
 };
 
-/** A header with no words: the time at the left of the row, the camera at the right. */
+/** A header with no words: the time at its left, the camera at its right. The title still names the page. */
 const TIME_LEFT_YAML = {
   type: "custom:dashhaus-orb",
-  title: "",
-  subtitle: "",
-  show_time: true,
-  time_position: "left",
+  title: "Nursery",
   shortcut: { entity: "camera.baby_room_nursery", name: "Nursery camera" },
+  header: { left: "time", right: "shortcut" },
   area: "Nursery",
   cards: [
     { entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova", footprint: "featured" },
@@ -276,12 +274,11 @@ function TimeLeft() {
 }
 
 /** The header at its tightest and its widest: a long title and a 12-hour clock beside the button, and a camera that is gone. */
-function ShortcutWorstCase({ timePosition }: { timePosition?: "left" }) {
+function ShortcutWorstCase({ timeLeft }: { timeLeft?: boolean }) {
   const yaml = {
     ...SHORTCUT_YAML,
-    time_position: timePosition,
+    header: timeLeft ? { left: ["time", "title"], right: "shortcut" } : { left: "title", right: ["time", "shortcut"] },
     title: "Résidence secondaire, Sainte-Anne-des-Plaines",
-    show_time: true,
     hour_cycle: "h12",
     rows: [{ cards: [{ entity: "input_boolean.dnd", footprint: "compact" }] }],
   };
@@ -292,8 +289,8 @@ function ShortcutWorstCase({ timePosition }: { timePosition?: "left" }) {
           <Configured yaml={yaml} />
           <Configured yaml={{ ...yaml, title: "Nursery", shortcut: "camera.gone" }} />
           <Configured yaml={{ ...yaml, viewing: "far", subtitle: "" }} />
-          <Configured yaml={{ ...yaml, show_title: false, show_subtitle: false }} />
-          {!timePosition && <Configured yaml={{ ...yaml, show_title: false, show_subtitle: false, show_time: false }} />}
+          <Configured yaml={{ ...yaml, header: timeLeft ? { left: "time", right: "shortcut" } : { right: ["time", "shortcut"] } }} />
+          {!timeLeft && <Configured yaml={{ ...yaml, header: { right: "shortcut" } }} />}
         </div>
       ))}
     </>
@@ -332,8 +329,8 @@ export const CompositionWall: Story = { name: "Composition, wall panel", render:
 export const NavAndPages: Story = { name: "Nav and pages", render: () => <House><WithNav /></House> };
 export const Shortcut: Story = { name: "Header shortcut", render: () => <House width={390}><Configured yaml={SHORTCUT_YAML} /></House> };
 export const ShortcutWorst: Story = { name: "Header shortcut, worst case", render: () => <House width={1280}><ShortcutWorstCase /></House> };
-/** `time_position: left` with a blank title and subtitle, on a phone and a tablet: the time leads the row, the camera ends it. */
+/** `header: { left: time, right: shortcut }`, on a phone and a tablet: the time leads the row, the camera ends it, and no title is drawn. */
 export const HeaderTimeLeft: Story = { name: "Header time at the left", render: () => <TimeLeft /> };
-export const HeaderTimeLeftWorst: Story = { name: "Header time at the left, worst case", render: () => <House width={1280}><ShortcutWorstCase timePosition="left" /></House> };
+export const HeaderTimeLeftWorst: Story = { name: "Header time at the left, worst case", render: () => <House width={1280}><ShortcutWorstCase timeLeft /></House> };
 /** A Lovelace row on a phone is one track, and keeps the same budget: the lamp full, the open curtains after the jam at half. */
 export const OneTrackRow: Story = { name: "One-track row", render: () => <OneTrack /> };

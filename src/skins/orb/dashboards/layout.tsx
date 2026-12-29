@@ -34,7 +34,7 @@ export interface DashboardPageProps extends HeaderProps {
 }
 
 /**
- * A dashboard page: the header card (title, date, optional clock), then any composition, then its nav. The header's
+ * A dashboard page: the header (title, date, optional clock and shortcut), then any composition, then its nav. The header's
  * hour cycle is the page's: every card on it says its times on it (`HourCycleProvider`).
  */
 export function DashboardPage({ children, style, viewing, nav, pageRef, ...header }: DashboardPageProps) {

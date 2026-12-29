@@ -2,11 +2,15 @@
    from a phone (about 360px) to a wall panel (about 1250px). */
 .hh-c { container: hh / inline-size; min-width: 0; }
 .hh {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  --hh-gap: 16px;
+  display: flex; align-items: flex-end; gap: var(--hh-gap);
   padding-inline: 4px; color: var(--ink); font-family: var(--font);
 }
-/* It takes the slack, so what follows it stays at the end, and a clock before it at the start. */
-.hh-t { flex: 1; min-width: 0; }
+/* The slack between the two ends. It takes back the gap it adds, so the parts keep the room they have without it. */
+.hh-slack { flex: 1 0 0; margin-left: calc(-1 * var(--hh-gap)); }
+/* The one part that gives way: a long name is cut before anything else shrinks. */
+.hh-t { flex: 0 1 auto; min-width: 0; }
+.hh-slack ~ .hh-t { text-align: end; }
 .hh-title {
   margin: 0; font-size: clamp(30px, 4.2cqi, 48px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -16,8 +20,9 @@
   margin: 6px 0 0; font-size: clamp(14px, 1.3cqi, 16px); font-weight: 500; color: var(--ink-2); line-height: 1.3;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* A hidden title leaves no gap over the date; with no date, the clock's baseline is the title's. */
-.hd-sr + .hh-sub { margin-top: 0; }
+/* A last letter's edge falls just outside its text's own width, where the box would clip it. */
+.hh-title, .hh-sub { padding-inline-end: max(2px, 0.05em); margin-inline-end: min(-2px, -0.05em); }
+/* With no date, the clock's baseline is the title's. */
 .hh:not(:has(.hh-sub)) { align-items: baseline; }
 /* The clock's baseline sits on the date line; digits are tabular so the minute never nudges the layout. */
 .hh-time {
@@ -25,13 +30,13 @@
   font-family: var(--font-figure); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .hh-time small { margin-left: 0.2em; font-size: max(13px, 0.27em); font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
-/* Before the title, at a panel's size, the row's gap alone would run the two together as one phrase. A phone keeps the room. */
-.hh-time:has(+ .hh-t) { margin-right: clamp(0px, 1.6cqi - 6px, 14px); }
+/* Side by side at a panel's size, the row's gap alone would run the time and the title together as one phrase. A phone keeps the room. */
+.hh-time + .hh-t, .hh-t + .hh-time { margin-left: clamp(0px, 1.6cqi - 6px, 14px); }
 
 .hh:has(.hh-shortcut) { align-items: center; }
 /* On the narrowest phone the clock and the button leave a short name too little room, so the clock gives way first. */
 @container hh (max-width: 319px) {
-  .hh:has(.hh-shortcut) { gap: 10px; }
+  .hh:has(.hh-shortcut) { --hh-gap: 10px; }
   .hh:has(.hh-shortcut) .hh-time { font-size: 26px; }
 }
 .hh-shortcut {

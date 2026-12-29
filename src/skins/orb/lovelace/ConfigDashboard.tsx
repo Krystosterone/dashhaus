@@ -313,12 +313,10 @@ export function ConfigDashboard({ config, panels, now, navigate }: ConfigDashboa
       <DashboardPage
         pageRef={root}
         title={page?.title ?? config.title}
-        showTitle={config.showTitle}
+        parts={config.header}
         subtitle={page ? undefined : config.subtitle}
         showSubtitle={config.showSubtitle}
         shortcut={shortcut && <CameraShortcut key={page?.id ?? MAIN_PAGE} shortcut={shortcut} />}
-        showTime={config.showTime}
-        timePosition={config.timePosition}
         hourCycle={config.hourCycle}
         viewing={config.viewing}
         now={now}

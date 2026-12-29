@@ -126,7 +126,7 @@ export const Nursery: Story = { name: "Phone, nursery", render: () => <NurseryDa
 function TabletDashboard() {
   return (
     <Device label="Tablet, landscape" width={1180} height={820}>
-      <DashboardPage title="Home" now={NOW} showTime style={{ paddingTop: 24, gap: 22 }}>
+      <DashboardPage title="Home" now={NOW} parts={{ left: ["title"], right: ["time"] }} style={{ paddingTop: 24, gap: 22 }}>
         <Section title="Quick actions" columns={2} gap={20}>
           <Light light="dimmable" footprint="featured" />
           <Bundle bundle="nursery" />
@@ -157,7 +157,7 @@ export const WallPanel: Story = {
   name: "Wall panel",
   render: () => (
     <Device label="Wall panel" width={1280} height={800}>
-      <DashboardPage title="Home" now={NOW} showTime viewing="far" style={{ paddingTop: 24, gap: 26 }}>
+      <DashboardPage title="Home" now={NOW} parts={{ left: ["title"], right: ["time"] }} viewing="far" style={{ paddingTop: 24, gap: 26 }}>
         <Columns columns={3} gap={16}>
           <Section title="Living room">
             <Light light="dimmable" footprint="featured" />
