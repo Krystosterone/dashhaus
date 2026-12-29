@@ -107,7 +107,7 @@ each row how it packs them:
 type: custom:dashhaus-orb
 title: Home
 header:                         # what the header draws, and at which end
-  left: title
+  left: [title, subtitle]       # the subtitle, or today's date, under the title
   right: time
 rows:
   - title: Security
@@ -375,8 +375,7 @@ A `sensor.*` listed on its own, with no `card:`, no id pattern picking it and no
 | Where | Key | Meaning |
 | --- | --- | --- |
 | Lovelace card | `title`, `subtitle` | The page header. `title` defaults to "Home". |
-| Lovelace card | `header` | What the header draws, and at which end: a map of `left` and `right`, each one part or a list in order, of `title` (with the line under it), `time` and `shortcut`. A part in neither isn't drawn, and none goes twice. It holds on every page, each with its own title and `shortcut`; a page with no `shortcut` leaves its place empty. A title left out still names the page in the nav and for a screen reader. `false`: no header, and no room taken. Default `{ left: title, right: shortcut }`. An unknown key in every other skin. |
-| Lovelace card | `show_subtitle` | `false`: the title goes without the line under it (the subtitle or the date), on every page. Default `true`. |
+| Lovelace card | `header` | What the header draws, and at which end: a map of `left` and `right`, each one part or a list in order, of `title`, `subtitle` (or the date in its place), `time` and `shortcut`. A `title` and a `subtitle` next to each other stack. A part in neither isn't drawn, and none goes twice. It holds on every page, each with its own title and `shortcut`; a page with no `shortcut` leaves its place empty. A title left out still names the page in the nav and for a screen reader. `false`: no header, and no room taken. Default `{ left: [title, subtitle], right: shortcut }`. An unknown key in every other skin. |
 | Lovelace card | `hour_cycle` | `h12` or `h23`, the locale's when left out. The whole dashboard's clock: every card says its times on it (`Since 2:05 PM`, `Tomorrow 9:30 AM`; spec/cards.md → Clock words follow the dashboard's hour cycle), whether or not the header shows the time. |
 | Lovelace card | `viewing` | `near` (default: a phone or tablet in the hand) or `far`, for a wall panel read from across the room: larger status lines, captions and warn cues, and heavier figures. Card heights don't change. |
 | Lovelace card | `layout` | `wall`: the automatic layout one column per area, for a panel on a wall ([The wall layout](#the-wall-layout)). Left out, its titled bands. Refused beside `cards`, `rows` or `pages`, which lay the page out themselves. Not Home Assistant's `view_layout`, which places the card in a sections view. |

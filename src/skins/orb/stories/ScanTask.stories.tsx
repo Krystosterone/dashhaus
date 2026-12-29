@@ -111,7 +111,7 @@ function Wall({ strip = false, children }: { strip?: boolean; children: ReactNod
   return (
     <Device label="Wall panel" width={1280} height={800}>
       <Strip strip={strip} far>
-        <DashboardPage title="Home" now={NOW} parts={{ left: ["title"], right: ["time"] }} viewing="far" style={{ paddingBottom: 0 }}>
+        <DashboardPage title="Home" now={NOW} parts={{ left: ["title", "subtitle"], right: ["time"] }} viewing="far" style={{ paddingBottom: 0 }}>
           <Columns columns={4} gap={16}>{children}</Columns>
         </DashboardPage>
       </Strip>

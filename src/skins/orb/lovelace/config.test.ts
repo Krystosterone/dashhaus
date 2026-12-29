@@ -21,11 +21,6 @@ describe("parseDashboardConfig", () => {
     });
   });
 
-  it("takes show_subtitle, true or false", () => {
-    expect(parseDashboardConfig({ show_subtitle: false })).toMatchObject({ title: "Home", showSubtitle: false });
-    expect(problems({ show_subtitle: "no" })).toEqual(['"show_subtitle" must be true or false']);
-  });
-
   it("takes layout: wall for the automatic layout, and refuses it beside a layout of its own", () => {
     expect(parseDashboardConfig({ layout: "wall", viewing: "far" })).toMatchObject({ layout: "wall", viewing: "far", rows: undefined });
     expect(parseDashboardConfig({}).layout).toBeUndefined();
@@ -256,7 +251,7 @@ describe("parseDashboardConfig", () => {
 
   it("reads what the header draws at each end, one part or a list, or none", () => {
     expect(parseDashboardConfig({ header: { left: "time", right: "shortcut" } }).header).toEqual({ left: ["time"], right: ["shortcut"] });
-    expect(parseDashboardConfig({ header: { right: ["time", "title"] } }).header).toEqual({ left: [], right: ["time", "title"] });
+    expect(parseDashboardConfig({ header: { right: ["time", "title", "subtitle"] } }).header).toEqual({ left: [], right: ["time", "title", "subtitle"] });
     expect(parseDashboardConfig({ header: false }).header).toEqual({});
   });
 
@@ -271,7 +266,7 @@ describe("parseDashboardConfig", () => {
     expect(problems({ header: { left: "time", right: ["shortcut", "time"] } })).toEqual(['header.right[1]: "time" is listed twice: the header draws each part once']);
   });
 
-  it.each(["show_time", "show_title"])("says what to write in place of %s, whatever its value", (key) => {
+  it.each(["show_time", "show_title", "show_subtitle"])("says what to write in place of %s, whatever its value", (key) => {
     for (const value of [true, false]) expect(problems({ [key]: value })).toEqual([expect.stringMatching(new RegExp(`^"${key}" is gone: list .*"header"`))]);
   });
 

@@ -8,8 +8,15 @@
 }
 /* The slack between the two ends. It takes back the gap it adds, so the parts keep the room they have without it. */
 .hh-slack { flex: 1 0 0; margin-left: calc(-1 * var(--hh-gap)); }
-/* The one part that gives way: a long name is cut before anything else shrinks. */
+/* The words give way, never the clock or the button: a long name first, then a subtitle apart from it,
+   which takes at most half the row, or a quarter with a clock there too, so the page's name never goes. */
 .hh-t { flex: 0 1 auto; min-width: 0; }
+/* So large that a subtitle beside a long name loses less than the 1/64 px that would cut its last word. */
+.hh-t:has(.hh-title) { flex-shrink: 100000; }
+.hh:has(.hh-title) .hh-t:not(:has(.hh-title)) { max-width: 50%; }
+.hh:has(.hh-title):has(.hh-time) .hh-t:not(:has(.hh-title)) { max-width: 25%; }
+/* A blank title or subtitle on its own takes no gap. */
+.hh-t:not(:has(:not(:empty))) { display: none; }
 .hh-slack ~ .hh-t { text-align: end; }
 .hh-title {
   margin: 0; font-size: clamp(30px, 4.2cqi, 48px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05;
@@ -17,13 +24,14 @@
 }
 .hh-sub:empty { display: none; }
 .hh-sub {
-  margin: 6px 0 0; font-size: clamp(14px, 1.3cqi, 16px); font-weight: 500; color: var(--ink-2); line-height: 1.3;
+  margin: 0; font-size: clamp(14px, 1.3cqi, 16px); font-weight: 500; color: var(--ink-2); line-height: 1.3;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.hh-title + .hh-sub, .hh-sub + .hh-title { margin-top: 6px; }
 /* A last letter's edge falls just outside its text's own width, where the box would clip it. */
 .hh-title, .hh-sub { padding-inline-end: max(2px, 0.05em); margin-inline-end: min(-2px, -0.05em); }
-/* With no date, the clock's baseline is the title's. */
-.hh:not(:has(.hh-sub)) { align-items: baseline; }
+/* The clock shares the words' last baseline, unless a subtitle sits under the title: there the row's end puts it on that line. */
+.hh:not(:has(:where(.hh-title + .hh-sub))) { align-items: last baseline; }
 /* The clock's baseline sits on the date line; digits are tabular so the minute never nudges the layout. */
 .hh-time {
   flex: none; margin: 0; font-size: clamp(32px, 5.4cqi, 68px); font-weight: 600; letter-spacing: -0.04em; line-height: 0.82;

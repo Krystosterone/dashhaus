@@ -202,18 +202,18 @@ Each card adds its own:
 `viewing: far` is for a wall panel read from across the room: larger status lines and captions, heavier figures,
 the same card heights.
 
-In Orb, `header` says what the header draws and at which end. Its parts are `title` (with your `subtitle` or the date
-under it), `time` and `shortcut`:
+In Orb, `header` says what the header draws and at which end. Its parts are `title`, `subtitle` (or the date in its
+place), `time` and `shortcut`:
 
 <Example file="user/header.yaml" />
 
-Each end takes one part or a list, drawn in order, so `left: [time, title]` puts the clock before the title. A part you
-leave out isn't drawn. The title still names the page in the nav and for a screen reader. Every page of the card keeps
-the arrangement. Leave `header` out for the title at the left and the `shortcut` at the right, or set `header: false`
-for none, and the cards start at the top.
+Each end takes one part or a list, drawn in order, so `left: [time, title]` puts the clock before the title. A title and
+a subtitle next to each other stack. A part you leave out isn't drawn. The title still names the page in the nav and
+for a screen reader. Every page of the card keeps the arrangement. Leave `header` out for
+`{ left: [title, subtitle], right: shortcut }`, or set `header: false` for none, and the cards start at the top.
 
-In Field, `show_time: true` adds a clock and `show_title: false` leaves the title out. In both, `show_subtitle: false`
-leaves out the line under the title.
+In Field, `show_time: true` adds a clock, `show_title: false` leaves the title out, and `show_subtitle: false` the line
+under it.
 
 `hour_cycle: h12` or `h23` sets the dashboard's clock, the header's and every card's: `Since 2:05 PM` and
 `Tomorrow 9:30 AM`, or `Since 14:05` and `Tomorrow 09:30`. Leave it out for your browser's locale. Field's screens

@@ -132,7 +132,7 @@ function Wall({ house }: { house: DemoWallHouse }) {
   const config = useMemo(() => parseDashboardConfig({
     ...autoDashboard(demoWallInput(entities, house), "Home", { layout: "wall" }),
     viewing: "far",
-    header: { left: "title", right: "time" },
+    header: { left: ["title", "subtitle"], right: "time" },
   }), [entities, house]);
   return <ConfigDashboard config={{ ...config, rows: config.rows ?? [] }} now={NOW} />;
 }
@@ -277,7 +277,7 @@ function TimeLeft() {
 function ShortcutWorstCase({ timeLeft }: { timeLeft?: boolean }) {
   const yaml = {
     ...SHORTCUT_YAML,
-    header: timeLeft ? { left: ["time", "title"], right: "shortcut" } : { left: "title", right: ["time", "shortcut"] },
+    header: timeLeft ? { left: ["time", "title", "subtitle"], right: "shortcut" } : { left: ["title", "subtitle"], right: ["time", "shortcut"] },
     title: "Résidence secondaire, Sainte-Anne-des-Plaines",
     hour_cycle: "h12",
     rows: [{ cards: [{ entity: "input_boolean.dnd", footprint: "compact" }] }],

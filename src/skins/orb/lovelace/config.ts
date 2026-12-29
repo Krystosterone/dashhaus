@@ -163,11 +163,9 @@ export type Accent = Hue;
 
 export interface DashboardConfig {
   title: string;
-  /** What the header draws and at which end, on every page. Absent: the title at the left, the shortcut at the right. */
+  /** What the header draws and at which end, on every page. Absent: the title over the subtitle at the left, the shortcut at the right. */
   header?: HeaderParts;
   subtitle?: string;
-  /** False: the header leaves out the subtitle and the date, on every page. */
-  showSubtitle?: boolean;
   hourCycle?: "h12" | "h23";
   /** "far": a wall panel read from across the room. */
   viewing?: "near" | "far";
@@ -324,12 +322,13 @@ const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {
 /** The keys orb adds to a page: the room it is about, and its header button. */
 const ORB_PAGE_KEYS = ["area", "shortcut"];
 const PAGE_BODY_KEYS = [...BODY_KEYS, ...ORB_PAGE_KEYS];
-const TOP_KEYS = ["type", "title", "subtitle", "show_subtitle", "header", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
-const HEADER_PARTS: readonly HeaderPart[] = ["title", "time", "shortcut"];
+const TOP_KEYS = ["type", "title", "subtitle", "header", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
+const HEADER_PARTS: readonly HeaderPart[] = ["title", "subtitle", "time", "shortcut"];
 /** The keys `header` replaced, read only to say what to write instead. */
 const HEADER_GONE: Record<string, string> = {
-  show_time: "list \"time\" in \"header\", like header: { left: title, right: [time, shortcut] }",
-  show_title: "list what the header draws in \"header\" and leave \"title\" out, like header: { right: shortcut }",
+  show_time: "list \"time\" in \"header\", like header: { left: [title, subtitle], right: [time, shortcut] }",
+  show_title: "list what the header draws in \"header\" and leave \"title\" out, like header: { left: subtitle, right: shortcut }",
+  show_subtitle: "list what the header draws in \"header\" and leave \"subtitle\" out, like header: { left: title, right: shortcut }",
 };
 const BUNDLES = ["joined", "lead", "titled"] as const;
 type BundleKind = (typeof BUNDLES)[number];
@@ -437,7 +436,7 @@ class Reader extends YamlReader {
     if (value == null) return undefined;
     if (value === false) return {};
     if (!isRaw(value) || !Object.keys(value).length) {
-      this.problem("header", "must say what is at its \"left\" and its \"right\", like { left: title, right: [time, shortcut] }, or be false for none");
+      this.problem("header", "must say what is at its \"left\" and its \"right\", like { left: [title, subtitle], right: shortcut }, or be false for none");
       return undefined;
     }
     this.keys(value, "header", ["left", "right"]);
@@ -506,7 +505,6 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
     title: read.string(value, "title", "") ?? "Home",
     header: read.header(value),
     subtitle: read.string(value, "subtitle", ""),
-    showSubtitle: read.boolean(value, "show_subtitle", ""),
     hourCycle: read.choice(value, "hour_cycle", "", ["h12", "h23"] as const),
     viewing: read.choice(value, "viewing", "", ["near", "far"] as const),
     layout: readAutoLayout(read, value),

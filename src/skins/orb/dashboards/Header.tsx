@@ -16,29 +16,39 @@ export interface HeaderShortcutProps {
   unavailable?: boolean;
 }
 
-/** What a header draws: the title with the line under it, the clock, the shortcut's button. */
-export type HeaderPart = "title" | "time" | "shortcut";
+/** What a header draws: the title, the subtitle (or the date in its place), the clock, the shortcut's button. */
+export type HeaderPart = "title" | "subtitle" | "time" | "shortcut";
 
-/** The parts at each end of the header, each end in order. A part in neither isn't drawn. */
+/** The parts at each end of the header, each end in order; a title and a subtitle side by side stack. A part in neither isn't drawn. */
 export interface HeaderParts {
   left?: readonly HeaderPart[];
   right?: readonly HeaderPart[];
 }
 
-const DEFAULT_PARTS: HeaderParts = { left: ["title"], right: ["shortcut"] };
+const DEFAULT_PARTS: HeaderParts = { left: ["title", "subtitle"], right: ["shortcut"] };
+
+/** An end's parts as the row draws them: a title and a subtitle next to each other are one block. */
+function blocksOf(parts: readonly HeaderPart[]) {
+  const words = (part?: HeaderPart) => part === "title" || part === "subtitle";
+  const blocks: HeaderPart[][] = [];
+  for (const part of parts) {
+    const last = blocks.at(-1);
+    if (last && words(part) && words(last[0])) last.push(part);
+    else blocks.push([part]);
+  }
+  return blocks;
+}
 
 export interface HeaderProps {
   /** The dashboard's name: "Home", "Living room". */
   title: string;
   /**
-   * What is drawn, and at which end. Defaults to the title at the left and the shortcut at the right, with no clock.
+   * What is drawn, and at which end. Defaults to the title over the subtitle at the left and the shortcut at the right, with no clock.
    * A title left out still names the page for a screen reader.
    */
   parts?: HeaderParts;
-  /** Replaces the date under the title, e.g. "Comfortable · 21.4°". */
+  /** Replaces the date, e.g. "Comfortable · 21.4°". */
   subtitle?: ReactNode;
-  /** False: neither the subtitle nor the date is drawn. */
-  showSubtitle?: boolean;
   /** Optional shortcut to details, for example a room camera: its settings, or an element that draws a `HeaderShortcut` from live data. */
   shortcut?: HeaderShortcutProps | ReactElement;
   /** 12 or 24 hour clock, the page's (`DashboardPage` says every card's times on it). Defaults to the dashboard's, else the locale's. */
@@ -67,7 +77,7 @@ export function HeaderShortcut({ label, icon, onOpen, unavailable }: HeaderShort
  * so nothing shifts as the time changes. With every part left out, only the page's name for a screen reader is left, and
  * it takes no room.
  */
-export function Header({ title, parts = DEFAULT_PARTS, subtitle, showSubtitle = true, shortcut, hourCycle, locale, timeZone, now: fixed }: HeaderProps) {
+export function Header({ title, parts = DEFAULT_PARTS, subtitle, shortcut, hourCycle, locale, timeZone, now: fixed }: HeaderProps) {
   const now = useNow(fixed);
   // The page's clock, the one its cards say their times on.
   const cycle = useHourCycle({ hourCycle, locale });
@@ -78,30 +88,32 @@ export function Header({ title, parts = DEFAULT_PARTS, subtitle, showSubtitle = 
   const drawn = [...left, ...right].filter((part) => part !== "shortcut" || shortcut);
   const spoken = !drawn.includes("title") && <h1 className="hd-sr">{title}</h1>;
   if (!drawn.length) return spoken;
-  const draw = (part: HeaderPart) => (
-    <Fragment key={part}>
-      {part === "title" && (
-        <div className="hh-t">
-          <h1 className="hh-title" title={title}>{title}</h1>
-          {showSubtitle && <p className="hh-sub">{subtitle ?? <time dateTime={day}>{date}</time>}</p>}
-        </div>
-      )}
-      {part === "time" && (
-        <p className="hh-time">
+  const draw = (block: HeaderPart[]) => {
+    const [part] = block;
+    if (part === "time") {
+      return (
+        <p key={part} className="hh-time">
           <time dateTime={now.toISOString()}>{main}</time>
           {period && <small>{period}</small>}
         </p>
-      )}
-      {part === "shortcut" && shortcut && (isValidElement(shortcut) ? shortcut : <HeaderShortcut {...shortcut} />)}
-    </Fragment>
-  );
+      );
+    }
+    if (part === "shortcut") return shortcut && <Fragment key={part}>{isValidElement(shortcut) ? shortcut : <HeaderShortcut {...shortcut} />}</Fragment>;
+    return (
+      <div key={part} className="hh-t">
+        {block.map((word) => (word === "title"
+          ? <h1 key={word} className="hh-title" title={title}>{title}</h1>
+          : <p key={word} className="hh-sub">{subtitle ?? <time dateTime={day}>{date}</time>}</p>))}
+      </div>
+    );
+  };
   return (
     <div className="hh-c">
       <header className="hh">
         {spoken}
-        {left.map(draw)}
+        {blocksOf(left).map(draw)}
         <span className="hh-slack" aria-hidden="true" />
-        {right.map(draw)}
+        {blocksOf(right).map(draw)}
       </header>
     </div>
   );

@@ -214,7 +214,7 @@ describe("ConfigDashboard header", () => {
   });
 
   it("leaves out the subtitle and the date, on every page", () => {
-    draw({ title: "Upstairs", subtitle: "Everyone home", show_subtitle: false, rows, pages });
+    draw({ title: "Upstairs", subtitle: "Everyone home", header: { left: "title" }, rows, pages });
     expect(h1("Upstairs").className).toBe("hh-title");
     expect(document.querySelector(".hh-sub")).toBeNull();
     fireEvent.click(within(nav()!).getByRole("button", { name: "Living room" }));
@@ -238,7 +238,7 @@ describe("ConfigDashboard header parts", () => {
 
   it.each([
     [undefined, ["t", "slack", "shortcut"]],
-    [{ left: "title", right: ["time", "shortcut"] }, ["t", "slack", "time", "shortcut"]],
+    [{ left: ["title", "subtitle"], right: ["time", "shortcut"] }, ["t", "slack", "time", "shortcut"]],
     [{ left: "time", right: "shortcut" }, ["time", "slack", "shortcut"]],
     [{ left: ["time", "title"], right: "shortcut" }, ["time", "t", "slack", "shortcut"]],
     [{ right: ["shortcut", "title"] }, ["slack", "shortcut", "t"]],
@@ -247,6 +247,20 @@ describe("ConfigDashboard header parts", () => {
     draw({ ...page, header });
     expect(order()).toEqual(parts);
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Nursery"]);
+  });
+
+  it("stacks a title and a subtitle listed together, in their order, and keeps them apart otherwise", () => {
+    const blocks = (header: unknown) => {
+      const view = draw({ ...page, subtitle: "Asleep", header });
+      const words = [...document.querySelectorAll(".hh-t")].map((block) => [...block.children].map((word) => word.textContent));
+      view.unmount();
+      return words;
+    };
+    expect(blocks(undefined)).toEqual([["Nursery", "Asleep"]]);
+    expect(blocks({ left: ["subtitle", "title"] })).toEqual([["Asleep", "Nursery"]]);
+    expect(blocks({ left: "title", right: ["subtitle", "shortcut"] })).toEqual([["Nursery"], ["Asleep"]]);
+    expect(blocks({ left: ["title", "time", "subtitle"] })).toEqual([["Nursery"], ["Asleep"]]);
+    expect(blocks({ left: "subtitle" })).toEqual([["Asleep"]]);
   });
 
   it("keeps the arrangement on every page, less a shortcut the page doesn't name", () => {

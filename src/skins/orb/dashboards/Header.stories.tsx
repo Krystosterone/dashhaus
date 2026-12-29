@@ -5,7 +5,7 @@ import type { HeaderParts } from "./Header";
 
 /** Fixed so screenshots stay stable; the Live story runs the real clock. */
 const NOW = new Date(2026, 9, 17, 11, 54);
-const WITH_TIME: HeaderParts = { left: ["title"], right: ["time"] };
+const WITH_TIME: HeaderParts = { left: ["title", "subtitle"], right: ["time"] };
 const WIDTHS = { Phone: 358, Tablet: 1148, "Wall panel": 1248 } as const;
 
 const meta = {
@@ -24,8 +24,7 @@ const meta = {
   argTypes: {
     title: { control: "text" },
     subtitle: { control: "text", description: "Replaces the date" },
-    showSubtitle: { control: "boolean", description: "The subtitle, or the date in its place" },
-    parts: { control: "object", description: "What is drawn at each end: title, time, shortcut (YAML `header`)" },
+    parts: { control: "object", description: "What is drawn at each end: title, subtitle, time, shortcut (YAML `header`)" },
     hourCycle: { control: "inline-radio", options: [undefined, "h12", "h23"] },
     locale: { control: "select", options: [undefined, "en-CA", "en-US", "fr-CA", "de-DE"] },
     timeZone: { control: "text" },
@@ -38,35 +37,46 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const WithTime: Story = { name: "With time" };
-export const DateOnly: Story = { name: "Date only", args: { parts: { left: ["title"] } } };
+export const DateOnly: Story = { name: "Date only", args: { parts: { left: ["title", "subtitle"] } } };
 export const TwelveHour: Story = { name: "12-hour", args: { hourCycle: "h12" } };
-export const Subtitle: Story = { args: { title: "Living room", subtitle: "Comfortable · 21.4°", parts: { left: ["title"] } } };
+export const Subtitle: Story = { args: { title: "Living room", subtitle: "Comfortable · 21.4°", parts: { left: ["title", "subtitle"] } } };
 export const Live: Story = { args: { now: undefined } };
 
-/** Every arrangement keeps each end's parts in order, and the slack between the ends. A part left out leaves no gap. */
+/** Every arrangement keeps each end's parts in order, and the slack between the ends. A title and a subtitle listed together stack. A part left out leaves no gap. */
 const ARRANGEMENTS: HeaderParts[] = [
-  { left: ["title"], right: ["time", "shortcut"] },
+  { left: ["title", "subtitle"], right: ["time", "shortcut"] },
   { left: ["time"], right: ["shortcut"] },
+  { left: ["time", "title", "subtitle"], right: ["shortcut"] },
+  { left: ["title", "subtitle", "time"], right: ["shortcut"] },
+  { left: ["shortcut"], right: ["title", "subtitle"] },
+  { left: ["shortcut", "title", "subtitle"], right: ["time"] },
   { left: ["time", "title"], right: ["shortcut"] },
-  { left: ["title", "time"], right: ["shortcut"] },
-  { left: ["shortcut"], right: ["title"] },
-  { left: ["shortcut", "title"], right: ["time"] },
-  { left: ["title"] },
+  { left: ["title"], right: ["subtitle"] },
+  { left: ["title"], right: ["subtitle", "shortcut"] },
+  { left: ["subtitle"], right: ["time"] },
+  { left: ["time", "subtitle"], right: ["shortcut"] },
+  { left: ["subtitle", "title"], right: ["time"] },
   { right: ["time"] },
+];
+/** A long name in the arrangements that leave it the least room. */
+const TIGHTEST: HeaderParts[] = [
+  { left: ["time", "title", "subtitle"], right: ["shortcut"] },
+  { left: ["shortcut"], right: ["time", "title", "subtitle"] },
+  { left: ["title"], right: ["subtitle", "shortcut"] },
+  { left: ["title"], right: ["subtitle", "time", "shortcut"] },
 ];
 const SHORTCUT = { label: "Nursery camera", icon: <CameraIcon state="idle" />, onOpen: () => undefined };
 
 export const Parts: Story = {
-  parameters: { controls: { include: ["title", "subtitle", "showSubtitle", "hourCycle", "locale"] } },
+  parameters: { controls: { include: ["title", "subtitle", "hourCycle", "locale"] } },
   args: { shortcut: SHORTCUT },
   render: (args) => (
     <div style={{ display: "grid", gap: 28 }}>
       {[WIDTHS.Phone, WIDTHS.Tablet].map((w) => (
         <div key={w} style={{ display: "grid", gap: 22, width: w, maxWidth: "100%" }}>
           {ARRANGEMENTS.map((parts, i) => <Header key={i} {...args} parts={parts} />)}
-          <Header {...args} parts={{ left: ["time", "title"], right: ["shortcut"] }} showSubtitle={false} />
-          <Header {...args} parts={{ left: ["time", "title"], right: ["shortcut"] }} title="Résidence secondaire, Sainte-Anne-des-Plaines" hourCycle="h12" now={new Date(2026, 8, 30, 12, 59)} />
-          <Header {...args} parts={{ left: ["shortcut"], right: ["time", "title"] }} title="Résidence secondaire, Sainte-Anne-des-Plaines" hourCycle="h12" now={new Date(2026, 8, 30, 12, 59)} />
+          {TIGHTEST.map((parts, i) => <Header key={i} {...args} parts={parts} title="Résidence secondaire, Sainte-Anne-des-Plaines" hourCycle="h12" now={new Date(2026, 8, 30, 12, 59)} />)}
+          <Header {...args} parts={{ left: ["title"], right: ["subtitle", "shortcut"] }} subtitle="Everyone home, the front door unlocked and two windows open upstairs" />
         </div>
       ))}
     </div>

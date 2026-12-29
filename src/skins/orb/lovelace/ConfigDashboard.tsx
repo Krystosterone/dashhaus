@@ -315,7 +315,6 @@ export function ConfigDashboard({ config, panels, now, navigate }: ConfigDashboa
         title={page?.title ?? config.title}
         parts={config.header}
         subtitle={page ? undefined : config.subtitle}
-        showSubtitle={config.showSubtitle}
         shortcut={shortcut && <CameraShortcut key={page?.id ?? MAIN_PAGE} shortcut={shortcut} />}
         hourCycle={config.hourCycle}
         viewing={config.viewing}
