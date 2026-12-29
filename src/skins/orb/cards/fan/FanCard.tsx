@@ -2,7 +2,7 @@ import type { FanDirection, FanEntity, FanHistory } from "@dashhaus/core/entitie
 import { canSwitchFan } from "@dashhaus/core/entities/fan/power";
 import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWay, eitherWayHint } from "@dashhaus/core/entities/assumed";
 import { percentOf, speedText } from "@dashhaus/core/entities/fan/speed";
-import { DIRECTION_LABEL, fanAbilities, fanMode, fanWord, presetLabel } from "@dashhaus/core/entities/fan/labels";
+import { DIRECTION_LABEL, fanAbilities, fanDirection, fanMode, fanWord, presetLabel } from "@dashhaus/core/entities/fan/labels";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { FanIcon } from "./icons";
@@ -80,6 +80,7 @@ export function FanCard({ entity: e, history, variant, footprint, showControl, o
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
       status={area ? <>{area}{mode && <span className="fn-mode"> · {mode}</span>}</> : !sheet && detail}
+      setting={fanDirection(e)}
       statusTitle={area}
       value={word}
       readout={{ value: unav ? null : speed?.endsWith("%") ? <>{speed.slice(0, -1)}<span>%</span></> : word, duplicate: true, word: !speed?.endsWith("%") }}

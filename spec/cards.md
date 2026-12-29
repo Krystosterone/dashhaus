@@ -45,6 +45,15 @@ A card's words and warnings belong to its model, not to a skin, so every skin sa
 
 ## What every card shows
 
+A standard card can show **one current setting** that would otherwise need a trip to Details. The primary state and any warning take priority. Keep the setting and its separator together. Omit them if they do not fit, if the card warns, or if another part already gives the value. An off or unavailable device can retain a stale setting. Omit it there too. Keep the controls in Details.
+
+- Climate shows the active preset. `none` clears it.
+- A fan shows the blade direction. A humidifier shows the mode when the target and action occupy its controls and status.
+- A Dyson shows airflow direction. Night takes priority when Heat or Auto already occupies the mode line.
+- A stationary blind labels its slat percentage separately from its height.
+- A media player shows the selected source, even when it differs from the app.
+- A vacuum shows fan speed while cleaning or paused.
+
 A card's signals belong to its model too, so a state lights the same way in every skin and a level or a clock behaves the same on every card. Each skin's rules say how it draws them: [orb.md](orb.md) → One UI language and A clock runs on by itself, [field.md](field.md) → A lit LED says on, the Fader and A clock runs on by itself.
 
 - **One active signal, in every skin.** A model says once which of its states are active (`isActive` in `entities/<name>/words.ts` where it isn't simply `on`), and every skin's active signal follows that one set: Orb's tinted, pressed orb, Field's LED, lit pictogram and bright figure. A skin never draws its own set. A transient state between two active ones (a player buffering between tracks) shares the active signal, so it doesn't flicker off and on; a powered `on` with nothing playing (a TV showing an input) is active, as a light that is on is.

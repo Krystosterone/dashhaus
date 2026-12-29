@@ -4,7 +4,7 @@ import { canSwitchFan } from "@dashhaus/core/entities/fan/power";
 import { percentOf, speedOf, speedText } from "@dashhaus/core/entities/fan/speed";
 import { fanWord, speedValueText } from "@dashhaus/core/entities/fan/labels";
 import { AIR_BAND_WORD, FILTER_CHANGE_AT, FILTER_LABEL, POLLUTANT_WORDS, airBand, airText, airWord, dysonAir, dysonSeverity, dysonWarning } from "@dashhaus/core/entities/dyson/air";
-import { AIRFLOW_LABEL, DYSON_LOCAL_ANGLES, DYSON_SPREADS, aimAngles, aimWords, dysonAbilities, dysonMode, oscillationChoice, spreadLabel } from "@dashhaus/core/entities/dyson/labels";
+import { AIRFLOW_LABEL, DYSON_LOCAL_ANGLES, DYSON_SPREADS, aimAngles, aimWords, dysonAbilities, dysonMode, dysonSetting, oscillationChoice, spreadLabel } from "@dashhaus/core/entities/dyson/labels";
 import { NO_READING_YET, lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { fmt1 } from "@dashhaus/core/entities/format";
 import { todaySummary } from "@dashhaus/core/entities/today";
@@ -126,6 +126,7 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
       status={status}
+      setting={dysonSetting(e)}
       statusTitle={area}
       value={warning ? <><AlertStatus label={alertLabel!}>{warning.word}</AlertStatus>{` · ${word}`}</> : word}
       bareValue={word}

@@ -4,7 +4,7 @@ import type { FanDirection, FanEntity, FanHistory } from "@dashhaus/core/entitie
 import { canSwitchFan } from "@dashhaus/core/entities/fan/power";
 import { eitherWay } from "@dashhaus/core/entities/assumed";
 import { namedSpeeds, percentOf, speedOf } from "@dashhaus/core/entities/fan/speed";
-import { DIRECTION_LABEL, fanAbilities, fanMode, fanWord, presetLabel, speedValueText } from "@dashhaus/core/entities/fan/labels";
+import { DIRECTION_LABEL, fanAbilities, fanDirection, fanMode, fanWord, presetLabel, speedValueText } from "@dashhaus/core/entities/fan/labels";
 import { NO_READING_YET, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { Blank, Digits, Fader, Key, KeyGroup, ModuleFrame, Pictogram, Today, PanelChoice, useDetails, Channel, controlRow, PowerChoices, changeTime } from "../../shared/ui";
@@ -109,6 +109,7 @@ export function FanModule({ entity: e, footprint = "standard", history, onToggle
       kind="fd-fn"
       name={e.name}
       area={e.area}
+      setting={fanDirection(e)}
       footprint={footprint}
       state={e.state}
       details={details}

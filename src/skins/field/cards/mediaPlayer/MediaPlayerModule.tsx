@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
 import type { MediaPlayerEntity, MediaPlayerHistory } from "@dashhaus/core/entities/mediaPlayer/types";
-import { MEDIA_PLAYER_TODAY, MUTED, POSITION, SKIP_WORDS, artworkLabel, isActive, isOff, mediaAbilities, mediaArtist, mediaPlayerWord, mediaPress, mediaTitle, openInHomeAssistantSaid, playingFrom, pressWord, skipSaid, volumeBySteps, volumeReason, volumeStepSaid, volumeStepValue } from "@dashhaus/core/entities/mediaPlayer/words";
+import { MEDIA_PLAYER_TODAY, MUTED, POSITION, SKIP_WORDS, artworkLabel, isActive, isOff, mediaAbilities, mediaArtist, mediaPlayerWord, mediaPress, mediaSource, mediaTitle, openInHomeAssistantSaid, playingFrom, pressWord, skipSaid, volumeBySteps, volumeReason, volumeStepSaid, volumeStepValue } from "@dashhaus/core/entities/mediaPlayer/words";
 import type { MediaPress } from "@dashhaus/core/entities/mediaPlayer/words";
 import { fmtPlayTime } from "@dashhaus/core/entities/format";
 import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
@@ -127,13 +127,14 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
   // Blank segments need the state on the first line even when a track is loaded.
   // With a figure, lead with the title and explain HOLD beside the artist.
   const says = e.state === "paused";
+  const from = figure && !title && !artist ? playingFrom(e) : undefined;
   const second = [says && title ? word : undefined, muted ? MUTED : undefined, artist].filter(Boolean).join(" · ");
   // Unavailable says when it was last seen in core's words ("Last seen 08:20"), as every module does.
   const meta: [ReactNode, ReactNode?] = unav ? [word, e.lastSeen ? lastSeenFact(e.lastSeen) : undefined]
     : !loaded ? [word, sinceFact(e.lastChanged)]
     : !figure ? [word, title ?? second]
     : title ? [title, second || undefined]
-    : [word, [muted ? MUTED : undefined, artist ?? playingFrom(e) ?? sinceFact(e.lastChanged)].filter(Boolean).join(" · ") || undefined];
+    : [word, [muted ? MUTED : undefined, artist ?? from ?? sinceFact(e.lastChanged)].filter(Boolean).join(" · ") || undefined];
 
   const primary = primaryKey(
     <Key
@@ -189,6 +190,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       kind="fd-mp"
       name={e.name}
       area={e.area}
+      setting={mediaSource(e, from)}
       footprint={footprint}
       state={e.state}
       // Resting figures are dim, as off is: HOLD, IDLE, STBY and an integration's own; a paused clock is held, so dim

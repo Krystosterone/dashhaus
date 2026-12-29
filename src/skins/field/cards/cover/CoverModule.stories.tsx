@@ -62,6 +62,8 @@ type Story = StoryObj<typeof meta>;
 
 /** Open at 70%: the window lit to it, and the fader where it is. */
 export const Open: Story = { name: "Curtains" };
+/** The blind's height on the screen, its slat position beside the room. */
+export const BlindWithTilt: Story = { name: "Blind with tilt", args: { cover: "blind" } };
 /** A blind that lifts to a position, and whose slats only open and close: the panel's Slats are two keys. */
 export const Venetian: Story = { name: "Venetian blind", args: { cover: "venetian" } };
 /** Slats and nothing else: Close and Open move the slats, since the cover has no open_cover of its own. */

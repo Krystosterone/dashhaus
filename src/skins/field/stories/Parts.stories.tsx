@@ -254,6 +254,8 @@ function AllParts() {
       </Part>
       <Part name="Module frame" rule="Every module's frame (ModuleFrame): its header, then the screen and the row under it, or a compact row's lead and screen; its name opens the panel, the screen again, the controls and the small print. What a card hands it is generic: rest, a known resting state, its figure dim here and in the panel; a note in place of the area; its own body in place of the screen and the row; a picture over the panel's screen. Tap a name for its panel.">
         <State label="A screen and its row" width={300}><Frame name="Hall" area="Downstairs" state="ok" read={<Temperature value={21.4} unit="°" />} meta={["48% RH", "Since 10:31"]} /></State>
+        <State label="A setting after the room" width={300}><Frame name="Thermostat" area="Living room" setting="Eco" state="heat" read={<Temperature value={20.4} unit="°" />} meta={["Heating"]} /></State>
+        <State label="Only the room fits" width={200}><Frame name="Thermostat" area="Living room" setting="Energy saver while away" state="heat" read={<Temperature value={20.4} unit="°" />} meta={["Heating"]} /></State>
         <State label="A row" width={340}><Frame name="Hall" area="Downstairs" state="ok" footprint="compact" read={<Temperature value={21.4} unit="°" />} /></State>
         <State label="Narrow rows (200 px): four places keep the inset three do" width={200}>
           <div style={{ display: "grid", gap: 8 }}>

@@ -50,9 +50,9 @@ describe("DysonCard", () => {
 
   it("names the room and the air, or what it runs as, on the status line", () => {
     const { container, rerender } = render(<DysonCard entity={{ ...entity, oscillating: false }} onToggle={() => {}} />);
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Bedroom · Air good");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Bedroom · Air good · Front airflow");
     rerender(<DysonCard entity={heater} onToggle={() => {}} />);
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Living room · Heat 23°");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Living room · Heat 23° · Front airflow");
   });
 
   it("leads with poor air, then a worn filter, behind the warn marker", () => {

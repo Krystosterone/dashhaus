@@ -73,7 +73,7 @@ describe("VacuumCard", () => {
   it("keeps what a press does whole, and under 260 px says the state it drops on the status line, after a warning", () => {
     const { container, rerender } = render(<VacuumCard entity={cleaning} {...handlers()} />);
     expect(container.querySelector(".hd-pill > [data-action]")?.textContent).toBe("Pause");
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Cleaning · Hall");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Cleaning · Hall · Quiet");
     rerender(<VacuumCard entity={{ ...cleaning, state: "idle", battery: 9 }} {...handlers()} />);
     expect(container.querySelector(".hd-area")?.textContent).toBe("Battery 9% · Idle");
     expect(container.querySelector(".hd-area .hd-warn")?.textContent).toBe("Battery 9%");
@@ -91,7 +91,7 @@ describe("VacuumCard", () => {
     rerender(<VacuumCard entity={{ ...cleaning, state: "docked", battery: 9 }} {...handlers()} />);
     expect(statusLine(container)).toBe("Hall");
     rerender(<VacuumCard entity={{ ...cleaning, battery: 9 }} {...handlers()} />);
-    expect(statusLine(container)).toBe("Hall");
+    expect(statusLine(container)).toBe("Hall · Quiet");
     rerender(<VacuumCard entity={{ ...cleaning, state: "returning", battery: 9 }} {...handlers()} />);
     expect(statusLine(container)).toBe("Hall");
   });

@@ -88,6 +88,13 @@ export function dysonMode(e: DysonEntity): string | null {
   return null;
 }
 
+/** Heat and Auto take the mode line ahead of Night. Otherwise the extra detail is the airflow direction. */
+export function dysonSetting(e: DysonEntity) {
+  if (e.state !== "on") return undefined;
+  if (e.nightMode && dysonMode(e) !== "Night") return "Night";
+  return e.supportsDirection && e.direction ? `${AIRFLOW_LABEL[e.direction]} airflow` : undefined;
+}
+
 /** What it can do, for its details: "10 speeds, auto, oscillates 45-350°, night mode, heats". */
 export function dysonAbilities(e: DysonEntity) {
   const count = e.speedCount ?? 0;

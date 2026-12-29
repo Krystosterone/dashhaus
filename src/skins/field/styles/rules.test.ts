@@ -178,6 +178,12 @@ describe("footprint: height from the footprint, never from state or the viewport
 });
 
 describe("viewing distance: type for the room, never a height", () => {
+  it("gives the room one line and drops a setting whole when it does not fit", () => {
+    const plate = css(`${SKIN}/shared/module.css`);
+    expect(plate).toMatch(/\.fd-area:has\(> \.fd-current\) \{[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*height: 1lh;[^}]*overflow: clip/);
+    expect(plate).toMatch(/\.fd-current \{[^}]*flex: none/);
+  });
+
   it("the shared print and the screen's figure take their size and weight from the --fd-type-* roles", () => {
     const c = css(`${SKIN}/shared/module.css`);
     expect(c).toMatch(/\.fd-name \{[^}]*font-size: var\(--fd-type-name\)/);

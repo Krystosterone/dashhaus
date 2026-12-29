@@ -236,6 +236,12 @@ describe("a clock runs on by itself", () => {
   });
 });
 
+it("gives the status one line and drops a setting whole when it does not fit", () => {
+  const card = css(`${SKIN}/shared/card.css`);
+  expect(card).toMatch(/\.hd-area:has\(> \.hd-current\) \{[^}]*flex-wrap: wrap;[^}]*height: 1lh;[^}]*overflow: clip/);
+  expect(card).toMatch(/\.hd-current \{[^}]*flex: none/);
+});
+
 describe("touch: controls answer presses, tracks let pages scroll", () => {
   it("shared controls disable tap highlight, selection, and tap delay", () => {
     const c = css(`${SKIN}/shared/card.css`);

@@ -108,6 +108,72 @@ beforeAll(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
+describe.each(["orb", "field"] as const)("%s dashboard settings", (skin) => {
+  const current = (card: HTMLElement) => card.querySelector(".hd-current, .fd-current")?.textContent?.replace(/^ · /, "");
+  const seedFor = async (name: string, key: string) => Object.fromEntries(await seedsOf(name))[key];
+
+  it.each([
+    ["climate", "heating", "Home"],
+    ["cover", "blind", "Slats 50%"],
+    ["dyson", "on", "Front airflow"],
+    ["fan", "ceiling", "Reverse"],
+    ["humidifier", "on", "Normal"],
+    ["mediaPlayer", "playing", "Spotify"],
+    ["vacuum", "cleaning", "Standard"],
+  ])("shows the %s setting once on a standard card only", async (name, key, value) => {
+    const seed = await seedFor(name, key);
+    for (const footprint of SKINS[skin].footprints) {
+      const { card } = draw(skin, name, seed, { footprint, defaultOpen: true });
+      expect(current(card), footprint).toBe(footprint === "standard" ? value : undefined);
+      expect(card.querySelectorAll(".hd-current, .fd-current").length).toBeLessThanOrEqual(1);
+      expect(document.querySelector("dialog .hd-current, dialog .fd-current")).toBeNull();
+      cleanup();
+    }
+  });
+
+  it.each([
+    ["climate", "heating", { presetMode: "none" }],
+    ["climate", "heating", { presetMode: "heating" }],
+    ["climate", "heating", { state: "off" }],
+    ["cover", "blind", { state: "opening" }],
+    ["cover", "blind", { tilt: undefined }],
+    ["cover", "blind", { deviceClass: "garage" }],
+    ["dyson", "poorAir", {}],
+    ["fan", "ceiling", { supportsDirection: false }],
+    ["fan", "ceiling", { presetMode: "reverse" }],
+    ["fan", "ceiling", { state: "off" }],
+    ["humidifier", "on", { targetHumidity: undefined }],
+    ["humidifier", "on", { mode: "humidifying" }],
+    ["mediaPlayer", "playing", { title: "SPOTIFY" }],
+    ["mediaPlayer", "playing", { title: undefined, artist: undefined, app: "spotify" }],
+    ["mediaPlayer", "playing", { state: "standby" }],
+    ["vacuum", "paused", { battery: 9 }],
+    ["vacuum", "docked", {}],
+    ["vacuum", "cleaning", { status: "Standard" }],
+  ] as const)("omits a redundant or stale %s setting on %s (%j)", async (name, key, override) => {
+    const seed = await seedFor(name, key);
+    const { card } = draw(skin, name, seed, { entity: { ...seed.entity, ...override } });
+    expect(current(card)).toBeUndefined();
+  });
+
+  it.each([
+    ["cover", "blind", { tilt: 0 }, "Slats 0%"],
+    ["dyson", "on", { auto: true, nightMode: true }, "Night"],
+    ["vacuum", "paused", { fanSpeed: "max_plus" }, "Max plus"],
+    ["vacuum", "cleaning", { area: undefined, lastChanged: undefined }, "Standard"],
+  ] as const)("keeps the reported %s setting on %s", async (name, key, override, value) => {
+    const seed = await seedFor(name, key);
+    const { card } = draw(skin, name, seed, { entity: { ...seed.entity, ...override } });
+    expect(current(card)).toBe(value);
+  });
+
+  it("needs no separator when the fan has no room or other detail", async () => {
+    const seed = await seedFor("fan", "ceiling");
+    const { card } = draw(skin, "fan", seed, { entity: { ...seed.entity, area: undefined, lastChanged: undefined } });
+    expect(card.querySelector(".hd-area, .fd-area")?.textContent).toBe("Reverse");
+  });
+});
+
 describe.each(cards)("$skin $name", ({ skin, name }) => {
   it("says it is unavailable and when it was last seen, and takes no press", async () => {
     const gone = (await seedsOf(name)).filter(([, seed]) => isGone(seed));

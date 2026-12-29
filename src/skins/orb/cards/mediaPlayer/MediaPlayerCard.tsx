@@ -1,5 +1,5 @@
 import type { MediaPlayerEntity, MediaPlayerHistory } from "@dashhaus/core/entities/mediaPlayer/types";
-import { MEDIA_PLAYER_TODAY, MUTED, OPEN_IN_HOME_ASSISTANT, POSITION, SKIP_WORDS, artworkLabel, isActive, isOff, mediaAbilities, mediaArtist, mediaLine, mediaPlayerWord, mediaPress, mediaTitle, nothingPlayingWords, openInHomeAssistantSaid, playingFrom, pressWord, skipSaid, VOLUME_STEP_WORDS, volumeBySteps, volumeReason, volumeStepSaid, volumeStepValue } from "@dashhaus/core/entities/mediaPlayer/words";
+import { MEDIA_PLAYER_TODAY, MUTED, OPEN_IN_HOME_ASSISTANT, POSITION, SKIP_WORDS, artworkLabel, isActive, isOff, mediaAbilities, mediaArtist, mediaLine, mediaPlayerWord, mediaPress, mediaSource, mediaTitle, nothingPlayingWords, openInHomeAssistantSaid, playingFrom, pressWord, skipSaid, VOLUME_STEP_WORDS, volumeBySteps, volumeReason, volumeStepSaid, volumeStepValue } from "@dashhaus/core/entities/mediaPlayer/words";
 import type { MediaPress } from "@dashhaus/core/entities/mediaPlayer/words";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
@@ -152,6 +152,7 @@ export function MediaPlayerCard({ entity: e, history, variant, footprint, showCo
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails && (() => onOpenDetails())}
       status={status}
+      setting={mediaSource(e, cue)}
       statusTitle={typeof status === "string" ? status : cue}
       value={word}
       // The large readout is the volume, which no card control prints, or Muted; without one it repeats the pill's word.

@@ -2,7 +2,7 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 import type { ClimateEntity, ClimateHistory, HvacMode } from "@dashhaus/core/entities/climate/types";
 import { ACTION_LABEL, MODE_META, fmtCurrent, fmtTarget, orderedRange, titleCase } from "@dashhaus/core/entities/climate/modes";
-import { TARGET_WORD, climateFacts, roomTemperatureBlank } from "@dashhaus/core/entities/climate/words";
+import { TARGET_WORD, climateFacts, climatePreset, roomTemperatureBlank } from "@dashhaus/core/entities/climate/words";
 import { canSwitch, onMode } from "@dashhaus/core/entities/climate/power";
 import { lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
@@ -154,6 +154,7 @@ export function ClimateModule({ entity: e, footprint = "standard", history, onTo
       kind="fd-cl"
       name={e.name}
       area={e.area}
+      setting={climatePreset(e)}
       footprint={footprint}
       state={e.state}
       details={details}

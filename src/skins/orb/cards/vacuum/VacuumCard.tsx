@@ -1,5 +1,5 @@
 import type { VacuumEntity, VacuumHistory } from "@dashhaus/core/entities/vacuum/types";
-import { FAN_SPEED, LOCATE_WORD, NO_CLEANING_HISTORY, RETURN_WORDS, VACUUM_TODAY, batteryFact, fanSpeedLabel, isActive, locateSaid, pressSaid, pressWord, returnSaid, statusDetail, vacuumPress, vacuumWarning, vacuumWarningSaid, vacuumWarningText, vacuumWord } from "@dashhaus/core/entities/vacuum/words";
+import { FAN_SPEED, LOCATE_WORD, NO_CLEANING_HISTORY, RETURN_WORDS, VACUUM_TODAY, batteryFact, cleaningSpeed, fanSpeedLabel, isActive, locateSaid, pressSaid, pressWord, returnSaid, statusDetail, vacuumPress, vacuumWarning, vacuumWarningSaid, vacuumWarningText, vacuumWord } from "@dashhaus/core/entities/vacuum/words";
 import { vacuumSeverity } from "@dashhaus/core/entities/vacuum/severity";
 import type { VacuumPress } from "@dashhaus/core/entities/vacuum/words";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
@@ -93,6 +93,7 @@ export function VacuumCard({ entity: e, history, variant, footprint, showControl
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails && (() => onOpenDetails())}
       status={status}
+      setting={cleaningSpeed(e)}
       value={warning ?? word}
       alert={alertLabel}
       bareValue={word}

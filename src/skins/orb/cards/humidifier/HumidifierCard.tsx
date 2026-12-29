@@ -3,7 +3,7 @@ import { ACTION_LABEL, fmtHumidity, humidifierFacts, modeLabel, targetVerb } fro
 import { lastChangedFact, lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { HumidifierIcon } from "./icons";
-import { CardFrame, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, roomReading, useCard } from "../../shared/ui";
 import { SheetChoice } from "../../shared/SheetChoice";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./HumidifierCard.css";
@@ -38,15 +38,18 @@ export function HumidifierCard({ entity: e, history, variant, footprint, showCon
   const cur = unav ? undefined : e.currentHumidity;
   const target = on ? e.targetHumidity : undefined;
   const action = on ? e.action : undefined;
-  const statusParts = unav ? [] : [cur != null ? (compact ? `${fmtHumidity(cur)}%` : nowText(`${fmtHumidity(cur)}%`)) : null, action ? ACTION_LABEL[action] : !on ? ACTION_LABEL.off : null].filter(Boolean);
+  const mode = e.mode ? modeLabel(e.mode) : undefined;
+  const room = cur != null ? roomReading(`${fmtHumidity(cur)}%`, compact) : null;
+  const doing = action ? ACTION_LABEL[action] : !on ? ACTION_LABEL.off : undefined;
   // With nothing measured or reported, the status line names the room, as a toggle's does; so does an unavailable
   // unit, a control keeping its room while the slot says Unavailable (spec/orb.md → One state vocabulary).
-  const status = statusParts.length ? statusParts.join(" · ") : unav ? area ?? "Unavailable" : area;
+  const status = unav ? area ?? "Unavailable" : room || doing
+    ? <>{sheet && area && `${area} · `}{room}{room && doing && " · "}{doing}</> : area;
   // A featured card's large readout says the humidity; the status line's copy shows where the card is too narrow for it.
   // What the unit is doing follows it, else its room. With neither, the large figure stands alone.
   const large = featured && !sheet && cur != null;
-  const after = large ? (action ? ACTION_LABEL[action] : !on ? ACTION_LABEL.off : area) : undefined;
-  const setText = unav ? "Unavailable" : !on ? "Off" : target != null ? `${targetVerb(e.kind)} ${fmtHumidity(target)}%` : e.mode ? modeLabel(e.mode) : "On";
+  const after = doing ?? area;
+  const setText = unav ? "Unavailable" : !on ? "Off" : target != null ? `${targetVerb(e.kind)} ${fmtHumidity(target)}%` : mode ?? "On";
 
   let slot;
   if (!on) slot = <TogglePill label={`${e.name}: Off, turn on`} on={false} onToggle={onToggle} turnOn>Turn on</TogglePill>;
@@ -54,8 +57,7 @@ export function HumidifierCard({ entity: e, history, variant, footprint, showCon
     slot = <Stepper label={`${e.name} target humidity`} kicker={compact ? undefined : targetVerb(e.kind)} value={target} unit="%" format={fmtHumidity} min={e.minHumidity} max={e.maxHumidity} step={STEP} onChange={onTargetChange} />;
   } else {
     const word = target != null ? `${fmtHumidity(target)}%` : "On";
-    const cue = e.mode ? modeLabel(e.mode) : undefined;
-    slot = <TogglePill label={`${e.name}: ${word}${cue ? ` · ${cue}` : ""}`} on onToggle={onToggle} extra={cue}>{word}</TogglePill>;
+    slot = <TogglePill label={`${e.name}: ${word}${mode ? ` · ${mode}` : ""}`} on onToggle={onToggle} extra={mode}>{word}</TogglePill>;
   }
 
   // The compact value appears under the name, or in place of a hidden control.
@@ -70,7 +72,8 @@ export function HumidifierCard({ entity: e, history, variant, footprint, showCon
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
-      status={large ? <><span className="hu-now">{nowText(`${fmtHumidity(cur)}%`)}{after && " · "}</span>{after}</> : sheet && area && status !== area && !unav ? `${area} · ${status}` : status}
+      status={large ? <><span className="hu-now">{room}{after && " · "}</span>{after}</> : status}
+      setting={target != null && onTargetChange && mode !== doing ? mode : undefined}
       value={subText}
       bareValue={setText}
       readout={{ duplicate: sheet, label: large ? nowText(`${fmtHumidity(cur)}%`) : undefined, value: cur == null ? null : <>{fmtHumidity(cur)}<span>%</span></> }}

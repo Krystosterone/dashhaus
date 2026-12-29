@@ -1,5 +1,5 @@
 import { NOT_REPORTED, NO_READING_YET } from "../facts";
-import { fmtTarget } from "./modes";
+import { fmtTarget, titleCase } from "./modes";
 import type { ClimateEntity, HvacMode } from "./types";
 
 /**
@@ -7,6 +7,14 @@ import type { ClimateEntity, HvacMode } from "./types";
  * it (auto), or keep between a range's two ends (heat/cool). A mode with no target (dry, fan only, off) has none.
  */
 export const TARGET_WORD: Partial<Record<HvacMode, string>> = { heat: "Heat to", cool: "Cool to", auto: "Keep at", heat_cool: "Keep" };
+
+/** A thermostat can retain its last preset while off. "none" clears a preset. */
+export function climatePreset(e: ClimateEntity) {
+  const preset = e.presetMode?.trim();
+  if (e.state === "off" || e.state === "unavailable" || !preset) return undefined;
+  const key = preset.toLowerCase();
+  return key === "none" || key === (e.hvacAction ?? "idle") ? undefined : titleCase(preset);
+}
 
 /**
  * What a card says where the room's temperature would be and there is none yet: `No reading yet` while it reports one

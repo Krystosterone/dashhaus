@@ -111,6 +111,7 @@ export function HumidifierModule({ entity: e, footprint = "standard", history, o
       kind="fd-hu"
       name={e.name}
       area={e.area}
+      setting={target != null && doing && mode !== doing ? mode : undefined}
       footprint={footprint}
       state={e.state}
       details={details}

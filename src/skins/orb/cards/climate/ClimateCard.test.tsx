@@ -30,12 +30,12 @@ describe("ClimateCard", () => {
   });
 
   it("says the room's temperature now and what the unit is doing on its status line", () => {
-    expect(status(heating)).toBe("20.4° now · Heating");
+    expect(status(heating)).toBe("20.4° now · Heating · Home");
   });
 
   it("says No reading yet in the room temperature's place before its first, and nothing where it never reports one", () => {
-    expect(status({ ...heating, currentTemperature: undefined })).toBe("No reading yet · Heating");
-    expect(status({ ...heating, currentTemperature: undefined, reportsCurrentTemperature: false })).toBe("Heating");
+    expect(status({ ...heating, currentTemperature: undefined })).toBe("No reading yet · Heating · Home");
+    expect(status({ ...heating, currentTemperature: undefined, reportsCurrentTemperature: false })).toBe("Heating · Home");
   });
 
   it("draws a unit no press can switch (a heat-only thermostat) with its mode icon bare, never a press it would refuse", () => {

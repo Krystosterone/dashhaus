@@ -49,6 +49,8 @@ export interface ModuleProps {
   area?: string;
   /** What the plate says in place of the area (a row's own line); a note, then a warning, take its place. */
   line?: string;
+  /** One reported setting after a standard module's area, only where the whole value fits. */
+  setting?: string;
   footprint?: FieldFootprint;
   /** The entity's state, for styling hooks only. */
   state: string;
@@ -96,13 +98,15 @@ const sameArea = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
  * The module every field card sits in: a plate with a name and area in its header. The footprint sets the
  * height; container queries simplify the inside at narrow widths. With `onOpen`, the name opens the details.
  */
-export function Module({ kind, name, area, line: says, footprint = "standard", state, rest, onOpen, warning, note, level, say, since, children }: ModuleProps) {
+export function Module({ kind, name, area, line: says, setting, footprint = "standard", state, rest, onOpen, warning, note, level, say, since, children }: ModuleProps) {
   const frame = useCardFrame({ footprint });
   const delay = useAlarmPhase(level === "alarm", since);
   const legend = useContext(AreaLegend);
   const said = note ?? says;
   const repeated = area != null && (sameArea(area, name) || (legend != null && sameArea(area, legend)));
   const line = said ?? (repeated ? undefined : area);
+  const current = frame.compact || level || said || state === "unavailable" || (line && setting && sameArea(line, setting))
+    ? undefined : setting;
   return (
     <article className={`fd-module ${kind}`} data-footprint={frame.footprint} data-state={state} data-rest={resting(state, rest)} data-level={level} {...frame.article} style={delay ? ({ "--fd-alarm-delay": delay } as Vars) : undefined}>
       <header className="fd-head">
@@ -115,7 +119,16 @@ export function Module({ kind, name, area, line: says, footprint = "standard", s
           ) : <span id={frame.nameId}>{name}</span>}
         </h3>
         {warning ? <p className="fd-area" title={typeof warning === "string" ? warning : undefined}><Warn block={level != null}>{warning}</Warn></p>
-          : line && <p className="fd-area" data-line={said == null ? "area" : "said"} title={line}>{timed(line)}</p>}
+          : (line || current) && (
+            <p className="fd-area" data-line={said == null ? "area" : "said"} title={line}>
+              {current ? (
+                <>
+                  <span className="fd-room">{timed(line)}</span>
+                  <span className="fd-current">{line && <span> · </span>}{current}</span>
+                </>
+              ) : timed(line)}
+            </p>
+          )}
       </header>
       {children}
       {level === "alarm" && say && <p className="fd-sr" role="alert">{say}</p>}
@@ -471,9 +484,12 @@ export function WarnWords({ word, detail }: { word: ReactNode; detail?: ReactNod
 export function Screen({ pict, children, meta, aside, repeatedTarget }: { repeatedTarget?: boolean; pict?: ReactNode; children: ReactNode; meta?: [ReactNode, ReactNode?]; aside?: ReactNode }) {
   const echo = repeatedTarget || (typeof meta?.[0] === "string" && wordOf(children)?.toLowerCase() === meta[0].toLowerCase());
   const first = echo ? meta?.[1] : meta?.[0];
+  // A short figure such as RUN says "Cleaning" to a screen reader. Its full line already says that once.
+  const repeatedWord = !aside && typeof first === "string" && isValidElement<{ said?: string }>(children)
+    && children.type === Word && children.props.said === first;
   return (
     <div className="fd-screen">
-      <div className="fd-read">{pict}<span className="fd-read-fig">{children}</span></div>
+      <div className="fd-read">{pict}<span className="fd-read-fig" aria-hidden={repeatedWord || undefined}>{children}</span></div>
       {aside}
       {!aside && first != null && (
         <p className="fd-meta">

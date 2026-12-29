@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { VacuumEntity, VacuumHistory } from "@dashhaus/core/entities/vacuum/types";
 import { vacuumSeverity } from "@dashhaus/core/entities/vacuum/severity";
-import { FAN_SPEED, LOCATE_WORD, RETURN_WORDS, TO_THE_DOCK, VACUUM_TODAY, VACUUM_TODAY_SAID, batteryFact, fanSpeedLabel, isActive, locateSaid, lowBattery, pressHint, pressKeyWord, pressSaid, statusDetail, vacuumPress, vacuumWarning, vacuumWord } from "@dashhaus/core/entities/vacuum/words";
+import { FAN_SPEED, LOCATE_WORD, RETURN_WORDS, TO_THE_DOCK, VACUUM_TODAY, VACUUM_TODAY_SAID, batteryFact, cleaningSpeed, fanSpeedLabel, isActive, locateSaid, lowBattery, pressHint, pressKeyWord, pressSaid, statusDetail, vacuumPress, vacuumWarning, vacuumWord } from "@dashhaus/core/entities/vacuum/words";
 import type { VacuumPress } from "@dashhaus/core/entities/vacuum/words";
 import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
@@ -113,6 +113,7 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
       kind="fd-vc"
       name={e.name}
       area={e.area}
+      setting={cleaningSpeed(e)}
       footprint={footprint}
       state={e.state}
       warning={footprint === "compact" ? warning : battery}

@@ -162,6 +162,17 @@ describe("Fader", () => {
 });
 
 describe("Screen", () => {
+  it("says an abbreviated figure once, including when a compact row omits its explanation", () => {
+    const run = <Word said="Cleaning">RUN</Word>;
+    const { container, rerender } = render(<Screen meta={["Cleaning"]}>{run}</Screen>);
+    const figure = container.querySelector(".fd-read-fig")!;
+    expect(figure.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector(".fd-meta")?.textContent).toBe("Cleaning");
+    rerender(<Screen>{run}</Screen>);
+    expect(figure.hasAttribute("aria-hidden")).toBe(false);
+    expect(figure.textContent).toContain("Cleaning");
+  });
+
   const lines = (read: ReactNode, meta: [ReactNode, ReactNode?]) => {
     const { container, unmount } = render(<Screen meta={meta}>{read}</Screen>);
     const said = container.querySelector(".fd-meta")?.textContent;

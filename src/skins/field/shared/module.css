@@ -28,6 +28,11 @@
 .fd-name, .fd-area { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: uppercase; }
 .fd-name { font-size: var(--fd-type-name); font-weight: 600; letter-spacing: 0.03em; line-height: 16px; }
 .fd-area { font-size: var(--fd-type-small); font-weight: 500; letter-spacing: 0.06em; line-height: 14px; color: var(--fd-ink-3); }
+/* Even an omitted room holds the first line. An oversized setting wraps whole below the clip. */
+.fd-area:has(> .fd-current) { display: flex; flex-wrap: wrap; align-content: flex-start; min-width: 0; height: 1lh; overflow: clip; }
+.fd-room { min-width: 0; height: 100%; overflow: hidden; text-overflow: ellipsis; }
+.fd-current { flex: none; font-weight: 700; }
+.fd-current > span { white-space: pre; font-weight: 500; }
 /* An openable name: the whole name is the button, with a small arrow after it. */
 .fd-open {
   display: inline-flex;

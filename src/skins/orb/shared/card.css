@@ -122,6 +122,12 @@
 /* One line that ends in an ellipsis where it gives way: the name, and a pill's state word (below). */
 .hd-name > span, .hd-open > span:first-child, .hd-pill-w { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hd-area { margin-top: 3px !important; font-size: var(--type-status); font-weight: 500; color: var(--ink-2); line-height: var(--type-status-leading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The status keeps its full line. A setting that cannot fit wraps with its separator below the clip. */
+.hd-area:has(> .hd-current) { display: flex; flex-wrap: wrap; align-content: flex-start; height: 1lh; overflow: clip; }
+.hd-status { min-width: 0; height: 100%; overflow: hidden; text-overflow: ellipsis; }
+.hd-current { flex: none; font-weight: 700; }
+.hd-current > span { white-space: pre; font-weight: 500; }
+.hd-status:empty + .hd-current > span { display: none; }
 .hd-sub { display: none; }
 /* A missing area keeps its line, so cards with and without one stay the same height. */
 .hd-area[data-replaced]:has(.hd-warning) { display: none; }
@@ -282,6 +288,8 @@
 .hd-said { display: none; }
 @container hd (min-width: 260px) {
   .hd:not(.hd--compact) .hd-st { padding: 0; font-size: var(--type-state); }
+  /* With no room or time, the pill takes the only word before the setting. Its separator goes too. */
+  .hd-status:has(.hd-said[data-alone]) + .hd-current > span { display: none; }
 }
 @container hd (max-width: 259px) {
   .hd:not(.hd--sheet) .hd-action .hd-pill-w { display: none; }

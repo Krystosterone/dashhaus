@@ -6,7 +6,7 @@ import { canSwitchFan } from "@dashhaus/core/entities/fan/power";
 import { percentOf, speedOf } from "@dashhaus/core/entities/fan/speed";
 import { speedValueText } from "@dashhaus/core/entities/fan/labels";
 import { AIR_BAND_WORD, FILTER_CHANGE_AT, FILTER_LABEL, POLLUTANT_WORDS, airBand, airText, airWord, dysonAir, dysonWarning } from "@dashhaus/core/entities/dyson/air";
-import { AIRFLOW_LABEL, DYSON_LOCAL_ANGLES, DYSON_SPREADS, aimAngles, aimWords, dysonAbilities, dysonMode, oscillationChoice, spreadLabel } from "@dashhaus/core/entities/dyson/labels";
+import { AIRFLOW_LABEL, DYSON_LOCAL_ANGLES, DYSON_SPREADS, aimAngles, aimWords, dysonAbilities, dysonMode, dysonSetting, oscillationChoice, spreadLabel } from "@dashhaus/core/entities/dyson/labels";
 import { NO_READING_YET, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { fmt1 } from "@dashhaus/core/entities/format";
 import { todaySummary } from "@dashhaus/core/entities/today";
@@ -150,6 +150,7 @@ export function DysonModule({ entity: e, footprint = "standard", history, onTogg
       kind="fd-dy"
       name={e.name}
       area={e.area}
+      setting={warning ? undefined : dysonSetting(e)}
       footprint={footprint}
       state={e.state}
       // A compact row has no meta lines: the warning takes the area's line, behind its marker.

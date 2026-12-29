@@ -42,8 +42,8 @@ describe("MediaPlayerCard", () => {
     const { container } = render(<MediaPlayerCard entity={playing} {...press()} />);
     expect(container.querySelector(".hd-pill > .hd-pill-w")?.textContent).toBe("Playing");
     expect(container.querySelector(".hd-pill > [data-action]")?.textContent).toBe("Pause");
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Playing · Sunday Morning · Maroon 5");
-    expect(statusLine(container)).toBe("Sunday Morning · Maroon 5");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Playing · Sunday Morning · Maroon 5 · Spotify");
+    expect(statusLine(container)).toBe("Sunday Morning · Maroon 5 · Spotify");
   });
 
   it("has no state to give the status line where the slot says it with nothing to press", () => {
@@ -68,7 +68,7 @@ describe("MediaPlayerCard", () => {
 
   it("says what is playing on the status line, the title first", () => {
     const { container } = render(<MediaPlayerCard entity={playing} {...press()} />);
-    expect(statusLine(container)).toBe("Sunday Morning · Maroon 5");
+    expect(statusLine(container)).toBe("Sunday Morning · Maroon 5 · Spotify");
   });
 
   it("pauses what plays, plays what doesn't, and turns on what is off, from the orb and the pill", () => {
@@ -92,7 +92,7 @@ describe("MediaPlayerCard", () => {
 
   it("says Muted after what is playing, and in place of the volume in the large readout", () => {
     const { container, rerender } = render(<MediaPlayerCard entity={{ ...playing, muted: true }} {...press()} />);
-    expect(statusLine(container)).toBe("Sunday Morning · Maroon 5 · Muted");
+    expect(statusLine(container)).toBe("Sunday Morning · Maroon 5 · Muted · Spotify");
     rerender(<MediaPlayerCard entity={{ ...playing, volume: 45 }} footprint="featured" {...press()} />);
     expect(container.querySelector(".hd-num")?.textContent).toBe("45%");
     rerender(<MediaPlayerCard entity={{ ...playing, volume: 45, muted: true }} footprint="featured" {...press()} />);
