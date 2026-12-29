@@ -230,7 +230,7 @@ const note = page ? `It runs live on a demo house: press, slide and scroll it.` 
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .paths a:hover {
+    .paths a:not([data-skin]):hover {
       background: var(--home-tone-2);
     }
 
