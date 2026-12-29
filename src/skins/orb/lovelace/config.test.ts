@@ -254,6 +254,14 @@ describe("parseDashboardConfig", () => {
     });
   });
 
+  it("places the header's clock, and says so when there is no clock to place", () => {
+    expect(parseDashboardConfig({ show_time: true, time_position: "left" })).toMatchObject({ showTime: true, timePosition: "left" });
+    expect(parseDashboardConfig({ show_time: true }).timePosition).toBeUndefined();
+    expect(problems({ time_position: "left" })).toEqual(['"time_position" places the header\'s clock: add show_time: true']);
+    expect(parseDashboardConfig({ show_time: false, time_position: "left" }).showTime).toBe(false);
+    expect(problems({ show_time: true, time_position: "centre" })).toEqual([expect.stringMatching(/^"time_position" must be one of "left", "right"/)]);
+  });
+
   it("reads each bundle by its kind, placed as one", () => {
     expect(parseDashboardConfig({ rows: [{ columns: 2, cards: [
       { bundle: "joined", label: "Sleep", width: 2, cards: ["input_boolean.a", "input_boolean.b"] },

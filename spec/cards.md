@@ -225,6 +225,7 @@ Not a card: `Header` (`src/skins/orb/dashboards/`, `hh-`) is type on the page, f
 - **It never animates,** and its digits are tabular, so nothing shifts when the minute changes.
 - **Its title and its date can each be left out,** in Orb and Field (`show_title`, `show_subtitle`). A hidden title stays the page's `h1` for a screen reader, and a header with nothing left to show takes no room.
 - **Its clock is the page's:** `DashboardPage` puts every card under it on the same hour cycle.
+- **Its clock sits at the right, or before the title** (Orb's `timePosition`, YAML `time_position: left`). At the left it leads the row, with the title and its date after it, so it keeps one place on every page, whatever the title says and with no title at all. The `shortcut` stays at the right end either way.
 - **Its one button is a shortcut to a camera** (`shortcut`, YAML too), for a page opened to look in on a room. It opens the live stream in one tap, or the camera's details where the host has no such dialog. It draws no still, so `stills: false` changes nothing on it.
 - **An unavailable camera keeps its button,** dashed, the same size and still pressed: it is the page's only way to that camera's details, as a card's name is.
 - **It says what it shows, then what it opens,** as a camera's still does (`Nursery: Recording. Open live view`). An unavailable one says `Nursery: Unavailable. Open details`.

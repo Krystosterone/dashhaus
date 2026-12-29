@@ -5,7 +5,7 @@
   display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
   padding-inline: 4px; color: var(--ink); font-family: var(--font);
 }
-/* It takes the slack, so the clock and the shortcut stay together at the end. */
+/* It takes the slack, so what follows it stays at the end, and a clock before it at the start. */
 .hh-t { flex: 1; min-width: 0; }
 .hh-title {
   margin: 0; font-size: clamp(30px, 4.2cqi, 48px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05;
@@ -25,6 +25,8 @@
   font-family: var(--font-figure); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .hh-time small { margin-left: 0.2em; font-size: max(13px, 0.27em); font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
+/* Before the title, at a panel's size, the row's gap alone would run the two together as one phrase. A phone keeps the room. */
+.hh-time:has(+ .hh-t) { margin-right: clamp(0px, 1.6cqi - 6px, 14px); }
 
 .hh:has(.hh-shortcut) { align-items: center; }
 /* On the narrowest phone the clock and the button leave a short name too little room, so the clock gives way first. */

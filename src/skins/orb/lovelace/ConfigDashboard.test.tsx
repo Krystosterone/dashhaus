@@ -232,6 +232,24 @@ describe("ConfigDashboard header", () => {
   });
 });
 
+describe("ConfigDashboard time_position", () => {
+  // The camera's details follow its button in the header; they are not a part of the row.
+  const order = () => [...document.querySelectorAll(".hh > [class^='hh-']")].map((part) => part.className);
+  const header = { title: "", subtitle: "", shortcut: { entity: "camera.nursery", name: "Nursery camera" }, show_time: true };
+
+  it("draws the clock first and the camera last, on every page", () => {
+    draw({ ...header, time_position: "left", rows, pages: [{ id: "living", title: "Living room", cards: ["light.b"] }] });
+    expect(order()).toEqual(["hh-time", "hh-t", "hh-shortcut"]);
+    fireEvent.click(within(nav()!).getByRole("button", { name: "Living room" }));
+    expect(order()).toEqual(["hh-time", "hh-t"]);
+  });
+
+  it.each([undefined, "right"])("keeps the clock beside the camera with %s", (time_position) => {
+    draw({ ...header, time_position, rows });
+    expect(order()).toEqual(["hh-t", "hh-time", "hh-shortcut"]);
+  });
+});
+
 describe("ConfigDashboard sensors listed on their own", () => {
   const sensors: HassEntities = {
     "sensor.office_co2": { entity_id: "sensor.office_co2", state: "812", attributes: { friendly_name: "Office air", device_class: "carbon_dioxide", unit_of_measurement: "ppm", state_class: "measurement" } },

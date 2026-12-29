@@ -168,6 +168,8 @@ export interface DashboardConfig {
   /** False: the header leaves out the subtitle and the date, on every page. */
   showSubtitle?: boolean;
   showTime: boolean;
+  /** "left": the clock sits before the title, on every page. Absent: at the right. */
+  timePosition?: "left" | "right";
   hourCycle?: "h12" | "h23";
   /** "far": a wall panel read from across the room. */
   viewing?: "near" | "far";
@@ -324,7 +326,7 @@ const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {
 /** The keys orb adds to a page: the room it is about, and its header button. */
 const ORB_PAGE_KEYS = ["area", "shortcut"];
 const PAGE_BODY_KEYS = [...BODY_KEYS, ...ORB_PAGE_KEYS];
-const TOP_KEYS = ["type", "title", "show_title", "subtitle", "show_subtitle", "show_time", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
+const TOP_KEYS = ["type", "title", "show_title", "subtitle", "show_subtitle", "show_time", "time_position", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
 const BUNDLES = ["joined", "lead", "titled"] as const;
 type BundleKind = (typeof BUNDLES)[number];
 /** Each bundle's keys, and the fewest cards it takes. */
@@ -465,12 +467,17 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
   // An automatic layout's rows can't be named ahead; authored ones can.
   const nav = read.nav(value, pages ?? [], rows ? rowTitles(rows) : undefined);
 
+  const timePosition = read.choice(value, "time_position", "", ["left", "right"] as const);
+  // On its own it would draw nothing and say nothing. `show_time: false` beside it is a choice.
+  if (timePosition && value.show_time == null) read.problem("", "\"time_position\" places the header's clock: add show_time: true");
+
   const config: DashboardConfig = {
     title: read.string(value, "title", "") ?? "Home",
     showTitle: read.boolean(value, "show_title", ""),
     subtitle: read.string(value, "subtitle", ""),
     showSubtitle: read.boolean(value, "show_subtitle", ""),
     showTime: read.boolean(value, "show_time", "") ?? false,
+    timePosition,
     hourCycle: read.choice(value, "hour_cycle", "", ["h12", "h23"] as const),
     viewing: read.choice(value, "viewing", "", ["near", "far"] as const),
     layout: readAutoLayout(read, value),

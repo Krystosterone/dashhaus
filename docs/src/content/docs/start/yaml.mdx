@@ -206,6 +206,9 @@ the same card heights.
 or the date). Each holds on every page of the card. With both off, no clock and no `shortcut`, the cards start at
 the top.
 
+In Orb, `time_position: left` moves the clock `show_time: true` draws from the right of the header to the left, before
+the title. A `shortcut` stays at the right.
+
 `hour_cycle: h12` or `h23` sets the dashboard's clock, the header's and every card's: `Since 2:05 PM` and
 `Tomorrow 9:30 AM`, or `Since 14:05` and `Tomorrow 09:30`. Leave it out for your browser's locale. Field's screens
 keep their four places on 12 hours (`2:00`, its first place unlit) and say AM or PM in the words beside them. A key Orb takes and Field doesn't (<YamlKeys show="refused" />, bundles) is
@@ -234,4 +237,4 @@ A destination is a `section:` of the main page, a titled row by its title, a `pa
 `navigate:` to another Home Assistant dashboard by its path. `nav: false` turns the nav off; a wall panel has none
 unless `nav` lists one.
 
-Both skins take the same `pages`, `area` and `nav`. Only Orb takes `shortcut`.
+Both skins take the same `pages`, `area` and `nav`. Only Orb takes `shortcut` and `time_position`.
