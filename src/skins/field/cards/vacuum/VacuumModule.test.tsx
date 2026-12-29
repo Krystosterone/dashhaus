@@ -58,7 +58,8 @@ describe("VacuumModule", () => {
     const h = handlers();
     const { container, rerender } = render(<VacuumModule entity={VACUUM_SEEDS.cleaning.entity} {...h} defaultOpen />);
     fireEvent.click(screen.getByRole("button", { name: "Locate Robot vacuum: it plays a sound" }));
-    fireEvent.click(screen.getByRole("button", { name: "Fan speed Turbo" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Fan speed / }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Turbo" }));
     expect(h.onLocate).toHaveBeenCalledOnce();
     expect(h.onFanSpeedChange).toHaveBeenCalledWith("turbo");
     expect(container.querySelector(".fd-hint .fd-warn")).toBeNull();

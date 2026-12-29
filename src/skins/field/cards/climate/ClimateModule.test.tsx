@@ -103,24 +103,28 @@ describe("ClimateModule", () => {
     );
     const panel = screen.getByRole("dialog", { name: "Thermostat details", hidden: true });
     fireEvent.click(within(panel).getByRole("button", { name: "Raise heat threshold to 20°", hidden: true }));
-    fireEvent.click(within(panel).getByRole("button", { name: "Set mode to Cool", hidden: true }));
-    fireEvent.click(within(panel).getByRole("button", { name: "Set preset to Away", hidden: true }));
-    fireEvent.click(within(panel).getByRole("button", { name: "Set fan to High", hidden: true }));
+    fireEvent.click(within(panel).getByRole("button", { name: /^Mode /, hidden: true }));
+    fireEvent.click(within(panel).getByRole("menuitemradio", { name: "Cool", hidden: true }));
+    fireEvent.click(within(panel).getByRole("button", { name: /^Preset /, hidden: true }));
+    fireEvent.click(within(panel).getByRole("menuitemradio", { name: "Away", hidden: true }));
+    fireEvent.click(within(panel).getByRole("button", { name: /^Fan /, hidden: true }));
+    fireEvent.click(within(panel).getByRole("menuitemradio", { name: "High", hidden: true }));
     expect(onRangeChange).toHaveBeenCalledWith(20, 24);
     expect(onModeChange).toHaveBeenCalledWith("cool");
     expect(onPresetChange).toHaveBeenCalledWith("away");
     expect(onFanChange).toHaveBeenCalledWith("high");
   });
 
-  it("announces the current choice as pressed and keeps it focusable, without choosing it again", () => {
+  it("announces the current choice as checked and keeps it focusable, without choosing it again", () => {
     const onModeChange = vi.fn();
     render(<ClimateModule entity={CLIMATE_SEEDS.heating.entity} defaultOpen onToggle={vi.fn()} onTargetChange={vi.fn()} onModeChange={onModeChange} />);
     const panel = screen.getByRole("dialog", { name: "Thermostat details", hidden: true });
-    const keys = within(within(panel).getByRole("group", { name: "Mode", hidden: true })).getAllByRole("button", { hidden: true }) as HTMLButtonElement[];
-    const chosen = keys.filter((key) => key.getAttribute("aria-pressed") === "true");
+    fireEvent.click(within(panel).getByRole("button", { name: "Mode Heat", hidden: true }));
+    const keys = within(within(panel).getByRole("menu", { name: "Mode", hidden: true })).getAllByRole("menuitemradio", { hidden: true }) as HTMLButtonElement[];
+    const chosen = keys.filter((key) => key.getAttribute("aria-checked") === "true");
     expect(chosen).toHaveLength(1);
     expect(chosen[0].disabled).toBe(false);
-    expect(keys.every((key) => key.hasAttribute("aria-pressed"))).toBe(true);
+    expect(keys.every((key) => key.hasAttribute("aria-checked"))).toBe(true);
     expect(chosen[0].querySelector(".fd-led")).toBeNull();
     fireEvent.click(chosen[0]);
     expect(onModeChange).not.toHaveBeenCalled();
@@ -153,7 +157,7 @@ describe("ClimateModule", () => {
     expect(screen.queryByRole("slider")).toBeNull();
     const panel = screen.getByRole("dialog", { name: "Garage heater details", hidden: true });
     expect(within(panel).getByRole("button", { name: "Garage heater, unavailable", hidden: true }).getAttribute("aria-disabled")).toBe("true");
-    expect(within(panel).queryByRole("button", { name: /^Set (mode|preset|fan) to /, hidden: true })).toBeNull();
+    expect(within(panel).queryByRole("button", { name: /^(Mode|Preset|Fan) /, hidden: true })).toBeNull();
   });
 
   it("says No reading yet for a room temperature not sent yet, Not reported for one it never reports", () => {

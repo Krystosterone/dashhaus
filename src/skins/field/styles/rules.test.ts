@@ -21,6 +21,18 @@ const decls = (path: string) =>
 /** Each rule's selector with its declarations, flattened out of at-rules. */
 const rules = (path: string) => [...css(path).matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
 
+describe("panel settings", () => {
+  it("keeps options out of the panel flow and long menus within reach", () => {
+    const panel = rules(`${SKIN}/shared/panel.css`);
+    const menu = panel.find(({ selector }) => selector === ".fd-choice-menu")?.body;
+    expect(menu).toContain("position: absolute");
+    expect(menu).toContain("width: 100%");
+    expect(menu).toContain("overflow: auto");
+    expect(menu).toContain("var(--menu-space)");
+    expect(panel.find(({ selector }) => selector === ".fd-choice-menu .fd-key")?.body).toContain("min-height: var(--fd-control-size)");
+  });
+});
+
 describe("colour: tokens only", () => {
   it("no hex, named or functional colour outside tokens.css", () => {
     const bad: string[] = [];

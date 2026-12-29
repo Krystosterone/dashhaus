@@ -10,7 +10,7 @@ import { AIRFLOW_LABEL, DYSON_LOCAL_ANGLES, DYSON_SPREADS, aimAngles, aimWords, 
 import { NO_READING_YET, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { fmt1 } from "@dashhaus/core/entities/format";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Channel, Dial, Digits, Fader, Key, KeyGroup, Legend, ModuleFrame, Pictogram, Steps, Today, Warn, choices, useDetails, controlRow, changeTime } from "../../shared/ui";
+import { Blank, Channel, Dial, Digits, Fader, Key, KeyGroup, Legend, ModuleFrame, Pictogram, Steps, Today, Warn, PanelChoice, useDetails, controlRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { DYSON_PICT, DysonCable, IconDyson, IconMoon, IconFlame } from "./icons";
 import "./DysonModule.css";
@@ -31,7 +31,7 @@ export interface DysonModuleProps {
   onOscillationModeChange?: (mode: string) => void;
   /** Panel: where a Pure Cool or Hot+Cool points, on the dial, its width kept. */
   onAimChange?: (aim: number) => void;
-  /** Panel: how widely it sweeps round where it points, on the keys: 0 holds it still. */
+  /** Panel: how widely it sweeps round where it points, in the menu: 0 holds it still. */
   onSpreadChange?: (spread: number) => void;
   /** Panel: its airflow, out of the front or the back. */
   onDirectionChange?: (direction: FanDirection) => void;
@@ -47,7 +47,7 @@ export interface DysonModuleProps {
 
 /** Held still, the dial lights its scale this far either side of where it points. */
 const BEAM = 8;
-const MODES = [{ value: true, label: "Auto" }, { value: false, label: "Manual" }] as const;
+const MODES = [true, false] as const;
 const AIRFLOWS: FanDirection[] = ["forward", "reverse"];
 const degrees = (value: number, unit?: string) => `${fmt1(value).replace(/\.0$/, "")}${unit === "°F" ? "°F" : "°"}`;
 
@@ -134,7 +134,6 @@ export function DysonModule({ entity: e, footprint = "standard", history, onTogg
     onOscillationModeChange?.(v);
   };
   const optionWord = (v: string) => (v === "off" ? "Off" : v === "on" ? "On" : v);
-  const optionSaid = (v: string) => (v === "off" ? "Stop oscillating" : v === "on" ? "Oscillate" : v === "Still" ? "Hold still" : `Oscillate ${v}`);
 
   const readings: [key: string, label: string, value: string, warns?: boolean, band?: string][] = [
     ...e.air.map((r): [string, string, string, boolean, string | undefined] => {
@@ -164,20 +163,16 @@ export function DysonModule({ entity: e, footprint = "standard", history, onTogg
       facts={{ start: changeTime(e), end: dysonAbilities(e) }}
     >
       {e.supportsAuto && onAutoChange && (
-        <KeyGroup legend="Mode" value={e.auto == null ? undefined : e.auto ? "Auto" : "Manual"} columns={2}>
-          {MODES.map((m) => (
-            <Key key={m.label} label={`Set mode to ${m.label}`} wide caption={m.label} chosen={e.auto === m.value} disabled={unav} onPress={() => onAutoChange(m.value)}>{null}</Key>
-          ))}
-        </KeyGroup>
+        <PanelChoice label="Mode" value={e.auto} options={MODES} text={(v) => v ? "Auto" : "Manual"} disabled={unav} onChange={onAutoChange} />
       )}
 
-      {e.supportsOscillate && onOscillateChange && (
-        <KeyGroup legend="Oscillation" value={swept == null ? undefined : optionWord(swept)} columns={choices(oscillation.length)} narrow={2}>
-          {oscillation.map((v) => (
-            <Key key={v} label={optionSaid(v)} wide caption={optionWord(v)} chosen={v === swept} disabled={unav} onPress={() => pickOscillation(v)}>{null}</Key>
-          ))}
+      {e.supportsOscillate && onOscillateChange && (aimable || sweeps || e.oscillating == null ? (
+        <PanelChoice label="Oscillation" value={swept} options={oscillation} text={optionWord} disabled={unav} onChange={pickOscillation} />
+      ) : (
+        <KeyGroup legend="Oscillation" columns={2}>
+          <Key label="Oscillate" pressed={e.oscillating} unavailable={unav} wide caption={e.oscillating ? "On" : "Off"} onPress={() => onOscillateChange(!e.oscillating)}>{null}</Key>
         </KeyGroup>
-      )}
+      ))}
 
       {aimable && e.oscillating && !unav && (
         <Dial
@@ -205,11 +200,7 @@ export function DysonModule({ entity: e, footprint = "standard", history, onTogg
       )}
 
       {e.supportsDirection && onDirectionChange && (
-        <KeyGroup legend="Airflow" value={e.direction ? AIRFLOW_LABEL[e.direction] : undefined} columns={2}>
-          {AIRFLOWS.map((d) => (
-            <Key key={d} label={`Airflow ${AIRFLOW_LABEL[d].toLowerCase()}`} wide caption={AIRFLOW_LABEL[d]} chosen={d === e.direction} disabled={unav} onPress={() => onDirectionChange(d)}>{null}</Key>
-          ))}
-        </KeyGroup>
+        <PanelChoice label="Airflow" value={e.direction} options={AIRFLOWS} text={(v) => AIRFLOW_LABEL[v]} disabled={unav} onChange={onDirectionChange} />
       )}
 
       {/* Night mode and heat latch, each half the panel's width, so each reads as one key and not a bar. */}

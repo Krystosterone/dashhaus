@@ -2,6 +2,3 @@
 
 /* Exact steps: a target's one row, or an ordered range's two. */
 .fd-cl-fine { display: grid; gap: 8px; }
-
-/* Modes use their domain glyph and a printed name; presets and fan choices put their full word on the key. Both are
-   KeyGroups: three to a row, four rather than three and an orphan, two on a narrow panel. */

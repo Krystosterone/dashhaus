@@ -45,6 +45,7 @@ const store = createHaStore(createHomeAssistantTransport(connection));
 | --- | --- |
 | `.` | The transport and store, `HaProvider` and its selectors, the `useHa<Name>` hooks and `Ha<Name>` headless components, the registry, history and request hooks (`useHaRegistry`, `useHaAreas`, `useHaArea`, `useHaHistory`, `useHaRequest`), the mappers and action factories, and `HaActionError` |
 | `./entities`, `./entities/*` | The entity models and their pure logic (`./entities/light/types`, `./entities/format`), with no React and no Home Assistant |
+| `./primitives/dropdown` | `useDropdown` for a single choice in a dialog, including UIkit positioning and keyboard navigation |
 | `./primitives` | Headless interaction hooks: press, slider, range slider, sheet, keypad, and `useGuardedAction` for an action that asks first or takes a code |
 | `./hooks` | Shared hooks with no UI: `useNow`, `useDelayLeft`, `useScrollSpy`, `useHashPage`, and `useDemoClimate` for stories |
 | `./perf` | The opt-in performance marks a deployed skin's resource records, off unless the page asks for them with `?dashhaus_perf=1` |

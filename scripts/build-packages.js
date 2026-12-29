@@ -85,14 +85,15 @@ export async function buildPackages(outRoot = root) {
     execFileSync(process.execPath, [tsc, "-p", project, "--outDir", dist, "--pretty", "false"], { cwd: root, stdio: "inherit" });
     const emitted = await files(dist);
     await Promise.all(emitted.filter((path) => /\.(js|d\.ts)$/.test(path)).map(rewriteImports));
-    if (pkg.name === "@dashhaus/orb") {
+    if (pkg.name === "@dashhaus/core") {
       // Keep UIkit a build dependency. The packed ES module includes the same isolated dropdown as Lovelace.
       const { build } = await import("vite");
       await build({
         configFile: false, plugins: [uikit], logLevel: "warn",
         build: {
           outDir: dist, emptyOutDir: false,
-          lib: { entry: join(dir, "shared/dropdown.ts"), formats: ["es"], fileName: () => "shared/dropdown.js" },
+          lib: { entry: join(dir, "src/primitives/dropdownKit.ts"), formats: ["es"], fileName: () => "primitives/dropdownKit.js" },
+          rolldownOptions: { output: { banner: `/*!\n${await readFile(join(root, "node_modules/uikit/LICENSE.md"), "utf8")}\n*/` } },
         },
       });
     }

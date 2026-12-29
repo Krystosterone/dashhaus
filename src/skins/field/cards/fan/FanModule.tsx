@@ -7,7 +7,7 @@ import { namedSpeeds, percentOf, speedOf } from "@dashhaus/core/entities/fan/spe
 import { DIRECTION_LABEL, fanAbilities, fanMode, fanWord, presetLabel, speedValueText } from "@dashhaus/core/entities/fan/labels";
 import { NO_READING_YET, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Fader, Key, KeyGroup, ModuleFrame, Option, Pictogram, Today, choices, useDetails, Channel, controlRow, PowerChoices, changeTime } from "../../shared/ui";
+import { Blank, Digits, Fader, Key, KeyGroup, ModuleFrame, Pictogram, Today, PanelChoice, useDetails, Channel, controlRow, PowerChoices, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { FAN_PICT, IconFan, IconSweep, IconTurn } from "./icons";
 import "./FanModule.css";
@@ -23,11 +23,11 @@ export interface FanModuleProps {
   onTurnOff?: () => void;
   /** The speed fader, in percent. Omit, or a fan without speeds, and the key spans the row. */
   onPercentageChange?: (percent: number) => void;
-  /** Panel: the preset keys. */
+  /** Panel: the preset menu. */
   onPresetChange?: (preset: string) => void;
   /** Panel: the oscillation key. */
   onOscillateChange?: (oscillating: boolean) => void;
-  /** Panel: a ceiling fan's direction keys. */
+  /** Panel: a ceiling fan's direction menu. */
   onDirectionChange?: (direction: FanDirection) => void;
   /** Open the detail panel on first render (stories). */
   defaultOpen?: boolean;
@@ -95,7 +95,7 @@ export function FanModule({ entity: e, footprint = "standard", history, onToggle
   );
 
   // The panel's content: the screen with a second channel (a ceiling fan's direction), the controls, the presets, the
-  // oscillation key, the direction keys, today, and facts.
+  // oscillation key, the direction menu, today, and facts.
   const today = history && (unav ? "Unavailable" : todaySummary("on", history.onMinutes));
   const presets = e.supportsPreset ? e.presetModes ?? [] : [];
 
@@ -124,14 +124,9 @@ export function FanModule({ entity: e, footprint = "standard", history, onToggle
       )}
 
       {presets.length > 0 && onPresetChange && (
-        <KeyGroup legend="Preset" value={e.presetMode ? presetLabel(e.presetMode) : undefined} columns={choices(presets.length)} narrow={2}>
-          {presets.map((p) => (
-            <Key key={p} label={`Set preset to ${presetLabel(p)}`} wide caption={presetLabel(p)} chosen={p === e.presetMode} disabled={unav} onPress={() => onPresetChange(p)}>{null}</Key>
-          ))}
-        </KeyGroup>
+        <PanelChoice label="Preset" value={e.presetMode} options={presets} text={presetLabel} disabled={unav} onChange={onPresetChange} />
       )}
 
-      {/* The oscillation key latches, half the panel's width, so it reads as one key and not a bar. */}
       {e.supportsOscillate && onOscillateChange && (
         <KeyGroup legend="Oscillation" columns={2}>
           <Key label="Oscillate" pressed={e.oscillating === true} unavailable={unav || e.oscillating == null} wide caption={unav || e.oscillating == null ? undefined : e.oscillating ? "On" : "Off"} onPress={() => onOscillateChange(!e.oscillating)}>
@@ -141,15 +136,8 @@ export function FanModule({ entity: e, footprint = "standard", history, onToggle
       )}
 
       {e.supportsDirection && onDirectionChange && (
-        <KeyGroup legend="Direction" value={e.direction ? DIRECTION_LABEL[e.direction] : undefined} columns={2}>
-          {DIRECTIONS.map((d) => (
-            <Option key={d} name={DIRECTION_LABEL[d]}>
-              <Key label={`Turn ${DIRECTION_LABEL[d].toLowerCase()}`} wide chosen={d === e.direction} disabled={unav} onPress={() => onDirectionChange(d)}>
-                <IconTurn direction={d} />
-              </Key>
-            </Option>
-          ))}
-        </KeyGroup>
+        <PanelChoice label="Direction" value={e.direction} options={DIRECTIONS} text={(v) => DIRECTION_LABEL[v]}
+          icon={(v) => <IconTurn direction={v} />} disabled={unav} onChange={onDirectionChange} />
       )}
 
       {history && <Today summary={today} label="On by hour today." tone="neutral" samples={history.samples} currentHour={history.currentHour} />}

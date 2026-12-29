@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import type { VacuumEntity, VacuumHistory } from "@dashhaus/core/entities/vacuum/types";
 import { vacuumSeverity } from "@dashhaus/core/entities/vacuum/severity";
-import { FAN_SPEED, LOCATE_WORD, RETURN_WORDS, TO_THE_DOCK, VACUUM_TODAY, VACUUM_TODAY_SAID, batteryFact, fanSpeedLabel, fanSpeedSaid, isActive, locateSaid, lowBattery, pressHint, pressKeyWord, pressSaid, statusDetail, vacuumPress, vacuumWarning, vacuumWord } from "@dashhaus/core/entities/vacuum/words";
+import { FAN_SPEED, LOCATE_WORD, RETURN_WORDS, TO_THE_DOCK, VACUUM_TODAY, VACUUM_TODAY_SAID, batteryFact, fanSpeedLabel, isActive, locateSaid, lowBattery, pressHint, pressKeyWord, pressSaid, statusDetail, vacuumPress, vacuumWarning, vacuumWord } from "@dashhaus/core/entities/vacuum/words";
 import type { VacuumPress } from "@dashhaus/core/entities/vacuum/words";
 import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, choices, Key, KeyGroup, ModuleFrame, primaryKey, Pictogram, Today, Warn, useDetails, Word, changeTime } from "../../shared/ui";
+import { Blank, PanelChoice, Key, KeyGroup, ModuleFrame, primaryKey, Pictogram, Today, Warn, useDetails, Word, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { IconDock, IconLocate, IconVacuum, VACUUM_PICT } from "./icons";
 import "./VacuumModule.css";
@@ -23,7 +23,7 @@ export interface VacuumModuleProps {
   onReturnToBase?: () => void;
   /** Play its sound, to be found: the panel's Locate key. */
   onLocate?: () => void;
-  /** The panel's fan speed keys (`VACUUM_ACTIONS`: a choice). */
+  /** The panel's fan speed menu (`VACUUM_ACTIONS`: a choice). */
   onFanSpeedChange?: (speed: string) => void;
   /** Open the detail panel on first render (stories). */
   defaultOpen?: boolean;
@@ -131,11 +131,7 @@ export function VacuumModule({ entity: e, history, onStart, onPause, onReturnToB
         {hint && <p className="fd-hint">{hint}</p>}
       </div>
       {speeds.length > 0 && (
-        <KeyGroup legend={FAN_SPEED} value={e.fanSpeed ? fanSpeedLabel(e.fanSpeed) : undefined} columns={choices(speeds.length)} narrow={2}>
-          {speeds.map((speed) => (
-            <Key key={speed} label={fanSpeedSaid(speed)} wide caption={fanSpeedLabel(speed)} chosen={speed === e.fanSpeed} disabled={unav} onPress={() => onFanSpeedChange?.(speed)}>{null}</Key>
-          ))}
-        </KeyGroup>
+        <PanelChoice label={FAN_SPEED} value={e.fanSpeed} options={speeds} text={fanSpeedLabel} disabled={unav} onChange={(v) => onFanSpeedChange?.(v)} />
       )}
       {!unav && lowBattery(e) && <p className="fd-hint"><Warn>{batteryLine}.</Warn></p>}
       <Today

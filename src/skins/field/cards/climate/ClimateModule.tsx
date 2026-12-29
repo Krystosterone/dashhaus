@@ -6,7 +6,7 @@ import { TARGET_WORD, climateFacts, roomTemperatureBlank } from "@dashhaus/core/
 import { canSwitch, onMode } from "@dashhaus/core/entities/climate/power";
 import { lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Fader, Key, Legend, ModuleFrame, Option, Pictogram, RangeFader, Steps, Today, useDetails, KeyGroup, choices, Temperature, Channel, controlRow, changeTime } from "../../shared/ui";
+import { Blank, Fader, Key, Legend, ModuleFrame, Pictogram, RangeFader, Steps, Today, useDetails, PanelChoice, Temperature, Channel, controlRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { ModeIcon, ModeShape, ThermostatIcon } from "./icons";
 import "./ClimateModule.css";
@@ -182,13 +182,13 @@ export function ClimateModule({ entity: e, footprint = "standard", history, onTo
       )}
 
       {!unavailable && onModeChange && modeOptions.length > 0 && (
-        <ModeKeys current={mode} options={modeOptions} onChange={onModeChange} />
+        <PanelChoice label="Mode" value={mode} text={(v) => MODE_META[v].label} icon={(v) => <ModeIcon mode={v} />} options={modeOptions} onChange={onModeChange} />
       )}
       {!unavailable && onPresetChange && e.presetModes && e.presetModes.length > 0 && (
-        <TextKeys label="Preset" current={e.presetMode} options={e.presetModes} onChange={onPresetChange} />
+        <PanelChoice text={titleCase} label="Preset" value={e.presetMode} options={e.presetModes} onChange={onPresetChange} />
       )}
       {!unavailable && onFanChange && e.fanModes && e.fanModes.length > 0 && (
-        <TextKeys label="Fan" current={e.fanMode} options={e.fanModes} onChange={onFanChange} />
+        <PanelChoice text={titleCase} label="Fan" value={e.fanMode} options={e.fanModes} onChange={onFanChange} />
       )}
 
       {history && <Today summary={today} label="Climate activity by hour today." tone="neutral" samples={history.samples} currentHour={history.currentHour} />}
@@ -254,28 +254,5 @@ function RangeFine({ name, low, high, min, max, step, onChange }: { name: string
         />
       </div>
     </div>
-  );
-}
-
-function ModeKeys({ current, options, onChange }: { current: HvacMode; options: HvacMode[]; onChange: (mode: HvacMode) => void }) {
-  return (
-    <KeyGroup legend="Mode" value={MODE_META[current].label} columns={choices(options.length)} narrow={2}>
-      {options.map((option) => (
-        <Option key={option} name={MODE_META[option].label}>
-          <Key label={`Set mode to ${MODE_META[option].label}`} wide chosen={option === current} onPress={() => onChange(option)}><ModeIcon mode={option} /></Key>
-        </Option>
-      ))}
-    </KeyGroup>
-  );
-}
-
-function TextKeys({ label, current, options, onChange }: { label: string; current?: string; options: string[]; onChange: (value: string) => void }) {
-  return (
-    <KeyGroup legend={label} value={current ? titleCase(current) : undefined} columns={choices(options.length)} narrow={2}>
-      {options.map((option) => {
-        const text = titleCase(option);
-        return <Key key={option} label={`Set ${label.toLowerCase()} to ${text}`} wide caption={text} chosen={option === current} onPress={() => onChange(option)}>{null}</Key>;
-      })}
-    </KeyGroup>
   );
 }

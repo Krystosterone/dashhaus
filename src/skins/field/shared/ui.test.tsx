@@ -1,7 +1,7 @@
 import { Area } from "../dashboards/layout";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Blank, Fader, Key, ModuleFrame, Picture, Screen, Today, timed, useDetails, WarnWords, Word } from "./ui";
+import { Blank, Fader, Key, ModuleFrame, PanelChoice, Picture, Screen, Today, timed, useDetails, WarnWords, Word } from "./ui";
 import type { FieldFootprint } from "./ui";
 import type { ReactNode } from "react";
 import { PICTURE_WORDS } from "@dashhaus/core/entities/picture";
@@ -29,6 +29,13 @@ function Probe({ footprint, defaultOpen, warning, note, line, read = "ON" }: { f
     </ModuleFrame>
   );
 }
+
+it("places the printed legend above a full-width dropdown key", () => {
+  render(<PanelChoice label="Preset" value="Home" options={["Home", "Away"]} text={(v) => v} onChange={vi.fn()} />);
+  const trigger = screen.getByRole("button", { name: "Preset Home" });
+  expect(trigger.matches(".fd-block > .fd-legend + .fd-key[data-wide]")).toBe(true);
+  expect(trigger.previousElementSibling?.textContent).toBe("Preset");
+});
 
 describe("ModuleFrame", () => {
   // jsdom has no modal dialog; these do what a browser's do to the `open` attribute.

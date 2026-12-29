@@ -8,7 +8,7 @@ import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { VOLUME, volumeSaid, volumeText } from "@dashhaus/core/entities/volume";
 import { usePicture, usePlayhead, useSeek } from "@dashhaus/core/hooks";
-import { Blank, choices, Fader, Key, KeyGroup, ModuleFrame, primaryKey, Picture, Pictogram, Steps, Today, useDetails, Word, PowerChoices, changeTime } from "../../shared/ui";
+import { Blank, PanelChoice, Fader, Key, KeyGroup, ModuleFrame, primaryKey, Picture, Pictogram, Steps, Today, useDetails, Word, PowerChoices, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { eitherWay } from "@dashhaus/core/entities/assumed";
 import { IconMediaPlayer, IconMute, IconNext, IconOpenOut, IconPower, IconPrevious, MEDIA_PLAYER_PICT } from "./icons";
@@ -47,7 +47,7 @@ export interface MediaPlayerModuleProps {
   onVolumeDown?: () => void;
   /** The panel's Mute key (`MEDIA_PLAYER_ACTIONS`: a switch). */
   onMuteChange?: (muted: boolean) => void;
-  /** The panel's source keys (`MEDIA_PLAYER_ACTIONS`: a choice). */
+  /** The panel's source menu (`MEDIA_PLAYER_ACTIONS`: a choice). */
   onSourceChange?: (source: string) => void;
   /**
    * Nothing on it runs by itself (the dashboard's `quiet`): no progress rule and no running clock, since a held one
@@ -162,7 +162,10 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
     </Key>
   );
   const rowKeys = [primary.wide, canNext && nextKey].filter(Boolean);
-  const panelKeys = [canPrevious && previousKey, primary.wide, canNext && nextKey].filter(Boolean);
+  // On a TV the primary key can already be power. Show it once, or use both explicit commands for an assumed state.
+  const primaryPower = press === "turnOn" || press === "turnOff";
+  const explicitPower = eitherWay(e) && e.supportsTurnOn && e.supportsTurnOff && onTurnOn && onTurnOff;
+  const panelKeys = [canPrevious && previousKey, !(primaryPower && explicitPower) && primary.wide, canNext && nextKey].filter(Boolean);
 
   const sources = e.supportsSource && onSourceChange ? e.sources ?? [] : [];
   const canVolume = !!e.supportsVolume && !!onVolumeChange && e.volume != null;
@@ -201,7 +204,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
       panelScreen={panelScreen}
       facts={{ start: changeTime(e), end: unav ? "" : mediaAbilities(e) }}
     >
-      <KeyGroup legend="Player" columns={panelKeys.length}>{panelKeys}</KeyGroup>
+      {panelKeys.length > 0 && <KeyGroup legend="Player" columns={panelKeys.length}>{panelKeys}</KeyGroup>}
       {seek && (
         <Fader
           id={`${uid}-pos`}
@@ -265,9 +268,9 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
         </KeyGroup>
       )}
       {/* While Home Assistant only assumes its state (an IR TV), on and off apart, whatever the screen shows. */}
-      {power && eitherWay(e) && e.supportsTurnOn && e.supportsTurnOff && onTurnOn && onTurnOff ? (
+      {explicitPower ? (
         <PowerChoices entity={e} onTurnOn={onTurnOn} onTurnOff={onTurnOff} />
-      ) : power && (
+      ) : power && !primaryPower && (
         <KeyGroup legend="Power" columns={2}>
           <Key label="Power" pressed={on} unavailable={unav || (on ? !(e.supportsTurnOff && onTurnOff) : !(e.supportsTurnOn && onTurnOn))} wide caption={unav ? undefined : on ? "On" : "Off"} onPress={() => (on ? onTurnOff?.() : onTurnOn?.())}>
             <IconPower />
@@ -275,11 +278,7 @@ export function MediaPlayerModule({ entity: e, history, onPlay, onPause, onStop,
         </KeyGroup>
       )}
       {sources.length > 0 && (
-        <KeyGroup legend="Source" value={loaded ? e.source : undefined} columns={choices(sources.length)} narrow={2}>
-          {sources.map((source) => (
-            <Key key={source} label={`Source ${source}`} wide caption={source} chosen={loaded && source === e.source} disabled={!loaded} onPress={() => onSourceChange?.(source)}>{null}</Key>
-          ))}
-        </KeyGroup>
+        <PanelChoice label="Source" value={e.source} options={sources} text={(v) => v} disabled={!loaded} onChange={(v) => onSourceChange?.(v)} />
       )}
       {onOpenMore && !unav && (
         // Last, a wide key that acts once, with no LED: it leaves the skin's look for Home Assistant's own player. Its

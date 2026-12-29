@@ -123,13 +123,30 @@ describe("MediaPlayerModule", () => {
     expect(within(panel).getByRole("img", { name: "1 minute 23 seconds of 4 minutes 5 seconds" })).toBeTruthy();
     fireEvent.click(within(panel).getByRole("button", { name: "Kitchen speaker: previous track" }));
     fireEvent.click(within(panel).getByRole("button", { name: "Mute" }));
-    fireEvent.click(within(panel).getByRole("button", { name: "Source Radio" }));
+    fireEvent.click(within(panel).getByRole("button", { name: /^Source / }));
+    fireEvent.click(within(panel).getByRole("menuitemradio", { name: "Radio" }));
     fireEvent.click(within(panel).getByRole("button", { name: "Power" }));
     expect(h.onPrevious).toHaveBeenCalledTimes(1);
     expect(h.onMuteChange).toHaveBeenCalledWith(true);
     expect(h.onSourceChange).toHaveBeenCalledWith("Radio");
     expect(h.onTurnOff).toHaveBeenCalledTimes(1);
     expect(within(panel).getByRole("slider", { name: "Kitchen speaker volume" })).toBeTruthy();
+  });
+
+  it("closes the source menu when power goes off and keeps it closed when power returns", () => {
+    const h = handlers();
+    const player = (state: MediaPlayerEntity["state"]) => (
+      <MediaPlayerModule entity={{ ...S.playing.entity, state }} defaultOpen {...h} />
+    );
+    const { rerender } = render(player("playing"));
+    fireEvent.click(screen.getByRole("button", { name: /^Source / }));
+    expect(screen.getByRole("menu", { name: "Source" })).toBeTruthy();
+    rerender(player("off"));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("button", { name: "Source Unavailable" }).hasAttribute("disabled")).toBe(true);
+    rerender(player("playing"));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(h.onSourceChange).not.toHaveBeenCalled();
   });
 
   it("ends its panel with a wide Open key under Home Assistant, said whole, no LED, where the host has its player, and nowhere else", () => {
@@ -221,6 +238,8 @@ describe("MediaPlayerModule", () => {
     const tv = S.steps.entity;
     const { unmount } = render(<MediaPlayerModule entity={tv} defaultOpen {...handlers()} onVolumeUp={onVolumeUp} onVolumeDown={onVolumeDown} />);
     const panel = screen.getByRole("dialog");
+    expect(within(panel).getByRole("button", { name: "Turn off Living room TV" })).toBeTruthy();
+    expect(within(panel).queryByRole("button", { name: "Power" })).toBeNull();
     const steps = within(panel).getByRole("group", { name: "Living room TV, volume" });
     expect(steps.querySelector(".fd-steps-label b")).toBeNull();
     fireEvent.click(within(steps).getByRole("button", { name: "Living room TV: volume up" }));
@@ -249,6 +268,7 @@ describe("MediaPlayerModule", () => {
   it("offers on and off apart in the panel, in place of the Power latch, while Home Assistant only assumes its state", () => {
     const { h } = draw(S.assumed.entity, "standard", true);
     expect(screen.queryByRole("button", { name: "Power" })).toBeNull();
+    expect(within(screen.getByRole("dialog")).queryByRole("button", { name: "Turn off Bedroom TV" })).toBeNull();
     expect(screen.getByText("Home Assistant assumes its state, so both are here.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Bedroom TV, turn on" }));
     expect(h.onTurnOn).toHaveBeenCalledOnce();

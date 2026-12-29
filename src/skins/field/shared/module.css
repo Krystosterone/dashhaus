@@ -454,7 +454,7 @@ button.fd-pic:active .fd-pic-i { transform: scale(0.98); }
 .fd-keys[data-columns] { grid-auto-flow: row; grid-template-columns: repeat(var(--fd-keys-n), minmax(0, 1fr)); }
 /* A key's caption keeps to one line, ending in an ellipsis where its cell is too narrow: in a group of keys, in a
    question's two keys (panel.css), and on a solo row's key, which spans the row. */
-.fd-keys .fd-key-cap, .fd-cf-keys .fd-key-cap, .fd-row[data-solo] .fd-key-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-keys .fd-key-cap, .fd-choice-trigger .fd-key-cap, .fd-cf-keys .fd-key-cap, .fd-row[data-solo] .fd-key-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A key's word is what pressing it does (spec/field.md → A key's word is what pressing it does), so beside a glyph it
    is whole or gone whole, never cut: the glyph and the word are one line that wraps, so a word that doesn't fit beside
    its glyph goes to a line the key never shows and the glyph says it alone, the key's label still saying the whole

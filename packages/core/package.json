@@ -56,6 +56,12 @@
       "import": "./dist/primitives/index.js",
       "default": "./dist/primitives/index.js"
     },
+    "./primitives/dropdown": {
+      "source": "./src/primitives/dropdown.ts",
+      "types": "./dist/primitives/dropdown.d.ts",
+      "import": "./dist/primitives/dropdown.js",
+      "default": "./dist/primitives/dropdown.js"
+    },
     "./hooks": {
       "source": "./src/hooks/index.ts",
       "types": "./dist/hooks/index.d.ts",

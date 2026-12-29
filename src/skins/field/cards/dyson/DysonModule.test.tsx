@@ -32,10 +32,14 @@ describe("DysonModule", () => {
   it("sets Auto, the sweep, the airflow, night mode and heat from its panel", () => {
     const handlers = all();
     const { getByRole, queryByRole, rerender } = render(<DysonModule entity={{ ...DYSON_SEEDS.heating.entity, oscillating: true, oscillationMode: "90°" }} defaultOpen {...handlers} />);
-    fireEvent.click(getByRole("button", { name: "Set mode to Manual" }));
-    fireEvent.click(getByRole("button", { name: "Oscillate 180°" }));
-    fireEvent.click(getByRole("button", { name: "Stop oscillating" }));
-    fireEvent.click(getByRole("button", { name: "Airflow back" }));
+    fireEvent.click(getByRole("button", { name: /^Mode / }));
+    fireEvent.click(getByRole("menuitemradio", { name: "Manual" }));
+    fireEvent.click(getByRole("button", { name: /^Oscillation / }));
+    fireEvent.click(getByRole("menuitemradio", { name: "180°" }));
+    fireEvent.click(getByRole("button", { name: /^Oscillation / }));
+    fireEvent.click(getByRole("menuitemradio", { name: "Off" }));
+    fireEvent.click(getByRole("button", { name: /^Airflow / }));
+    fireEvent.click(getByRole("menuitemradio", { name: "Back" }));
     fireEvent.click(getByRole("button", { name: "Night mode" }));
     fireEvent.click(getByRole("button", { name: "Heat" }));
     expect(handlers.onAutoChange).toHaveBeenCalledWith(false);
@@ -50,11 +54,25 @@ describe("DysonModule", () => {
     expect(queryByRole("group", { name: "Hot+Cool, heat to" })).toBeNull();
   });
 
-  it("aims a Pure Cool on its angles: Still or a width on the keys, where it points on the dial", () => {
+  it("offers both commands for an unknown sweep and latches when the device reports its state", () => {
+    const handlers = all();
+    const fan = { ...DYSON_SEEDS.on.entity, oscillationModes: undefined, oscillationBy: undefined };
+    const { getByRole, rerender } = render(<DysonModule entity={{ ...fan, oscillating: undefined }} defaultOpen {...handlers} />);
+    fireEvent.click(getByRole("button", { name: "Oscillation Unknown" }));
+    expect(getByRole("menuitemradio", { name: "Off", checked: false })).toBeTruthy();
+    fireEvent.click(getByRole("menuitemradio", { name: "On", checked: false }));
+    expect(handlers.onOscillateChange).toHaveBeenCalledWith(true);
+    rerender(<DysonModule entity={{ ...fan, oscillating: true }} defaultOpen {...handlers} />);
+    fireEvent.click(getByRole("button", { name: "Oscillate", pressed: true }));
+    expect(handlers.onOscillateChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("aims a Pure Cool on its angles: Still or a width in the menu, where it points on the dial", () => {
     const handlers = { ...all(), onAimChange: vi.fn(), onSpreadChange: vi.fn() };
     const { container, getByRole, queryByRole, rerender } = render(<DysonModule entity={DYSON_SEEDS.pointing.entity} defaultOpen {...handlers} />);
-    expect(getByRole("button", { name: "Hold still" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(getByRole("button", { name: "Oscillate 90°" }));
+    fireEvent.click(getByRole("button", { name: "Oscillation Still" }));
+    expect(getByRole("menuitemradio", { name: "Still", checked: true })).toBeTruthy();
+    fireEvent.click(getByRole("menuitemradio", { name: "90°" }));
     expect(handlers.onSpreadChange).toHaveBeenCalledWith(90);
     const dial = getByRole("slider", { name: "Purifier aims" });
     expect(dial.getAttribute("aria-valuetext")).toBe("Points 58° right");

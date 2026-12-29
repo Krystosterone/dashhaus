@@ -5,7 +5,7 @@ import { LOCK_WAITING, lockAskAction, lockAskDetail, lockCodeFor, lockQuestion }
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { HourSample } from "@dashhaus/core/entities/history";
-import { Blank, controlRow, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, TravelKeys, useDetails, Warn, WarnWords, Word } from "../shared/ui";
+import { Blank, controlRow, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, PanelChoice, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, TravelKeys, useDetails, Warn, WarnWords, Word } from "../shared/ui";
 import type { FieldFootprint, ModuleFrameProps } from "../shared/ui";
 import { usePicture } from "@dashhaus/core/hooks";
 import type { PictureStatus } from "@dashhaus/core/hooks";
@@ -123,6 +123,17 @@ function AllParts() {
         </State>
         <State label="Colour"><Key label="Amber" pressed onPress={() => {}}><Swatch lamp="Amber" /></Key></State>
         <State label="Disabled"><Key label="Lamp unavailable" pressed={false} disabled onPress={() => {}}><IconBulb /></Key></State>
+      </Part>
+
+      <Part name="Panel settings" rule="Press the current value to choose another. A switch latches with its LED lit while on.">
+        <State label="Mode, press it" width={300}><Plate>
+          <PanelChoice label="Mode" value={mode} options={["heat", "cool", "off"] as const} text={(v) => v} icon={(v) => <ModeIcon mode={v} />} onChange={setMode} />
+          <KeyGroup legend="Power" columns={2}><Key label="Power" wide pressed={on} caption={on ? "On" : "Off"} onPress={() => setOn(!on)}><IconBulb /></Key></KeyGroup>
+        </Plate></State>
+        <State label="Long name" width={240}><Plate>
+          <PanelChoice label="Source" value="Living room television" options={["Living room television", "Radio"]} text={(v) => v} onChange={() => {}} />
+          <PanelChoice label="Preset" disabled value={null} options={["Sleep"]} text={(v) => v} onChange={() => {}} />
+        </Plate></State>
       </Part>
 
       <Part name="Glyph" rule="A reading's identity where a key would sit: the domain's glyph on a plate that lies flat. Not a control.">

@@ -32,7 +32,7 @@ Each release has its record in `releases/<version>.md`, written in its release P
 [0.2.0](releases/0.2.0.md), was written by hand and has the publish order and the tarball inspection;
 [0.2.1](releases/0.2.1.md) was started by hand and is the first the Release workflow ships.
 
-Orb bundles UIkit’s dropdown from source in its resource and its React package. The workspace pins UIkit as a build dependency. The component runs inside the sheet without UIkit’s page scanner or global styles.
+Orb and Field bundle UIkit’s dropdown in their resources. The React packages use the same component through core’s dedicated dropdown entry. The workspace pins UIkit as a build dependency. The component runs inside the sheet without UIkit’s page scanner or global styles.
 
 Every package ships a non-empty `README.md` and the root `LICENSE`, and declares `"license": "MIT"`; `files` keeps the README in the tarball while npm always includes the license file, and `npm run verify:packages` refuses a tarball that drops either. Orb's and Field's packages also ship `dist/THIRD_PARTY_NOTICES.md` (`config/THIRD_PARTY_NOTICES.md`), and every resource opens with that notice, because each file carries React and ReactDOM. `files` is the allowlist for every package, so packed tarballs contain no `*.test.*`, `*.stories.*`, `.agents`, or repository docs. Do not run `npm pack` directly in a package: the workspace manifest still carries the `source` condition, which points at files the tarball does not ship. `npm run release:pack` stages the package with the release manifest and packs that.
 

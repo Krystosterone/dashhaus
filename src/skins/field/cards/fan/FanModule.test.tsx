@@ -53,15 +53,17 @@ describe("FanModule", () => {
   it("holds presets, oscillation and direction in the panel, each where the fan declares it", () => {
     const entity: FanEntity = { ...FAN_SEEDS.on.entity, supportsDirection: true, direction: "forward" };
     const { onPresetChange, onOscillateChange, onDirectionChange } = draw(entity, { defaultOpen: true });
-    fireEvent.click(screen.getByRole("button", { name: "Set preset to Sleep" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Preset / }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Sleep" }));
     fireEvent.click(screen.getByRole("button", { name: "Oscillate" }));
-    fireEvent.click(screen.getByRole("button", { name: "Turn reverse" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Direction / }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Reverse" }));
     expect(onPresetChange).toHaveBeenCalledWith("sleep");
     expect(onOscillateChange).toHaveBeenCalledWith(false);
     expect(onDirectionChange).toHaveBeenCalledWith("reverse");
     cleanup();
     draw({ ...entity, supportsPreset: false, supportsOscillate: false, supportsDirection: false }, { defaultOpen: true });
-    expect(screen.queryAllByRole("button", { name: /^(Set preset|Oscillate|Turn (forward|reverse))/, hidden: true })).toEqual([]);
+    expect(screen.queryAllByRole("button", { name: /^(Preset |Oscillate|Direction )/, hidden: true })).toEqual([]);
   });
 
   it("lays a fan flat whose press it doesn't declare (no TURN_OFF while on)", () => {
