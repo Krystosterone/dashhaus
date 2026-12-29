@@ -1,5 +1,7 @@
 # Third-party notices
 
+Orb also includes UIkit, Copyright (c) 2013-2020 YOOtheme GmbH, getuikit.com, under the same MIT License.
+
 This file includes React and ReactDOM, both Copyright (c) Meta Platforms, Inc.
 and affiliates, under the MIT License:
 

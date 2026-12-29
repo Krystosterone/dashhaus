@@ -155,11 +155,13 @@ describe("MediaPlayerCard", () => {
 
   it("offers skip, volume, sound, source and turning off in the sheet, each where it is supported", () => {
     const h = { ...press(), onPrevious: vi.fn(), onNext: vi.fn(), onTurnOff: vi.fn(), onVolumeChange: vi.fn(), onMuteChange: vi.fn(), onSourceChange: vi.fn() };
-    render(<MediaPlayerCard entity={playing} variant="sheet" {...h} />);
+    const { container } = render(<MediaPlayerCard entity={playing} variant="sheet" {...h} />);
+    expect(statusLine(container)).toBe("Kitchen");
     fireEvent.click(screen.getByRole("button", { name: "Kitchen speaker: next track" }));
     fireEvent.click(screen.getByRole("button", { name: "Kitchen speaker: previous track" }));
-    fireEvent.click(screen.getByRole("button", { name: "Mute On" }));
-    fireEvent.click(screen.getByRole("button", { name: "Radio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mute" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Source / }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Radio" }));
     fireEvent.click(screen.getByRole("button", { name: "Turn Kitchen speaker off" }));
     expect(h.onNext).toHaveBeenCalled();
     expect(h.onPrevious).toHaveBeenCalled();

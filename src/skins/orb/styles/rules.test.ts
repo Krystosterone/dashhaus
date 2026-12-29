@@ -245,6 +245,13 @@ describe("touch: controls answer presses, tracks let pages scroll", () => {
     expect(c).toContain("-webkit-touch-callout: none");
   });
 
+  it("sheet settings keep a 44 px target and scroll long menus inside the sheet", () => {
+    const card = css(`${SKIN}/shared/card.css`);
+    expect(card).toMatch(/\.hd-choice-trigger, \.hd-choice-menu button \{[^}]*min-height: 44px/);
+    expect(card).toMatch(/\.hd-setting \.hd-pill \{[^}]*height: 44px/);
+    expect(card).toMatch(/\.hd-choice-menu \{[^}]*max-height: [^;]*var\(--menu-space\)[^}]*overflow: auto/);
+  });
+
   it("the track's hit layer keeps vertical scrolling (pan-y), and no card draws its own", () => {
     expect(css(`${SKIN}/shared/card.css`)).toMatch(/\.hd-track-hit \{[^}]*touch-action: pan-y/);
     const own = cssFiles.filter((f) => f.startsWith(`${SKIN}/cards/`) && /touch-action/.test(css(f)));

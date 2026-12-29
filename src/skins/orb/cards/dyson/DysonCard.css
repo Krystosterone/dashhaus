@@ -1,4 +1,4 @@
-/* Dyson card. Everything else (orb, groove, chips, stepper, today strip, sheet) comes from shared/card.css.
+/* Dyson card. Everything else (orb, groove, settings, stepper, today strip, sheet) comes from shared/card.css.
    Classes here start with dy-; colours only from tokens.css. The readout says a named speed, Auto or Off in words,
    a little smaller than a number: the shared hd-num--word. */
 

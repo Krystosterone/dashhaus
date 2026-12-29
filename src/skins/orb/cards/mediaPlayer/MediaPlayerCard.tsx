@@ -9,6 +9,7 @@ import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWay, eitherWayHint } from "@dashha
 import { MediaPlayerIcon } from "./icons";
 import { Progress, SeekGroove } from "./parts";
 import { CardFrame, ChoiceChips, FeaturedEmpty, LevelBar, Picture, Said, SheetBlock, Today, TogglePill, detailsSheet, paint, timed, useCard } from "../../shared/ui";
+import { SheetChoice, SheetSwitch } from "../../shared/SheetChoice";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./MediaPlayerCard.css";
 
@@ -41,9 +42,9 @@ export interface MediaPlayerCardProps extends CardProps {
   onVolumeUp?: () => void;
   /** Sheet: the volume's Down pill. */
   onVolumeDown?: () => void;
-  /** Sheet: the mute chips, Off or On. */
+  /** Sheet: the mute switch. */
   onMuteChange?: (muted: boolean) => void;
-  /** Sheet: the source chips. */
+  /** Sheet: the source dropdown. */
   onSourceChange?: (source: string) => void;
   /**
    * Nothing on it runs by itself (the dashboard's `quiet`): no progress line and no clock, since a held one would lie
@@ -57,8 +58,6 @@ export interface MediaPlayerCardProps extends CardProps {
    */
   onOpenMore?: () => void;
 }
-
-const ON_OFF = [{ value: "off", label: "Off" }, { value: "on", label: "On" }] as const;
 
 /**
  * A media player (one `media_player.*`): what is playing, and the one press that plays, pauses or turns it on, gated
@@ -95,12 +94,15 @@ export function MediaPlayerCard({ entity: e, history, variant, footprint, showCo
   const quietVolume = volumeReason(e);
   // Featured and the sheet show what is playing under the head, so their status line says where it plays from.
   const roomy = featured || sheet;
+  const loaded = !unav && !isOff(e);
+  const hasSource = loaded && e.supportsSource && (e.sources?.length ?? 0) > 0 && !!onSourceChange;
   const from = playingFrom(e);
+  const sourceShown = sheet && hasSource && !!from && from === e.source;
   // With nothing of its own to say, the status line says since when, never the state word the slot already shows
   // (spec/orb.md → One state vocabulary); unavailable, it says so, as every card does.
   const since = unav ? word : sinceFact(e.lastChanged);
   const cue = line ?? area ?? since;
-  const roomyLine = [area, from].filter(Boolean).join(" · ") || (line ?? since ?? "");
+  const roomyLine = sourceShown ? area ?? "" : [area, from].filter(Boolean).join(" · ") || (line ?? since ?? "");
   // Under 260 px the pill says only what a press does, so the line leads with the state it dropped.
   const said = (rest: boolean) => press && <Said word={word} rest={rest} />;
   const status = roomy
@@ -116,7 +118,6 @@ export function MediaPlayerCard({ entity: e, history, variant, footprint, showCo
   const head = quiet ? undefined : playhead;
   const title = mediaTitle(e);
   const artist = mediaArtist(e);
-  const loaded = !unav && !isOff(e);
   // The artwork is asked for only where its well is drawn: featured and the sheet, while something is loaded.
   const art = usePicture(roomy && loaded ? e.picture : undefined);
   // Seek in the sheet only, never on the card's face, where a stray tap would jump the track; with no line to seek
@@ -134,7 +135,7 @@ export function MediaPlayerCard({ entity: e, history, variant, footprint, showCo
     // A player that steps its volume rather than sets it: Down and Up, each one step, in place of the groove.
     steps: loaded && volumeBySteps(e) && !!onVolumeUp && !!onVolumeDown,
     mute: loaded && e.supportsMute && !!onMuteChange,
-    source: loaded && e.supportsSource && (e.sources?.length ?? 0) > 0 && !!onSourceChange,
+    source: hasSource,
     // Home Assistant's own player, where the host has it (never in a story or a standalone app): not while unavailable.
     more: !unav && !!onOpenMore,
   };
@@ -213,10 +214,10 @@ export function MediaPlayerCard({ entity: e, history, variant, footprint, showCo
             </div>
           )}
           {can.mute && (
-            <ChoiceChips id={`${uid}-m`} label="Mute" sayLabel options={[...ON_OFF]} value={e.muted == null ? null : e.muted ? "on" : "off"} onChange={(v) => onMuteChange!(v === "on")} />
+            <SheetSwitch id={`${uid}-m`} label="Mute" value={e.muted} onChange={onMuteChange!} />
           )}
           {can.source && (
-            <ChoiceChips id={`${uid}-s`} label="Source" options={e.sources!.map((s) => ({ value: s, label: s }))} value={e.source} onChange={onSourceChange!} />
+            <SheetChoice id={`${uid}-s`} label="Source" options={e.sources!.map((s) => ({ value: s, label: s }))} value={e.source} onChange={onSourceChange!} />
           )}
           {can.off && <div className="hd-acts"><TogglePill label={`Turn ${e.name} off`} onToggle={onTurnOff!}>{pressWord("turnOff")}</TogglePill></div>}
           {can.either && <>

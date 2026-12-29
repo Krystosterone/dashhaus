@@ -3,7 +3,8 @@ import { ACTION_LABEL, fmtHumidity, humidifierFacts, modeLabel, targetVerb } fro
 import { lastChangedFact, lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { HumidifierIcon } from "./icons";
-import { CardFrame, ChoiceChips, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { SheetChoice } from "../../shared/SheetChoice";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./HumidifierCard.css";
 
@@ -79,7 +80,7 @@ export function HumidifierCard({ entity: e, history, variant, footprint, showCon
     >
       {!unav && onModeChange && e.modes && e.modes.length > 1 && (
         <SheetBlock>
-          <ChoiceChips id={`${uid}-m`} label="Mode" options={e.modes.map((m) => ({ value: m, label: modeLabel(m) }))} value={e.mode} onChange={onModeChange} />
+          <SheetChoice id={`${uid}-m`} label="Mode" options={e.modes.map((m) => ({ value: m, label: modeLabel(m) }))} value={e.mode} onChange={onModeChange} />
         </SheetBlock>
       )}
       {history && <Today samples={history.samples} currentHour={history.currentHour} summary={todaySummary("on", history.onMinutes)} />}

@@ -1,6 +1,6 @@
 import type { __Name__Entity__historyType__ } from "@dashhaus/core/entities/__name__/types";
 import { __factsImport__ } from "@dashhaus/core/entities/facts";__batteryImport____todaySummaryImport____guardImports__
-import { CardFrame, __partsImport__detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, __partsImport__detailsSheet, paint, useCard } from "../../shared/ui";__settingsImport__
 import type { __propsBaseImport__, SheetProps } from "../../shared/ui";
 import { __Name__Icon } from "./icons";
 import "./__Name__Card.css";

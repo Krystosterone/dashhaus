@@ -107,7 +107,7 @@ export const Compact: Story = {
 
 export const Details: Story = { name: "Details", args: { defaultOpen: true } };
 /** A Hot+Cool's sheet: heat on, its target, and formaldehyde among the readings. */
-/** Where it points, on the dial: drag it round, or step it with the arrow keys; Still or a width on the chips. */
+/** Where it points, on the dial: drag it round, or step it with the arrow keys; choose Still or a width in the dropdown. */
 export const DetailsPointing: Story = { name: "Details, pointing", args: { seed: "pointing", defaultOpen: true } };
 export const DetailsHeating: Story = { name: "Details, heating", args: { seed: "heating", defaultOpen: true } };
 /** A Humidify+Cool's sheet: its ranges from its own select, Breeze among them. */

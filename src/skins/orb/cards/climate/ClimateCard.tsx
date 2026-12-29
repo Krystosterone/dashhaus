@@ -6,7 +6,8 @@ import { NOT_REPORTED } from "@dashhaus/core/entities/facts";
 import { lastChangedFact, lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { ModeIcon, ThermostatIcon, modeLabel } from "./modes";
-import { CardFrame, ChoiceChips, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { SheetChoice } from "../../shared/SheetChoice";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import { RangeBar, RangeFine } from "./RangeBar";
 import "./ClimateCard.css";
@@ -116,13 +117,13 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
         <SheetBlock>
           {range && onRangeChange && <RangeFine low={e.targetLow!} high={e.targetHigh!} min={e.minTemp} max={e.maxTemp} step={e.step} onChange={setRange} />}
           {onModeChange && e.hvacModes.length > 1 && (
-            <ChoiceChips id={`${uid}-m`} label="Mode" options={e.hvacModes.map((m) => ({ value: m, label: modeLabel(m) }))} value={mode} onChange={onModeChange} />
+            <SheetChoice id={`${uid}-m`} label="Mode" options={e.hvacModes.map((m) => ({ value: m, label: modeLabel(m) }))} value={mode} onChange={onModeChange} />
           )}
           {onPresetChange && e.presetModes && e.presetModes.length > 0 && (
-            <ChoiceChips id={`${uid}-p`} label="Preset" options={e.presetModes.map((p) => ({ value: p, label: titleCase(p) }))} value={e.presetMode} onChange={onPresetChange} />
+            <SheetChoice id={`${uid}-p`} label="Preset" options={e.presetModes.map((p) => ({ value: p, label: titleCase(p) }))} value={e.presetMode} onChange={onPresetChange} />
           )}
           {onFanChange && e.fanModes && e.fanModes.length > 0 && (
-            <ChoiceChips id={`${uid}-f`} label="Fan" sayLabel options={e.fanModes.map((f) => ({ value: f, label: titleCase(f) }))} value={e.fanMode} onChange={onFanChange} />
+            <SheetChoice id={`${uid}-f`} label="Fan" options={e.fanModes.map((f) => ({ value: f, label: titleCase(f) }))} value={e.fanMode} onChange={onFanChange} />
           )}
         </SheetBlock>
       )}

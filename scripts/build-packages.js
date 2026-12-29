@@ -6,6 +6,7 @@
  * relative imports get the `.js` extension the source's extensionless imports omit (TypeScript's declaration files
  * need the same), and the raw-state JSON fixtures are copied beside the compiled modules that read them.
  */
+import { uikit } from "../config/uikit.js";
 import { execFileSync } from "node:child_process";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -84,6 +85,17 @@ export async function buildPackages(outRoot = root) {
     execFileSync(process.execPath, [tsc, "-p", project, "--outDir", dist, "--pretty", "false"], { cwd: root, stdio: "inherit" });
     const emitted = await files(dist);
     await Promise.all(emitted.filter((path) => /\.(js|d\.ts)$/.test(path)).map(rewriteImports));
+    if (pkg.name === "@dashhaus/orb") {
+      // Keep UIkit a build dependency. The packed ES module includes the same isolated dropdown as Lovelace.
+      const { build } = await import("vite");
+      await build({
+        configFile: false, plugins: [uikit], logLevel: "warn",
+        build: {
+          outDir: dist, emptyOutDir: false,
+          lib: { entry: join(dir, "shared/dropdown.ts"), formats: ["es"], fileName: () => "shared/dropdown.js" },
+        },
+      });
+    }
     if (pkg.fixtures) await cp(join(dir, pkg.fixtures), join(dist, "ha", "fixtures"), { recursive: true });
     let styles = 0;
     if (pkg.css) {

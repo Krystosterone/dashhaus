@@ -9,7 +9,8 @@ import { NO_READING_YET, lastChangedFact, lastSeenFact, sinceFact } from "@dashh
 import { fmt1 } from "@dashhaus/core/entities/format";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { DysonFromAbove, DysonIcon } from "./icons";
-import { AlertStatus, CardFrame, ChoiceChips, Dial, LevelBar, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { AlertStatus, CardFrame, Dial, LevelBar, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { SheetChoice, SheetSwitch } from "../../shared/SheetChoice";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./DysonCard.css";
 
@@ -29,7 +30,7 @@ export interface DysonCardProps extends CardProps {
   onOscillationModeChange?: (mode: string) => void;
   /** Sheet: where a Pure Cool or Hot+Cool points, on the dial, its width kept. */
   onAimChange?: (aim: number) => void;
-  /** Sheet: how widely it sweeps round where it points, from the chips: 0 holds it still. */
+  /** Sheet: how widely it sweeps round where it points, with 0 to hold it still. */
   onSpreadChange?: (spread: number) => void;
   /** Sheet: its airflow, out of the front or the back. */
   onDirectionChange?: (direction: FanDirection) => void;
@@ -43,10 +44,8 @@ export interface DysonCardProps extends CardProps {
 
 /** Held still, the dial lights its ticks this far either side of where it points. */
 const BEAM = 8;
-const OFF_ON = [{ value: "off", label: "Off" }, { value: "on", label: "On" }] as const;
 const MODES = [{ value: "auto", label: "Auto" }, { value: "manual", label: "Manual" }] as const;
 const AIRFLOWS = (["forward", "reverse"] as const).map((value) => ({ value, label: AIRFLOW_LABEL[value] }));
-const choice = (on: boolean | undefined, yes = "on", no = "off") => (on == null ? null : on ? yes : no);
 const degrees = (value: number, unit: string | undefined) => `${fmt1(value)}${unit === "°F" ? "°F" : "°"}`;
 
 /**
@@ -97,8 +96,7 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
   const oscillation = [
     { value: "off", label: "Off" },
     ...(angles ? DYSON_SPREADS.map((s) => ({ value: spreadLabel(s), label: spreadLabel(s) }))
-      : sweeps ? sweeps.map((m) => ({ value: m, label: m }))
-      : [{ value: "on", label: "On" }]),
+      : (sweeps ?? []).map((m) => ({ value: m, label: m }))),
   ];
   const still = angles && angles.low === angles.high;
   const range = e.angles ?? DYSON_LOCAL_ANGLES;
@@ -106,7 +104,6 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
   const oscillationValue = angles && e.oscillating ? (still ? "Still" : e.oscillationMode ?? null) : oscillationChoice({ ...e, oscillationModes: sweeps });
   const pickOscillation = (v: string) => {
     if (v === "off") return onOscillateChange?.(false);
-    if (v === "on") return onOscillateChange?.(true);
     if (angles) return onSpreadChange!(DYSON_SPREADS.find((s) => spreadLabel(s) === v) ?? 0);
     onOscillationModeChange?.(v);
   };
@@ -157,10 +154,11 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
       {!unav && (
         <SheetBlock>
           {e.supportsAuto && onAutoChange && (
-            <ChoiceChips id={`${uid}-m`} label="Mode" options={[...MODES]} value={choice(e.auto, "auto", "manual")} onChange={(v) => onAutoChange(v === "auto")} />
+            <SheetChoice id={`${uid}-m`} label="Mode" options={MODES} value={e.auto == null ? null : e.auto ? "auto" : "manual"} onChange={(v) => onAutoChange(v === "auto")} />
           )}
           {e.supportsOscillate && onOscillateChange && (
-            <ChoiceChips id={`${uid}-o`} label="Oscillation" sayLabel options={oscillation} value={oscillationValue} onChange={pickOscillation} />
+            angles || sweeps ? <SheetChoice id={`${uid}-o`} label="Oscillation" options={oscillation} value={oscillationValue} onChange={pickOscillation} />
+              : <SheetSwitch id={`${uid}-o`} label="Oscillation" value={e.oscillating} onChange={onOscillateChange} />
           )}
           {angles && e.oscillating && (
             <Dial
@@ -186,13 +184,13 @@ export function DysonCard({ entity: e, history, variant, footprint, showControl,
             </Dial>
           )}
           {e.supportsDirection && onDirectionChange && (
-            <ChoiceChips id={`${uid}-d`} label="Airflow" options={AIRFLOWS} value={e.direction} onChange={onDirectionChange} />
+            <SheetChoice id={`${uid}-d`} label="Airflow" options={AIRFLOWS} value={e.direction} onChange={onDirectionChange} />
           )}
           {e.supportsNightMode && onNightModeChange && (
-            <ChoiceChips id={`${uid}-night`} label="Night mode" sayLabel options={[...OFF_ON]} value={choice(e.nightMode)} onChange={(v) => onNightModeChange(v === "on")} />
+            <SheetSwitch id={`${uid}-night`} label="Night mode" value={e.nightMode} onChange={onNightModeChange} />
           )}
           {e.supportsHeat && onHeatChange && (
-            <ChoiceChips id={`${uid}-heat`} label="Heat" sayLabel options={[...OFF_ON]} value={choice(e.heatOn)} onChange={(v) => onHeatChange(v === "on")} />
+            <SheetSwitch id={`${uid}-heat`} label="Heat" value={e.heatOn} onChange={onHeatChange} />
           )}
           {e.supportsHeat && e.heatOn && e.heatTarget != null && onHeatTargetChange && (
             <Stepper label={`${e.name} heat target`} kicker="Heat to" value={e.heatTarget} unit={e.heatUnit === "°F" ? "°F" : "°"} format={(e.heatStep ?? 1) % 1 === 0 ? String : fmt1} min={e.heatMin ?? 1} max={e.heatMax ?? 37} step={e.heatStep ?? 1} onChange={onHeatTargetChange} />

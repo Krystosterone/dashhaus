@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ClimateEntity } from "@dashhaus/core/entities/climate/types";
 import { CLIMATE_SEEDS } from "@dashhaus/core/seeds/climate";
@@ -8,6 +8,19 @@ const heating: ClimateEntity = CLIMATE_SEEDS.heating.entity;
 const status = (entity: ClimateEntity) => render(<ClimateCard entity={entity} onToggle={vi.fn()} onTargetChange={vi.fn()} />).container.querySelector(".hd-area")?.textContent;
 
 describe("ClimateCard", () => {
+  it("keeps each setting on the reported value until the device responds", () => {
+    const handlers = { onModeChange: vi.fn(), onPresetChange: vi.fn(), onFanChange: vi.fn() };
+    render(<ClimateCard entity={heating} variant="sheet" onToggle={vi.fn()} onTargetChange={vi.fn()} {...handlers} />);
+    for (const [label, option, change] of [["Mode Heat", "Cool", handlers.onModeChange], ["Preset Home", "Away", handlers.onPresetChange], ["Fan Auto", "High", handlers.onFanChange]] as const) {
+      const trigger = screen.getByRole("button", { name: label, expanded: false });
+      fireEvent.click(trigger);
+      fireEvent.click(screen.getByRole("menuitemradio", { name: option }));
+      expect(change).toHaveBeenCalledWith(option.toLowerCase());
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(screen.getByRole("button", { name: label, expanded: false })).toBe(document.activeElement);
+    }
+  });
+
   it("does not announce an unavailable heater as off", () => {
     const entity = CLIMATE_SEEDS.nurseryOffline.entity;
     render(<ClimateCard entity={entity} footprint="compact" onToggle={vi.fn()} onTargetChange={vi.fn()} />);

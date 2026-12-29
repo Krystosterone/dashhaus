@@ -108,7 +108,8 @@ describe("VacuumCard", () => {
     render(<VacuumCard entity={cleaning} {...h} variant="sheet" />);
     fireEvent.click(screen.getByRole("button", { name: "Send Robot vacuum back to its dock" }));
     fireEvent.click(screen.getByRole("button", { name: "Locate Robot vacuum: it plays a sound" }));
-    fireEvent.click(screen.getByRole("button", { name: "Turbo" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Fan speed / }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Turbo" }));
     expect(h.onReturnToBase).toHaveBeenCalledOnce();
     expect(h.onLocate).toHaveBeenCalledOnce();
     expect(h.onFanSpeedChange).toHaveBeenCalledWith("turbo");

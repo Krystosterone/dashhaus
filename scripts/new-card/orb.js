@@ -114,14 +114,13 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
       : `onChange={(v) => ${action}?.(v)}`;
     return `<LevelBar id={\`\${card.uid}-${field}\`} ${named} value={${value}} min={${bound(min)}} max={${bound(max)}} on={on}${wakes ? " wakes" : ""} text={(v) => ${percent ? "`${v}%`" : "String(v)"}} valueText={(v) => ${percent ? "`${v} percent`" : "String(v)"}} ${set} />`;
   };
-  /** A choice as chips: the entity's own list, or a fixed one. */
-  const choiceChips = ({ action, field, options }) => {
+  /** A dropdown: the entity's own list, or a fixed one. */
+  const sheetChoice = ({ action, field, options }) => {
     const list = Array.isArray(options) ? `([${options.map((o) => `"${o}"`).join(", ")}] as const)` : `(e.${options.field} ?? [])`;
-    const chips = `<ChoiceChips id={\`\${card.uid}-${field}\`} label="${fieldWords(field)}" options={${list}.map((o) => ({ value: o, label: optionWords(o) }))} value={e.${field} ?? null} onChange={(v) => ${action}?.(v)} />`;
-    return Array.isArray(options) ? chips : `{${list}.length > 0 && ${chips}}`;
+    const dropdown = `<SheetChoice id={\`\${card.uid}-${field}\`} label="${fieldWords(field)}" options={${list}.map((o) => ({ value: o, label: optionWords(o) }))} value={e.${field} ?? null} onChange={(v) => ${action}?.(v)} />`;
+    return Array.isArray(options) ? dropdown : `{${list}.length > 0 && ${dropdown}}`;
   };
-  /** A switch as two chips, On and Off, each said with its name: a card can have several. */
-  const switchChips = ({ action, field }) => `<ChoiceChips id={\`\${card.uid}-${field}\`} label="${fieldWords(field)}" sayLabel options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]} value={e.${field} == null ? null : e.${field} ? "on" : "off"} onChange={(v) => ${action}?.(v === "on")} />`;
+  const sheetSwitch = ({ action, field }) => `<SheetSwitch id={\`\${card.uid}-${field}\`} label="${fieldWords(field)}" value={e.${field}} onChange={(v) => ${action}?.(v)} />`;
   const [slotLevel, ...sheetLevels] = values.levels;
   const control = kind === "reading"
     ? null
@@ -135,12 +134,11 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
     ...otherTaps.map(pill),
     ...sheetGuards.map(guardPill),
     ...sheetLevels.map((level) => levelBar(level, false)),
-    ...values.choices.map(choiceChips),
-    ...values.switches.map(switchChips),
+    ...values.choices.map(sheetChoice),
+    ...values.switches.map(sheetSwitch),
   ];
   const today = domain.history && domain.samples;
   const partsImport = [
-    values.choices.length + values.switches.length && "ChoiceChips",
     values.levels.length && "LevelBar",
     guards && "Confirm",
     codeWord && "Keypad",
@@ -261,6 +259,8 @@ export function newOrbCard({ name, code, kind: askedKind, dryRun }) {
     __closeFocus__: guards ? "\n      closeFocus={!guard.pending}" : "",
     __factsImport__: facts.join(", "),
     __todaySummaryImport__: today && domain.minutes ? `\nimport { todaySummary } from "${packageSpecifier("core", "entities/today")}";` : "",
+    __settingsImport__: values.choices.length || values.switches.length
+      ? `\nimport { ${[values.choices.length && "SheetChoice", values.switches.length && "SheetSwitch"].filter(Boolean).join(", ")} } from "../../shared/SheetChoice";` : "",
     __partsImport__: partsImport,
     __areaArg__: has("area") ? ", area: e.area" : "",
     __onConst__: kind === "control" && (toggle || values.levels.length) ? `  const on = ${domain.onOff ? 'e.state === "on"' : '!unav && e.state !== "off"'};` : "",

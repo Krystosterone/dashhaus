@@ -5,7 +5,8 @@ import type { VacuumPress } from "@dashhaus/core/entities/vacuum/words";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { VacuumIcon } from "./icons";
-import { AlertStatus, CardFrame, ChoiceChips, FeaturedEmpty, Said, SheetBlock, Today, TogglePill, detailsSheet, paint, timed, useCard } from "../../shared/ui";
+import { AlertStatus, CardFrame, FeaturedEmpty, Said, SheetBlock, Today, TogglePill, detailsSheet, paint, timed, useCard } from "../../shared/ui";
+import { SheetChoice } from "../../shared/SheetChoice";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./VacuumCard.css";
 
@@ -21,7 +22,7 @@ export interface VacuumCardProps extends CardProps {
   onReturnToBase?: () => void;
   /** Play its sound, to be found: the sheet. */
   onLocate?: () => void;
-  /** Sheet: the fan speed chips. */
+  /** Sheet: the fan speed dropdown. */
   onFanSpeedChange?: (speed: string) => void;
 }
 
@@ -112,7 +113,7 @@ export function VacuumCard({ entity: e, history, variant, footprint, showControl
             </div>
           )}
           {speeds && (
-            <ChoiceChips id={`${uid}-f`} label={FAN_SPEED} options={speeds.map((s) => ({ value: s, label: fanSpeedLabel(s) }))} value={e.fanSpeed} onChange={onFanSpeedChange!} />
+            <SheetChoice id={`${uid}-f`} label={FAN_SPEED} options={speeds.map((s) => ({ value: s, label: fanSpeedLabel(s) }))} value={e.fanSpeed} onChange={onFanSpeedChange!} />
           )}
         </SheetBlock>
       )}

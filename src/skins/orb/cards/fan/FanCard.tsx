@@ -2,12 +2,13 @@ import type { FanDirection, FanEntity, FanHistory } from "@dashhaus/core/entitie
 import { canSwitchFan } from "@dashhaus/core/entities/fan/power";
 import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWay, eitherWayHint } from "@dashhaus/core/entities/assumed";
 import { percentOf, speedText } from "@dashhaus/core/entities/fan/speed";
-import { DIRECTION_LABEL, OSCILLATION, fanAbilities, fanMode, fanWord, presetLabel } from "@dashhaus/core/entities/fan/labels";
+import { DIRECTION_LABEL, fanAbilities, fanMode, fanWord, presetLabel } from "@dashhaus/core/entities/fan/labels";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { FanIcon } from "./icons";
 import { SpeedBar } from "./parts";
 import { CardFrame, ChoiceChips, SheetBlock, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { SheetChoice, SheetSwitch } from "../../shared/SheetChoice";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import "./FanCard.css";
 
@@ -22,7 +23,7 @@ export interface FanCardProps extends CardProps {
   onTurnOff?: () => void;
   /** The speed groove, in percent. Omit, or a fan without speeds, and the slot is the On/Off pill. */
   onPercentageChange?: (percent: number) => void;
-  /** Sheet: the preset chips. */
+  /** Sheet: the preset dropdown. */
   onPresetChange?: (preset: string) => void;
   /** Sheet: oscillation, Off or On. */
   onOscillateChange?: (oscillating: boolean) => void;
@@ -63,8 +64,9 @@ export function FanCard({ entity: e, history, variant, footprint, showControl, o
   const detail = mode ?? sinceFact(since) ?? null;
 
   const both = eitherWay(e) && !!onTurnOn && !!onTurnOff;
+  const presets = e.supportsPreset && e.presetModes?.length ? e.presetModes : undefined;
   const extras = !unav && (
-    both || (e.supportsPreset && e.presetModes && onPresetChange) || (e.supportsOscillate && onOscillateChange) || (e.supportsDirection && onDirectionChange)
+    both || (presets && onPresetChange) || (e.supportsOscillate && onOscillateChange) || (e.supportsDirection && onDirectionChange)
   );
 
   return (
@@ -94,14 +96,14 @@ export function FanCard({ entity: e, history, variant, footprint, showControl, o
             <p className="hd-note">{eitherWayHint(e)}</p>
             <ChoiceChips id={`${uid}-w`} label={EITHER_WAY_LEGEND} options={[...EITHER_WAY]} value={null} onChange={(v) => (v === "on" ? onTurnOn : onTurnOff)?.()} />
           </>}
-          {e.supportsPreset && e.presetModes && onPresetChange && (
-            <ChoiceChips id={`${uid}-p`} label="Preset" options={e.presetModes.map((p) => ({ value: p, label: presetLabel(p) }))} value={e.presetMode} onChange={onPresetChange} />
+          {presets && onPresetChange && (
+            <SheetChoice id={`${uid}-p`} label="Preset" options={presets.map((p) => ({ value: p, label: presetLabel(p) }))} value={e.presetMode} onChange={onPresetChange} />
           )}
           {e.supportsOscillate && onOscillateChange && (
-            <ChoiceChips id={`${uid}-o`} label="Oscillation" options={[...OSCILLATION]} value={e.oscillating == null ? null : e.oscillating ? "on" : "off"} onChange={(v) => onOscillateChange(v === "on")} />
+            <SheetSwitch id={`${uid}-o`} label="Oscillation" value={e.oscillating} onChange={onOscillateChange} />
           )}
           {e.supportsDirection && onDirectionChange && (
-            <ChoiceChips id={`${uid}-d`} label="Direction" options={DIRECTIONS} value={e.direction} onChange={onDirectionChange} />
+            <SheetChoice id={`${uid}-d`} label="Direction" options={DIRECTIONS} value={e.direction} onChange={onDirectionChange} />
           )}
         </SheetBlock>
       )}
