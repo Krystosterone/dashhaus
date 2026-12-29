@@ -75,7 +75,7 @@
   font-weight: 700; overflow: hidden; text-overflow: ellipsis;
 }
 .ow-headline span { font-size: 14px; font-weight: 550; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-.ow-moon { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 30%; max-width: 110px; color: var(--tone); }
+.ow-owl { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: clamp(72px, 22cqi, 92px); color: var(--accent-strong); }
 .ow-live { color: var(--ink-2); font-weight: 650; }
 .ow-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 2px; }
 .ow[data-focus-reading] .ow-vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 16px; }
@@ -93,7 +93,7 @@
   .ow[data-focus-reading] .ow-vitals { padding-top: 20px; }
 }
 @container hd (max-width: 289px) {
-  .ow-moon { display: none; }
+  .ow-owl { display: none; }
   /* A device warning and the displaced sleep state each need a line during a vitals alarm. */
   .ow.hd--featured[data-level="alarm"]:has(.ow-sep) { grid-template-rows: 62px minmax(0, 1fr); }
   .ow[data-focus-reading] .ow-sep { display: none; }

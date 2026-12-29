@@ -1,35 +1,65 @@
 import type { Condition } from "@dashhaus/core/entities/weather/types";
-import { SKY } from "@dashhaus/core/entities/weather/conditions";
+import { SKY, type Sky } from "@dashhaus/core/entities/weather/conditions";
 
-/* ---------- Icons: 20px, stroked like the rest of the set ---------- */
-const P = { fill: "none", stroke: "currentColor" } as const;
-const CLOUD = "M6.2 15.5h8a3.2 3.2 0 0 0 .4-6.4 4.4 4.4 0 0 0-8.5 1.1 2.7 2.7 0 0 0 .1 5.3Z";
-const CLOUD_UP = "M6.2 12.5h8a3.2 3.2 0 0 0 .4-6.4 4.4 4.4 0 0 0-8.5 1.1 2.7 2.7 0 0 0 .1 5.3Z";
+// Lift the main cloud to leave room for precipitation.
+const CLOUD = "M6 18a4 4 0 1 1 1.8-7.6A6 6 0 0 1 19.5 11 3.5 3.5 0 0 1 19 18Z";
+
+function ClearSky({ night }: { night: boolean }) {
+  return night ? (
+    <g className="wx-moon">
+      <path className="wx-disc" d="M20.5 14A8.7 8.7 0 1 1 10 3.5 8 8 0 0 0 20.5 14Z" />
+      <path fill="currentColor" stroke="none" d="M17 2.5Q17.5 5.5 20 6Q17.5 6.5 17 9.5Q16.5 6.5 14 6Q16.5 5.5 17 2.5Z" />
+    </g>
+  ) : (
+    <g className="wx-sun">
+      <circle className="wx-disc" cx="12" cy="12" r="5.25" />
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+    </g>
+  );
+}
+
+function PartlyCloudy({ night }: { night: boolean }) {
+  return (
+    <>
+      {night ? (
+        <path className="wx-moon" d="M6.5 13A5.6 5.6 0 0 1 8 3a5 5 0 0 0 4.5 5.5" />
+      ) : (
+        <path className="wx-sun" d="M5 12a4.2 4.2 0 1 1 7.3-3.7M8 2v1.4M1.5 9h1.2M3.2 4.2l1 1M12.8 4.2l-1 1" />
+      )}
+      <path className="wx-disc" d="M7.5 20a3.5 3.5 0 1 1 1.4-6.7A5.5 5.5 0 0 1 19.6 14 3 3 0 0 1 19 20Z" />
+    </>
+  );
+}
+
+function SkySymbol({ sky, night }: { sky: Sky; night: boolean }) {
+  switch (sky) {
+    case "clear": return <ClearSky night={night} />;
+    case "partly": return <PartlyCloudy night={night} />;
+    case "wind": return <path d="M3 8h11a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 1-2.5 2.5M5 16h5a2.5 2.5 0 1 1-2.5 2.5" />;
+    case "cloudy": return <path className="wx-disc" d={CLOUD} />;
+    default: return (
+      <>
+        <path className="wx-disc" d={CLOUD} transform="translate(0 -4)" />
+        {sky === "rain" && <path d="M8 17l-1.5 3M13 17l-2.5 5M18 17l-1.5 3" />}
+        {sky === "snow" && (
+          <>
+            <path d="M6 18h.1M18 18h.1" strokeWidth="2" />
+            <path d="M12 16.5v6m-2.6-4.5 5.2 3m-5.2 0 5.2-3" />
+          </>
+        )}
+        {sky === "fog" && <path d="M3 17.5h18M6 21h12" />}
+        {sky === "storm" && <path d="m13 16-3 3.5h4L11.5 23" />}
+      </>
+    );
+  }
+}
 
 export function ConditionIcon({ condition, night }: { condition: Condition | "unavailable"; night?: boolean }) {
-  if (condition === "unavailable") {
-    return <svg viewBox="0 0 20 20" aria-hidden="true" {...P}><path d={CLOUD} /><path d="M3.5 3.5l13 13" /></svg>;
-  }
-  const sky = SKY[condition];
+  const sky = condition === "unavailable" ? undefined : SKY[condition];
   const dark = night || condition === "clear-night";
-  switch (sky) {
-    case "clear":
-      return dark
-        ? <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}><path d="M16.5 11.7a6 6 0 0 1-8-8 6.8 6.8 0 1 0 8 8Z" /><path className="wx-stars" d="M14 2l.45 1.55L16 4l-1.55.45L14 6l-.45-1.55L12 4l1.55-.45ZM17 6l.3 1.2 1.2.3-1.2.3L17 9l-.3-1.2-1.2-.3 1.2-.3Z" /></svg>
-        : <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}><circle cx="10" cy="10" r="3.4" /><path d="M10 2.8v1.6M10 15.6v1.6M2.8 10h1.6M15.6 10h1.6M4.9 4.9l1.1 1.1M14 14l1.1 1.1M4.9 15.1 6 14M14 6l1.1-1.1" /></svg>;
-    case "partly":
-      return <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}>{dark ? <path d="M9.4 6.2A3.6 3.6 0 0 1 4.6 2.6a3.6 3.6 0 1 0 4.8 4.8" transform="translate(1 1)" /> : <><circle cx="7" cy="7" r="2.4" /><path d="M7 2.4v.9M2.4 7h.9M3.8 3.8l.6.6M10.2 3.8l-.6.6" /></>}<path className="wx-cloud" d="M7.6 16h7a2.8 2.8 0 0 0 .3-5.6 3.8 3.8 0 0 0-7.3 1 2.3 2.3 0 0 0 0 4.6Z" /></svg>;
-    case "cloudy":
-      return <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}><path className="wx-cloud" d={CLOUD} /></svg>;
-    case "fog":
-      return <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}><path className="wx-cloud" d={CLOUD_UP} /><path d="M4 15.5h12M6 18h8" /></svg>;
-    case "rain":
-      return <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}><path className="wx-cloud" d={CLOUD_UP} /><path d="M7 14.5l-.8 2.2M10.4 14.5l-.8 2.2M13.8 14.5 13 16.7" /></svg>;
-    case "snow":
-      return <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}><path className="wx-cloud" d={CLOUD_UP} /><path d="M7 15.5h.01M10 17h.01M13 15.5h.01" strokeWidth="2.2" /></svg>;
-    case "storm":
-      return <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}><path className="wx-cloud" d={CLOUD_UP} /><path d="M10.6 13.5 9 16h2.2l-1.4 2.5" /></svg>;
-    case "wind":
-      return <svg data-sky={sky} data-night={dark || undefined} viewBox="0 0 20 20" aria-hidden="true" {...P}><path d="M3 8h9.5a2.3 2.3 0 1 0-2.2-2.9M3 11.5h12.5a2.3 2.3 0 1 1-2.2 2.9M3 15h6" /></svg>;
-  }
+  return (
+    <svg className="wx-sky" data-sky={sky} data-night={dark || undefined} viewBox="0 0 24 24" aria-hidden="true">
+      {sky ? <SkySymbol sky={sky} night={dark} /> : <><path d={CLOUD} /><path d="M3 3l18 18" /></>}
+    </svg>
+  );
 }

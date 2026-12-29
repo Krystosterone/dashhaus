@@ -2,10 +2,7 @@
    A reading: neutral and without glow. The condition icon is the badge at every size. */
 
 /* Keep the forecast symbols small. The current condition takes the space beside the temperature. */
-.wx .wx-stars { stroke: none; fill: var(--ink-2); }
-.wx svg[data-sky="clear"] { color: var(--ink-2); }
-.wx :is(.wx-hr-i, .wx-day-i) :is([data-sky="rain"], [data-sky="snow"]) { color: var(--ink-2); }
-.wx :is(.wx-hr-i, .wx-day-i) .wx-cloud { stroke: var(--ink-2); }
+.wx .wx-sky { stroke-width: 1.65; }
 @container hd (min-width: 310px) {
   .wx[data-sky]:not(.hd--compact, .hd--sheet) {
     --read-icon: clamp(72px, 22cqi, 92px);
@@ -16,10 +13,10 @@
       height: var(--read-icon); color: var(--ink-2); pointer-events: none;
     }
     & .hd-orb-i { height: auto; }
-    & .hd-orb svg { height: auto; stroke-width: 0.85; }
-    & .hd-orb .wx-cloud { fill: color-mix(in oklab, var(--ink-2) 24%, var(--card-solid)); stroke: var(--ink-2); }
-    & .hd-orb :is([data-sky="clear"], [data-sky="partly"]) :first-child { fill: var(--tone-heat); stroke: var(--ink-2); }
-    & .hd-orb :is([data-sky="clear"], [data-sky="partly"])[data-night] :first-child { fill: var(--tone); }
+    & .hd-orb .wx-sky { height: auto; stroke-width: .8; }
+    & .hd-orb .wx-sun { color: var(--tone-heat); }
+    & .hd-orb .wx-moon { color: var(--accent-strong); }
+    & .hd-orb .wx-disc { fill: currentColor; fill-opacity: .1; }
     & .wx-rd { padding-inline-end: var(--read-icon); }
     & .wx-rd-t { font-size: clamp(36px, 10.8cqi, 42px); }
   }
@@ -53,7 +50,7 @@
 }
 .wx-hr { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; font-variant-numeric: tabular-nums; }
 .wx-hr-t { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
-.wx-hr-i svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--ink); }
+.wx :is(.wx-hr-i, .wx-day-i) svg { display: block; color: var(--ink-2); width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 .wx-hr-v { font: 600 15px var(--font-figure); color: var(--ink); }
 .wx-hr-p { min-height: 1.3em; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
 .wx-hrs-none { font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
@@ -71,6 +68,5 @@
 .wx-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .wx-day { display: grid; justify-items: center; align-content: start; gap: 4px; padding-block: 10px; border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 0; }
 .wx-day-n { font-weight: 600; color: var(--ink); }
-.wx-day-i svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--ink); }
 .wx-day-t b { color: var(--ink); font-weight: 700; }
 .wx-day-p { min-height: 1.3em; font-size: 11.5px; font-weight: 600; color: var(--ink-3); }

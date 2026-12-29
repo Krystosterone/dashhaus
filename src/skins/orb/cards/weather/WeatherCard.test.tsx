@@ -30,8 +30,11 @@ describe("WeatherCard", () => {
     const card = container.querySelector("article")!;
     expect(card.getAttribute("data-sky")).toBe("partly");
     expect(card.hasAttribute("data-night")).toBe(false);
+    expect(card.querySelector(".hd-orb .wx-sun")).toBeTruthy();
     rerender(<WeatherCard entity={{ ...weather, isDay: false }} />);
     expect(card.hasAttribute("data-night")).toBe(true);
+    expect(card.querySelector(".hd-orb .wx-moon")).toBeTruthy();
+    expect(card.querySelector(".hd-orb .wx-sun")).toBeNull();
     rerender(<WeatherCard entity={{ ...weather, state: "unavailable" }} footprint="featured" />);
     expect(card.hasAttribute("data-sky")).toBe(false);
     expect(screen.getByText(/Unavailable/)).toBeTruthy();

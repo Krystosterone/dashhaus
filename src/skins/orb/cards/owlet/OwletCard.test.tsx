@@ -8,6 +8,19 @@ import type { OwletEntity } from "@dashhaus/core/entities/owlet/types";
 const sock: OwletEntity = { entityId: "sensor.owlet_sock_1_sleep_state", name: "Nova", area: "Nursery", state: "deep_sleep", heartRate: 121.4, oxygen: 98 };
 
 describe("OwletCard", () => {
+  it("shows the sleeping owl only during reported sleep without a warning", () => {
+    const card = (entity: OwletEntity) => <OwletCard entity={entity} footprint="featured" />;
+    const { container, rerender } = render(card(sock));
+    const owl = () => container.querySelector(".ow-headline svg");
+    expect(owl()?.getAttribute("aria-hidden")).toBe("true");
+    rerender(card({ ...sock, state: "light_sleep" }));
+    expect(owl()).toBeTruthy();
+    rerender(card({ ...sock, state: "awake" }));
+    expect(owl()).toBeNull();
+    rerender(card({ ...sock, alerts: ["low_battery"] }));
+    expect(owl()).toBeNull();
+  });
+
   it("puts Live beside the name and gives it up to a warning, an alarm or the silent bell", () => {
     const live = { ...sock, area: undefined, live: true };
     const { container, rerender } = render(<OwletCard entity={live} />);
