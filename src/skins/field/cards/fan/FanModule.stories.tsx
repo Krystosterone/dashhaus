@@ -131,7 +131,7 @@ export const Compact: Story = {
 /** The detail panel: the screen, the key and speed fader, presets, the oscillation key, and today. */
 export const Details: Story = { args: { defaultOpen: true } };
 
-/** A ceiling fan's panel: its direction on the screen's second channel and on two keys. */
+/** A ceiling fan's panel: its direction on the screen's second channel and in the direction menu. */
 export const DetailsCeiling: Story = { name: "Details, ceiling", args: { fan: "ceiling", defaultOpen: true } };
 
 /** Its state assumed: Turn Off and On, either sent whatever it shows, since what it shows may be wrong. */

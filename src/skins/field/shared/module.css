@@ -28,6 +28,11 @@
 .fd-name, .fd-area { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: uppercase; }
 .fd-name { font-size: var(--fd-type-name); font-weight: 600; letter-spacing: 0.03em; line-height: 16px; }
 .fd-area { font-size: var(--fd-type-small); font-weight: 500; letter-spacing: 0.06em; line-height: 14px; color: var(--fd-ink-3); }
+/* Even an omitted room holds the first line. An oversized setting wraps whole below the clip. */
+.fd-area:has(> .fd-current) { display: flex; flex-wrap: wrap; align-content: flex-start; min-width: 0; height: 1lh; overflow: clip; }
+.fd-room { min-width: 0; height: 100%; overflow: hidden; text-overflow: ellipsis; }
+.fd-current { flex: none; font-weight: 700; }
+.fd-current > span { white-space: pre; font-weight: 500; }
 /* An openable name: the whole name is the button, with a small arrow after it. */
 .fd-open {
   display: inline-flex;
@@ -454,7 +459,7 @@ button.fd-pic:active .fd-pic-i { transform: scale(0.98); }
 .fd-keys[data-columns] { grid-auto-flow: row; grid-template-columns: repeat(var(--fd-keys-n), minmax(0, 1fr)); }
 /* A key's caption keeps to one line, ending in an ellipsis where its cell is too narrow: in a group of keys, in a
    question's two keys (panel.css), and on a solo row's key, which spans the row. */
-.fd-keys .fd-key-cap, .fd-cf-keys .fd-key-cap, .fd-row[data-solo] .fd-key-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-keys .fd-key-cap, .fd-choice-trigger .fd-key-cap, .fd-cf-keys .fd-key-cap, .fd-row[data-solo] .fd-key-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A key's word is what pressing it does (spec/field.md → A key's word is what pressing it does), so beside a glyph it
    is whole or gone whole, never cut: the glyph and the word are one line that wraps, so a word that doesn't fit beside
    its glyph goes to a line the key never shows and the glyph says it alone, the key's label still saying the whole

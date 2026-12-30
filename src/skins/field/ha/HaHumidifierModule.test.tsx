@@ -9,12 +9,13 @@ const raw = fixture as HassEntities;
 const ID = "humidifier.bedroom";
 
 describe("HaHumidifierModule", () => {
-  it("sends the target fader and the panel's mode keys through native humidifier services", async () => {
+  it("sends the target fader and the panel's mode menu through native humidifier services", async () => {
     const live = renderConnected(<HaHumidifierModule entityId={ID} loadHistory={false} defaultOpen />, raw);
     await waitFor(() => expect(screen.getAllByRole("slider", { name: "Bedroom target humidity" }).length).toBeGreaterThan(0));
+    fireEvent.click(screen.getByRole("button", { name: /^Mode /, hidden: true }));
     await act(async () => {
       fireEvent.change(screen.getAllByRole("slider", { name: "Bedroom target humidity" })[0], { target: { value: "50" } });
-      fireEvent.click(screen.getByRole("button", { name: "Set mode to Eco", hidden: true }));
+      fireEvent.click(screen.getByRole("menuitemradio", { name: "Eco", hidden: true }));
       await Promise.resolve();
     });
     expect(live.callService).toHaveBeenCalledWith("humidifier", "set_humidity", { entity_id: ID, humidity: 50 });

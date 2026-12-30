@@ -21,6 +21,18 @@ const decls = (path: string) =>
 /** Each rule's selector with its declarations, flattened out of at-rules. */
 const rules = (path: string) => [...css(path).matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
 
+describe("panel settings", () => {
+  it("keeps options out of the panel flow and long menus within reach", () => {
+    const panel = rules(`${SKIN}/shared/panel.css`);
+    const menu = panel.find(({ selector }) => selector === ".fd-choice-menu")?.body;
+    expect(menu).toContain("position: absolute");
+    expect(menu).toContain("width: 100%");
+    expect(menu).toContain("overflow: auto");
+    expect(menu).toContain("var(--menu-space)");
+    expect(panel.find(({ selector }) => selector === ".fd-choice-menu .fd-key")?.body).toContain("min-height: var(--fd-control-size)");
+  });
+});
+
 describe("colour: tokens only", () => {
   it("no hex, named or functional colour outside tokens.css", () => {
     const bad: string[] = [];
@@ -166,6 +178,12 @@ describe("footprint: height from the footprint, never from state or the viewport
 });
 
 describe("viewing distance: type for the room, never a height", () => {
+  it("gives the room one line and drops a setting whole when it does not fit", () => {
+    const plate = css(`${SKIN}/shared/module.css`);
+    expect(plate).toMatch(/\.fd-area:has\(> \.fd-current\) \{[^}]*flex-wrap: wrap;[^}]*min-width: 0;[^}]*height: 1lh;[^}]*overflow: clip/);
+    expect(plate).toMatch(/\.fd-current \{[^}]*flex: none/);
+  });
+
   it("the shared print and the screen's figure take their size and weight from the --fd-type-* roles", () => {
     const c = css(`${SKIN}/shared/module.css`);
     expect(c).toMatch(/\.fd-name \{[^}]*font-size: var\(--fd-type-name\)/);

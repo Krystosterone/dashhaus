@@ -1,6 +1,3 @@
 /* Humidifier module (fd-hu): the power key, then the target fader across the rest of the row. */
 /* A solo row (no target to set: off, or a unit without one) prints what the key does on one line, as every solo row's
    key does (module.css). */
-
-/* Modes put their full word on the key, a KeyGroup: three in a row, four rather than three and an orphan, two on a
-   narrow panel. */

@@ -266,7 +266,7 @@ describe("parseDashboardConfig", () => {
     expect(problems({ header: { left: "time", right: ["shortcut", "time"] } })).toEqual(['header.right[1]: "time" is listed twice: the header draws each part once']);
   });
 
-  it.each(["show_time", "show_title", "show_subtitle"])("says what to write in place of %s, whatever its value", (key) => {
+  it.each(["show_time", "time_position", "show_title", "show_subtitle"])("says what to write in place of %s, whatever its value", (key) => {
     for (const value of [true, false]) expect(problems({ [key]: value })).toEqual([expect.stringMatching(new RegExp(`^"${key}" is gone: list .*"header"`))]);
   });
 

@@ -1,7 +1,7 @@
 import { useCoverPosition } from "@dashhaus/core/hooks";
 import type { CoverAction, CoverAsk, CoverEntity, CoverHistory, CoverResult } from "@dashhaus/core/entities/cover/types";
 import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskSettled, coverAsksFirst, hasPosition, isAccess, isMoving, openness, slatsBy } from "@dashhaus/core/entities/cover/position";
-import { COVER_ASKS_HINT, SLAT_ENDS, SLAT_POSITIONS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText } from "@dashhaus/core/entities/cover/words";
+import { COVER_ASKS_HINT, SLAT_ENDS, SLAT_POSITIONS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText, slatSetting } from "@dashhaus/core/entities/cover/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
 import { lastChangedFact, lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
@@ -135,6 +135,7 @@ export function CoverCard({ entity: e, history, variant, footprint, showControl,
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails && (() => onOpenDetails())}
       status={alertLabel ? <AlertStatus label={alertLabel}>{warning}</AlertStatus> : status}
+      setting={slatSetting(e)}
       value={subText}
       bareValue={stateInWarning ? area ?? "" : subText}
       alert={alertLabel}

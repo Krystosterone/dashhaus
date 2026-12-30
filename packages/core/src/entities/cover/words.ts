@@ -1,5 +1,5 @@
 import { asksFirst, waitingFor } from "../guard";
-import { CLASS_LABEL, coverAskOpens, openness } from "./position";
+import { CLASS_LABEL, coverAskOpens, openness, slatsBy } from "./position";
 import type { CoverAction, CoverAsk, CoverEntity } from "./types";
 
 /** Whether it lets anything through: a position above closed, or open by its state. Never while unavailable. */
@@ -19,6 +19,10 @@ export function coverWord(e: Pick<CoverEntity, "state" | "position">): string {
 
 /** A position in words, for screen readers and a position's value: "Closed", "Half open", "40% open", "Open". */
 export const positionText = (v: number) => (v === 0 ? "Closed" : v === 100 ? "Open" : v === 50 ? "Half open" : `${v}% open`);
+
+/** Label the slats separately from the blind's height. Travel takes precedence. */
+export const slatSetting = (e: CoverEntity) =>
+  (e.state === "open" || e.state === "closed") && slatsBy(e) && e.tilt != null ? `Slats ${Math.round(e.tilt)}%` : undefined;
 
 /** A blind's slats, closed to open, as the sheet's choices name them. */
 export const SLAT_POSITIONS = [

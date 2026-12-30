@@ -1,6 +1,6 @@
 {
   "name": "@dashhaus/core",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "license": "MIT",
   "description": "The Home Assistant foundation behind Dashhaus skins: entity models, the store, mappers, actions, useHa hooks and interaction primitives, headless; and, on its ./lovelace subpaths, the framework a skin's Lovelace card draws on.",
@@ -55,6 +55,12 @@
       "types": "./dist/primitives/index.d.ts",
       "import": "./dist/primitives/index.js",
       "default": "./dist/primitives/index.js"
+    },
+    "./primitives/dropdown": {
+      "source": "./src/primitives/dropdown.ts",
+      "types": "./dist/primitives/dropdown.d.ts",
+      "import": "./dist/primitives/dropdown.js",
+      "default": "./dist/primitives/dropdown.js"
     },
     "./hooks": {
       "source": "./src/hooks/index.ts",

@@ -165,14 +165,10 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
   };
   // The first level beside the one key, in the module's row and again in the panel; with more keys, in the panel.
   const [rowLevel, ...panelLevels] = pressed.length === 1 ? values.levels : [undefined, ...values.levels];
-  const choiceKeys = ({ action, field, options }) => {
+  const choiceMenu = ({ action, field, options }) => {
     const list = Array.isArray(options) ? `([${options.map((o) => `"${o}"`).join(", ")}] as const)` : `(e.${options.field} ?? [])`;
-    const group = [
-      `<KeyGroup legend="${fieldWords(field)}" value={e.${field} ? optionWords(e.${field}) : undefined} columns={choices(${list}.length)} narrow={2}>`,
-      `  {${list}.map((option) => <Key key={option} label={\`${fieldWords(field)} \${optionWords(option)}\`} wide caption={optionWords(option)} chosen={option === e.${field}} disabled={unav} onPress={() => ${action}?.(option)}>{null}</Key>)}`,
-      "</KeyGroup>",
-    ];
-    return Array.isArray(options) ? group : [`{${list}.length > 0 && (`, ...group.map((line) => `  ${line}`), ")}"];
+    const choice = `<PanelChoice label="${fieldWords(field)}" value={e.${field}} options={${list}} text={optionWords} disabled={unav} onChange={(v) => ${action}?.(v)} />`;
+    return Array.isArray(options) ? [choice] : [`{${list}.length > 0 && (`, `  ${choice}`, ")}"];
   };
   const switchKey = ({ action, field }) => [
     `<KeyGroup legend="${fieldWords(field)}" columns={2}>`,
@@ -181,7 +177,7 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
   ];
   const valueBlocks = [
     ...panelLevels.map((level) => [fader(level, `\`\${uid}-${level.field}\``)]),
-    ...values.choices.map(choiceKeys),
+    ...values.choices.map(choiceMenu),
     ...values.switches.map(switchKey),
   ].map((lines) => lines.map((line) => `      ${line}`).join("\n")).join("\n");
   /** What each value hands its handler, as the module's own prop type: it can't import the domain's handlers. */
@@ -194,11 +190,10 @@ export function newFieldCard({ name, kind: askedKind, code: askedCode, dryRun })
   // A level-only entity has no key to clone. Its flat glyph opens no action and Details carries its levels.
   const bank = pressed.length > 1;
   const single = pressed.length === 1;
-  const grouped = bank || values.choices.length || values.switches.length;
   const valueParts = [
-    values.choices.length && "choices", (rowLevel || panelLevels.length) && "Fader",
+    values.choices.length && "PanelChoice", (rowLevel || panelLevels.length) && "Fader",
     single ? "controlRow" : bank ? "primaryKey" : "Glyph, readingRow",
-    (grouped || single) && "Key", grouped && "KeyGroup",
+    (bank || single || values.switches.length) && "Key", (bank || values.switches.length) && "KeyGroup",
   ].filter(Boolean);
 
   // A control's presses, in its stories and from its hook's actions. A demo that names a handler its own way leaves

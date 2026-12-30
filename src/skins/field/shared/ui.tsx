@@ -4,6 +4,7 @@ import { EITHER_WAY, EITHER_WAY_LEGEND, eitherWayHint } from "@dashhaus/core/ent
 import type { Unsure } from "@dashhaus/core/entities/assumed";
 import { lastChangedFact, lastSeenFact, updatedFact } from "@dashhaus/core/entities/facts";
 import { useKeypad, usePress } from "@dashhaus/core/primitives";
+import { useDropdown } from "@dashhaus/core/primitives/dropdown";
 import { useSettled } from "@dashhaus/core/hooks";
 import type { Picture as PictureLifecycle } from "@dashhaus/core/hooks";
 import { useDial, useRangeSlider, useSlider } from "@dashhaus/core/primitives";
@@ -48,6 +49,8 @@ export interface ModuleProps {
   area?: string;
   /** What the plate says in place of the area (a row's own line); a note, then a warning, take its place. */
   line?: string;
+  /** One reported setting after a standard module's area, only where the whole value fits. */
+  setting?: string;
   footprint?: FieldFootprint;
   /** The entity's state, for styling hooks only. */
   state: string;
@@ -95,13 +98,15 @@ const sameArea = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
  * The module every field card sits in: a plate with a name and area in its header. The footprint sets the
  * height; container queries simplify the inside at narrow widths. With `onOpen`, the name opens the details.
  */
-export function Module({ kind, name, area, line: says, footprint = "standard", state, rest, onOpen, warning, note, level, say, since, children }: ModuleProps) {
+export function Module({ kind, name, area, line: says, setting, footprint = "standard", state, rest, onOpen, warning, note, level, say, since, children }: ModuleProps) {
   const frame = useCardFrame({ footprint });
   const delay = useAlarmPhase(level === "alarm", since);
   const legend = useContext(AreaLegend);
   const said = note ?? says;
   const repeated = area != null && (sameArea(area, name) || (legend != null && sameArea(area, legend)));
   const line = said ?? (repeated ? undefined : area);
+  const current = frame.compact || level || said || state === "unavailable" || (line && setting && sameArea(line, setting))
+    ? undefined : setting;
   return (
     <article className={`fd-module ${kind}`} data-footprint={frame.footprint} data-state={state} data-rest={resting(state, rest)} data-level={level} {...frame.article} style={delay ? ({ "--fd-alarm-delay": delay } as Vars) : undefined}>
       <header className="fd-head">
@@ -114,7 +119,16 @@ export function Module({ kind, name, area, line: says, footprint = "standard", s
           ) : <span id={frame.nameId}>{name}</span>}
         </h3>
         {warning ? <p className="fd-area" title={typeof warning === "string" ? warning : undefined}><Warn block={level != null}>{warning}</Warn></p>
-          : line && <p className="fd-area" data-line={said == null ? "area" : "said"} title={line}>{timed(line)}</p>}
+          : (line || current) && (
+            <p className="fd-area" data-line={said == null ? "area" : "said"} title={line}>
+              {current ? (
+                <>
+                  <span className="fd-room">{timed(line)}</span>
+                  <span className="fd-current">{line && <span> · </span>}{current}</span>
+                </>
+              ) : timed(line)}
+            </p>
+          )}
       </header>
       {children}
       {level === "alarm" && say && <p className="fd-sr" role="alert">{say}</p>}
@@ -276,9 +290,8 @@ export function Notices({ warnings = [], words, className }: { warnings?: string
 }
 
 /**
- * A row of keys under a printed legend: a mode, a preset, quick levels, a door's Lock and Open. Each key fills its
- * cell, `columns` to a row (every key on one row without it), `narrow` to a row on a narrow panel. `choices` gives the
- * usual count for n choices.
+ * A row of keys under a printed legend: quick levels, a door's Lock and Open. Each key fills its
+ * cell, `columns` to a row (every key on one row without it), `narrow` to a row on a narrow panel.
  */
 export function KeyGroup({ legend, value, label, columns, narrow, narrowAt, className, children, ...data }: KeyGroupProps) {
   const uid = useId();
@@ -301,11 +314,35 @@ export function KeyGroup({ legend, value, label, columns, narrow, narrowAt, clas
   return legend ? <div className="fd-block"><Legend id={`${uid}-l`} value={value}>{legend}</Legend>{keys}</div> : keys;
 }
 
-/**
- * Keys to a row for n choices: three, or four rather than three and an orphan, and four from seven, so the last row
- * never holds one key alone.
- */
-export const choices = (n: number) => (n === 4 || n >= 7 ? 4 : 3);
+/** A full-width key shows the current choice under the same legend as a group of keys. */
+export function PanelChoice<T extends string | boolean>({ label, value, options, text, icon, disabled, onChange }: {
+  label: string; value: T | null | undefined; options: readonly T[]; text: (value: T) => string;
+  icon?: (value: T) => ReactNode; disabled?: boolean; onChange: (value: T) => void;
+}) {
+  const id = useId();
+  const current = disabled ? "Unavailable" : value == null ? "Unknown" : text(value);
+  const drop = useDropdown({ id, label, current, disabled });
+  return (
+    <div className="fd-block fd-choice" {...drop.root}>
+      <Legend id={id}>{label}</Legend>
+      <button className="fd-key fd-choice-trigger" data-wide="" {...drop.trigger}>
+        {icon && !disabled && value != null && <span className="fd-key-glyph" aria-hidden="true">{icon(value)}</span>}
+        <span className="fd-key-cap">{current}</span>
+      </button>
+      {drop.open && (
+        <div className="fd-choice-menu" {...drop.menu}>
+          {options.map((v) => (
+            <button key={String(v)} className="fd-key" data-wide="" data-chosen={v === value || undefined}
+              {...drop.item(v === value, () => { if (v !== value) onChange(v); })}>
+              {icon && <span className="fd-key-glyph" aria-hidden="true">{icon(v)}</span>}
+              <span className="fd-key-cap">{text(v)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * A key with its name printed under it, as on a quick level, a colour or a mode: the key carries the figure or glyph,
@@ -447,9 +484,12 @@ export function WarnWords({ word, detail }: { word: ReactNode; detail?: ReactNod
 export function Screen({ pict, children, meta, aside, repeatedTarget }: { repeatedTarget?: boolean; pict?: ReactNode; children: ReactNode; meta?: [ReactNode, ReactNode?]; aside?: ReactNode }) {
   const echo = repeatedTarget || (typeof meta?.[0] === "string" && wordOf(children)?.toLowerCase() === meta[0].toLowerCase());
   const first = echo ? meta?.[1] : meta?.[0];
+  // A short figure such as RUN says "Cleaning" to a screen reader. Its full line already says that once.
+  const repeatedWord = !aside && typeof first === "string" && isValidElement<{ said?: string }>(children)
+    && children.type === Word && children.props.said === first;
   return (
     <div className="fd-screen">
-      <div className="fd-read">{pict}<span className="fd-read-fig">{children}</span></div>
+      <div className="fd-read">{pict}<span className="fd-read-fig" aria-hidden={repeatedWord || undefined}>{children}</span></div>
       {aside}
       {!aside && first != null && (
         <p className="fd-meta">

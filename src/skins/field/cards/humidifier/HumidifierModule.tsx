@@ -4,7 +4,7 @@ import type { HumidifierEntity, HumidifierHistory } from "@dashhaus/core/entitie
 import { ACTION_LABEL, fmtHumidity, humidifierFacts, modeLabel, targetVerb } from "@dashhaus/core/entities/humidifier/labels";
 import { lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
-import { Blank, Digits, Fader, Key, Legend, ModuleFrame, Pictogram, Steps, Today, useDetails, KeyGroup, choices, Channel, controlRow, changeTime } from "../../shared/ui";
+import { Blank, Digits, Fader, Key, Legend, ModuleFrame, Pictogram, Steps, Today, useDetails, PanelChoice, Channel, controlRow, changeTime } from "../../shared/ui";
 import type { FieldFootprint } from "../../shared/ui";
 import { DROP, IconHumidifier } from "./icons";
 import "./HumidifierModule.css";
@@ -17,7 +17,7 @@ export interface HumidifierModuleProps {
   onToggle: () => void;
   /** Set the target humidity, whole percent. Omit, or a unit with no target, and there is no fader. */
   onTargetChange?: (humidity: number) => void;
-  /** Omit, or a unit with one mode or none, and the panel has no mode keys. */
+  /** Omit, or a unit with one mode or none, and the panel has no mode menu. */
   onModeChange?: (mode: string) => void;
   /** Open the detail panel on first render (stories). */
   defaultOpen?: boolean;
@@ -111,6 +111,7 @@ export function HumidifierModule({ entity: e, footprint = "standard", history, o
       kind="fd-hu"
       name={e.name}
       area={e.area}
+      setting={target != null && doing && mode !== doing ? mode : undefined}
       footprint={footprint}
       state={e.state}
       details={details}
@@ -140,9 +141,7 @@ export function HumidifierModule({ entity: e, footprint = "standard", history, o
       )}
 
       {!unav && onModeChange && modes.length > 1 && (
-        <KeyGroup legend="Mode" value={e.mode ? modeLabel(e.mode) : undefined} columns={choices(modes.length)} narrow={2}>
-          {modes.map((m) => <Key key={m} label={`Set mode to ${modeLabel(m)}`} wide caption={modeLabel(m)} chosen={m === e.mode} onPress={() => onModeChange(m)}>{null}</Key>)}
-        </KeyGroup>
+        <PanelChoice label="Mode" value={e.mode} options={modes} text={modeLabel} onChange={onModeChange} />
       )}
 
       {history && <Today summary={today} label="On by hour today." tone="neutral" samples={history.samples} currentHour={history.currentHour} />}

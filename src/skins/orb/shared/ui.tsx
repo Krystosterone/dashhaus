@@ -8,7 +8,7 @@ import { CardDialog, detailsSheet as detailsSheetOf, detailsTile as detailsTileO
 import type { CardFootprint, CardProps, SheetProps, TileProps } from "@dashhaus/core/lovelace/card";
 import type { HourSample, Reading } from "@dashhaus/core/entities/history";
 import { fmt1, fmtDuration } from "@dashhaus/core/entities/format";
-import { lastSeenFact, unavailableSince } from "@dashhaus/core/entities/facts";
+import { NOW, lastSeenFact, unavailableSince } from "@dashhaus/core/entities/facts";
 import { ACTION_FAILED, CHECKING_CODE, WAITING, WRONG_CODE } from "@dashhaus/core/entities/guard";
 import { PICTURE_WORDS } from "@dashhaus/core/entities/picture";
 import { hourLabel, lineParts } from "@dashhaus/core/entities/clock";
@@ -221,6 +221,11 @@ export function timed(line: ReactNode): ReactNode {
   return parts.map((part, index) => (part.time ? <span key={index} className="hd-time">{part.text}</span> : part.text));
 }
 
+/** On a narrow thermostat or humidifier, let "now" go before the action word. */
+export function roomReading(figure: string, compact: boolean) {
+  return compact ? figure : <>{figure}<span className="hd-sub-optional"> {NOW}</span></>;
+}
+
 /** A compact line may shorten the lead, but never show a partial measurement such as "7…" for "79%". */
 export function compactValues(lead: string | null, values: (string | null)[]) {
   const parts = values.filter((part) => part != null);
@@ -289,7 +294,7 @@ export function TogglePill({ label, on, onToggle, children, extra, action, turnO
  * the state itself.
  */
 export function Said({ word, rest, behind }: { word: ReactNode; rest?: boolean; behind?: boolean }) {
-  return <span className="hd-said">{behind ? " · " : ""}{word}{rest ? " · " : ""}</span>;
+  return <span className="hd-said" data-alone={!rest && !behind ? "" : undefined}>{behind ? " · " : ""}{word}{rest ? " · " : ""}</span>;
 }
 
 /**
@@ -962,7 +967,7 @@ export interface CardReadout {
 
 export interface CardFrameProps {
   /** `useCard`'s result. */
-  card: Pick<ReturnType<typeof useCard>, "article" | "nameId" | "sheet" | "compact" | "bare">;
+  card: Pick<ReturnType<typeof useCard>, "article" | "nameId" | "sheet" | "compact" | "featured" | "bare">;
   name: string;
   /** The article's own attributes: its state (`data-state`, `data-armed`…) and `paint()`'s colour. */
   attrs: { [data: `data-${string}`]: string | undefined; style?: Vars };
@@ -995,6 +1000,8 @@ export interface CardFrameProps {
   /** The status line under the name. */
   status: ReactNode;
   statusTitle?: string;
+  /** One reported setting after a standard card's status, only where the whole value fits. */
+  setting?: string;
   /** A compact row's value under the name. */
   value: ReactNode;
   /** A compact value that warns: its marker's spoken label. */
@@ -1061,8 +1068,9 @@ function useSlotChange(kind: string | undefined) {
   return slotRef;
 }
 
-export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = false, lastSeen, unavailableWord, onOpen, openHint, accessory, fullWidthReading, status, statusTitle, value, alert, warning = value, bareValue = value, readout, onClose, closeLabel, closeFocus = true, reading, control, urgent, slot = true, slotKind, facts, children }: CardFrameProps) {
-  const { article, nameId, sheet, compact, bare } = card;
+export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = false, lastSeen, unavailableWord, onOpen, openHint, accessory, fullWidthReading, status, statusTitle, setting, value, alert, warning = value, bareValue = value, readout, onClose, closeLabel, closeFocus = true, reading, control, urgent, slot = true, slotKind, facts, children }: CardFrameProps) {
+  const { article, nameId, sheet, compact, featured, bare } = card;
+  const current = !sheet && !compact && !featured && !unavailable && !level && setting;
   const slotRef = useSlotChange(slotKind);
   const open = sheet ? undefined : onOpen;
   // An urgent value replaces the compact reading. Keep the full spoken warning on its single visible copy.
@@ -1085,7 +1093,14 @@ export function CardFrame({ card, name, attrs, level, orb, glyph, unavailable = 
             ? <Orb {...orb} unavailable={unavailable} onLongPress={open} />
             : <span className="hd-orb hd-orb--static" aria-hidden="true" aria-disabled={unavailable || undefined}><span className="hd-orb-i">{glyph}</span></span>}
           <CardTitle id={nameId} name={name} onOpen={open} openHint={openHint} accessory={accessory}>
-            <p className="hd-area" data-replaced={warnCue ? "" : undefined} title={statusTitle}>{timed(status)}</p>
+            <p className="hd-area" data-replaced={warnCue ? "" : undefined} title={statusTitle}>
+              {current ? (
+                <>
+                  <span className="hd-status">{timed(status)}</span>
+                  <span className="hd-current">{status && <span> · </span>}{current}</span>
+                </>
+              ) : timed(status)}
+            </p>
             {compact && <p className="hd-sub">{alert ? <AlertStatus label={alert}>{value}</AlertStatus> : timed(value)}</p>}
           </CardTitle>
           {readout && !(sheet && readout.duplicate) && (

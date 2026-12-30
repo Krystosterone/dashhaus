@@ -1,14 +1,11 @@
-/* Fan card. Everything else (orb, pill, groove, chips, today strip, sheet) comes from shared/card.css.
+/* Fan card. Everything else (orb, pill, groove, settings, today strip, sheet) comes from shared/card.css.
    Classes here start with fn-; colours only from tokens.css. */
 
 /* The readout says a named speed or On/Off in words, a little smaller than a number: the shared hd-num--word. */
 
-/* The preset on the status line. Compact rows keep the room alone; the sheet names it on its chips. */
+/* The preset on the status line. Compact rows keep the room alone; the sheet names it in the dropdown. */
 .hd--compact .fn-mode, .hd--sheet .fn-mode { display: none; }
 /* Under 260 px there is room for the room alone: the preset goes whole rather than cut mid-word. */
 @container hd (max-width: 259px) {
   .fn-mode { display: none; }
 }
-
-/* A preset's name keeps to two lines on its chip, so a long one doesn't stretch its row. */
-.fn .hd-chip > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

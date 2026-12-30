@@ -3,7 +3,7 @@ import { useCoverPosition } from "@dashhaus/core/hooks";
 import type { ReactNode } from "react";
 import type { CoverAction, CoverAsk, CoverEntity, CoverHistory, CoverResult } from "@dashhaus/core/entities/cover/types";
 import { CLASS_LABEL, QUICK_ENDS, QUICK_POSITIONS, coverAskOpens, coverAskSettled, coverAsksFirst, hasPosition, isMoving, openness, slatsBy, snapEnds } from "@dashhaus/core/entities/cover/position";
-import { COVER_ASKS_HINT, LEFT_OPEN_WORD, SLAT_ENDS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText, positionText } from "@dashhaus/core/entities/cover/words";
+import { COVER_ASKS_HINT, LEFT_OPEN_WORD, SLAT_ENDS, coverAskAction, coverAskWaiting, coverAskDetail, coverQuestion, coverWord, leftOpenText, positionText, slatSetting } from "@dashhaus/core/entities/cover/words";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { coverSeverity } from "@dashhaus/core/entities/cover/severity";
 import { lastSeenFact, sinceFact } from "@dashhaus/core/entities/facts";
@@ -216,6 +216,7 @@ export function CoverModule({ entity: e, footprint = "standard", history, onOpen
       kind="fd-cv"
       name={e.name}
       area={e.area}
+      setting={warned ? undefined : slatSetting(e)}
       footprint={footprint}
       state={e.state}
       // Closed is a reading, 0% open, so its figure keeps its places in the dim ink, as OFF does.

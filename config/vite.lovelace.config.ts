@@ -1,3 +1,4 @@
+import { uikit } from "./uikit.js";
 import { readFileSync } from "node:fs";
 import { defaultClientConditions, defineConfig } from "vite";
 import type { Plugin } from "vite";
@@ -43,7 +44,7 @@ const build = (JSON.parse(readFileSync(`${target.version}/package.json`, "utf8")
 
 /** `npm run build:ha` — one resource as one self-contained ES module: dist/<file>. */
 export default defineConfig({
-  plugins: [react(), inlineCss()],
+  plugins: [uikit, react(), inlineCss()],
   resolve: { conditions: ["source", ...defaultClientConditions] },
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),

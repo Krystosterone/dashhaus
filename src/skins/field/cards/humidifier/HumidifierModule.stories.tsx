@@ -124,7 +124,7 @@ export const Compact: Story = {
 /** The detail panel: the target on the screen's second channel, exact steps, modes, today. */
 export const Details: Story = { args: { defaultOpen: true } };
 
-/** A dehumidifier's panel: "Dry to", and no mode keys for a unit without modes. */
+/** A dehumidifier's panel: "Dry to", and no mode menu for a unit without modes. */
 export const DetailsDehumidifier: Story = { name: "Details, dehumidifier", args: { humidifier: "dehumidifier", defaultOpen: true } };
 
 /** A device's own long mode name, with no setpoint: the screen's channel shows the mode and ends it in an ellipsis. */

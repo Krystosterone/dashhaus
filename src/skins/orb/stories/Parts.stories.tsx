@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { ACTION_FAILED } from "@dashhaus/core/entities/guard";
 import { LOCK_WAITING, lockAskAction, lockAskDetail, lockCodeFor, lockQuestion } from "@dashhaus/core/entities/lock/words";
+import { SheetChoice, SheetSwitch } from "../shared/SheetChoice";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { usePicture } from "@dashhaus/core/hooks";
@@ -136,6 +137,8 @@ const held = (status: PictureStatus, src?: string) => ({ ref: () => {}, src, sta
 function AllParts() {
   const [lamp, setLamp] = useState(true);
   const [pill, setPill] = useState(true);
+  const [mode, setMode] = useState("Auto");
+  const [night, setNight] = useState<boolean>();
   const [preset, setPreset] = useState<number>(50);
   const [setpoint, setSetpoint] = useState(21.5);
   const [aim, setAim] = useState(120);
@@ -166,6 +169,9 @@ function AllParts() {
 
       <Part name="Card frame" rule="Every card's frame (CardFrame): the head, with the orb or a reading's icon, the name that opens details over its status line, and the readout; then the slot and the card's own blocks; the sheet adds its close button and its small print. What a card hands it is generic: what its slot shows, so a control that swaps for another fades in; a word for why it is unavailable; its own hint for the name's button; its own close label.">
         <State label="A card" width={300}><Frame /></State>
+        <State label="A setting after the status" width={300}><Frame setting="Warm" /></State>
+        <State label="Only the status fits" width={200}><Frame status="Downstairs" setting="Warm white" /></State>
+        <State label="The pill already says the state" width={300}><Frame status={<Said word="On" />} setting="Warm" /></State>
         <State label="Its slot changes: tap the orb" width={300}><SlotChange /></State>
         <State label="Unavailable, saying why" width={300}><Frame unavailable unavailableWord="Charging" lastSeen="10:42" attrs={{ "data-state": "unavailable", ...paint("energy", 0) }} /></State>
         <State label="An indicator beside both lines" width={360}><Frame footprint="compact" accessory={{ content: "Eco" }} /></State>
@@ -199,9 +205,17 @@ function AllParts() {
         <State label="…after a warning, which leads" width={220}><p className="hd-area"><AlertStatus label="Warning: Robot vacuum: Battery 15%">Battery 15%</AlertStatus><Said word="Paused" behind /></p></State>
       </Part>
 
+      <Part name="Sheet settings" rule="Show the current value on one row. An unknown switch offers both commands.">
+        <State label="Long choices" width={260}>
+          <SheetChoice id="parts-mode" label="Mode" value={mode} onChange={setMode} options={["Auto", "Sleep", "Continuous air circulation"].map((value) => ({ value, label: value }))} />
+        </State>
+        <State label="Switch" width={260}><SheetSwitch id="parts-mute" label="Mute" value={pill} onChange={setPill} /></State>
+        <State label="Unknown until set" width={260}><SheetSwitch id="parts-night" label="Night mode" value={night} onChange={setNight} /></State>
+      </Part>
+
       <Part name="Chips" rule="One of several: raised, the chosen one in the accent. A card's own chips add their class to the chip's (light's colours, each with its swatch).">
         <State label="One chosen" width={340}>
-          <ChoiceChips id="parts-chips" label="Preset" value={preset} onChange={setPreset} options={[{ value: 5, label: "Night", sub: "5%" }, { value: 25, label: "Dim", sub: "25%" }, { value: 50, label: "Half", sub: "50%" }, { value: 100, label: "Full", sub: "100%" }]} />
+          <ChoiceChips id="parts-chips" label="Quick levels" sayLabel value={preset} onChange={setPreset} options={[{ value: 5, label: "Night", sub: "5%" }, { value: 25, label: "Dim", sub: "25%" }, { value: 50, label: "Half", sub: "50%" }, { value: 100, label: "Full", sub: "100%" }]} />
         </State>
         <State label="Light: colour chips, as in its sheet" width={480}><ColorChips id="parts-colour" value={colour} onChange={setColour} /></State>
       </Part>

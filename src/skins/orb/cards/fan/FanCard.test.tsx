@@ -63,11 +63,13 @@ describe("FanCard", () => {
     const entity: FanEntity = { ...tower, supportsDirection: true, direction: "forward" };
     const props = { entity, onToggle: noop, onPresetChange, onOscillateChange, onDirectionChange };
     const { rerender } = render(<FanCard {...props} />);
-    expect(screen.queryByRole("group", { name: "Preset" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Preset / })).toBeNull();
     rerender(<FanCard {...props} variant="sheet" />);
-    fireEvent.click(screen.getByRole("button", { name: "Sleep" }));
-    fireEvent.click(screen.getByRole("button", { name: "Off" }));
-    fireEvent.click(screen.getByRole("button", { name: "Reverse" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Preset / }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Sleep" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oscillation" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Direction / }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Reverse" }));
     expect(onPresetChange).toHaveBeenCalledWith("sleep");
     expect(onOscillateChange).toHaveBeenCalledWith(false);
     expect(onDirectionChange).toHaveBeenCalledWith("reverse");
@@ -75,7 +77,7 @@ describe("FanCard", () => {
     const none = { supportsPreset: false, supportsOscillate: false, supportsDirection: false };
     for (const [declared, name] of [["supportsPreset", "Preset"], ["supportsOscillate", "Oscillation"], ["supportsDirection", "Direction"]] as const) {
       rerender(<FanCard {...props} entity={{ ...entity, ...none, [declared]: true }} variant="sheet" />);
-      expect(["Preset", "Oscillation", "Direction"].filter((group) => screen.queryByRole("group", { name: group }))).toEqual([name]);
+      expect(["Preset", "Oscillation", "Direction"].filter((group) => screen.queryByRole("button", { name: new RegExp("^" + group + "( |$)") }))).toEqual([name]);
     }
   });
 

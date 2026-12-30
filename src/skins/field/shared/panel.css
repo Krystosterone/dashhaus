@@ -64,6 +64,43 @@
 
 .fd-block { display: grid; gap: 8px; min-width: 0; }
 
+/* Keep the key in the panel grid. UIkit positions its menu over the other settings. */
+.fd-choice { position: relative; }
+.fd-choice .fd-key { min-width: 0; padding: 6px 26px; }
+.fd-choice-trigger::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  width: 6px;
+  height: 6px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.fd-choice-trigger[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 4px; }
+.fd-choice-menu {
+  display: none;
+  position: absolute;
+  /* UIkit sets an inline left offset. A full-width menu always starts at the key's edge. */
+  left: 0 !important;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: min(240px, 35dvh, var(--menu-space));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  gap: 6px;
+  background: var(--fd-module);
+  box-shadow: var(--fd-panel-shadow);
+  border: 1px solid var(--fd-hairline);
+  border-radius: var(--fd-r-module);
+}
+.fd-choice-menu.uk-open { display: grid; grid-template-columns: minmax(0, 1fr); }
+.fd-choice-menu .fd-key { min-height: var(--fd-control-size); height: auto; overflow-wrap: anywhere; }
+.fd-choice-menu [data-chosen]::after { content: ""; position: absolute; right: 12px; width: 5px; height: 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
 /* A key with its name printed under it: a quick level, a colour, a mode, a way to turn it on. */
 .fd-option { display: grid; justify-items: center; gap: 6px; min-width: 0; }
 .fd-option-name { min-height: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; line-height: 12px; text-transform: uppercase; color: var(--fd-print); }

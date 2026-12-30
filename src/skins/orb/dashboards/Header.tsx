@@ -85,8 +85,9 @@ export function Header({ title, parts = DEFAULT_PARTS, subtitle, shortcut, hourC
   const { date, day, time: main, period } = clockFace(now, { locale, hourCycle: cycle, timeZone });
 
   const { left = [], right = [] } = parts;
-  const drawn = [...left, ...right].filter((part) => part !== "shortcut" || shortcut);
-  const spoken = !drawn.includes("title") && <h1 className="hd-sr">{title}</h1>;
+  const drawn = [...left, ...right].filter((part) => (part === "title" ? title : part !== "shortcut" || shortcut));
+  // A blank title names nothing, so it leaves no empty heading.
+  const spoken = title && !drawn.includes("title") ? <h1 className="hd-sr">{title}</h1> : null;
   if (!drawn.length) return spoken;
   const draw = (block: HeaderPart[]) => {
     const [part] = block;
@@ -102,7 +103,7 @@ export function Header({ title, parts = DEFAULT_PARTS, subtitle, shortcut, hourC
     return (
       <div key={part} className="hh-t">
         {block.map((word) => (word === "title"
-          ? <h1 key={word} className="hh-title" title={title}>{title}</h1>
+          ? title && <h1 key={word} className="hh-title" title={title}>{title}</h1>
           : <p key={word} className="hh-sub">{subtitle ?? <time dateTime={day}>{date}</time>}</p>))}
       </div>
     );

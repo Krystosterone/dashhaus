@@ -1,12 +1,13 @@
 import type { ClimateEntity, ClimateHistory, HvacMode } from "@dashhaus/core/entities/climate/types";
 import { ACTION_LABEL, fmtTarget, fmtCurrent, titleCase, orderedRange } from "@dashhaus/core/entities/climate/modes";
-import { TARGET_WORD, climateFacts, roomTemperatureBlank } from "@dashhaus/core/entities/climate/words";
+import { TARGET_WORD, climateFacts, climatePreset, roomTemperatureBlank } from "@dashhaus/core/entities/climate/words";
 import { canSwitch, onMode } from "@dashhaus/core/entities/climate/power";
 import { NOT_REPORTED } from "@dashhaus/core/entities/facts";
 import { lastChangedFact, lastSeenFact, nowText } from "@dashhaus/core/entities/facts";
 import { todaySummary } from "@dashhaus/core/entities/today";
 import { ModeIcon, ThermostatIcon, modeLabel } from "./modes";
-import { CardFrame, ChoiceChips, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, useCard } from "../../shared/ui";
+import { CardFrame, SheetBlock, Stepper, Today, TogglePill, detailsSheet, paint, roomReading, useCard } from "../../shared/ui";
+import { SheetChoice } from "../../shared/SheetChoice";
 import type { CardProps, SheetProps } from "../../shared/ui";
 import { RangeBar, RangeFine } from "./RangeBar";
 import "./ClimateCard.css";
@@ -56,8 +57,9 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
   // Unavailable. Otherwise the room's temperature, as it is now, and what the unit is doing: before its first reading
   // "No reading yet" in its place, and nothing where the thermostat never reports one (spec/cards.md).
   const missing = cur == null ? roomTemperatureBlank(e) : undefined;
-  const room = cur != null ? (compact ? `${fmtCurrent(cur)}°` : nowText(`${fmtCurrent(cur)}°`)) : missing === NOT_REPORTED ? null : missing;
-  const status = unav ? area ?? (compact ? lastSeenFact(e.lastSeen) : "Unavailable") : [room, ACTION_LABEL[action]].filter(Boolean).join(" · ");
+  const room = cur != null ? roomReading(`${fmtCurrent(cur)}°`, compact) : missing === NOT_REPORTED ? null : missing;
+  const status = unav ? area ?? (compact ? lastSeenFact(e.lastSeen) : "Unavailable")
+    : <>{sheet && area && `${area} · `}{room && <>{room} · </>}{ACTION_LABEL[action]}</>;
   // A featured card's large readout says the temperature; the status line's copy shows where the card is too narrow for it.
   const large = featured && !sheet && !unav && cur != null;
   // The compact cue: the mode and its setpoint, in figures, so no word is said twice.
@@ -103,7 +105,8 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
       unavailable={unav}
       lastSeen={e.lastSeen}
       onOpen={onOpenDetails}
-      status={large ? <><span className="cw-now">{room} · </span>{ACTION_LABEL[action]}</> : sheet && area && !unav ? `${area} · ${status}` : status}
+      status={large ? <><span className="cw-now">{room} · </span>{ACTION_LABEL[action]}</> : status}
+      setting={climatePreset(e)}
       value={<>{cur != null && !unav && <span className="hd-sub-optional">{fmtCurrent(cur)}° · </span>}{setText}</>}
       bareValue={valText}
       readout={{ duplicate: sheet, label: large ? nowText(`${fmtCurrent(cur)}°`) : undefined, value: unav || cur == null ? null : <>{fmtCurrent(cur)}<span>°</span></> }}
@@ -116,13 +119,13 @@ export function ClimateCard({ entity: e, history, variant, footprint, showContro
         <SheetBlock>
           {range && onRangeChange && <RangeFine low={e.targetLow!} high={e.targetHigh!} min={e.minTemp} max={e.maxTemp} step={e.step} onChange={setRange} />}
           {onModeChange && e.hvacModes.length > 1 && (
-            <ChoiceChips id={`${uid}-m`} label="Mode" options={e.hvacModes.map((m) => ({ value: m, label: modeLabel(m) }))} value={mode} onChange={onModeChange} />
+            <SheetChoice id={`${uid}-m`} label="Mode" options={e.hvacModes.map((m) => ({ value: m, label: modeLabel(m) }))} value={mode} onChange={onModeChange} />
           )}
           {onPresetChange && e.presetModes && e.presetModes.length > 0 && (
-            <ChoiceChips id={`${uid}-p`} label="Preset" options={e.presetModes.map((p) => ({ value: p, label: titleCase(p) }))} value={e.presetMode} onChange={onPresetChange} />
+            <SheetChoice id={`${uid}-p`} label="Preset" options={e.presetModes.map((p) => ({ value: p, label: titleCase(p) }))} value={e.presetMode} onChange={onPresetChange} />
           )}
           {onFanChange && e.fanModes && e.fanModes.length > 0 && (
-            <ChoiceChips id={`${uid}-f`} label="Fan" sayLabel options={e.fanModes.map((f) => ({ value: f, label: titleCase(f) }))} value={e.fanMode} onChange={onFanChange} />
+            <SheetChoice id={`${uid}-f`} label="Fan" options={e.fanModes.map((f) => ({ value: f, label: titleCase(f) }))} value={e.fanMode} onChange={onFanChange} />
           )}
         </SheetBlock>
       )}

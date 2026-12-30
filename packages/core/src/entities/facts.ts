@@ -33,4 +33,5 @@ export const NO_READING_YET = "No reading yet";
 export const NOT_REPORTED = "Not reported";
 
 /** A reading as it is now, beside a target it is held to: "20.4° now", "38% now". */
-export const nowText = (figure: string) => `${figure} now`;
+export const NOW = "now";
+export const nowText = (figure: string) => `${figure} ${NOW}`;

@@ -236,6 +236,12 @@ describe("a clock runs on by itself", () => {
   });
 });
 
+it("gives the status one line and drops a setting whole when it does not fit", () => {
+  const card = css(`${SKIN}/shared/card.css`);
+  expect(card).toMatch(/\.hd-area:has\(> \.hd-current\) \{[^}]*flex-wrap: wrap;[^}]*height: 1lh;[^}]*overflow: clip/);
+  expect(card).toMatch(/\.hd-current \{[^}]*flex: none/);
+});
+
 describe("touch: controls answer presses, tracks let pages scroll", () => {
   it("shared controls disable tap highlight, selection, and tap delay", () => {
     const c = css(`${SKIN}/shared/card.css`);
@@ -243,6 +249,13 @@ describe("touch: controls answer presses, tracks let pages scroll", () => {
     expect(c).toContain("-webkit-tap-highlight-color: transparent");
     expect(c).toContain("user-select: none");
     expect(c).toContain("-webkit-touch-callout: none");
+  });
+
+  it("sheet settings keep a 44 px target and scroll long menus inside the sheet", () => {
+    const card = css(`${SKIN}/shared/card.css`);
+    expect(card).toMatch(/\.hd-choice-trigger, \.hd-choice-menu button \{[^}]*min-height: 44px/);
+    expect(card).toMatch(/\.hd-setting \.hd-pill \{[^}]*height: 44px/);
+    expect(card).toMatch(/\.hd-choice-menu \{[^}]*max-height: [^;]*var\(--menu-space\)[^}]*overflow: auto/);
   });
 
   it("the track's hit layer keeps vertical scrolling (pan-y), and no card draws its own", () => {
@@ -335,6 +348,12 @@ describe("type: the status line keeps its size on every card", () => {
       }));
     expect(own, "let shared/card.css size the status line; a long one clips after its word").toEqual([]);
   });
+});
+
+it("the header's slack holds its two ends apart, and no part moves out of the order it is listed in", () => {
+  const header = css(`${SKIN}/dashboards/Header.css`);
+  expect(header).toMatch(/\.hh-slack \{[^}]*flex: 1 0 0;/);
+  expect(header).not.toMatch(/[{;\s]order:/);
 });
 
 describe("glow: attention is a multiplier on a dimmed baseline", () => {

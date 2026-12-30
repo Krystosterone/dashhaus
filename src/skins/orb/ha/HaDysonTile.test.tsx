@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { HaDysonTile } from "./HaDysonTile";
 import type { HassEntities } from "@dashhaus/core";
@@ -26,9 +26,9 @@ describe("HaDysonTile", () => {
 
   it("switches a companion on its own entity, from the sheet", async () => {
     const fake = renderConnected(<HaDysonTile entityId="fan.bedroom" defaultOpen />, raw);
-    const night = await screen.findByRole("group", { name: "Night mode" });
+    const night = await screen.findByRole("button", { name: "Night mode", pressed: false });
     await act(async () => {
-      fireEvent.click(within(night).getByRole("button", { name: "Night mode On" }));
+      fireEvent.click(night);
       await Promise.resolve();
     });
     expect(fake.callService).toHaveBeenCalledWith("switch", "turn_on", { entity_id: "switch.bedroom_night_mode" });

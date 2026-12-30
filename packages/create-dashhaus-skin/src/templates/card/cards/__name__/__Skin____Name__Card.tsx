@@ -19,6 +19,7 @@ const stateWords = (state: string) => state.replace(/[_-]+/g, " ");
 /** Neutral __Section__ baseline for one __label__ entity. Replace its visual language without changing its domain contract. */
 export function __Skin____Name__Card({ entity: e__historyArg__, footprint = "standard", defaultOpen = false__actionArgs__ }: __Skin____Name__CardProps) {
 __unavailableConst__
+  // Keep the state first. Only add a current setting on a standard card when it fits beside the state without a warning.
   const summary: ReactNode = __summary__;
   const area = "area" in e && typeof e.area === "string" ? e.area : undefined;
   const lastSeen = "lastSeen" in e && typeof e.lastSeen === "string" ? e.lastSeen : undefined;

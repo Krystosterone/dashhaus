@@ -86,18 +86,19 @@ describe("HumidifierModule", () => {
     expect(screen.getByRole("button", { name: "Raise target to 100%", hidden: true }).getAttribute("aria-disabled")).toBe("true");
   });
 
-  it("chooses a mode in the panel, the current one announced as pressed", () => {
+  it("chooses a mode in the panel, the current one announced as checked", () => {
     const { onModeChange } = draw("on", "standard", { defaultOpen: true });
-    expect(screen.getByRole("button", { name: "Set mode to Normal", hidden: true }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Set mode to Boost", hidden: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Mode Normal", hidden: true }));
+    expect(screen.getByRole("menuitemradio", { name: "Normal", checked: true, hidden: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Boost", hidden: true }));
     expect(onModeChange).toHaveBeenCalledWith("boost");
   });
 
-  it("draws no mode keys for a unit without modes, with only one, or out of reach", () => {
+  it("draws no mode menu for a unit without modes, with only one, or out of reach", () => {
     const { on, dehumidifier } = HUMIDIFIER_SEEDS;
     for (const entity of [dehumidifier.entity, { ...on.entity, modes: ["normal"] }, { ...on.entity, state: "unavailable" as const }]) {
       draw("on", "standard", { entity, defaultOpen: true });
-      expect(screen.queryByRole("button", { name: /^Set mode to/, hidden: true })).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Mode /, hidden: true })).toBeNull();
       cleanup();
     }
   });

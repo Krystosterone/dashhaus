@@ -230,47 +230,30 @@ const SHORTCUT_YAML = {
   shortcut: { entity: "camera.nursery", name: "Nursery camera" },
   area: "Nursery",
   rows: [
-    { cards: [{ entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova", footprint: "featured" }] },
+    { cards: [{ entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova", footprint: "featured", width: "full" }] },
     { title: "Bedtime", cards: [{ entity: "input_boolean.dnd", area: "Nursery", footprint: "compact" }, { entity: "light.living_room", name: "Night light", area: "Nursery", footprint: "compact" }] },
   ],
   nav: false,
 };
 
-/** A header with no words: the time at its left, the camera at its right. The title still names the page. */
-const TIME_LEFT_YAML = {
-  type: "custom:dashhaus-orb",
-  title: "Nursery",
-  shortcut: { entity: "camera.baby_room_nursery", name: "Nursery camera" },
-  header: { left: "time", right: "shortcut" },
-  area: "Nursery",
-  cards: [
-    { entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova", footprint: "featured" },
-    { entity: "input_boolean.dnd", area: "Nursery", footprint: "compact" },
-    { entity: "light.living_room", name: "Night light", area: "Nursery", footprint: "compact" },
-  ],
-};
-
-/** The demo house with its nursery camera under the id `TIME_LEFT_YAML` names. */
-function babyRoomHouse(): HaTransport {
-  const demo = createDemoHouseTransport();
-  return {
-    ...demo,
-    subscribeEntities: (listener) => demo.subscribeEntities((entities) => {
-      const id = "camera.baby_room_nursery";
-      listener({ ...entities, [id]: { ...entities["camera.nursery"], entity_id: id } });
-    }),
+/** `header: { left: time, right: shortcut }`: just the clock and the camera above the Nursery rows. The title still names the page. */
+function NurseryClock({ width }: { width: number }) {
+  const entity = "camera.baby_room_nursery";
+  const transport = useMemo<HaTransport>(() => {
+    const demo = createDemoHouseTransport();
+    return {
+      ...demo,
+      subscribeEntities: (listener) => demo.subscribeEntities((entities) => {
+        listener({ ...entities, [entity]: { ...entities["camera.nursery"], entity_id: entity } });
+      }),
+    };
+  }, []);
+  const yaml = {
+    ...SHORTCUT_YAML,
+    header: { left: "time", right: "shortcut" },
+    shortcut: { entity, name: "Nursery camera" },
   };
-}
-
-function TimeLeft() {
-  const transport = useMemo(babyRoomHouse, []);
-  return (
-    <House transport={transport} width={820}>
-      {[390, 820].map((width) => (
-        <div key={width} data-width={width} style={{ width, maxWidth: "100%", marginInline: "auto" }}><Configured yaml={TIME_LEFT_YAML} /></div>
-      ))}
-    </House>
-  );
+  return <House width={width} transport={transport}><Configured yaml={yaml} /></House>;
 }
 
 /** The header at its tightest and its widest: a long title and a 12-hour clock beside the button, and a camera that is gone. */
@@ -328,9 +311,9 @@ export const CompositionTablet: Story = { name: "Composition, tablet", render: (
 export const CompositionWall: Story = { name: "Composition, wall panel", render: () => <House width={1280}><Configured yaml={COMPOSED_YAML} /></House> };
 export const NavAndPages: Story = { name: "Nav and pages", render: () => <House><WithNav /></House> };
 export const Shortcut: Story = { name: "Header shortcut", render: () => <House width={390}><Configured yaml={SHORTCUT_YAML} /></House> };
+export const NurseryPhone: Story = { name: "Nursery clock, phone", render: () => <NurseryClock width={390} /> };
+export const NurseryTablet: Story = { name: "Nursery clock, tablet", render: () => <NurseryClock width={820} /> };
 export const ShortcutWorst: Story = { name: "Header shortcut, worst case", render: () => <House width={1280}><ShortcutWorstCase /></House> };
-/** `header: { left: time, right: shortcut }`, on a phone and a tablet: the time leads the row, the camera ends it, and no title is drawn. */
-export const HeaderTimeLeft: Story = { name: "Header time at the left", render: () => <TimeLeft /> };
 export const HeaderTimeLeftWorst: Story = { name: "Header time at the left, worst case", render: () => <House width={1280}><ShortcutWorstCase timeLeft /></House> };
 /** A Lovelace row on a phone is one track, and keeps the same budget: the lamp full, the open curtains after the jam at half. */
 export const OneTrackRow: Story = { name: "One-track row", render: () => <OneTrack /> };

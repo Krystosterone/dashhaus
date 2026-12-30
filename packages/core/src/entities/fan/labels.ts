@@ -21,6 +21,12 @@ export const DIRECTION_LABEL = { forward: "Forward", reverse: "Reverse" } as con
 export const fanMode = (e: FanEntity) =>
   e.state !== "on" ? null : e.presetMode ? presetLabel(e.presetMode) : e.oscillating ? "Oscillating" : null;
 
+/** Which way the blades are turning, unless the preset already names it. */
+export function fanDirection(e: FanEntity) {
+  if (e.state !== "on" || !e.supportsDirection || !e.direction) return undefined;
+  return e.presetMode?.trim().toLowerCase() === e.direction ? undefined : DIRECTION_LABEL[e.direction];
+}
+
 /**
  * A speed control's spoken value: "Speed 2 of 3" or "40 percent", and only "Off" while off, since Home Assistant
  * reports no speed then, so there is none it was last set to.

@@ -73,6 +73,13 @@ export function playingFrom(e: Pick<MediaPlayerEntity, "state" | "app" | "source
   return e.app ?? e.source;
 }
 
+/** The selected input can differ from the app. Avoid repeating a station or artist named by the source. */
+export function mediaSource(e: MediaPlayerEntity, alreadyShown?: string) {
+  const source = e.source?.trim();
+  if (!loaded(e) || !source) return undefined;
+  return [e.title, e.artist, alreadyShown].some((part) => part?.trim().toLowerCase() === source.toLowerCase()) ? undefined : source;
+}
+
 /**
  * What a player's one press does now, gated on what it supports: while it plays (or buffers), it pauses; while it is
  * paused, idle, on or in a state of its own, it plays; while it is off or asleep, it turns on. A player that is on and

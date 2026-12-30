@@ -1,4 +1,4 @@
-/* Vacuum card. Shell, orb, pill, chips, today strip and sheet come from src/skins/orb/shared/card.css.
+/* Vacuum card. Shell, orb, pill, settings, today strip and sheet come from src/skins/orb/shared/card.css.
    Classes here start with vc-; colours only from tokens.css. A vacuum is a state: it never glows. */
 
 /* The readout says what it is doing in words (the shared hd-num--long: an integration's own words can be long).

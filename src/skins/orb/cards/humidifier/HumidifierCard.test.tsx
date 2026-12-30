@@ -54,11 +54,12 @@ describe("HumidifierCard", () => {
   it("offers its modes in the sheet, where there are several and it can be reached", () => {
     const onModeChange = vi.fn();
     const { rerender } = render(<HumidifierCard entity={entity} variant="sheet" onToggle={() => {}} onModeChange={onModeChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "Eco" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Mode / }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Eco" }));
     expect(onModeChange).toHaveBeenCalledWith("eco");
     for (const less of [{ modes: ["normal"] }, { state: "unavailable" }] as const) {
       rerender(<HumidifierCard entity={{ ...entity, ...less } as HumidifierEntity} variant="sheet" onToggle={() => {}} onModeChange={onModeChange} />);
-      expect(screen.queryByRole("group", { name: "Mode" })).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Mode / })).toBeNull();
     }
   });
 

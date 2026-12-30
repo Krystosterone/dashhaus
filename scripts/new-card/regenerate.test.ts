@@ -84,7 +84,8 @@ describe("new-card from a domain's description", () => {
     expect(module).toContain("<ModuleFrame");
     expect(module).toMatch(/const controls = controlRow\(keys\[0\], \(where\) => !unav && \([\s\S]*<Fader [^\n]*legend="Percentage"/);
     expect(module).toContain("{...controls}");
-    for (const legend of ["Preset mode", "Direction", "Oscillating"]) expect(module).toContain(`<KeyGroup legend="${legend}"`);
+    for (const label of ["Preset mode", "Direction"]) expect(module).toContain(`<PanelChoice label="${label}"`);
+    expect(module).toContain('<KeyGroup legend="Oscillating" columns={2}');
     expect(module).not.toContain("Left out");
     // Its turn-on and turn-off, given only while its state is assumed (`either`), are no keys of their own.
     expect(module).not.toContain("onTurnOn?.()");

@@ -149,6 +149,7 @@ await load("@dashhaus/core/entities/format");
 await load("@dashhaus/core/entities/light/types");
 await load("@dashhaus/core/entities/light/kelvin");
 await load("@dashhaus/core/primitives");
+await load("@dashhaus/core/primitives/dropdown");
 await load("@dashhaus/core/hooks");
 await load("@dashhaus/core/demo");
 await load("@dashhaus/core/websocket");

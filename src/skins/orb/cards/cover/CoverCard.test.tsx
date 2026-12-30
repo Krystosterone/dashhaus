@@ -81,9 +81,9 @@ describe("CoverCard", () => {
       expect(button("Stop")).toBeTruthy();
     });
 
-  it("says since when, where its name is all there is to say", () => {
+  it("shows when the blind changed and its slat position without a room", () => {
     const { container } = draw({ ...COVER_SEEDS.blind.entity, name: "Blind", area: undefined });
-    expect(container.querySelector(".hd-area")?.textContent).toBe("Since 09:12");
+    expect(container.querySelector(".hd-area")?.textContent).toBe("Since 09:12 · Slats 50%");
   });
 
   it("says since when under its room's heading, never a redundant class name", () => {

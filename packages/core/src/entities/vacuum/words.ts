@@ -32,6 +32,13 @@ export function vacuumWord(e: Pick<VacuumEntity, "state" | "stateText">): string
 /** A fan speed in words: "quiet" → "Quiet", "max_plus" → "Max plus" (`inWords`, `@dashhaus/core/entities/format`). */
 export const fanSpeedLabel = inWords;
 
+/** The cleaning run's speed, including a paused run. A docked vacuum can still report its last speed. */
+export function cleaningSpeed(e: VacuumEntity) {
+  if ((e.state !== "cleaning" && e.state !== "paused") || !e.fanSpeed?.trim()) return undefined;
+  const speed = fanSpeedLabel(e.fanSpeed);
+  return speed.toLowerCase() === e.status?.trim().toLowerCase() ? undefined : speed;
+}
+
 /** The fan speeds' legend, and one said aloud: "Fan speed Quiet". */
 export const FAN_SPEED = "Fan speed";
 export const fanSpeedSaid = (speed: string) => `${FAN_SPEED} ${fanSpeedLabel(speed)}`;

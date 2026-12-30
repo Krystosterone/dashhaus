@@ -326,6 +326,7 @@ const TOP_KEYS = ["type", "title", "subtitle", "header", "hour_cycle", "viewing"
 const HEADER_PARTS: readonly HeaderPart[] = ["title", "subtitle", "time", "shortcut"];
 /** The keys `header` replaced, read only to say what to write instead. */
 const HEADER_GONE: Record<string, string> = {
+  time_position: "list \"time\" where it goes in \"header\", like header: { left: [time, title, subtitle], right: shortcut }",
   show_time: "list \"time\" in \"header\", like header: { left: [title, subtitle], right: [time, shortcut] }",
   show_title: "list what the header draws in \"header\" and leave \"title\" out, like header: { left: subtitle, right: shortcut }",
   show_subtitle: "list what the header draws in \"header\" and leave \"subtitle\" out, like header: { left: title, right: shortcut }",

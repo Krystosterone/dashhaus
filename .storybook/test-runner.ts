@@ -75,6 +75,18 @@ const config: TestRunnerConfig = {
       }),
     );
     if (misfits.length) throw new Error(`Field module misfit\n  ${misfits.join("\n  ")}`);
+    // A setting and its separator fit on the first line together or wrap out of view together.
+    const cutSettings = await page.locator("#storybook-root :is(.hd-current, .fd-current)").evaluateAll((settings) =>
+      settings.flatMap((setting) => {
+        const line = setting.parentElement!.getBoundingClientRect();
+        const box = setting.getBoundingClientRect();
+        if (!box.width || box.top >= line.bottom - 0.5) return [];
+        if (box.left >= line.left - 0.5 && box.right <= line.right + 0.5 && box.bottom <= line.bottom + 0.5
+          && setting.scrollWidth <= setting.clientWidth + 1) return [];
+        return [`${setting.closest("article")?.querySelector("h2, h3")?.textContent}: ${setting.textContent}`];
+      }),
+    );
+    if (cutSettings.length) throw new Error(`Partial dashboard setting\n  ${cutSettings.join("\n  ")}`);
     // An Orb readout's figures stay inside it, so never past the card (spec/orb.md → A readout's second figure is whole
     // or gone whole): what a figure shows on the readout's line fits the line, and a second figure that doesn't fit has
     // gone whole, to the line under it that the readout never shows. What a figure's own ellipsis hides doesn't count.

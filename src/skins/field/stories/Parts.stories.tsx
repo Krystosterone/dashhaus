@@ -5,7 +5,7 @@ import { LOCK_WAITING, lockAskAction, lockAskDetail, lockCodeFor, lockQuestion }
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { HourSample } from "@dashhaus/core/entities/history";
-import { Blank, controlRow, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, TravelKeys, useDetails, Warn, WarnWords, Word } from "../shared/ui";
+import { Blank, controlRow, Confirm, Dial, Digits, Facts, Fader, Glyph, Key, KeyGroup, Keypad, Legend, ModuleFrame, ModuleRow, Notices, PanelBody, PanelChoice, Pictogram, Picture, RangeFader, Screen, Steps, Swatch, Temperature, Today, TravelKeys, useDetails, Warn, WarnWords, Word } from "../shared/ui";
 import type { FieldFootprint, ModuleFrameProps } from "../shared/ui";
 import { usePicture } from "@dashhaus/core/hooks";
 import type { PictureStatus } from "@dashhaus/core/hooks";
@@ -123,6 +123,17 @@ function AllParts() {
         </State>
         <State label="Colour"><Key label="Amber" pressed onPress={() => {}}><Swatch lamp="Amber" /></Key></State>
         <State label="Disabled"><Key label="Lamp unavailable" pressed={false} disabled onPress={() => {}}><IconBulb /></Key></State>
+      </Part>
+
+      <Part name="Panel settings" rule="Press the current value to choose another. A switch latches with its LED lit while on.">
+        <State label="Mode, press it" width={300}><Plate>
+          <PanelChoice label="Mode" value={mode} options={["heat", "cool", "off"] as const} text={(v) => v} icon={(v) => <ModeIcon mode={v} />} onChange={setMode} />
+          <KeyGroup legend="Power" columns={2}><Key label="Power" wide pressed={on} caption={on ? "On" : "Off"} onPress={() => setOn(!on)}><IconBulb /></Key></KeyGroup>
+        </Plate></State>
+        <State label="Long name" width={240}><Plate>
+          <PanelChoice label="Source" value="Living room television" options={["Living room television", "Radio"]} text={(v) => v} onChange={() => {}} />
+          <PanelChoice label="Preset" disabled value={null} options={["Sleep"]} text={(v) => v} onChange={() => {}} />
+        </Plate></State>
       </Part>
 
       <Part name="Glyph" rule="A reading's identity where a key would sit: the domain's glyph on a plate that lies flat. Not a control.">
@@ -243,6 +254,8 @@ function AllParts() {
       </Part>
       <Part name="Module frame" rule="Every module's frame (ModuleFrame): its header, then the screen and the row under it, or a compact row's lead and screen; its name opens the panel, the screen again, the controls and the small print. What a card hands it is generic: rest, a known resting state, its figure dim here and in the panel; a note in place of the area; its own body in place of the screen and the row; a picture over the panel's screen. Tap a name for its panel.">
         <State label="A screen and its row" width={300}><Frame name="Hall" area="Downstairs" state="ok" read={<Temperature value={21.4} unit="°" />} meta={["48% RH", "Since 10:31"]} /></State>
+        <State label="A setting after the room" width={300}><Frame name="Thermostat" area="Living room" setting="Eco" state="heat" read={<Temperature value={20.4} unit="°" />} meta={["Heating"]} /></State>
+        <State label="Only the room fits" width={200}><Frame name="Thermostat" area="Living room" setting="Energy saver while away" state="heat" read={<Temperature value={20.4} unit="°" />} meta={["Heating"]} /></State>
         <State label="A row" width={340}><Frame name="Hall" area="Downstairs" state="ok" footprint="compact" read={<Temperature value={21.4} unit="°" />} /></State>
         <State label="Narrow rows (200 px): four places keep the inset three do" width={200}>
           <div style={{ display: "grid", gap: 8 }}>

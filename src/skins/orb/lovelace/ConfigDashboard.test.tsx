@@ -353,6 +353,18 @@ describe("ConfigDashboard shortcut", () => {
   const button = () => document.querySelector<HTMLButtonElement>(".hh-shortcut");
   const go = (name: string) => fireEvent.click(within(nav()!).getByRole("button", { name }));
 
+  it("keeps the clock at its end across pages, and draws no empty heading for a blank title", () => {
+    draw({ ...yaml, title: "", subtitle: "", header: { left: ["time", "title", "subtitle"], right: "shortcut" } }, house);
+    const clock = () => document.querySelector(".hh > .hh-time:first-child time");
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    expect(clock()?.textContent).toBe("11:54");
+    expect(button()).not.toBeNull();
+    go("Office");
+    expect(screen.getByRole("heading", { level: 1, name: "Office" })).toBeTruthy();
+    expect(clock()?.textContent).toBe("11:54");
+    expect(button()).toBeNull();
+  });
+
   it("draws each page's own camera in its header, and none on a page that names none", async () => {
     draw(yaml, house);
     expect(await screen.findByRole("button", { name: "Nursery: Idle. Open details" })).toBe(button());
