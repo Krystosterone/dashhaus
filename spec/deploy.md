@@ -106,7 +106,9 @@ each row how it packs them:
 ```yaml
 type: custom:dashhaus-orb
 title: Home
-show_time: true                 # a clock in the header
+header:                         # what the header draws, and at which end
+  left: [title, subtitle]       # the subtitle, or today's date, under the title
+  right: time
 rows:
   - title: Security
     cards:
@@ -205,7 +207,7 @@ rows:
 | page | `columns` | a whole number from 1 to the skin's most (orb 12, field 4, a generated skin 4), or `auto`; default `auto` | The default for every row; a row's own `columns` replaces it. |
 | page | `flow` | `normal` or `dense`; default `normal` | The default for every row. |
 | page or row | `area` | text; a row's default is the page's | Orb and Field: the room the page or the row is about. A card in it leaves its own area off, and its details keep it. It wins over the row's title, which does the same where it names the room. It prints nothing itself, so name the room in the page's or the row's `title`. An error on a page with no `cards` or `rows`, and an unknown key in a generated skin. |
-| page | `shortcut` | a `camera.*` id, or a map of `entity` and `name` (default the name in Home Assistant); default none | Orb: a round camera button at the end of the page's header, beside its `title`. A tap opens Home Assistant's live stream dialog, or the camera's details where the host has none. A page never takes the main page's. Cameras only, and an unknown key in every other skin. |
+| page | `shortcut` | a `camera.*` id, or a map of `entity` and `name` (default the name in Home Assistant); default none | Orb: a round camera button in the page's header, at its right unless `header` puts it elsewhere. A tap opens Home Assistant's live stream dialog, or the camera's details where the host has none. A page never takes the main page's. Cameras only, and an unknown key in every other skin. |
 | row | `title`, `note` | text | A heading over the row, its note at the heading's end. A titled row is a section of the page: the nav can jump to it. An untitled row is a plain grid. |
 | row | `columns` | as the page's; default the page's | The most columns the row takes. `auto` fits as many as the row's width holds at the skin's preferred track. |
 | row | `flow` | `normal` or `dense`; default the page's | How the row packs its cards (Placement, below). |
@@ -373,9 +375,7 @@ A `sensor.*` listed on its own, with no `card:`, no id pattern picking it and no
 | Where | Key | Meaning |
 | --- | --- | --- |
 | Lovelace card | `title`, `subtitle` | The page header. `title` defaults to "Home". |
-| Lovelace card | `show_title`, `show_subtitle` | `false`: the header leaves out the title, or the line under it (the subtitle or the date), on every page. The title still names the page in the nav and for a screen reader. With both off and nothing else in the header, it takes no room. Default `true`. |
-| Lovelace card | `show_time` | `true` shows the clock in the header on every page. Default `false`. |
-| Lovelace card | `time_position` | Orb only. With `show_time: true`, `left` puts the clock before the title and subtitle on every page. The default, `right`, puts it after them. The shortcut stays at the right. |
+| Lovelace card | `header` | What the header draws, and at which end: a map of `left` and `right`, each one part or a list in order, of `title`, `subtitle` (or the date in its place), `time` and `shortcut`. A `title` and a `subtitle` next to each other stack. A part in neither isn't drawn, and none goes twice. It holds on every page, each with its own title and `shortcut`; a page with no `shortcut` leaves its place empty. A title left out still names the page in the nav and for a screen reader. `false`: no header, and no room taken. Default `{ left: [title, subtitle], right: shortcut }`. An unknown key in every other skin. |
 | Lovelace card | `hour_cycle` | `h12` or `h23`, the locale's when left out. Every card uses this clock (`Since 2:05 PM`, `Tomorrow 9:30 AM`), even when the header hides the time. See spec/cards.md → Clock words follow the dashboard's hour cycle. |
 | Lovelace card | `viewing` | `near` (default: a phone or tablet in the hand) or `far`, for a wall panel read from across the room: larger status lines, captions and warn cues, and heavier figures. Card heights don't change. |
 | Lovelace card | `layout` | `wall`: the automatic layout one column per area, for a panel on a wall ([The wall layout](#the-wall-layout)). Left out, its titled bands. Refused beside `cards`, `rows` or `pages`, which lay the page out themselves. Not Home Assistant's `view_layout`, which places the card in a sections view. |

@@ -195,7 +195,7 @@ describe("ConfigDashboard hour_cycle", () => {
   const door = { "lock.front": { entity_id: "lock.front", state: "locked", last_changed: changed, last_updated: changed, attributes: { friendly_name: "Front door" } } } as HassEntities;
 
   it.each([["h12", "12:05\u00a0AM", "11:54AM"], ["h23", "00:05", "11:54"]] as const)("says every card's times and the header's clock on the YAML's %s", async (cycle, said, clock) => {
-    draw({ title: "Home", show_time: true, cards: ["lock.front"], hour_cycle: cycle }, door);
+    draw({ title: "Home", header: { right: "time" }, cards: ["lock.front"], hour_cycle: cycle }, door);
     expect(document.querySelector(".hh-time")?.textContent).toBe(clock);
     await waitFor(() => expect(document.querySelector(".hd-area")?.textContent).toContain(said));
   });
@@ -206,29 +206,67 @@ describe("ConfigDashboard header", () => {
   const h1 = (name: string) => screen.getByRole("heading", { level: 1, name });
 
   it("leaves out the title, on every page, and keeps its name for a screen reader and the nav", () => {
-    draw({ title: "Upstairs", show_title: false, rows, pages });
-    expect(document.querySelector(".hh-title")).toBeNull();
+    draw({ title: "Upstairs", header: { left: "time" }, rows, pages });
+    expect(document.querySelector(".hh-title, .hh-sub")).toBeNull();
     expect(h1("Upstairs").className).toBe("hd-sr");
-    expect(document.querySelector(".hh-sub")).not.toBeNull();
     fireEvent.click(within(nav()!).getByRole("button", { name: "Living room" }));
     expect(h1("Living room").className).toBe("hd-sr");
   });
 
   it("leaves out the subtitle and the date, on every page", () => {
-    draw({ title: "Upstairs", subtitle: "Everyone home", show_subtitle: false, rows, pages });
+    draw({ title: "Upstairs", subtitle: "Everyone home", header: { left: "title" }, rows, pages });
     expect(h1("Upstairs").className).toBe("hh-title");
     expect(document.querySelector(".hh-sub")).toBeNull();
     fireEvent.click(within(nav()!).getByRole("button", { name: "Living room" }));
     expect(document.querySelector(".hh-sub")).toBeNull();
   });
 
-  it("draws no header with both left out, and only the clock when there is one", () => {
-    const { unmount } = draw({ title: "Upstairs", show_title: false, show_subtitle: false, rows });
+  it("draws no header with `header: false`, and only the clock when that is all it lists", () => {
+    const { unmount } = draw({ title: "Upstairs", header: false, rows });
     expect(document.querySelector(".hh")).toBeNull();
     expect(h1("Upstairs")).toBeTruthy();
     unmount();
-    draw({ show_title: false, show_subtitle: false, show_time: true, rows });
+    draw({ header: { right: "time" }, rows });
     expect(document.querySelector(".hh .hh-time")).not.toBeNull();
+  });
+});
+
+describe("ConfigDashboard header parts", () => {
+  // The camera's details follow its button in the header; they are not a part of the row.
+  const order = () => [...document.querySelectorAll(".hh > [class^='hh-']")].map((part) => part.className.slice(3));
+  const page = { title: "Nursery", shortcut: "camera.nursery", rows, pages: [{ id: "living", title: "Living room", cards: ["light.b"] }] };
+
+  it.each([
+    [undefined, ["t", "slack", "shortcut"]],
+    [{ left: ["title", "subtitle"], right: ["time", "shortcut"] }, ["t", "slack", "time", "shortcut"]],
+    [{ left: "time", right: "shortcut" }, ["time", "slack", "shortcut"]],
+    [{ left: ["time", "title"], right: "shortcut" }, ["time", "t", "slack", "shortcut"]],
+    [{ right: ["shortcut", "title"] }, ["slack", "shortcut", "t"]],
+    [{ left: "title" }, ["t", "slack"]],
+  ])("draws %j in that order, and the page's name once", (header, parts) => {
+    draw({ ...page, header });
+    expect(order()).toEqual(parts);
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Nursery"]);
+  });
+
+  it("stacks a title and a subtitle listed together, in their order, and keeps them apart otherwise", () => {
+    const blocks = (header: unknown) => {
+      const view = draw({ ...page, subtitle: "Asleep", header });
+      const words = [...document.querySelectorAll(".hh-t")].map((block) => [...block.children].map((word) => word.textContent));
+      view.unmount();
+      return words;
+    };
+    expect(blocks(undefined)).toEqual([["Nursery", "Asleep"]]);
+    expect(blocks({ left: ["subtitle", "title"] })).toEqual([["Asleep", "Nursery"]]);
+    expect(blocks({ left: "title", right: ["subtitle", "shortcut"] })).toEqual([["Nursery"], ["Asleep"]]);
+    expect(blocks({ left: ["title", "time", "subtitle"] })).toEqual([["Nursery"], ["Asleep"]]);
+    expect(blocks({ left: "subtitle" })).toEqual([["Asleep"]]);
+  });
+
+  it("keeps the arrangement on every page, less a shortcut the page doesn't name", () => {
+    draw({ ...page, header: { left: "time", right: ["title", "shortcut"] } });
+    fireEvent.click(within(nav()!).getByRole("button", { name: "Living room" }));
+    expect(order()).toEqual(["time", "slack", "t"]);
   });
 });
 
@@ -315,9 +353,9 @@ describe("ConfigDashboard shortcut", () => {
   const button = () => document.querySelector<HTMLButtonElement>(".hh-shortcut");
   const go = (name: string) => fireEvent.click(within(nav()!).getByRole("button", { name }));
 
-  it("keeps the clock on the requested side across pages, with or without a title or shortcut", () => {
-    draw({ ...yaml, title: "", subtitle: "", show_time: true, time_position: "left" }, house);
-    const clock = () => document.querySelector('.hh-time[data-position="left"] time');
+  it("keeps the clock at its end across pages, and draws no empty heading for a blank title", () => {
+    draw({ ...yaml, title: "", subtitle: "", header: { left: ["time", "title", "subtitle"], right: "shortcut" } }, house);
+    const clock = () => document.querySelector(".hh > .hh-time:first-child time");
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
     expect(clock()?.textContent).toBe("11:54");
     expect(button()).not.toBeNull();
@@ -357,8 +395,8 @@ describe("ConfigDashboard shortcut", () => {
     }
   });
 
-  it("keeps the button, alone in the header, with the title and the subtitle left out", async () => {
-    draw({ ...yaml, show_title: false, show_subtitle: false }, house);
+  it("keeps the button, alone in the header, with the title left out", async () => {
+    draw({ ...yaml, header: { right: "shortcut" } }, house);
     expect(await screen.findByRole("button", { name: "Nursery: Idle. Open details" })).toBe(button());
     expect(document.querySelector(".hh-title, .hh-sub")).toBeNull();
     go("Office");

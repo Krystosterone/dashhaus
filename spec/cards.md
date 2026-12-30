@@ -232,7 +232,10 @@ It reads either custom integration: [hass-dyson](https://github.com/cmgrayb/hass
 Not a card: `Header` (`src/skins/orb/dashboards/`, `hh-`) is type on the page, framing the cards below it, and `DashboardPage` renders it from its own props.
 
 - **It never animates,** and its digits are tabular, so nothing shifts when the minute changes.
-- **Its title and its date can each be left out,** in Orb and Field (`show_title`, `show_subtitle`). A hidden title stays the page's `h1` for a screen reader, and a header with nothing left to show takes no room.
+- **It draws what it is asked to, where it is asked to.** Orb's `parts` (YAML `header`) lists the `title`, the `subtitle`, the `time` and the `shortcut` at its left and its right, in order; a part in neither isn't drawn. One key says both, so a part can't be placed and left out at once. By default the title is at the left over the subtitle, and the shortcut at the right, with no clock. The arrangement is the card's: every page keeps it, and fills in its own title and shortcut. Field has `show_title`, `show_subtitle` and `show_time` instead, its parts keeping their places.
+- **A title and a subtitle listed together stack,** in the order listed; apart, each stands alone. With no `subtitle` of its own, a page has the date there.
+- **A long title gives way first,** cut with an ellipsis at whichever end it sits. A subtitle apart from it takes at most half the row, or a quarter with a clock in it, so the page's name never goes. The clock and the button keep their size.
+- **A title left out stays the page's `h1`** for a screen reader, in Orb and Field, and a header with nothing to show takes no room.
 - **Its clock is the page's:** `DashboardPage` puts every card under it on the same hour cycle.
 - **Its one button is a shortcut to a camera** (`shortcut`, YAML too), for a page opened to look in on a room. It opens the live stream in one tap, or the camera's details where the host has no such dialog. It draws no still, so `stills: false` changes nothing on it.
 - **An unavailable camera keeps its button,** dashed, the same size and still pressed: it is the page's only way to that camera's details, as a card's name is.

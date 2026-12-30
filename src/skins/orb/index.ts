@@ -28,7 +28,7 @@ export type { HaAlarmTileProps } from "./ha/HaAlarmTile";
 
 // Header
 export { Header, HeaderShortcut } from "./dashboards/Header";
-export type { HeaderProps, HeaderShortcutProps } from "./dashboards/Header";
+export type { HeaderPart, HeaderParts, HeaderProps, HeaderShortcutProps } from "./dashboards/Header";
 
 // Light
 export { LightCard, LightSheet } from "./cards/light/LightCard";

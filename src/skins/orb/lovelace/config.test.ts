@@ -17,19 +17,8 @@ const items = (raw: Record<string, unknown>) => parseDashboardConfig(raw).rows?.
 describe("parseDashboardConfig", () => {
   it("leaves the layout to the automatic one when cards and rows are left out", () => {
     expect(parseDashboardConfig({ type: "custom:dashhaus-orb" })).toEqual({
-      title: "Home", subtitle: undefined, showTime: false, hourCycle: undefined, theme: "home-assistant", accent: undefined, rows: undefined, stills: true, quiet: false,
+      title: "Home", subtitle: undefined, header: undefined, hourCycle: undefined, theme: "home-assistant", accent: undefined, rows: undefined, stills: true, quiet: false,
     });
-  });
-
-  it("takes show_title and show_subtitle, true or false", () => {
-    expect(parseDashboardConfig({ show_title: false, show_subtitle: false })).toMatchObject({ title: "Home", showTitle: false, showSubtitle: false });
-    expect(problems({ show_title: "no" })).toEqual(['"show_title" must be true or false']);
-  });
-
-  it("takes a clock position independently of whether the clock is visible", () => {
-    expect(parseDashboardConfig({ time_position: "left" })).toMatchObject({ showTime: false, timePosition: "left" });
-    expect(parseDashboardConfig({ show_time: true, time_position: "right" })).toMatchObject({ showTime: true, timePosition: "right" });
-    expect(problems({ time_position: "center" })).toEqual(['"time_position" must be one of "left", "right"']);
   });
 
   it("takes layout: wall for the automatic layout, and refuses it beside a layout of its own", () => {
@@ -225,7 +214,7 @@ describe("parseDashboardConfig", () => {
   it("maps snake_case options onto the tile's settings, and placement onto the row", () => {
     const config = parseDashboardConfig({
       title: "Flat",
-      show_time: true,
+      header: { left: "title", right: ["time", "shortcut"] },
       hour_cycle: "h23",
       viewing: "far",
       theme: "dark",
@@ -244,7 +233,7 @@ describe("parseDashboardConfig", () => {
         ],
       }],
     });
-    expect(config).toMatchObject({ title: "Flat", showTime: true, hourCycle: "h23", viewing: "far", theme: "dark", accent: { chroma: 0.08, hue: 150 } });
+    expect(config).toMatchObject({ title: "Flat", header: { left: ["title"], right: ["time", "shortcut"] }, hourCycle: "h23", viewing: "far", theme: "dark", accent: { chroma: 0.08, hue: 150 } });
     expect(config.rows?.[0]).toMatchObject({
       title: "Air",
       note: "Now",
@@ -258,6 +247,27 @@ describe("parseDashboardConfig", () => {
         { item: { kind: "alarm", readOnly: true, exitDelay: 30, openSensors: ["Back door"] } },
       ],
     });
+  });
+
+  it("reads what the header draws at each end, one part or a list, or none", () => {
+    expect(parseDashboardConfig({ header: { left: "time", right: "shortcut" } }).header).toEqual({ left: ["time"], right: ["shortcut"] });
+    expect(parseDashboardConfig({ header: { right: ["time", "title", "subtitle"] } }).header).toEqual({ left: [], right: ["time", "title", "subtitle"] });
+    expect(parseDashboardConfig({ header: false }).header).toEqual({});
+  });
+
+  it("says what is wrong with a header, and where", () => {
+    const shape = expect.stringMatching(/^header: must say what is at its "left" and its "right"/) as string;
+    for (const header of [true, "time", ["time"], {}]) expect(problems({ header })).toEqual([shape]);
+    expect(problems({ header: { left: ["time", "titel"], right: "clock", centre: "title" } })).toEqual([
+      expect.stringMatching(/^header: unknown key "centre"/),
+      expect.stringMatching(/^header\.left\[1\]: must be one of .* did you mean "title"\?$/),
+      expect.stringMatching(/^header\.right: must be one of /),
+    ]);
+    expect(problems({ header: { left: "time", right: ["shortcut", "time"] } })).toEqual(['header.right[1]: "time" is listed twice: the header draws each part once']);
+  });
+
+  it.each(["show_time", "time_position", "show_title", "show_subtitle"])("says what to write in place of %s, whatever its value", (key) => {
+    for (const value of [true, false]) expect(problems({ [key]: value })).toEqual([expect.stringMatching(new RegExp(`^"${key}" is gone: list .*"header"`))]);
   });
 
   it("reads each bundle by its kind, placed as one", () => {

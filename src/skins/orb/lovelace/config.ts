@@ -30,6 +30,7 @@ import type { CardColor, Hue } from "../shared/palette";
 import type { CardFootprint } from "../shared/ui";
 import type { ToggleIcon } from "@dashhaus/core/entities/toggle/types";
 import type { AlarmTileProps } from "../cards/alarm/AlarmTile";
+import type { HeaderPart, HeaderParts } from "../dashboards/Header";
 import type { OwletAlert } from "@dashhaus/core/entities/owlet/types";
 import type { DysonCompanion } from "@dashhaus/core";
 import { GUEST_WIFI_ACTION_DOMAINS, OWLET_ALERT_SUFFIX } from "@dashhaus/core";
@@ -162,13 +163,9 @@ export type Accent = Hue;
 
 export interface DashboardConfig {
   title: string;
-  /** False: the header leaves the title out, on every page. */
-  showTitle?: boolean;
+  /** What the header draws and at which end, on every page. Absent: the title over the subtitle at the left, the shortcut at the right. */
+  header?: HeaderParts;
   subtitle?: string;
-  /** False: the header leaves out the subtitle and the date, on every page. */
-  showSubtitle?: boolean;
-  showTime: boolean;
-  timePosition?: "left" | "right";
   hourCycle?: "h12" | "h23";
   /** "far": a wall panel read from across the room. */
   viewing?: "near" | "far";
@@ -325,7 +322,15 @@ const CARD_SCHEMA: CardReadSchema<Kind, CardConfig> = {
 /** The keys orb adds to a page: the room it is about, and its header button. */
 const ORB_PAGE_KEYS = ["area", "shortcut"];
 const PAGE_BODY_KEYS = [...BODY_KEYS, ...ORB_PAGE_KEYS];
-const TOP_KEYS = ["type", "title", "show_title", "subtitle", "show_subtitle", "show_time", "time_position", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
+const TOP_KEYS = ["type", "title", "subtitle", "header", "hour_cycle", "viewing", "layout", "theme", "accent", "stills", "quiet", ...PAGE_BODY_KEYS, "nav", "pages", "view_layout", "grid_options", "visibility"];
+const HEADER_PARTS: readonly HeaderPart[] = ["title", "subtitle", "time", "shortcut"];
+/** The keys `header` replaced, read only to say what to write instead. */
+const HEADER_GONE: Record<string, string> = {
+  time_position: "list \"time\" where it goes in \"header\", like header: { left: [time, title, subtitle], right: shortcut }",
+  show_time: "list \"time\" in \"header\", like header: { left: [title, subtitle], right: [time, shortcut] }",
+  show_title: "list what the header draws in \"header\" and leave \"title\" out, like header: { left: subtitle, right: shortcut }",
+  show_subtitle: "list what the header draws in \"header\" and leave \"subtitle\" out, like header: { left: title, right: shortcut }",
+};
 const BUNDLES = ["joined", "lead", "titled"] as const;
 type BundleKind = (typeof BUNDLES)[number];
 /** Each bundle's keys, and the fewest cards it takes. */
@@ -426,6 +431,36 @@ class Reader extends YamlReader {
     this.problem(isRaw(value) ? `${at}.entity` : at, "must be a camera, like camera.front_door");
   }
 
+  /** The card's `header`: the parts at its left and its right, one or a list, or `false` for none. */
+  header(raw: Raw): HeaderParts | undefined {
+    const value = raw.header;
+    if (value == null) return undefined;
+    if (value === false) return {};
+    if (!isRaw(value) || !Object.keys(value).length) {
+      this.problem("header", "must say what is at its \"left\" and its \"right\", like { left: [title, subtitle], right: shortcut }, or be false for none");
+      return undefined;
+    }
+    this.keys(value, "header", ["left", "right"]);
+    const listed = new Set<HeaderPart>();
+    const side = (key: "left" | "right") => {
+      const list: unknown = value[key];
+      if (list == null) return [];
+      return (Array.isArray(list) ? list as unknown[] : [list]).flatMap((entry, i) => {
+        const at = `header.${key}${Array.isArray(list) ? `[${i}]` : ""}`;
+        const part = HEADER_PARTS.find((name) => name === entry);
+        if (!part) {
+          const near = typeof entry === "string" ? suggest(entry, HEADER_PARTS) : undefined;
+          this.problem(at, `must be one of ${oneOf(HEADER_PARTS)}${near ? ` — did you mean "${near}"?` : ""}`);
+          return [];
+        }
+        if (listed.has(part)) this.problem(at, `"${part}" is listed twice: the header draws each part once`);
+        listed.add(part);
+        return [part];
+      });
+    };
+    return { left: side("left"), right: side("right") };
+  }
+
   body(raw: Raw, path = ""): RowLayoutConfig[] | undefined {
     return readBody(this, this.layout, raw, path);
   }
@@ -435,7 +470,8 @@ class Reader extends YamlReader {
 export function parseDashboardConfig(value: unknown): DashboardConfig {
   const read = new Reader();
   if (!isRaw(value)) throw new DashboardConfigError(["the card config must be a map"]);
-  read.keys(value, "", TOP_KEYS);
+  read.keys(value, "", [...TOP_KEYS, ...Object.keys(HEADER_GONE)]);
+  for (const [key, instead] of Object.entries(HEADER_GONE)) if (key in value) read.problem("", `"${key}" is gone: ${instead}`);
 
   let accent: Accent | undefined;
   if (typeof value.accent === "string") {
@@ -468,11 +504,8 @@ export function parseDashboardConfig(value: unknown): DashboardConfig {
 
   const config: DashboardConfig = {
     title: read.string(value, "title", "") ?? "Home",
-    showTitle: read.boolean(value, "show_title", ""),
+    header: read.header(value),
     subtitle: read.string(value, "subtitle", ""),
-    showSubtitle: read.boolean(value, "show_subtitle", ""),
-    showTime: read.boolean(value, "show_time", "") ?? false,
-    timePosition: read.choice(value, "time_position", "", ["left", "right"] as const),
     hourCycle: read.choice(value, "hour_cycle", "", ["h12", "h23"] as const),
     viewing: read.choice(value, "viewing", "", ["near", "far"] as const),
     layout: readAutoLayout(read, value),

@@ -350,11 +350,10 @@ describe("type: the status line keeps its size on every card", () => {
   });
 });
 
-it("only a left clock precedes the flexible header title, leaving the shortcut at the end", () => {
+it("the header's slack holds its two ends apart, and no part moves out of the order it is listed in", () => {
   const header = css(`${SKIN}/dashboards/Header.css`);
-  expect(header).toMatch(/\.hh-t \{[^}]*flex: 1;/);
-  expect(header).toMatch(/\.hh-time\[data-position="left"\] \{[^}]*order: -1;/);
-  expect(header).not.toMatch(/\.hh-time \{[^}]*\border:/);
+  expect(header).toMatch(/\.hh-slack \{[^}]*flex: 1 0 0;/);
+  expect(header).not.toMatch(/[{;\s]order:/);
 });
 
 describe("glow: attention is a multiplier on a dimmed baseline", () => {

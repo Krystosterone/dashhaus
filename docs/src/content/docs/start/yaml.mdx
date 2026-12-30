@@ -202,13 +202,18 @@ Each card adds its own:
 `viewing: far` is for a wall panel read from across the room: larger status lines and captions, heavier figures,
 the same card heights.
 
-`show_title: false` leaves the title out of the header, and `show_subtitle: false` the line under it (your `subtitle`,
-or the date). Each holds on every page of the card. With both off, no clock and no `shortcut`, the cards start at
-the top.
+In Orb, `header` says what the header draws and at which end. Its parts are `title`, `subtitle` (or the date in its
+place), `time` and `shortcut`:
 
-Use `show_time: true` to show the header clock on the right. In Orb, add `time_position: left` to put it
-before the title and subtitle on every page. The camera shortcut stays on the right. With both lines blank,
-the clock and camera stand at opposite ends of the row.
+<Example file="user/header.yaml" />
+
+Each end takes one part or a list, drawn in order, so `left: [time, title]` puts the clock before the title. A title and
+a subtitle next to each other stack. A part you leave out isn't drawn. The title still names the page in the nav and
+for a screen reader. Every page of the card keeps the arrangement. Leave `header` out for
+`{ left: [title, subtitle], right: shortcut }`, or set `header: false` for none, and the cards start at the top.
+
+In Field, `show_time: true` adds a clock, `show_title: false` leaves the title out, and `show_subtitle: false` the line
+under it.
 
 `hour_cycle: h12` or `h23` sets the dashboard's clock, the header's and every card's: `Since 2:05 PM` and
 `Tomorrow 9:30 AM`, or `Since 14:05` and `Tomorrow 09:30`. Leave it out for your browser's locale. Field's screens
@@ -230,7 +235,7 @@ When a page is about one room, name the room in `area`, as Home Assistant spells
 its name off, and their details keep it. A row takes its own `area` too, for a page of several rooms. A row titled with
 the room's name needs none.
 
-In Orb, `shortcut` puts a camera button at the top right of a page. One tap opens Home Assistant's live stream. Give it a
+In Orb, `shortcut` puts a camera button in a page's header, at the right unless `header` says otherwise. One tap opens Home Assistant's live stream. Give it a
 camera's entity id, or a map of `entity` and `name` to choose the name a screen reader says. Each page has its own, and
 the main page's goes at the top of the YAML beside `title`.
 
@@ -238,4 +243,4 @@ A destination is a `section:` of the main page, a titled row by its title, a `pa
 `navigate:` to another Home Assistant dashboard by its path. `nav: false` turns the nav off; a wall panel has none
 unless `nav` lists one.
 
-Both skins take the same `pages`, `area` and `nav`. Only Orb takes `shortcut`.
+Both skins take the same `pages`, `area` and `nav`. Only Orb takes `shortcut` and `header`.
