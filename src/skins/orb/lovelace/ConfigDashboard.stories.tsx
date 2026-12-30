@@ -230,11 +230,34 @@ const SHORTCUT_YAML = {
   shortcut: { entity: "camera.nursery", name: "Nursery camera" },
   area: "Nursery",
   rows: [
-    { cards: [{ entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova", footprint: "featured" }] },
+    { cards: [{ entity: "sensor.owlet_sock_ac000w0123_sleep_state", name: "Nova", footprint: "featured", width: "full" }] },
     { title: "Bedtime", cards: [{ entity: "input_boolean.dnd", area: "Nursery", footprint: "compact" }, { entity: "light.living_room", name: "Night light", area: "Nursery", footprint: "compact" }] },
   ],
   nav: false,
 };
+
+/** A blank title and subtitle leave just the clock and the camera above the Nursery rows. */
+function NurseryClock({ width }: { width: number }) {
+  const entity = "camera.baby_room_nursery";
+  const transport = useMemo<HaTransport>(() => {
+    const demo = createDemoHouseTransport();
+    return {
+      ...demo,
+      subscribeEntities: (listener) => demo.subscribeEntities((entities) => {
+        listener({ ...entities, [entity]: { ...entities["camera.nursery"], entity_id: entity } });
+      }),
+    };
+  }, []);
+  const yaml = {
+    ...SHORTCUT_YAML,
+    title: "",
+    subtitle: "",
+    show_time: true,
+    time_position: "left",
+    shortcut: { entity, name: "Nursery camera" },
+  };
+  return <House width={width} transport={transport}><Configured yaml={yaml} /></House>;
+}
 
 /** The header at its tightest and its widest: a long title and a 12-hour clock beside the button, and a camera that is gone. */
 function ShortcutWorstCase() {
@@ -250,6 +273,7 @@ function ShortcutWorstCase() {
       {[320, 390, 820, 1280].map((width) => (
         <div key={width} style={{ width, maxWidth: "100%", marginInline: "auto", display: "grid", gap: 8 }}>
           <Configured yaml={yaml} />
+          <Configured yaml={{ ...yaml, time_position: "left" }} />
           <Configured yaml={{ ...yaml, title: "Nursery", shortcut: "camera.gone" }} />
           <Configured yaml={{ ...yaml, viewing: "far", subtitle: "" }} />
           <Configured yaml={{ ...yaml, show_title: false, show_subtitle: false }} />
@@ -291,6 +315,8 @@ export const CompositionTablet: Story = { name: "Composition, tablet", render: (
 export const CompositionWall: Story = { name: "Composition, wall panel", render: () => <House width={1280}><Configured yaml={COMPOSED_YAML} /></House> };
 export const NavAndPages: Story = { name: "Nav and pages", render: () => <House><WithNav /></House> };
 export const Shortcut: Story = { name: "Header shortcut", render: () => <House width={390}><Configured yaml={SHORTCUT_YAML} /></House> };
+export const NurseryPhone: Story = { name: "Nursery clock, phone", render: () => <NurseryClock width={390} /> };
+export const NurseryTablet: Story = { name: "Nursery clock, tablet", render: () => <NurseryClock width={820} /> };
 export const ShortcutWorst: Story = { name: "Header shortcut, worst case", render: () => <House width={1280}><ShortcutWorstCase /></House> };
 /** A Lovelace row on a phone is one track, and keeps the same budget: the lamp full, the open curtains after the jam at half. */
 export const OneTrackRow: Story = { name: "One-track row", render: () => <OneTrack /> };

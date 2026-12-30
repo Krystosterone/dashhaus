@@ -26,6 +26,12 @@ describe("parseDashboardConfig", () => {
     expect(problems({ show_title: "no" })).toEqual(['"show_title" must be true or false']);
   });
 
+  it("takes a clock position independently of whether the clock is visible", () => {
+    expect(parseDashboardConfig({ time_position: "left" })).toMatchObject({ showTime: false, timePosition: "left" });
+    expect(parseDashboardConfig({ show_time: true, time_position: "right" })).toMatchObject({ showTime: true, timePosition: "right" });
+    expect(problems({ time_position: "center" })).toEqual(['"time_position" must be one of "left", "right"']);
+  });
+
   it("takes layout: wall for the automatic layout, and refuses it beside a layout of its own", () => {
     expect(parseDashboardConfig({ layout: "wall", viewing: "far" })).toMatchObject({ layout: "wall", viewing: "far", rows: undefined });
     expect(parseDashboardConfig({}).layout).toBeUndefined();

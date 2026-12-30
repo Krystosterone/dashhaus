@@ -27,8 +27,10 @@ export interface HeaderProps {
   showSubtitle?: boolean;
   /** Optional shortcut to details, for example a room camera: its settings, or an element that draws a `HeaderShortcut` from live data. */
   shortcut?: HeaderShortcutProps | ReactElement;
-  /** Show the clock on the right. */
+  /** Show the clock. */
   showTime?: boolean;
+  /** Left of the title and date, or on the right beside the shortcut (default). */
+  timePosition?: "left" | "right";
   /** 12 or 24 hour clock, the page's (`DashboardPage` says every card's times on it). Defaults to the dashboard's, else the locale's. */
   hourCycle?: HourCycle;
   /** BCP 47 locale for the date and time. Defaults to the browser's. */
@@ -49,30 +51,30 @@ export function HeaderShortcut({ label, icon, onOpen, unavailable }: HeaderShort
 }
 
 /**
- * The top of a dashboard: its name, today's date under it, and an optional clock on the right.
+ * The top of a dashboard: its name, today's date under it, and an optional clock.
  * Not a card: it sits on the page surface and frames the cards below. Sizes itself from its own
  * width (phone to wall panel). The clock ticks on the minute with no animation, in tabular figures,
  * so nothing shifts as the time changes. With every part off, only the page's name for a screen reader is left, and it
  * takes no room.
  */
-export function Header({ title, showTitle = true, subtitle, showSubtitle = true, shortcut, showTime, hourCycle, locale, timeZone, now: fixed }: HeaderProps) {
+export function Header({ title, showTitle = true, subtitle, showSubtitle = true, shortcut, showTime, timePosition, hourCycle, locale, timeZone, now: fixed }: HeaderProps) {
   const now = useNow(fixed);
   // The page's clock, the one its cards say their times on.
   const cycle = useHourCycle({ hourCycle, locale });
   // The time large; AM/PM small beside it.
   const { date, day, time: main, period } = clockFace(now, { locale, hourCycle: cycle, timeZone });
 
-  const name = <h1 className={showTitle ? "hh-title" : "hd-sr"} title={showTitle ? title : undefined}>{title}</h1>;
+  const name = title ? <h1 className={showTitle ? "hh-title" : "hd-sr"} title={showTitle ? title : undefined}>{title}</h1> : null;
   if (!showTitle && !showSubtitle && !showTime && !shortcut) return name;
   return (
     <div className="hh-c">
       <header className="hh">
-        <div className="hh-t">
+        <div className="hh-t" data-show-title={showTitle}>
           {name}
           {showSubtitle && <p className="hh-sub">{subtitle ?? <time dateTime={day}>{date}</time>}</p>}
         </div>
         {showTime && (
-          <p className="hh-time">
+          <p className="hh-time" data-position={timePosition}>
             <time dateTime={now.toISOString()}>{main}</time>
             {period && <small>{period}</small>}
           </p>

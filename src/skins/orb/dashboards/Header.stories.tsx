@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The top of a dashboard: its name, today's date under it, and an optional clock on the right. Not a card: type on the page surface, " +
+          "The top of a dashboard: its name, today's date under it, and an optional clock on either side. Not a card: type on the page surface, " +
           "sized from its own width. The clock ticks on the minute (and catches up when a sleeping tablet wakes), in tabular figures so nothing shifts.",
       },
     },
@@ -24,6 +24,7 @@ const meta = {
     subtitle: { control: "text", description: "Replaces the date" },
     showSubtitle: { control: "boolean", description: "The subtitle, or the date in its place" },
     showTime: { control: "boolean" },
+    timePosition: { control: "inline-radio", options: ["left", "right"] },
     hourCycle: { control: "inline-radio", options: [undefined, "h12", "h23"] },
     locale: { control: "select", options: [undefined, "en-CA", "en-US", "fr-CA", "de-DE"] },
     timeZone: { control: "text" },
@@ -61,7 +62,7 @@ export const HiddenParts: Story = {
 };
 
 export const Sizes: Story = {
-  parameters: { controls: { include: ["title", "showTime", "hourCycle", "locale"] } },
+  parameters: { controls: { include: ["title", "showTime", "timePosition", "hourCycle", "locale"] } },
   render: (args) => (
     <div style={{ display: "grid", gap: 28 }}>
       {Object.entries(WIDTHS).map(([label, w]) => (

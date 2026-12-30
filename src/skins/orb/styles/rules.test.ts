@@ -350,6 +350,13 @@ describe("type: the status line keeps its size on every card", () => {
   });
 });
 
+it("only a left clock precedes the flexible header title, leaving the shortcut at the end", () => {
+  const header = css(`${SKIN}/dashboards/Header.css`);
+  expect(header).toMatch(/\.hh-t \{[^}]*flex: 1;/);
+  expect(header).toMatch(/\.hh-time\[data-position="left"\] \{[^}]*order: -1;/);
+  expect(header).not.toMatch(/\.hh-time \{[^}]*\border:/);
+});
+
 describe("glow: attention is a multiplier on a dimmed baseline", () => {
   it("the glow layer is glow x damping, both defaulting off or full", () => {
     expect(css(`${SKIN}/shared/card.css`)).toContain("opacity: calc(var(--hd-glow, 0) * var(--glow-damp, 1))");
